@@ -17,11 +17,26 @@ export const chemBondingLesson: Lesson = {
   ],
   steps: [
     {
+      id: 'chem-s0',
+      phase: 'Ground Zero',
+      title: 'Before We Begin: The Atomic Tug-of-War',
+      prompt: '',
+      groundZero: {
+        realWorldAnchor:
+          'Olive oil refuses to mix with water in a bottle, while table salt dissolves effortlessly—both behaviors start with how atoms share their outer electrons.',
+        basicPrinciple:
+          'When two atoms meet, both positive nuclei pull on the outer {{term:valence-electron|valence electrons}} between them. Each element has its own grip strength called {{term:electronegativity|electronegativity}}: a tie produces a shared {{term:covalent-bond|covalent bond}}, whereas a huge mismatch pulls an electron completely across to form an {{term:ionic-bond|ionic bond}}.',
+        diagramId: 'chemistry',
+        diagramCaption:
+          'Identical atoms share electrons 50/50; mismatched atoms pull the electron pair toward the stronger nucleus.',
+      },
+    },
+    {
       id: 'chem-s1',
       phase: 'Curiosity Hook',
       title: 'One Electron Changes Everything',
       prompt:
-        'Pure sodium (Na) is a soft reactive metal; pure chlorine (Cl₂) is a greenish toxic gas. Yet when they meet, a single valence electron leaps across the gap—turning two dangerous elements into stable crystalline salt (NaCl). Why do atoms bond at all, and why do some share electrons while others steal them outright?',
+        'Pure sodium (Na) is a soft reactive metal; pure chlorine (Cl₂) is a greenish toxic gas. Yet when they meet, a single {{term:valence-electron|valence electron}} leaps across the gap—turning two dangerous elements into stable crystalline salt (NaCl). Why do atoms bond at all, and why do some share electrons while others steal them outright?',
       insightCallout:
         'Every chemical bond is a tug-of-war: each atom’s positively charged nucleus pulls on the negatively charged valence electrons between them.',
       widget: {
@@ -82,7 +97,7 @@ export const chemBondingLesson: Lesson = {
       phase: 'Interactive Exploration',
       title: 'Test Pairs Across the Bonding Spectrum',
       prompt:
-        'Pick different element pairs below to measure their Pauling electronegativity difference (ΔEN), inspect their valence shells, and observe the electron density cloud shift continuously from symmetrical sharing to full ionic transfer.',
+        'Pick different element pairs below to measure their Pauling {{term:electronegativity|electronegativity}} difference (ΔEN), inspect their {{term:valence-electron|valence shells}}, and observe the electron density cloud shift continuously from a symmetrical {{term:covalent-bond|covalent bond}} to a full {{term:ionic-bond|ionic bond}}.',
       widget: {
         type: 'chemistry-lab',
         initialLeftSymbol: 'H',
@@ -101,10 +116,10 @@ export const chemBondingLesson: Lesson = {
       phase: 'Formalize & Connect',
       title: 'One Spectrum, Three Classic Benchmarks',
       prompt:
-        'Electronegativity difference ΔEN = |EN₂ − EN₁| acts as a quick compass along the bonding continuum:',
+        '{{term:electronegativity|Electronegativity}} difference ΔEN = |EN₂ − EN₁| acts as a quick compass along the bonding continuum, revealing when unequal sharing creates a {{term:dipole|bond dipole}}:',
       formulaReveal: {
         equation: 'ΔEN < 0.4 Nonpolar  |  0.4–1.7 Polar Covalent  |  > 1.7 Ionic',
-        caption: 'Greater ΔEN shifts electron density further toward the higher-electronegativity nucleus.',
+        caption: 'Greater ΔEN shifts electron density further toward the higher-{{term:electronegativity|electronegativity}} nucleus.',
       },
       insightCallout:
         'This single principle explains why oil (nonpolar C–H bonds) refuses to mix with water (strongly polar O–H bonds)—and why proteins fold inside watery cells!',

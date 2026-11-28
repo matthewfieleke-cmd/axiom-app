@@ -17,11 +17,26 @@ export const physicsOrbitLesson: Lesson = {
   ],
   steps: [
     {
+      id: 'phys-s0',
+      phase: 'Ground Zero',
+      title: 'Before We Begin: Falling Around a Curved Earth',
+      prompt: '',
+      groundZero: {
+        realWorldAnchor:
+          'When you toss a baseball horizontally, gravity bends its path downward until it hits the ground—throw it harder, and it lands farther away.',
+        basicPrinciple:
+          'Earth is round, so its surface curves gently downward beneath you every kilometer you travel. If you launch something sideways fast enough, {{term:gravity|gravity}} still pulls it into continuous {{term:free-fall|free fall}}, yet Earth’s surface drops away at the exact same rate—creating a closed {{term:orbit|orbit}}.',
+        diagramId: 'physics',
+        diagramCaption:
+          'A slow throw hits the ground; a super-fast horizontal launch falls continuously around Earth’s curve.',
+      },
+    },
+    {
       id: 'phys-s1',
       phase: 'Curiosity Hook',
       title: 'The 90% Gravity Surprise',
       prompt:
-        'At 400 km above Earth, the International Space Station experiences gravitational pull equal to 89% of surface gravity. If gravity is pulling the astronauts downward almost as hard as it pulls you right now, why don’t they plummet straight into the ocean?',
+        'At 400 km above Earth, the International Space Station experiences {{term:gravity|gravitational pull}} equal to 89% of surface gravity. If gravity is pulling the astronauts downward almost as hard as it pulls you right now, why don’t they plummet straight into the ocean?',
       insightCallout:
         'Isaac Newton solved this in 1687 with a thought experiment: place an enormous cannon atop a mountain above the atmosphere and fire horizontally faster and faster.',
       widget: {
@@ -82,7 +97,7 @@ export const physicsOrbitLesson: Lesson = {
       phase: 'Interactive Exploration',
       title: 'Explore All Four Orbital Regimes',
       prompt:
-        'Test four distinct launch velocities from 400 km altitude in Newton’s Cannonball lab: (1) Suborbital (~5.5 km/s), (2) Circular orbit (~7.67 km/s), (3) Elliptical orbit (~9.3 km/s), and (4) Escape velocity (≥ 10.85 km/s). Watch the velocity and gravity vectors as the satellite swings around Earth.',
+        'Test four distinct launch velocities from 400 km altitude in Newton’s Cannonball lab: (1) Suborbital (~5.5 km/s), (2) Circular {{term:orbit|orbit}} (~7.67 km/s), (3) Elliptical orbit (~9.3 km/s), and (4) {{term:escape-velocity|escape velocity}} (≥ 10.85 km/s). Watch the velocity and gravity vectors as the satellite swings around Earth.',
       widget: {
         type: 'physics-sim',
         initialVelocity: 7.67,
@@ -103,7 +118,7 @@ export const physicsOrbitLesson: Lesson = {
       phase: 'Formalize & Connect',
       title: 'One Law for Apples and Planets',
       prompt:
-        'Newton’s masterstroke was realizing that the same gravitational acceleration pulling an apple downward bends the Moon’s path into an orbit. Circular orbit occurs precisely when centripetal acceleration matches local gravity:',
+        'Newton’s masterstroke was realizing that the same {{term:gravity|gravitational acceleration}} pulling an apple downward bends the Moon’s path into an {{term:orbit|orbit}}. Circular orbit occurs precisely when {{term:centripetal-acceleration|centripetal acceleration}} matches local gravity:',
       formulaReveal: {
         equation: 'v_orbit = √(G · M / r)',
         caption: 'Orbital speed depends only on the central body’s mass M and orbital radius r—never on the satellite’s mass.',

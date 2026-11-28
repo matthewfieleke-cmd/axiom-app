@@ -8,7 +8,16 @@ import { chemBondingLesson } from './chemBonding';
 import { bioCodeOfLifeLesson } from './bioCodeOfLife';
 import { bigHistoryStarsLesson } from './bigHistoryStars';
 
-export const ALL_LESSONS: Lesson[] = [
+import { expMathPaperFoldLesson } from './explorer/expMathPaperFold';
+import { expCsCaesarCipherLesson } from './explorer/expCsCaesarCipher';
+import { expCeVaultLockLesson } from './explorer/expCeVaultLock';
+import { expEeLedCircuitLesson } from './explorer/expEeLedCircuit';
+import { expPhysicsMarsLanderLesson } from './explorer/expPhysicsMarsLander';
+import { expChemIceFloatsLesson } from './explorer/expChemIceFloats';
+import { expBioIceAgeCreatureLesson } from './explorer/expBioIceAgeCreature';
+import { expBigHistoryCosmicCalendarLesson } from './explorer/expBigHistoryCosmicCalendar';
+
+export const FLAGSHIP_LESSONS: Lesson[] = [
   mathDerivativeLesson,
   csBinarySearchLesson,
   ceHalfAdderLesson,
@@ -17,6 +26,22 @@ export const ALL_LESSONS: Lesson[] = [
   chemBondingLesson,
   bioCodeOfLifeLesson,
   bigHistoryStarsLesson,
+];
+
+export const EXPLORER_LESSONS: Lesson[] = [
+  expMathPaperFoldLesson,
+  expCsCaesarCipherLesson,
+  expCeVaultLockLesson,
+  expEeLedCircuitLesson,
+  expPhysicsMarsLanderLesson,
+  expChemIceFloatsLesson,
+  expBioIceAgeCreatureLesson,
+  expBigHistoryCosmicCalendarLesson,
+];
+
+export const ALL_LESSONS: Lesson[] = [
+  ...FLAGSHIP_LESSONS,
+  ...EXPLORER_LESSONS,
 ];
 
 export const LESSONS_BY_ID: Record<string, Lesson> = Object.fromEntries(
@@ -28,5 +53,9 @@ export function getLessonById(id: string): Lesson | undefined {
 }
 
 export function getLessonBySubjectId(subjectId: SubjectId): Lesson | undefined {
-  return ALL_LESSONS.find((l) => l.subjectId === subjectId);
+  return FLAGSHIP_LESSONS.find((l) => l.subjectId === subjectId);
+}
+
+export function getExplorerLessonBySubjectId(subjectId: SubjectId): Lesson | undefined {
+  return EXPLORER_LESSONS.find((l) => l.subjectId === subjectId);
 }

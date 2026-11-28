@@ -17,13 +17,28 @@ export const eeOhmsLawLesson: Lesson = {
   ],
   steps: [
     {
+      id: 'ee-s0',
+      phase: 'Ground Zero',
+      title: 'Before We Begin: The Bicycle Chain Inside Every Wire',
+      prompt: '',
+      groundZero: {
+        realWorldAnchor:
+          'When you push a bicycle pedal, the back wheel spins immediately—even though each individual metal chain link is moving slowly around the loop.',
+        basicPrinciple:
+          'Copper wires are already packed full of mobile electrons from end to end. A battery supplies {{term:voltage|voltage}} (the push), which sends an electric {{term:current|current}} flowing around the entire loop at once while {{term:resistance|resistance}} acts like a gentle brake that limits the flow.',
+        diagramId: 'ee',
+        diagramCaption:
+          'A battery pushes the entire loop of electrons simultaneously, so energy arrives at the lamp almost instantly.',
+      },
+    },
+    {
       id: 'ee-s1',
       phase: 'Curiosity Hook',
       title: 'Faster Than Light, or Slower Than a Snail?',
       prompt:
-        'Textbooks often compare electricity to water rushing through an empty garden hose. When you flip a light switch on the wall, the bulb lights up in a fraction of a nanosecond. How fast are the actual electrons traveling from the switch to the lamp?',
+        'Textbooks often compare electricity to water rushing through an empty garden hose. When you flip a light switch on the wall, the bulb lights up in a fraction of a nanosecond. How fast is the actual {{term:drift-velocity|drift velocity}} of electrons moving from the switch to the lamp?',
       insightCallout:
-        'Surprise: a wire is already packed wall-to-wall with free electrons—like a completely full pipe of marbles. The push travels near light speed even while each individual electron barely creeps.',
+        'Surprise: a wire is already packed wall-to-wall with free electrons—like a completely full pipe of marbles. The electromagnetic push travels near light speed even while each electron’s {{term:drift-velocity|drift velocity}} barely creeps.',
       widget: {
         type: 'circuit-sandbox',
         mode: 'ohms-law',
@@ -107,10 +122,10 @@ export const eeOhmsLawLesson: Lesson = {
       phase: 'Formalize & Connect',
       title: 'Potential Difference Drives Current',
       prompt:
-        'Voltage is not a "force"—it is electric potential energy per unit charge (Joules per Coulomb). Resistance measures how strongly a material scatters drifting charge carriers into lattice heat:',
+        '{{term:voltage|Voltage}} is not a "force"—it is electric potential energy per unit charge (Joules per Coulomb). {{term:resistance|Resistance}} measures how strongly a material scatters drifting charge carriers into lattice heat:',
       formulaReveal: {
         equation: 'I = V / R     |     P = V · I = V² / R',
-        caption: 'Ohm’s Law links potential difference (V), charge flow rate (A), and resistance (Ω).',
+        caption: '{{term:ohms-law|Ohm’s Law}} links {{term:voltage|voltage}} (V), {{term:current|current}} (A), and {{term:resistance|resistance}} (Ω).',
       },
       insightCallout:
         'Because electrons drift slowly while the electric field propagates near light speed, alternating current (AC) powers homes even though the electrons inside your walls merely jiggle back and forth by micrometers!',

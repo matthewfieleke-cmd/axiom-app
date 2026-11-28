@@ -17,11 +17,26 @@ export const bigHistoryStarsLesson: Lesson = {
   ],
   steps: [
     {
+      id: 'bh-s0',
+      phase: 'Ground Zero',
+      title: 'Before We Begin: How Stardust Became Your Blood',
+      prompt: '',
+      groundZero: {
+        realWorldAnchor:
+          'Every time your heart beats, iron atoms inside your red blood cells carry oxygen—and every single one of those iron atoms was forged inside an ancient star before Earth even existed.',
+        basicPrinciple:
+          'Right after {{term:big-bang|the Big Bang}}, the young universe contained almost nothing except simple Hydrogen and Helium gas. Only when {{term:goldilocks-conditions|Goldilocks Conditions}} aligned inside massive stars could {{term:nuclear-fusion|nuclear fusion}} and explosive {{term:supernova|supernovae}} cook up the carbon, oxygen, silicon, and iron needed for planets, life, and human {{term:collective-learning|collective learning}}.',
+        diagramId: 'bighistory',
+        diagramCaption:
+          'Primordial Hydrogen and Helium collapsed into stars, whose fusion and explosions seeded the elements of Earth and life.',
+      },
+    },
+    {
       id: 'bh-s1',
       phase: 'Curiosity Hook',
       title: 'A Universe With Almost No Chemistry',
       prompt:
-        'Three minutes after the Big Bang, the universe had cooled enough to form atoms—but ONLY Hydrogen (~75%), Helium (~25%), and a trace of Lithium. No carbon for DNA. No oxygen to breathe. No silicon for microchips. No iron for blood or Earth’s core. Where did the rest of the periodic table come from?',
+        'Three minutes after {{term:big-bang|the Big Bang}}, the universe had cooled enough to form atoms—but ONLY Hydrogen (~75%), Helium (~25%), and a trace of Lithium. No carbon for DNA. No oxygen to breathe. No silicon for microchips. No iron for blood or Earth’s core. Where did the rest of the periodic table come from?',
       insightCallout:
         'If 13.8 billion years were compressed into a single calendar year, human civilization would appear in the final 30 seconds before midnight on December 31.',
       widget: {
@@ -81,7 +96,7 @@ export const bigHistoryStarsLesson: Lesson = {
       phase: 'Interactive Exploration',
       title: 'Scrub Across 8 Thresholds of Increasing Complexity',
       prompt:
-        'Explore the logarithmic timeline below—from 13.8 billion years ago to the modern silicon era. Notice how each threshold requires specific "Goldilocks Conditions" (not too hot, not too cold; rich ingredients + steady energy flows) and unlocks higher energy rate density.',
+        'Explore the logarithmic timeline below—from 13.8 billion years ago to the modern silicon era. Notice how each threshold requires specific {{term:goldilocks-conditions|Goldilocks Conditions}} (not too hot, not too cold; rich ingredients + steady energy flows)—from {{term:nuclear-fusion|nuclear fusion}} in stars to human {{term:collective-learning|collective learning}}.',
       widget: {
         type: 'cosmic-timeline',
         initialThresholdIndex: 2,
@@ -99,13 +114,13 @@ export const bigHistoryStarsLesson: Lesson = {
       phase: 'Formalize & Connect',
       title: 'Goldilocks Conditions Unlock New Thresholds',
       prompt:
-        'Big History reveals a unifying pattern running through every subject in this app: complex systems emerge only when fragile ingredients, energy gradients, and precise Goldilocks Conditions align:',
+        'Big History reveals a unifying pattern running through every subject in this app: complex systems emerge only when fragile ingredients, energy gradients, and precise {{term:goldilocks-conditions|Goldilocks Conditions}} align:',
       formulaReveal: {
         equation: 'Ingredients + Goldilocks Conditions + Energy Flow  ⟶  New Complexity',
-        caption: 'Stars forge elements (Chemistry) → Planets host water (Physics) → Molecules replicate (Biology) → Minds share tools (Collective Learning).',
+        caption: 'Stars forge elements via {{term:nuclear-fusion|fusion}} → Planets host water → Molecules replicate → Minds share tools via {{term:collective-learning|collective learning}}.',
       },
       insightCallout:
-        'The atoms in your left hand and your right hand likely came from two different ancient supernovae that exploded billions of years before Earth existed.',
+        'The atoms in your left hand and your right hand likely came from two different ancient {{term:supernova|supernovae}} that exploded billions of years before Earth existed.',
     },
     {
       id: 'bh-s5',

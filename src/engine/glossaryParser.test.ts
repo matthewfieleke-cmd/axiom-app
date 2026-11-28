@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  GLOSSARY,
+  computePopoverPosition,
+  parseGlossaryTokens,
+} from './glossaryParser';
+import {
+  ALL_LESSONS,
+  EXPLORER_LESSONS,
+  FLAGSHIP_LESSONS,
+} from '../data/lessons';
+
+test('Glossary contains 72 plain-English terms (9 per subject across all 8 subjects)', () => {
+  const entries = Object.values(GLOSSARY);
+  assert.equal(entries.length, 72);
+
+  const bySubject: Record<string, number> = {};
+  for (const entry of entries) {
+    bySubject[entry.subjectId] = (bySubject[entry.subjectId] ?? 0) + 1;
+    assert.ok(entry.term.length > 0);
+    assert.ok(entry.definition.length > 15);
+  }
+  assert.equal(Object.keys(bySubject).length, 8);
+  for (const [subject, count] of Object.entries(bySubject)) {
+    assert.equal(count, 9, `Expected 9 glossary terms for ${subject}, got ${count}`);
+  }
+});
+
+test('All 16 lessons (8 Flagship + 8 Explorer) start with Ground Zero and valid inline Term tokens', () => {
+  assert.equal(FLAGSHIP_LESSONS.length, 8);
+  assert.equal(EXPLORER_LESSONS.length, 8);
+  assert.equal(ALL_LESSONS.length, 16);
+
+  const tokenRegex = /\{\{term:([a-z0-9-]+)(?:\|([^}]+))?\}\}/g;
+
+  for (const lesson of ALL_LESSONS) {
+    const firstStep = lesson.steps[0];
+    assert.equal(firstStep.phase, 'Ground Zero', `${lesson.id} must begin with Ground Zero`);
+    assert.ok(firstStep.groundZero, `${lesson.id} Step 0 must include groundZero data`);
+    assert.ok(firstStep.groundZero.realWorldAnchor.length > 20);
+    assert.ok(firstStep.groundZero.basicPrinciple.length > 40);
+
+    // Count & validate every inline {{term:...}} reference across the entire lesson
+    let termCount = 0;
+    for (const step of lesson.steps) {
+      const texts = [
+        step.prompt,
+        step.insightCallout ?? '',
+        step.bigHistoryBadge?.summary ?? '',
+        step.formulaReveal?.caption ?? '',
+        step.groundZero?.realWorldAnchor ?? '',
+        step.groundZero?.basicPrinciple ?? '',
+      ];
+      for (const text of texts) {
+        for (const match of text.matchAll(tokenRegex)) {
+          const termId = match[1];
+          assert.ok(
+            GLOSSARY[termId],
+            `Lesson ${lesson.id} references unknown glossary term "${termId}"`
+          );
+          termCount++;
+        }
+      }
+    }
+    assert.ok(termCount >= 4, `Lesson ${lesson.id} should wire at least 4 inline terms, found ${termCount}`);
+  }
+});
+
+test('All 8 Explorer lessons follow the 5-step Brilliant-style mission arc with badges and widgets', () => {
+  const expectedPhases = [
+    'Ground Zero',
+    'The Intuition Trap',
+    'Playable Mission Toy',
+    'The "Aha!" Reveal',
+    'Mini-Boss Challenge',
+  ];
+
+  for (const lesson of EXPLORER_LESSONS) {
+    assert.equal(lesson.track, 'explorer');
+    assert.equal(lesson.badgeLabel, '8th Grade Explorer');
+    assert.equal(lesson.steps.length, 5, `${lesson.id} must have 5 steps`);
+    assert.deepEqual(
+      lesson.steps.map((s) => s.phase),
+      expectedPhases,
+      `${lesson.id} must match the 5-step Explorer arc`
+    );
+    assert.ok(lesson.steps[1].quiz, `${lesson.id} Step 1 must have Intuition Trap quiz`);
+    assert.ok(lesson.steps[2].widget, `${lesson.id} Step 2 must have Playable Mission Toy widget`);
+    assert.ok(lesson.steps[3].bigHistoryBadge, `${lesson.id} Step 3 must include Big History badge`);
+    assert.ok(lesson.steps[4].quiz, `${lesson.id} Step 4 must have Mini-Boss Challenge quiz`);
+  }
+});
+
+test('parseGlossaryTokens splits mixed text and term tokens accurately', () => {
+  const segs = parseGlossaryTokens(
+    'A {{term:derivative|derivative}} is the {{term:slope}} of a {{term:tangent-line|tangent}}.'
+  );
+  assert.equal(segs.length, 7);
+  assert.deepEqual(segs[1], { type: 'term', id: 'derivative', label: 'derivative' });
+  assert.deepEqual(segs[3], { type: 'term', id: 'slope', label: 'Slope' });
+  assert.deepEqual(segs[5], { type: 'term', id: 'tangent-line', label: 'tangent' });
+});
+
+test('computePopoverPosition clamps safely inside 390px iPhone mobile viewport', () => {
+  const mobileViewport = { width: 390, height: 844 };
+
+  const leftPos = computePopoverPosition(
+    { left: 8, right: 64, top: 200, bottom: 222, width: 56 },
+    mobileViewport
+  );
+  assert.ok(leftPos.left >= 12);
+  assert.ok(leftPos.left + leftPos.width <= 390 - 12);
+
+  const rightPos = computePopoverPosition(
+    { left: 325, right: 382, top: 200, bottom: 222, width: 57 },
+    mobileViewport
+  );
+  assert.ok(rightPos.left >= 12);
+  assert.ok(rightPos.left + rightPos.width <= 390 - 12);
+
+  const bottomPos = computePopoverPosition(
+    { left: 140, right: 220, top: 760, bottom: 784, width: 80 },
+    mobileViewport
+  );
+  assert.equal(bottomPos.placement, 'above');
+  assert.ok(bottomPos.top >= 12);
+});

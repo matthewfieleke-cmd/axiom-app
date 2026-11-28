@@ -30,8 +30,12 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   onOpenLesson,
 }) => {
   const flagship = getLessonById(subject.flagshipLessonId)!;
-  const mastery = computeSubjectMastery(progress, flagship.id, flagship.steps.length);
+  const explorer = getLessonById(subject.explorerLessonId)!;
+  const flagshipMastery = computeSubjectMastery(progress, flagship.id, flagship.steps.length);
+  const explorerMastery = computeSubjectMastery(progress, explorer.id, explorer.steps.length);
+  const mastery = Math.round((flagshipMastery + explorerMastery) / 2);
   const flagshipDone = Boolean(progress.lessons[flagship.id]?.completed);
+  const explorerDone = Boolean(progress.lessons[explorer.id]?.completed);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
@@ -72,7 +76,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
             </div>
             <div>
               <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                High School Curriculum Map · {subject.units.length} Structured Units
+                Curriculum Map · {subject.units.length} Structured Units · 2 Interactive Lessons
               </div>
               <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
                 {subject.name}
@@ -97,7 +101,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#ECEAE4] pt-4 text-xs text-zinc-500 dark:border-[#242B37] dark:text-zinc-400">
           <div className="flex items-center gap-3">
             <span>
-              Flagship mastery:{' '}
+              Subject progress:{' '}
               <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
                 {mastery}%
               </strong>
@@ -113,6 +117,51 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
           </div>
         </div>
       </header>
+
+      {/* Featured 8th-Grade Explorer Mission Card */}
+      <section className="mt-6 rounded-2xl border border-amber-300/70 bg-amber-50/45 p-5 sm:p-6 dark:border-amber-800/50 dark:bg-amber-950/20">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300">
+                8th Grade Explorer
+              </span>
+              <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                {explorer.durationMinutes} min · {explorer.steps.length} steps
+              </span>
+            </div>
+            <h2 className="mt-2 font-display text-lg font-bold text-zinc-900 dark:text-zinc-50">
+              {explorer.title}
+            </h2>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
+              {explorer.subtitle}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onOpenLesson(explorer.id)}
+            style={explorerDone ? undefined : { backgroundColor: subject.accentHex }}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-92 whitespace-nowrap shrink-0 ${
+              explorerDone
+                ? 'border border-emerald-600/40 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                : 'text-white'
+            }`}
+          >
+            {explorerDone ? (
+              <>
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Completed · Replay Mission</span>
+              </>
+            ) : (
+              <>
+                <span>Play Explorer Mission</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </>
+            )}
+          </button>
+        </div>
+      </section>
 
       {/* Structured 4-5 Unit Sequence */}
       <section className="mt-8 space-y-4" aria-label={`${subject.name} curriculum units`}>

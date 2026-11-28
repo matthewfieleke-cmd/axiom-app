@@ -8,12 +8,35 @@ export type SubjectId =
   | 'biology'
   | 'bighistory';
 
+export type GroundZeroDiagramId =
+  | SubjectId
+  | 'exp-paper-fold'
+  | 'exp-caesar-cipher'
+  | 'exp-vault-lock'
+  | 'exp-led-resistor'
+  | 'exp-mars-lander'
+  | 'exp-ice-floats'
+  | 'exp-ice-age-creature'
+  | 'exp-cosmic-calendar';
+
 export type StepPhase =
+  | 'Ground Zero'
   | 'Curiosity Hook'
   | 'Predict First'
   | 'Interactive Exploration'
   | 'Formalize & Connect'
-  | 'Mastery Challenge';
+  | 'Mastery Challenge'
+  | 'The Intuition Trap'
+  | 'Playable Mission Toy'
+  | 'The "Aha!" Reveal'
+  | 'Mini-Boss Challenge';
+
+export interface GroundZeroData {
+  realWorldAnchor: string;
+  basicPrinciple: string;
+  diagramId: GroundZeroDiagramId;
+  diagramCaption: string;
+}
 
 export type WidgetType =
   | 'coordinate-graph'
@@ -23,7 +46,15 @@ export type WidgetType =
   | 'physics-sim'
   | 'chemistry-lab'
   | 'bio-system'
-  | 'cosmic-timeline';
+  | 'cosmic-timeline'
+  | 'paper-fold'
+  | 'caesar-cipher'
+  | 'vault-lock'
+  | 'led-resistor'
+  | 'mars-lander'
+  | 'ice-lattice'
+  | 'creature-evo'
+  | 'cosmic-calendar';
 
 export interface CoordinateGraphConfig {
   type: 'coordinate-graph';
@@ -98,6 +129,64 @@ export interface CosmicTimelineConfig {
   promptHint?: string;
 }
 
+export interface PaperFoldConfig {
+  type: 'paper-fold';
+  initialFolds: number;
+  paperThicknessMm?: number;
+  promptHint?: string;
+}
+
+export interface CaesarCipherConfig {
+  type: 'caesar-cipher';
+  ciphertext: string;
+  targetShift: number;
+  expectedPlaintext: string;
+  promptHint?: string;
+}
+
+export interface VaultLockConfig {
+  type: 'vault-lock';
+  initialA: 0 | 1;
+  initialB: 0 | 1;
+  initialC: 0 | 1;
+  promptHint?: string;
+}
+
+export interface LedResistorConfig {
+  type: 'led-resistor';
+  supplyVoltage: number;
+  ledForwardVoltage: number;
+  initialResistance: number;
+  promptHint?: string;
+}
+
+export interface MarsLanderConfig {
+  type: 'mars-lander';
+  initialThrust: number;
+  initialBurnAltitude: number;
+  promptHint?: string;
+}
+
+export interface IceLatticeConfig {
+  type: 'ice-lattice';
+  initialTempC: number;
+  promptHint?: string;
+}
+
+export interface CreatureEvoConfig {
+  type: 'creature-evo';
+  initialFur: number;
+  initialSize: number;
+  initialCamo: number;
+  promptHint?: string;
+}
+
+export interface CosmicCalendarConfig {
+  type: 'cosmic-calendar';
+  initialDayOfYear: number;
+  promptHint?: string;
+}
+
 export type WidgetConfig =
   | CoordinateGraphConfig
   | AlgorithmTraceConfig
@@ -106,7 +195,15 @@ export type WidgetConfig =
   | PhysicsSimConfig
   | ChemistryLabConfig
   | BioSystemConfig
-  | CosmicTimelineConfig;
+  | CosmicTimelineConfig
+  | PaperFoldConfig
+  | CaesarCipherConfig
+  | VaultLockConfig
+  | LedResistorConfig
+  | MarsLanderConfig
+  | IceLatticeConfig
+  | CreatureEvoConfig
+  | CosmicCalendarConfig;
 
 export interface QuizOption {
   id: string;
@@ -129,12 +226,20 @@ export interface ProfessorNote {
   dimensionalOrEngineeringNote?: string;
 }
 
+export interface BigHistoryBadge {
+  title: string;
+  targetSubjectId: SubjectId;
+  summary: string;
+}
+
 export interface LessonStep {
   id: string;
   phase: StepPhase;
   title: string;
   prompt: string;
+  groundZero?: GroundZeroData;
   insightCallout?: string;
+  bigHistoryBadge?: BigHistoryBadge;
   formulaReveal?: {
     equation: string;
     caption: string;
@@ -156,6 +261,8 @@ export interface Lesson {
   id: string;
   subjectId: SubjectId;
   unitId: string;
+  track?: 'flagship' | 'explorer';
+  badgeLabel?: string;
   title: string;
   subtitle: string;
   durationMinutes: number;
@@ -175,6 +282,7 @@ export interface CurriculumUnit {
   prerequisites: string[];
   learningObjectives: string[];
   flagshipLessonId?: string;
+  explorerLessonId?: string;
   lessonCount: number;
   estimatedHours: number;
 }
@@ -188,6 +296,7 @@ export interface SubjectMeta {
   tagline: string;
   description: string;
   flagshipLessonId: string;
+  explorerLessonId: string;
   units: CurriculumUnit[];
 }
 

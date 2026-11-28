@@ -17,13 +17,28 @@ export const ceHalfAdderLesson: Lesson = {
   ],
   steps: [
     {
+      id: 'ce-s0',
+      phase: 'Ground Zero',
+      title: 'Before We Begin: Counting With On/Off Switches',
+      prompt: '',
+      groundZero: {
+        realWorldAnchor:
+          'A wall light switch only knows two positions—OFF or ON—yet billions of microscopic switches inside your phone calculate 3D graphics and messages every second.',
+        basicPrinciple:
+          'Computers represent every number in {{term:binary|binary}}, using a single switch position called a {{term:bit|bit}} (0 for OFF, 1 for ON). By connecting simple electronic rules called {{term:logic-gate|logic gates}}, switches can look at two inputs and turn on the right lights to add 1 + 1 automatically.',
+        diagramId: 'ce',
+        diagramCaption:
+          'When both switches are ON (1 + 1), one rule lights the Carry (twos place) while the other turns off the Sum (ones place).',
+      },
+    },
+    {
       id: 'ce-s1',
       phase: 'Curiosity Hook',
       title: 'Can Simple Switches Do Math?',
       prompt:
-        'Inside every smartphone and supercomputer, there is no tiny calculator memorizing multiplication tables. There are only voltage switches that read HIGH (1) or LOW (0). To add two single binary digits A and B, we need a circuit that outputs the exact binary sum for all four input pairs.',
+        'Inside every smartphone and supercomputer, there is no tiny calculator memorizing multiplication tables. There are only voltage switches that read HIGH (1) or LOW (0). To add two single {{term:binary|binary}} digits A and B, we need a circuit of {{term:logic-gate|logic gates}} that outputs the exact sum for all four input pairs.',
       insightCallout:
-        'In base-2 (binary), 0 + 0 = 00, 0 + 1 = 01, 1 + 0 = 01, and 1 + 1 = 10 (that is 2 in decimal—0 in the ones place, 1 carried to the twos place!).',
+        'In base-2 ({{term:binary|binary}}), 0 + 0 = 00, 0 + 1 = 01, 1 + 0 = 01, and 1 + 1 = 10 (that is 2 in decimal—0 in the ones place, 1 carried to the twos place!).',
       widget: {
         type: 'logic-gate',
         mode: 'single-gates',
@@ -83,7 +98,7 @@ export const ceHalfAdderLesson: Lesson = {
       phase: 'Interactive Exploration',
       title: 'Wire Up the Live Half-Adder',
       prompt:
-        'Here is a complete 1-bit Half-Adder: the exact same two inputs A and B split into an XOR gate (computing Sum) and an AND gate (computing Carry). Toggle A and B through all four combinations and watch the live signal wires and truth table highlight.',
+        'Here is a complete 1-{{term:bit|bit}} {{term:half-adder|Half-Adder}}: the exact same two inputs A and B split into an {{term:xor-gate|XOR gate}} (computing Sum) and an AND gate (computing Carry). Toggle A and B through all four combinations and watch the live signal wires and truth table highlight.',
       widget: {
         type: 'logic-gate',
         mode: 'half-adder',
@@ -105,7 +120,7 @@ export const ceHalfAdderLesson: Lesson = {
       phase: 'Formalize & Connect',
       title: 'Two Gates, Pure Arithmetic',
       prompt:
-        'By placing XOR and AND side by side on the same two wires, physical voltage levels now obey the laws of base-2 arithmetic automatically—with zero software required:',
+        'By placing an {{term:xor-gate|XOR}} and an AND gate side by side on the same two wires, physical voltage levels now obey base-2 arithmetic inside a {{term:half-adder|Half-Adder}}—with zero software required:',
       formulaReveal: {
         equation: 'Sum = A ⊕ B     |     Carry = A · B',
         caption: 'Binary arithmetic emerges purely from two Boolean operations.',

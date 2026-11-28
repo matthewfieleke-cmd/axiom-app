@@ -17,13 +17,28 @@ export const mathDerivativeLesson: Lesson = {
   ],
   steps: [
     {
+      id: 'math-s0',
+      phase: 'Ground Zero',
+      title: 'Before We Begin: What Is Changing Steepness?',
+      prompt: '',
+      groundZero: {
+        realWorldAnchor:
+          'Glance at a car speedometer while merging onto a highway—it tells you your exact speed right now, even though your speed is changing every split second.',
+        basicPrinciple:
+          'On a straight ramp, the {{term:slope|slope}} never changes: every step forward lifts you by the exact same height. On a curving hill, however, the steepness shifts smoothly from one inch to the next. Calculus finds that exact local steepness—called the {{term:derivative|derivative}}—by zooming in until the tiny slice of curve behaves like a straight {{term:tangent-line|tangent line}}.',
+        diagramId: 'math',
+        diagramCaption:
+          'A straight ramp has one constant slope; a curving path has a unique local tilt at every spot.',
+      },
+    },
+    {
       id: 'math-s1',
       phase: 'Curiosity Hook',
       title: 'The Frozen Photograph Paradox',
       prompt:
-        'A speed camera snaps a crisp photograph of a sprinter accelerating along a track. In that single frozen instant, elapsed time is Δt = 0 seconds and distance moved is Δx = 0 meters. Yet the radar reads 9.4 m/s. How can we measure steepness—or speed—at a single point on a curve like f(x) = ½x²?',
+        'A speed camera snaps a crisp photograph of a sprinter accelerating along a track. In that single frozen instant, elapsed time is Δt = 0 seconds and distance moved is Δx = 0 meters. Yet the radar reads 9.4 m/s. How can we measure {{term:slope|steepness}}—or speed—at a single point on a curve like f(x) = ½x²?',
       insightCallout:
-        'A straight line has one constant slope everywhere. On a curve, the steepness changes continuously at every single point.',
+        'A straight line has one constant {{term:slope|slope}} everywhere. On a curve, the steepness changes continuously at every single point.',
       widget: {
         type: 'coordinate-graph',
         curve: 'quadratic',
@@ -86,7 +101,7 @@ export const mathDerivativeLesson: Lesson = {
       phase: 'Interactive Exploration',
       title: 'Collapse the Secant into a Tangent',
       prompt:
-        'Use the live graph below. First, drag the step size h all the way down toward 0.05 and watch the dashed secant line snap onto the solid tangent line. Then slide x across negative, zero, and positive values to see how the derivative tracks the curve’s steepness.',
+        'Use the live graph below. First, drag the step size h all the way down toward 0.05 and watch the dashed {{term:secant-line|secant line}} snap onto the solid {{term:tangent-line|tangent line}}. Then slide x across negative, zero, and positive values to see how the {{term:derivative|derivative}} tracks the curve’s steepness.',
       widget: {
         type: 'coordinate-graph',
         curve: 'quadratic',
@@ -109,10 +124,10 @@ export const mathDerivativeLesson: Lesson = {
       phase: 'Formalize & Connect',
       title: 'The Definition of the Derivative',
       prompt:
-        'What you just observed visually is the cornerstone of calculus. Whenever a smooth curve is zoomed in infinitely close around x, it behaves like a straight line with slope f′(x). We write this shrinking-interval process as a limit:',
+        'What you just observed visually is the cornerstone of calculus. Whenever a smooth curve is zoomed in infinitely close around x, it behaves like a straight line with slope f′(x). We write this shrinking-interval process as a {{term:limit|limit}}:',
       formulaReveal: {
         equation: "f′(x) = lim (h → 0) [ f(x + h) − f(x) ] / h",
-        caption: 'Instantaneous rate of change: the limit of average rates over vanishing intervals.',
+        caption: 'Instantaneous rate of change: the {{term:limit|limit}} of average rates over vanishing intervals.',
       },
       insightCallout:
         'For f(x) = ½x², the tangent slope at any point x is simply f′(x) = x. At x = −2 the curve falls with slope −2; at x = 0 it bottoms out flat (slope 0); at x = 3 it rises with slope +3.',

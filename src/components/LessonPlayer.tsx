@@ -14,6 +14,8 @@ import type { Lesson, SubjectId } from '../types/curriculum';
 import { getSubjectById } from '../data/subjects';
 import { WidgetRenderer } from './widgets/WidgetRenderer';
 import { SubjectIcon } from './SubjectIcon';
+import { GroundZeroDiagram } from './GroundZeroDiagram';
+import { RichText } from './Term';
 
 interface LessonPlayerProps {
   lesson: Lesson;
@@ -197,14 +199,24 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
         {!completed ? (
           <article key={currentStep.id}>
-            {/* Step Kicker (Unboxed clean metadata) */}
+            {/* Step Kicker */}
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
               <span style={{ color: subject.accentHex }} className="font-semibold">
                 {subject.name}
               </span>
+              {lesson.badgeLabel && (
+                <span
+                  data-testid="explorer-pill-badge"
+                  className="inline-flex items-center rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300"
+                >
+                  {lesson.badgeLabel}
+                </span>
+              )}
               <span aria-hidden="true">·</span>
               <span>
-                Step {stepIdx + 1}: {currentStep.phase}
+                {currentStep.phase === 'Ground Zero'
+                  ? 'Ground Zero · Start Here'
+                  : `Step ${stepIdx}: ${currentStep.phase}`}
               </span>
             </div>
 
@@ -212,9 +224,50 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               {currentStep.title}
             </h1>
 
-            <p className="mt-3.5 text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
-              {currentStep.prompt}
-            </p>
+            {currentStep.groundZero ? (
+              <section
+                className="mt-5 space-y-5 rounded-2xl border border-[#E6E4DD] bg-white p-5 sm:p-6 dark:border-[#28303D] dark:bg-[#161B22]"
+                data-testid="ground-zero-card"
+              >
+                {/* Real-World Anchor */}
+                <div className="rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] px-4 py-3.5 dark:border-[#242B37] dark:bg-[#0E1117]">
+                  <div
+                    className="text-xs font-semibold"
+                    style={{ color: subject.accentHex }}
+                  >
+                    Real-World Anchor
+                  </div>
+                  <p className="mt-1 text-base leading-relaxed text-zinc-900 dark:text-zinc-100">
+                    <RichText text={currentStep.groundZero.realWorldAnchor} />
+                  </p>
+                </div>
+
+                {/* The Basic Principle */}
+                <div>
+                  <h2 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                    The Basic Principle
+                  </h2>
+                  <p className="mt-1.5 text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
+                    <RichText text={currentStep.groundZero.basicPrinciple} />
+                  </p>
+                </div>
+
+                {/* Clean Labeled Inline SVG Diagram */}
+                <GroundZeroDiagram
+                  diagramId={currentStep.groundZero.diagramId}
+                  accentColor={subject.accentHex}
+                  caption={currentStep.groundZero.diagramCaption}
+                />
+
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Tip: Tap any <span className="underline decoration-dotted underline-offset-4">dotted word</span> throughout this lesson for an instant plain-English definition.
+                </p>
+              </section>
+            ) : (
+              <p className="mt-3.5 text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
+                <RichText text={currentStep.prompt} />
+              </p>
+            )}
 
             {/* Formula Reveal Block */}
             {currentStep.formulaReveal && (
@@ -223,7 +276,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   {currentStep.formulaReveal.equation}
                 </div>
                 <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                  {currentStep.formulaReveal.caption}
+                  <RichText text={currentStep.formulaReveal.caption} />
                 </p>
               </div>
             )}
@@ -231,7 +284,23 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             {/* Insight Callout (clean all-around border, zero left-stripe cliché) */}
             {currentStep.insightCallout && (
               <div className="mt-5 rounded-xl border border-[#E6E4DD] bg-[#F4F3EE] px-4 py-3.5 text-sm leading-relaxed text-zinc-800 dark:border-[#28303D] dark:bg-[#161B22] dark:text-zinc-200">
-                {currentStep.insightCallout}
+                <RichText text={currentStep.insightCallout} />
+              </div>
+            )}
+
+            {/* Inline Big History Cross-Subject Connection Badge (for Explorer Aha! Reveal) */}
+            {currentStep.bigHistoryBadge && (
+              <div
+                data-testid="step-bighistory-badge"
+                className="mt-5 rounded-xl border border-orange-300/70 bg-orange-50/70 px-4 py-3.5 dark:border-orange-800/50 dark:bg-orange-950/25"
+              >
+                <div className="flex items-center gap-1.5 text-xs font-bold text-orange-800 dark:text-orange-300">
+                  <Compass className="h-3.5 w-3.5" />
+                  <span>{currentStep.bigHistoryBadge.title}</span>
+                </div>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                  <RichText text={currentStep.bigHistoryBadge.summary} />
+                </p>
               </div>
             )}
 
@@ -320,7 +389,11 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                       ) : (
                         <>
                           <XCircle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
-                          <span>Check This Misconception — Try Again</span>
+                          <span>
+                            {lesson.track === 'explorer'
+                              ? 'Great Guess — Here’s the Clue! Try Again'
+                              : 'Check This Misconception — Try Again'}
+                          </span>
                         </>
                       )}
                     </div>

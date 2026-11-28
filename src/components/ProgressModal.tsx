@@ -164,9 +164,14 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             {SUBJECTS.map((sub) => {
-              const lesson = getLessonById(sub.flagshipLessonId)!;
-              const mastery = computeSubjectMastery(progress, lesson.id, lesson.steps.length);
-              const done = Boolean(progress.lessons[lesson.id]?.completed);
+              const flagship = getLessonById(sub.flagshipLessonId)!;
+              const explorer = getLessonById(sub.explorerLessonId)!;
+              const m1 = computeSubjectMastery(progress, flagship.id, flagship.steps.length);
+              const m2 = computeSubjectMastery(progress, explorer.id, explorer.steps.length);
+              const mastery = Math.round((m1 + m2) / 2);
+              const done =
+                Boolean(progress.lessons[flagship.id]?.completed) &&
+                Boolean(progress.lessons[explorer.id]?.completed);
               return (
                 <div
                   key={sub.id}

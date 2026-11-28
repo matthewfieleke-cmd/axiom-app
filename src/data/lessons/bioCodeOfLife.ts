@@ -17,11 +17,26 @@ export const bioCodeOfLifeLesson: Lesson = {
   ],
   steps: [
     {
+      id: 'bio-s0',
+      phase: 'Ground Zero',
+      title: 'Before We Begin: From Four Letters to Living Machines',
+      prompt: '',
+      groundZero: {
+        realWorldAnchor:
+          'Every muscle fiber, enzyme, and oxygen-carrying blood cell in your body is built from instructions written in a four-letter chemical alphabet.',
+        basicPrinciple:
+          'Cells keep their master recipes safely stored in {{term:dna|DNA}}, copy a single recipe onto a working slip of {{term:mrna|mRNA}}, and read it in three-letter words called {{term:codon|codons}}. Each word picks one {{term:amino-acid|amino acid}} bead, and once linked together, water-loving and {{term:hydrophobic|hydrophobic}} beads fold the chain into a working 3D shape.',
+        diagramId: 'biology',
+        diagramCaption:
+          'DNA instructions copy into 3-letter codons that assemble an amino acid chain, which folds into a 3D protein.',
+      },
+    },
+    {
       id: 'bio-s1',
       phase: 'Curiosity Hook',
       title: 'Why Must Codons Be 3 Letters Long?',
       prompt:
-        'DNA uses an alphabet of just 4 chemical bases (A, T, C, G), yet cells must specify 20 different amino acids plus a STOP signal to build proteins. Nature solved this with a triplet code: reading 3 bases at a time gives 4³ = 64 distinct codons—more than enough for all 20 amino acids.',
+        '{{term:dna|DNA}} uses an alphabet of just 4 chemical bases (A, T, C, G), yet cells must specify 20 different {{term:amino-acid|amino acids}} plus a STOP signal to build proteins. Nature solved this with a triplet code: reading 3 bases at a time gives 4³ = 64 distinct {{term:codon|codons}}—more than enough for all 20 amino acids.',
       insightCallout:
         'Wait: why not 2 letters? With 2 bases per codon, you only get 4² = 16 combinations—too few to encode 20 amino acids!',
       widget: {
@@ -82,7 +97,7 @@ export const bioCodeOfLifeLesson: Lesson = {
       phase: 'Interactive Exploration',
       title: 'Mutate a Live DNA Strand',
       prompt:
-        'Click any DNA base below to mutate it and watch transcription (mRNA), translation (amino acids), and the 3D-inspired folding state react instantly. Try two experiments: (1) Mutate base #5 (T → A) to trigger the Glu → Val hydrophobic shift, and (2) create a premature STOP codon (UAA / UAG / UGA).',
+        'Click any {{term:dna|DNA}} base below to mutate it and watch transcription ({{term:mrna|mRNA}}), translation ({{term:amino-acid|amino acids}}), and the 3D-inspired folding state react instantly. Try two experiments: (1) Mutate base #5 (T → A) to trigger the Glu → Val {{term:hydrophobic|hydrophobic}} shift, and (2) create a premature STOP {{term:codon|codon}} (UAA / UAG / UGA).',
       widget: {
         type: 'bio-system',
         initialDna: 'TACCTTTTACTG',
@@ -100,7 +115,7 @@ export const bioCodeOfLifeLesson: Lesson = {
       phase: 'Formalize & Connect',
       title: 'The Central Dogma: Sequence Dictates Shape',
       prompt:
-        'DNA stores archival instructions safely in the nucleus; mRNA carries a working transcript to the ribosome; and the resulting chain of polar, nonpolar, and charged amino acids folds spontaneously according to the laws of chemistry:',
+        '{{term:dna|DNA}} stores archival instructions safely in the nucleus; {{term:mrna|mRNA}} carries a working transcript to the ribosome; and the resulting chain of polar, {{term:hydrophobic|hydrophobic}}, and charged {{term:amino-acid|amino acids}} folds spontaneously according to the laws of chemistry:',
       formulaReveal: {
         equation: 'DNA (3′→5′)  ⟶  mRNA (5′→3′)  ⟶  Polypeptide  ⟶  3D Fold',
         caption: 'Linear digital information becomes a 3D physical machine through hydrophobic collapse and electrostatic bonds.',

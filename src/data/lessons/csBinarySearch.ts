@@ -17,11 +17,26 @@ export const csBinarySearchLesson: Lesson = {
   ],
   steps: [
     {
+      id: 'cs-s0',
+      phase: 'Ground Zero',
+      title: 'Before We Begin: Why Order Is a Superpower',
+      prompt: '',
+      groundZero: {
+        realWorldAnchor:
+          'When you look up "Orbit" in a thick paper dictionary, you never start reading on page 1—you flip straight toward the middle.',
+        basicPrinciple:
+          'Because the pages are arranged in alphabetical order—just like a {{term:sorted-array|sorted array}}—looking at one middle entry tells you immediately whether your target sits to the left or the right. That single check lets a smart {{term:algorithm|algorithm}} called {{term:binary-search|binary search}} throw away half the remaining items in one move.',
+        diagramId: 'cs',
+        diagramCaption:
+          'Checking the middle element of an ordered list eliminates half of the search space in a single comparison.',
+      },
+    },
+    {
       id: 'cs-s1',
       phase: 'Curiosity Hook',
       title: 'The Billion-Page Phonebook Challenge',
       prompt:
-        'Imagine a massive sorted archive containing 1,000,000,000 numbered records. Checking one record per second from start to finish (linear search) could take 31.7 years. Yet a simple computer algorithm finds ANY record—or proves it is missing—in under 30 seconds. What gives it that superpower?',
+        'Imagine a massive {{term:sorted-array|sorted archive}} containing 1,000,000,000 numbered records. Checking one record per second from start to finish (linear search) could take 31.7 years. Yet a simple computer {{term:algorithm|algorithm}} finds ANY record—or proves it is missing—in under 30 seconds. What gives it that superpower?',
       insightCallout:
         'Information theory secret: every single comparison in a sorted list can eliminate half of all remaining possibilities at once.',
       widget: {
@@ -84,7 +99,7 @@ export const csBinarySearchLesson: Lesson = {
       phase: 'Interactive Exploration',
       title: 'Trace the Invariant Live',
       prompt:
-        'Choose different targets below—including a value near the right edge (137) and a missing value (50)—and step through the algorithm. Watch how low, mid, and high always wrap the only region where the target could possibly live.',
+        'Choose different targets below—including a value near the right edge (137) and a missing value (50)—and step through {{term:binary-search|binary search}}. Watch how low, mid, and high preserve our {{term:invariant|loop invariant}}, wrapping the only region where the target could possibly live.',
       widget: {
         type: 'algorithm-trace',
         array: [4, 9, 15, 22, 31, 40, 52, 63, 71, 84, 92, 99, 108, 121, 137],
@@ -106,10 +121,10 @@ export const csBinarySearchLesson: Lesson = {
       phase: 'Formalize & Connect',
       title: 'Logarithms Are Repeated Halving',
       prompt:
-        'Each iteration multiplies the remaining search window by ½. Starting from n items, after k steps only n / 2ᵏ items remain. The search finishes when n / 2ᵏ ≤ 1, which rearranges directly to:',
+        'Each iteration multiplies the remaining search window by ½. Counting how many halvings it takes to shrink n items down to 1 is the exact meaning of a base-2 {{term:logarithm|logarithm}}:',
       formulaReveal: {
         equation: 'k ≤ ⌊log₂(n)⌋ + 1   →   O(log n)',
-        caption: 'Because 2³⁰ ≈ 1.07 billion, 30 halvings conquer a billion sorted items.',
+        caption: 'Because 2³⁰ ≈ 1.07 billion, just 30 halvings ({{term:logarithm|log₂}}) conquer a billion sorted items.',
       },
       insightCallout:
         'Trade-off alert: sorting an unsorted array first takes O(n log n). If you only search once, linear scan O(n) wins. If you search thousands of times, sorting once and using binary search is vastly faster.',

@@ -11,6 +11,7 @@ export const SUBJECTS: SubjectMeta[] = [
     description:
       'Move past memorized formulas into visual calculus, discrete logic, probability, and linear transformations.',
     flagshipLessonId: 'math-derivative',
+    explorerLessonId: 'exp-math-paper-fold',
     units: [
       {
         id: 'math-u1',
@@ -91,6 +92,7 @@ export const SUBJECTS: SubjectMeta[] = [
     description:
       'Explore why algorithms scale dramatically differently, how data structures organize information, and what makes problems tractable.',
     flagshipLessonId: 'cs-binary-search',
+    explorerLessonId: 'exp-cs-caesar-cipher',
     units: [
       {
         id: 'cs-u1',
@@ -158,6 +160,7 @@ export const SUBJECTS: SubjectMeta[] = [
     description:
       'Construct arithmetic units, memory latches, and instruction pipelines from simple binary switches.',
     flagshipLessonId: 'ce-half-adder',
+    explorerLessonId: 'exp-ce-vault-lock',
     units: [
       {
         id: 'ce-u1',
@@ -225,6 +228,7 @@ export const SUBJECTS: SubjectMeta[] = [
     description:
       'Replace hand-wavy analogies with physical intuition for potential difference, resistance, semiconductor junctions, and signals.',
     flagshipLessonId: 'ee-ohms-law',
+    explorerLessonId: 'exp-ee-led-circuit',
     units: [
       {
         id: 'ee-u1',
@@ -292,6 +296,7 @@ export const SUBJECTS: SubjectMeta[] = [
     description:
       'Test Newtonian mechanics, conservation laws, thermodynamics, and relativity in live interactive laboratories.',
     flagshipLessonId: 'physics-orbit',
+    explorerLessonId: 'exp-physics-mars-lander',
     units: [
       {
         id: 'phys-u1',
@@ -372,6 +377,7 @@ export const SUBJECTS: SubjectMeta[] = [
     description:
       'Predict molecular geometry, bond polarity, reaction kinetics, and equilibrium from fundamental electrostatic forces.',
     flagshipLessonId: 'chem-bonding',
+    explorerLessonId: 'exp-chem-ice-floats',
     units: [
       {
         id: 'chem-u1',
@@ -439,6 +445,7 @@ export const SUBJECTS: SubjectMeta[] = [
     description:
       'Trace how 4 chemical letters encode folding proteins, cellular energy engines, ecosystems, and evolution.',
     flagshipLessonId: 'bio-code-of-life',
+    explorerLessonId: 'exp-bio-ice-age-creature',
     units: [
       {
         id: 'bio-u1',
@@ -506,6 +513,7 @@ export const SUBJECTS: SubjectMeta[] = [
     description:
       'Zoom across logarithmic scales of time to see how Goldilocks Conditions forged stars, elements, DNA, and collective learning.',
     flagshipLessonId: 'bighistory-stars',
+    explorerLessonId: 'exp-bighistory-cosmic-calendar',
     units: [
       {
         id: 'bh-u1',

@@ -1,7 +1,7 @@
-import React from 'react';
-import { ArrowRight, CheckCircle2, Flame, GraduationCap, Moon, Sun } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, CheckCircle2, Flame, GraduationCap, Moon, Sparkles, Sun } from 'lucide-react';
 import { SUBJECTS } from '../data/subjects';
-import { ALL_LESSONS, getLessonById } from '../data/lessons';
+import { ALL_LESSONS, EXPLORER_LESSONS, getLessonById } from '../data/lessons';
 import type { SubjectId, UserProgress } from '../types/curriculum';
 import { computeSubjectMastery, countCompletedFlagships } from '../engine/progress';
 import { SubjectIcon } from './SubjectIcon';
@@ -18,6 +18,8 @@ interface HomeViewProps {
   onOpenConnections: () => void;
 }
 
+type TrackFilter = 'all' | 'explorer' | 'flagship';
+
 export const HomeView: React.FC<HomeViewProps> = ({
   progress,
   teacherMode,
@@ -28,12 +30,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenLesson,
   onOpenConnections,
 }) => {
+  const [trackFilter, setTrackFilter] = useState<TrackFilter>('all');
+
   const completedCount = countCompletedFlagships(
     progress,
     ALL_LESSONS.map((l) => l.id)
   );
+  const completedExplorers = countCompletedFlagships(
+    progress,
+    EXPLORER_LESSONS.map((l) => l.id)
+  );
 
-  // Pick next uncompleted flagship lesson as the focal recommendation
+  // Pick next uncompleted lesson as the focal recommendation
   const nextLesson =
     ALL_LESSONS.find((l) => !progress.lessons[l.id]?.completed) ?? ALL_LESSONS[0];
   const nextSubject = SUBJECTS.find((s) => s.id === nextLesson.subjectId)!;
@@ -92,7 +100,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="flex flex-col justify-between py-2">
           <div>
             <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              Active Discovery Curriculum · 8 Interconnected Disciplines
+              Active Discovery Curriculum · 8 Interconnected Disciplines · 16 Interactive Lessons
             </p>
             <h1 className="mt-2.5 max-w-2xl font-display text-3xl font-bold tracking-tight text-zinc-900 sm:text-5xl sm:leading-[1.08] dark:text-zinc-50">
               Learn by testing ideas, not memorizing walls of text.
@@ -102,19 +110,30 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </p>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => onOpenLesson(nextLesson.id)}
-              className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+              className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
             >
               <span>{completedCount > 0 ? 'Continue Next Discovery' : 'Start First Discovery'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
             <button
               type="button"
+              onClick={() => {
+                setTrackFilter('explorer');
+                document.getElementById('subjects-heading')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100/80 whitespace-nowrap dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/70"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>Explorer Missions ({completedExplorers}/8)</span>
+            </button>
+            <button
+              type="button"
               onClick={onOpenConnections}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D6CE] bg-white px-4 py-3 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 whitespace-nowrap dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200 dark:hover:bg-[#1E2530]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D6CE] bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 whitespace-nowrap dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200 dark:hover:bg-[#1E2530]"
             >
               View Big History Web
             </button>
@@ -139,6 +158,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <SubjectIcon subjectId={nextSubject.id} className="h-7 w-7" />
               </div>
               <div>
+                {nextLesson.badgeLabel && (
+                  <span className="mb-1.5 inline-flex items-center rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300">
+                    {nextLesson.badgeLabel}
+                  </span>
+                )}
                 <h2 className="font-display text-lg font-bold leading-snug text-zinc-900 dark:text-zinc-50">
                   {nextLesson.title}
                 </h2>
@@ -179,7 +203,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* 8-Subject Curriculum Grid */}
       <section className="mt-12" aria-labelledby="subjects-heading">
-        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2
               id="subjects-heading"
@@ -188,23 +212,65 @@ export const HomeView: React.FC<HomeViewProps> = ({
               8 Interconnected Subjects
             </h2>
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              Each subject maps 4–5 structured high school units with an interactive flagship discovery ready to launch.
+              Every subject includes both a High School Flagship lab and a playful 8th Grade Explorer mission.
             </p>
           </div>
-          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            Click a subject for its full curriculum map
-          </span>
+
+          {/* Track Filter */}
+          <div
+            role="group"
+            aria-label="Filter lesson track"
+            className="inline-flex rounded-xl border border-[#DDDAD0] bg-white p-1 text-xs font-semibold dark:border-[#28303D] dark:bg-[#161B22]"
+          >
+            {(
+              [
+                { id: 'all', label: 'All (16)' },
+                { id: 'explorer', label: '8th Grade Explorer (8)' },
+                { id: 'flagship', label: 'Flagship (8)' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={trackFilter === tab.id}
+                onClick={() => setTrackFilter(tab.id)}
+                className={`rounded-lg px-3 py-1.5 transition-colors whitespace-nowrap ${
+                  trackFilter === tab.id
+                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SUBJECTS.map((subject) => {
             const flagship = getLessonById(subject.flagshipLessonId)!;
-            const mastery = computeSubjectMastery(
+            const explorer = getLessonById(subject.explorerLessonId)!;
+            const flagshipMastery = computeSubjectMastery(
               progress,
               flagship.id,
               flagship.steps.length
             );
-            const isDone = Boolean(progress.lessons[flagship.id]?.completed);
+            const explorerMastery = computeSubjectMastery(
+              progress,
+              explorer.id,
+              explorer.steps.length
+            );
+            const combinedMastery =
+              trackFilter === 'explorer'
+                ? explorerMastery
+                : trackFilter === 'flagship'
+                  ? flagshipMastery
+                  : Math.round((flagshipMastery + explorerMastery) / 2);
+
+            const flagshipDone = Boolean(progress.lessons[flagship.id]?.completed);
+            const explorerDone = Boolean(progress.lessons[explorer.id]?.completed);
+            const primaryLaunchId =
+              trackFilter === 'explorer' ? explorer.id : flagship.id;
 
             return (
               <div
@@ -220,7 +286,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       <SubjectIcon subjectId={subject.id} className="h-6 w-6" />
                     </div>
                     <div className="flex items-center gap-1.5 text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
-                      {isDone && (
+                      {flagshipDone && explorerDone && (
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       )}
                       <span>{subject.units.length} units</span>
@@ -234,27 +300,57 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     {subject.tagline}
                   </p>
 
-                  {/* Flagship Lesson Preview */}
-                  <div className="mt-4 border-t border-[#ECEAE4] pt-3 dark:border-[#242B37]">
-                    <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                      Flagship Discovery · {flagship.durationMinutes} min
+                  {/* 8th Grade Explorer Mission Slot */}
+                  {trackFilter !== 'flagship' && (
+                    <div className="mt-4 border-t border-[#ECEAE4] pt-3 dark:border-[#242B37]">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="inline-flex items-center rounded-full border border-amber-300/80 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-300">
+                          8th Grade Explorer
+                        </span>
+                        <span className="font-mono text-[10.5px] text-zinc-500 dark:text-zinc-400">
+                          {explorerDone ? 'Done' : `${explorer.durationMinutes} min`}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenLesson(explorer.id)}
+                        className="mt-1.5 text-left text-xs font-semibold text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+                      >
+                        {explorer.title}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onOpenLesson(flagship.id)}
-                      className="mt-1 text-left text-xs font-semibold text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
-                    >
-                      {flagship.title}
-                    </button>
-                  </div>
+                  )}
+
+                  {/* Flagship Lesson Slot */}
+                  {trackFilter !== 'explorer' && (
+                    <div className="mt-3 border-t border-[#ECEAE4] pt-3 dark:border-[#242B37]">
+                      <div className="flex items-center justify-between text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                        <span>Flagship Discovery</span>
+                        <span className="font-mono text-[10.5px]">
+                          {flagshipDone ? 'Done' : `${flagship.durationMinutes} min`}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenLesson(flagship.id)}
+                        className="mt-1 text-left text-xs font-semibold text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+                      >
+                        {flagship.title}
+                      </button>
+                    </div>
+                  )}
 
                   {teacherMode && (
                     <div className="mt-3 rounded-lg bg-[#FAF9F6] p-2.5 text-[11px] leading-relaxed text-zinc-600 dark:bg-[#0E1117] dark:text-zinc-400">
                       <div className="font-semibold text-zinc-800 dark:text-zinc-200">
-                        {flagship.standardsTag}
+                        {trackFilter === 'explorer' ? explorer.standardsTag : flagship.standardsTag}
                       </div>
                       <div className="mt-0.5">
-                        Prereqs: {flagship.prerequisites.join(' · ')}
+                        Prereqs:{' '}
+                        {(trackFilter === 'explorer'
+                          ? explorer.prerequisites
+                          : flagship.prerequisites
+                        ).join(' · ')}
                       </div>
                     </div>
                   )}
@@ -263,14 +359,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 {/* Progress Bar + Curriculum Map Link */}
                 <div className="mt-4 pt-2">
                   <div className="mb-2 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
-                    <span>Flagship Mastery</span>
-                    <span className="font-mono tabular-nums">{mastery}%</span>
+                    <span>
+                      {trackFilter === 'explorer'
+                        ? 'Explorer Progress'
+                        : trackFilter === 'flagship'
+                          ? 'Flagship Mastery'
+                          : 'Subject Progress'}
+                    </span>
+                    <span className="font-mono tabular-nums">{combinedMastery}%</span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECEAE4] dark:bg-[#242B37]">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
-                        width: `${mastery}%`,
+                        width: `${combinedMastery}%`,
                         backgroundColor: subject.accentHex,
                       }}
                     />
@@ -286,11 +388,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onOpenLesson(flagship.id)}
+                      onClick={() => onOpenLesson(primaryLaunchId)}
                       style={{ color: subject.accentHex }}
                       className="inline-flex items-center gap-1 text-xs font-semibold hover:underline underline-offset-4"
                     >
-                      {isDone ? 'Review' : 'Explore'}
+                      {trackFilter === 'explorer'
+                        ? explorerDone
+                          ? 'Replay Mission'
+                          : 'Play Mission'
+                        : flagshipDone
+                          ? 'Review'
+                          : 'Explore'}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -303,3 +411,4 @@ export const HomeView: React.FC<HomeViewProps> = ({
     </div>
   );
 };
+
