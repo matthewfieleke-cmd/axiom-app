@@ -82,12 +82,13 @@ export default function App() {
     <div className="flex min-h-screen flex-col bg-[#FAF9F6] text-[#18181B] dark:bg-[#0E1117] dark:text-[#F3F4F6]">
       {/* Strict 3-Zone Top Bar Contract separated by gap-8 */}
       <header className="sticky top-0 z-30 border-b border-[#E6E4DD] bg-[#FAF9F6]/95 backdrop-blur-sm dark:border-[#242B37] dark:bg-[#0E1117]/95">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:gap-8 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:gap-8 sm:px-6">
           {/* Zone 1: Single text wordmark */}
           <a
             href="#/"
             onClick={(e) => {
               e.preventDefault();
+              setProgressModalOpen(false);
               navigate({ view: 'home' });
             }}
             className="font-display text-lg font-extrabold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 dark:text-zinc-50"
@@ -95,53 +96,68 @@ export default function App() {
             Axiom
           </a>
 
-          {/* Zone 2: 4 concise single-line nav links */}
+          {/* Zone 2: 4 concise single-line nav links (box-model border-b-2 prevents iOS Safari underline-offset repaint glitches) */}
           <nav
             aria-label="Primary navigation"
             className="flex items-center gap-3.5 text-xs font-medium text-zinc-600 sm:gap-7 sm:text-sm dark:text-zinc-400"
           >
             <button
               type="button"
-              onClick={() => navigate({ view: 'home' })}
-              className={`whitespace-nowrap shrink-0 underline-offset-8 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 ${
-                route.view === 'home'
-                  ? 'font-semibold text-zinc-900 underline dark:text-zinc-50'
-                  : ''
+              aria-current={!progressModalOpen && route.view === 'home' ? 'page' : undefined}
+              onClick={() => {
+                setProgressModalOpen(false);
+                navigate({ view: 'home' });
+              }}
+              className={`whitespace-nowrap shrink-0 border-b-2 py-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 ${
+                !progressModalOpen && route.view === 'home'
+                  ? 'border-zinc-900 font-semibold text-zinc-900 dark:border-zinc-50 dark:text-zinc-50'
+                  : 'border-transparent'
               }`}
             >
               Explore
             </button>
             <button
               type="button"
-              onClick={() =>
+              aria-current={!progressModalOpen && route.view === 'subject' ? 'page' : undefined}
+              onClick={() => {
+                setProgressModalOpen(false);
                 navigate({
                   view: 'subject',
                   subjectId: route.view === 'subject' ? route.subjectId : 'math',
-                })
-              }
-              className={`whitespace-nowrap shrink-0 underline-offset-8 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 ${
-                route.view === 'subject'
-                  ? 'font-semibold text-zinc-900 underline dark:text-zinc-50'
-                  : ''
+                });
+              }}
+              className={`whitespace-nowrap shrink-0 border-b-2 py-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 ${
+                !progressModalOpen && route.view === 'subject'
+                  ? 'border-zinc-900 font-semibold text-zinc-900 dark:border-zinc-50 dark:text-zinc-50'
+                  : 'border-transparent'
               }`}
             >
               Curriculum
             </button>
             <button
               type="button"
-              onClick={() => navigate({ view: 'connections' })}
-              className={`whitespace-nowrap shrink-0 underline-offset-8 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 ${
-                route.view === 'connections'
-                  ? 'font-semibold text-zinc-900 underline dark:text-zinc-50'
-                  : ''
+              aria-current={!progressModalOpen && route.view === 'connections' ? 'page' : undefined}
+              onClick={() => {
+                setProgressModalOpen(false);
+                navigate({ view: 'connections' });
+              }}
+              className={`whitespace-nowrap shrink-0 border-b-2 py-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 ${
+                !progressModalOpen && route.view === 'connections'
+                  ? 'border-zinc-900 font-semibold text-zinc-900 dark:border-zinc-50 dark:text-zinc-50'
+                  : 'border-transparent'
               }`}
             >
               Connections
             </button>
             <button
               type="button"
+              aria-expanded={progressModalOpen}
               onClick={() => setProgressModalOpen(true)}
-              className="whitespace-nowrap shrink-0 underline-offset-8 transition-colors hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+              className={`whitespace-nowrap shrink-0 border-b-2 py-1.5 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100 ${
+                progressModalOpen
+                  ? 'border-zinc-900 font-semibold text-zinc-900 dark:border-zinc-50 dark:text-zinc-50'
+                  : 'border-transparent'
+              }`}
             >
               Progress
             </button>
