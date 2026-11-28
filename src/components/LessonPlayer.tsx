@@ -1,0 +1,540 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  GraduationCap,
+  XCircle,
+} from 'lucide-react';
+import type { Lesson, SubjectId } from '../types/curriculum';
+import { getSubjectById } from '../data/subjects';
+import { WidgetRenderer } from './widgets/WidgetRenderer';
+import { SubjectIcon } from './SubjectIcon';
+
+interface LessonPlayerProps {
+  lesson: Lesson;
+  teacherMode: boolean;
+  onExit: (subjectId: SubjectId) => void;
+  onNavigateLesson: (lessonId: string) => void;
+  onStepReached: (lessonId: string, stepIndex: number) => void;
+  onLessonComplete: (
+    lessonId: string,
+    firstTryCorrect: number,
+    totalQuestions: number,
+    totalSteps: number
+  ) => void;
+}
+
+export const LessonPlayer: React.FC<LessonPlayerProps> = ({
+  lesson,
+  teacherMode,
+  onExit,
+  onNavigateLesson,
+  onStepReached,
+  onLessonComplete,
+}) => {
+  const subject = getSubjectById(lesson.subjectId)!;
+  const [stepIdx, setStepIdx] = useState(0);
+  const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
+  const [submittedOptionId, setSubmittedOptionId] = useState<string | null>(null);
+  const [solvedStepIds, setSolvedStepIds] = useState<Record<string, boolean>>({});
+  const [attemptedStepIds, setAttemptedStepIds] = useState<Record<string, boolean>>({});
+  const [firstTryCorrectCount, setFirstTryCorrectCount] = useState(0);
+  const [showProfessorNote, setShowProfessorNote] = useState(false);
+  const [completed, setCompleted] = useState(false);
+
+  // Reset player cleanly whenever switching to another lesson
+  useEffect(() => {
+    setStepIdx(0);
+    setSelectedOptionId(null);
+    setSubmittedOptionId(null);
+    setSolvedStepIds({});
+    setAttemptedStepIds({});
+    setFirstTryCorrectCount(0);
+    setShowProfessorNote(false);
+    setCompleted(false);
+  }, [lesson.id]);
+
+  useEffect(() => {
+    onStepReached(lesson.id, stepIdx);
+  }, [lesson.id, stepIdx, onStepReached]);
+
+  const currentStep = lesson.steps[stepIdx];
+  const totalSteps = lesson.steps.length;
+  const totalQuizCount = lesson.steps.filter((s) => Boolean(s.quiz)).length;
+  const isQuizStep = Boolean(currentStep.quiz);
+  const isStepSolved = !isQuizStep || Boolean(solvedStepIds[currentStep.id]);
+
+  const submittedOption =
+    currentStep.quiz?.options.find((o) => o.id === submittedOptionId) ?? null;
+
+  const progressPercent = completed
+    ? 100
+    : Math.round(((stepIdx + (isStepSolved ? 1 : 0.35)) / totalSteps) * 100);
+
+  const handleCheckAnswer = () => {
+    if (!currentStep.quiz || !selectedOptionId) return;
+    const option = currentStep.quiz.options.find((o) => o.id === selectedOptionId);
+    if (!option) return;
+
+    setSubmittedOptionId(option.id);
+    const alreadyAttempted = Boolean(attemptedStepIds[currentStep.id]);
+    if (!alreadyAttempted) {
+      setAttemptedStepIds((prev) => ({ ...prev, [currentStep.id]: true }));
+      if (option.isCorrect) {
+        setFirstTryCorrectCount((c) => c + 1);
+      }
+    }
+    if (option.isCorrect) {
+      setSolvedStepIds((prev) => ({ ...prev, [currentStep.id]: true }));
+    }
+  };
+
+  const handleAdvance = () => {
+    if (stepIdx + 1 < totalSteps) {
+      setStepIdx((prev) => prev + 1);
+      setSelectedOptionId(null);
+      setSubmittedOptionId(null);
+      setShowProfessorNote(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setCompleted(true);
+      onLessonComplete(lesson.id, firstTryCorrectCount, totalQuizCount, totalSteps);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handlePrevious = () => {
+    if (stepIdx > 0) {
+      setStepIdx((prev) => prev - 1);
+      setSelectedOptionId(null);
+      setSubmittedOptionId(null);
+      setShowProfessorNote(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1117]">
+      {/* Clean distraction-free top lesson progress bar */}
+      <header className="sticky top-0 z-30 border-b border-[#E6E4DD] bg-[#FAF9F6]/95 backdrop-blur-sm dark:border-[#242B37] dark:bg-[#0E1117]/95">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <button
+            type="button"
+            onClick={() => onExit(lesson.subjectId)}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 whitespace-nowrap shrink-0 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>{subject.shortName}</span>
+          </button>
+
+          {/* Segmented Step Bar */}
+          <div className="flex flex-1 items-center gap-1.5 max-w-md" aria-label={`Lesson progress: ${progressPercent}%`}>
+            {lesson.steps.map((s, idx) => {
+              const isDone = completed || idx < stepIdx || (idx === stepIdx && isStepSolved && !isQuizStep);
+              const isCurrent = !completed && idx === stepIdx;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-label={`Jump to step ${idx + 1}: ${s.phase}`}
+                  onClick={() => {
+                    if (completed || idx <= stepIdx) {
+                      setCompleted(false);
+                      setStepIdx(idx);
+                      setSelectedOptionId(null);
+                      setSubmittedOptionId(null);
+                      setShowProfessorNote(false);
+                    }
+                  }}
+                  className="h-2 flex-1 rounded-full transition-colors duration-200"
+                  style={{
+                    backgroundColor:
+                      isDone || isCurrent
+                        ? subject.accentHex
+                        : undefined,
+                    opacity: isCurrent ? 1 : isDone ? 0.55 : 1,
+                  }}
+                >
+                  {!(isDone || isCurrent) && (
+                    <span className="block h-full w-full rounded-full bg-[#E2E0D8] dark:bg-[#28303D]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="font-mono text-xs font-medium tabular-nums text-zinc-500 whitespace-nowrap shrink-0 dark:text-zinc-400">
+            {completed ? 'Complete' : `${stepIdx + 1} / ${totalSteps}`}
+          </span>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+        {teacherMode && !completed && (
+          <details className="mb-5 rounded-xl border border-[#E6E4DD] bg-white px-4 py-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              <span className="flex items-center gap-2">
+                <GraduationCap className="h-4 w-4 text-zinc-500" />
+                <span>Teacher Guide</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-normal text-zinc-500 dark:text-zinc-400">{lesson.standardsTag}</span>
+              </span>
+              <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                Objectives ({lesson.learningObjectives.length})
+              </span>
+            </summary>
+            <ul className="mt-2.5 list-disc space-y-1 border-t border-[#ECEAE4] pt-2.5 pl-5 text-xs text-zinc-600 dark:border-[#242B37] dark:text-zinc-300">
+              {lesson.learningObjectives.map((obj, idx) => (
+                <li key={idx}>{obj}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        {!completed ? (
+          <article key={currentStep.id}>
+            {/* Step Kicker (Unboxed clean metadata) */}
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <span style={{ color: subject.accentHex }} className="font-semibold">
+                {subject.name}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Step {stepIdx + 1}: {currentStep.phase}
+              </span>
+            </div>
+
+            <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
+              {currentStep.title}
+            </h1>
+
+            <p className="mt-3.5 text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
+              {currentStep.prompt}
+            </p>
+
+            {/* Formula Reveal Block */}
+            {currentStep.formulaReveal && (
+              <div className="mt-5 rounded-xl border border-[#E6E4DD] bg-white px-5 py-4 text-center dark:border-[#28303D] dark:bg-[#161B22]">
+                <div className="font-mono text-base font-semibold tracking-tight text-zinc-900 sm:text-lg dark:text-zinc-50">
+                  {currentStep.formulaReveal.equation}
+                </div>
+                <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                  {currentStep.formulaReveal.caption}
+                </p>
+              </div>
+            )}
+
+            {/* Insight Callout (clean all-around border, zero left-stripe cliché) */}
+            {currentStep.insightCallout && (
+              <div className="mt-5 rounded-xl border border-[#E6E4DD] bg-[#F4F3EE] px-4 py-3.5 text-sm leading-relaxed text-zinc-800 dark:border-[#28303D] dark:bg-[#161B22] dark:text-zinc-200">
+                {currentStep.insightCallout}
+              </div>
+            )}
+
+            {/* Live Reusable Interactive Widget */}
+            {currentStep.widget && (
+              <div className="mt-6">
+                <WidgetRenderer
+                  key={`${currentStep.id}-${currentStep.widget.type}`}
+                  config={currentStep.widget}
+                  accentColor={subject.accentHex}
+                />
+              </div>
+            )}
+
+            {/* Diagnostic Multiple-Choice Quiz */}
+            {currentStep.quiz && (
+              <section className="mt-6" aria-label="Interactive knowledge check">
+                <h2 className="font-display text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                  {currentStep.quiz.prompt}
+                </h2>
+
+                <div className="mt-3 space-y-2.5">
+                  {currentStep.quiz.options.map((opt) => {
+                    const isSelected = selectedOptionId === opt.id;
+                    const isSubmittedThis = submittedOptionId === opt.id;
+                    const showCorrect = isSubmittedThis && opt.isCorrect;
+                    const showWrong = isSubmittedThis && !opt.isCorrect;
+
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedOptionId(opt.id);
+                          if (submittedOptionId && !solvedStepIds[currentStep.id]) {
+                            setSubmittedOptionId(null);
+                          }
+                        }}
+                        className={`flex w-full items-start justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-all duration-150 ${
+                          showCorrect
+                            ? 'border-emerald-600 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/35'
+                            : showWrong
+                              ? 'border-rose-500 bg-rose-50/70 dark:border-rose-500 dark:bg-rose-950/30'
+                              : isSelected
+                                ? 'border-zinc-900 bg-white shadow-xs dark:border-zinc-100 dark:bg-[#1C232E]'
+                                : 'border-[#E6E4DD] bg-white hover:border-zinc-400 dark:border-[#28303D] dark:bg-[#161B22] dark:hover:border-zinc-500'
+                        }`}
+                      >
+                        <div>
+                          <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                            {opt.label}
+                          </div>
+                          {opt.sublabel && (
+                            <div className="mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                              {opt.sublabel}
+                            </div>
+                          )}
+                        </div>
+                        {showCorrect && (
+                          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        )}
+                        {showWrong && (
+                          <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Diagnostic Misconception / Confirmation Feedback */}
+                {submittedOption && (
+                  <div
+                    role="status"
+                    className={`mt-4 rounded-xl border px-4 py-3.5 text-sm leading-relaxed ${
+                      submittedOption.isCorrect
+                        ? 'border-emerald-600/30 bg-emerald-50 text-emerald-950 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-100'
+                        : 'border-amber-600/30 bg-amber-50 text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-100'
+                    }`}
+                  >
+                    <div className="mb-1 flex items-center gap-1.5 text-xs font-bold">
+                      {submittedOption.isCorrect ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                          <span>Insight Confirmed</span>
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                          <span>Check This Misconception — Try Again</span>
+                        </>
+                      )}
+                    </div>
+                    <p>{submittedOption.feedback}</p>
+                  </div>
+                )}
+
+                {!isStepSolved && (
+                  <div className="mt-4">
+                    <button
+                      type="button"
+                      disabled={!selectedOptionId}
+                      onClick={handleCheckAnswer}
+                      style={selectedOptionId ? { backgroundColor: subject.accentHex } : undefined}
+                      className="rounded-xl bg-zinc-300 px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-92 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-700"
+                    >
+                      Check Answer
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* Collapsible "Go Deeper" Professor's Note / Formal Derivation Drawer */}
+            {currentStep.professorNote && (
+              <div className="mt-6 rounded-xl border border-[#E6E4DD] bg-white dark:border-[#28303D] dark:bg-[#161B22]">
+                <button
+                  type="button"
+                  aria-expanded={showProfessorNote}
+                  onClick={() => setShowProfessorNote((prev) => !prev)}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-zinc-800 transition-colors hover:bg-[#FAF9F6] dark:text-zinc-200 dark:hover:bg-[#1C232E]"
+                >
+                  <span className="flex items-center gap-2">
+                    <BookOpen className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+                    <span>Go Deeper: {currentStep.professorNote.title}</span>
+                  </span>
+                  {showProfessorNote ? (
+                    <ChevronUp className="h-4 w-4 text-zinc-500" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-zinc-500" />
+                  )}
+                </button>
+
+                {showProfessorNote && (
+                  <div className="border-t border-[#ECEAE4] px-4 py-4 text-sm leading-relaxed text-zinc-700 dark:border-[#242B37] dark:text-zinc-300">
+                    {currentStep.professorNote.formula && (
+                      <div className="mb-3 rounded-lg bg-[#FAF9F6] px-3.5 py-2.5 font-mono text-xs font-semibold text-zinc-900 dark:bg-[#0E1117] dark:text-zinc-100">
+                        {currentStep.professorNote.formula}
+                      </div>
+                    )}
+                    <p>{currentStep.professorNote.body}</p>
+                    {currentStep.professorNote.dimensionalOrEngineeringNote && (
+                      <p className="mt-2.5 text-xs text-zinc-500 dark:text-zinc-400">
+                        <strong className="text-zinc-700 dark:text-zinc-300">Engineering &amp; Units Note: </strong>
+                        {currentStep.professorNote.dimensionalOrEngineeringNote}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Step Navigation Footer */}
+            <div className="mt-8 flex items-center justify-between gap-4 border-t border-[#E6E4DD] pt-6 dark:border-[#242B37]">
+              <button
+                type="button"
+                disabled={stepIdx === 0}
+                onClick={handlePrevious}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D6CE] bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-40 whitespace-nowrap dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-300 dark:hover:bg-[#1E2530]"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back
+              </button>
+
+              <button
+                type="button"
+                disabled={!isStepSolved}
+                onClick={handleAdvance}
+                style={isStepSolved ? { backgroundColor: subject.accentHex } : undefined}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-300 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:opacity-92 disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap dark:bg-zinc-700"
+              >
+                <span>{stepIdx + 1 === totalSteps ? 'Complete Lesson' : 'Continue'}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </article>
+        ) : (
+          /* Lesson Complete + "How This Connects" Cross-Disciplinary Screen */
+          <section className="space-y-6" data-testid="lesson-complete-view">
+            <div className="rounded-2xl border border-[#E6E4DD] bg-white p-6 sm:p-8 dark:border-[#28303D] dark:bg-[#161B22]">
+              <div className="flex items-center gap-3">
+                <div
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-white"
+                  style={{ backgroundColor: subject.accentHex }}
+                >
+                  <CheckCircle2 className="h-6 w-6" />
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                    Lesson Mastered · {subject.name}
+                  </div>
+                  <h1 className="font-display text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+                    {lesson.title}
+                  </h1>
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-3 gap-3 border-t border-[#ECEAE4] pt-5 dark:border-[#242B37]">
+                <div>
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400">Steps Completed</div>
+                  <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+                    {totalSteps} / {totalSteps}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400">First-Try Insights</div>
+                  <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+                    {firstTryCorrectCount} / {totalQuizCount}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400">Mastery Earned</div>
+                  <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                    +{100 + firstTryCorrectCount * 15} XP
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* "How This Connects" Big History & Cross-Subject Links */}
+            <div className="rounded-2xl border border-[#E6E4DD] bg-white p-6 dark:border-[#28303D] dark:bg-[#161B22]">
+              <div className="flex items-center gap-2">
+                <Compass className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+                <h2 className="font-display text-lg font-bold text-zinc-900 dark:text-zinc-50">
+                  How This Connects Across Disciplines
+                </h2>
+              </div>
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                Deep understanding clicks into place when you trace the same law across science, engineering, and Big History.
+              </p>
+
+              <div className="mt-4 divide-y divide-[#ECEAE4] dark:divide-[#242B37]">
+                {lesson.connections.map((conn, idx) => {
+                  const targetSub = getSubjectById(conn.targetSubjectId)!;
+                  return (
+                    <div
+                      key={idx}
+                      className="flex flex-col justify-between gap-3 py-4 first:pt-2 last:pb-0 sm:flex-row sm:items-center"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div
+                          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FAF9F6] dark:bg-[#0E1117]"
+                          style={{ color: targetSub.accentHex }}
+                        >
+                          <SubjectIcon subjectId={targetSub.id} className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                            <span style={{ color: targetSub.accentHex }} className="font-semibold">
+                              {targetSub.name}
+                            </span>
+                            <span className="mx-1.5" aria-hidden="true">·</span>
+                            <span>{conn.targetConcept}</span>
+                          </div>
+                          <h3 className="mt-0.5 font-display text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                            {conn.bridgeTitle}
+                          </h3>
+                          <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                            {conn.explanation}
+                          </p>
+                        </div>
+                      </div>
+
+                      {conn.targetLessonId && (
+                        <button
+                          type="button"
+                          onClick={() => onNavigateLesson(conn.targetLessonId!)}
+                          className="inline-flex items-center gap-1 self-start rounded-lg border border-[#D8D6CE] bg-[#FAF9F6] px-3 py-1.5 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-100 whitespace-nowrap shrink-0 sm:self-center dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-200 dark:hover:bg-[#1E2530]"
+                        >
+                          Explore
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => onExit(lesson.subjectId)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D6CE] bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back to {subject.name} Curriculum
+              </button>
+
+              {lesson.connections[0]?.targetLessonId && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateLesson(lesson.connections[0].targetLessonId!)}
+                  style={{ backgroundColor: subject.accentHex }}
+                  className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white hover:opacity-92"
+                >
+                  <span>Next Connected Discovery</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+};

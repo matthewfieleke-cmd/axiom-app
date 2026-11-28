@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Axiom — Interactive STEM & Big History",
+  "short_name": "Axiom",
+  "description": "Interactive high school discovery lessons across Mathematics, Computer Science, Engineering, Physics, Chemistry, Biology, and Big History.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF9F6",
+  "theme_color": "#18181B",
+  "categories": ["education", "science"],
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
