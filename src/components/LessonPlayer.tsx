@@ -253,18 +253,18 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             {lesson.track === 'course' && stepIdx === 0 && lesson.centralQuestion && (
               <div className="mt-3 rounded-xl border border-[#ECEAE4] bg-white px-4 py-3 text-xs text-zinc-600 dark:border-[#28303D] dark:bg-[#161B22] dark:text-zinc-400">
                 <span className="font-semibold text-zinc-900 dark:text-zinc-100">Central Question: </span>
-                {lesson.centralQuestion}
+                <RichText text={lesson.centralQuestion} />
                 {lesson.observableOutcome && (
                   <div className="mt-1">
                     <span className="font-semibold text-zinc-900 dark:text-zinc-100">By the end, you can: </span>
-                    {lesson.observableOutcome}
+                    <RichText text={lesson.observableOutcome} />
                   </div>
                 )}
               </div>
             )}
 
             <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
-              {currentStep.title}
+              <RichText text={currentStep.title} />
             </h1>
 
             {currentStep.groundZero ? (

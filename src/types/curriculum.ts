@@ -77,7 +77,14 @@ export type WidgetType =
   | 'cs-bighistory-search'
   | 'cs-algorithm-lab'
   | 'cs-request-trace'
-  | 'cs-field-station';
+  | 'cs-field-station'
+  | 'ce-signal-bench'
+  | 'ce-bits-gate-lab'
+  | 'ce-compute-probe'
+  | 'ce-adder-overflow'
+  | 'ce-memory-clock'
+  | 'ce-cpu-stepper'
+  | 'ce-field-station-hw';
 
 export interface CoordinateGraphConfig {
   type: 'coordinate-graph';
@@ -407,6 +414,72 @@ export interface CsFieldStationConfig {
   promptHint?: string;
 }
 
+export interface CeSignalBenchConfig {
+  type: 'ce-signal-bench';
+  mode: 'ohms-meter' | 'divider-sensor' | 'digital-threshold' | 'mosfet-switch';
+  initialVoltage?: number;
+  initialR1?: number;
+  initialR2?: number;
+  initialGateV?: number;
+  switchTopology?: 'single-nmos' | 'inverter' | 'nand-series' | 'nor-parallel';
+  goalDescription?: string;
+  promptHint?: string;
+}
+
+export interface CeBitsGateLabConfig {
+  type: 'ce-bits-gate-lab';
+  mode: 'bit-width' | 'mystery-gate' | 'nand-builder';
+  bitWidth?: 4 | 8;
+  initialValue?: number;
+  mysteryGate?: 'AND' | 'OR' | 'XOR' | 'NAND' | 'NOR';
+  goalDescription?: string;
+  promptHint?: string;
+}
+
+export interface CeComputeProbeConfig {
+  type: 'ce-compute-probe';
+  mode: 'mux-2to1' | 'decoder-2to4' | 'full-adder' | 'alu-4bit';
+  initialA?: number;
+  initialB?: number;
+  initialSel?: number;
+  initialOp?: 'ADD' | 'SUB' | 'AND' | 'OR' | 'XOR' | 'SLT';
+  goalDescription?: string;
+  promptHint?: string;
+}
+
+export interface CeAdderOverflowConfig {
+  type: 'ce-adder-overflow';
+  initialTab?: 'two-bit-adder' | 'counter-design';
+  initialA?: number; // 0..3
+  initialB?: number; // 0..3
+  targetMaxCount?: number; // default 20
+  promptHint?: string;
+}
+
+export interface CeMemoryClockConfig {
+  type: 'ce-memory-clock';
+  mode: 'd-flipflop' | 'register-4bit' | 'counter-rollover' | 'ram-8x8';
+  initialBits?: number;
+  bitWidth?: 4 | 5;
+  goalDescription?: string;
+  promptHint?: string;
+}
+
+export interface CeCpuStepperConfig {
+  type: 'ce-cpu-stepper';
+  programId: 'single-add' | 'load-add-store' | 'branch-zero' | 'countdown-loop';
+  goalDescription?: string;
+  promptHint?: string;
+}
+
+export interface CeFieldStationHwConfig {
+  type: 'ce-field-station-hw';
+  initialTab?: 'assemble-trace' | 'memory-tradeoff';
+  initialThresholdC?: number;
+  memorySlots?: number;
+  promptHint?: string;
+}
+
 export type WidgetConfig =
   | CoordinateGraphConfig
   | AlgorithmTraceConfig
@@ -441,7 +514,14 @@ export type WidgetConfig =
   | CsBigHistorySearchConfig
   | CsAlgorithmLabConfig
   | CsRequestTraceConfig
-  | CsFieldStationConfig;
+  | CsFieldStationConfig
+  | CeSignalBenchConfig
+  | CeBitsGateLabConfig
+  | CeComputeProbeConfig
+  | CeAdderOverflowConfig
+  | CeMemoryClockConfig
+  | CeCpuStepperConfig
+  | CeFieldStationHwConfig;
 
 export interface QuizOption {
   id: string;

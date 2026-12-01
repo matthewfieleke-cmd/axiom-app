@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Flame, GraduationCap, Moon, Sparkles, Sun } f
 import { SUBJECTS } from '../data/subjects';
 import {
   ALL_LESSONS,
+  CE_COURSE_LESSONS,
   CORE_DISCOVERY_LESSONS,
   CS_COURSE_LESSONS,
   EXPLORER_LESSONS,
@@ -55,6 +56,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const completedCsCourse = countCompletedFlagships(
     progress,
     CS_COURSE_LESSONS.map((l) => l.id)
+  );
+  const completedCeCourse = countCompletedFlagships(
+    progress,
+    CE_COURSE_LESSONS.map((l) => l.id)
   );
 
   // Pick next uncompleted core discovery lesson as the focal recommendation
@@ -128,47 +133,58 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </p>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onOpenLesson(nextLesson.id)}
-              className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
-            >
-              <span>{completedCount > 0 ? 'Continue Next Discovery' : 'Start First Discovery'}</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenSubject('math')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-300/80 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-900 transition-colors hover:bg-blue-100/80 whitespace-nowrap dark:border-blue-700/60 dark:bg-blue-950/40 dark:text-blue-200 dark:hover:bg-blue-950/70"
-            >
-              <span>Self-Paced Math ({completedMathCourse}/{MATH_COURSE_LESSONS.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenSubject('cs')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300/80 bg-teal-50 px-3.5 py-2.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-teal-100/80 whitespace-nowrap dark:border-teal-700/60 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-950/70"
-            >
-              <span>Self-Paced CS ({completedCsCourse}/{CS_COURSE_LESSONS.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTrackFilter('explorer');
-                document.getElementById('subjects-heading')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100/80 whitespace-nowrap dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/70"
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>Explorer Missions ({completedExplorers}/8)</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenConnections}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D6CE] bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 whitespace-nowrap dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200 dark:hover:bg-[#1E2530]"
-            >
-              View Big History Web
-            </button>
+          <div className="mt-6 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => onOpenLesson(nextLesson.id)}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+              >
+                <span>{completedCount > 0 ? 'Continue Next Discovery' : 'Start First Discovery'}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTrackFilter('explorer');
+                  document.getElementById('subjects-heading')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100/80 whitespace-nowrap dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/70"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span>Explorer Missions ({completedExplorers}/8)</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenConnections}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D6CE] bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 whitespace-nowrap dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200 dark:hover:bg-[#1E2530]"
+              >
+                View Big History Web
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onOpenSubject('math')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-300/80 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-900 transition-colors hover:bg-blue-100/80 whitespace-nowrap dark:border-blue-700/60 dark:bg-blue-950/40 dark:text-blue-200 dark:hover:bg-blue-950/70"
+              >
+                <span>Self-Paced Math ({completedMathCourse}/{MATH_COURSE_LESSONS.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenSubject('cs')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300/80 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-900 transition-colors hover:bg-teal-100/80 whitespace-nowrap dark:border-teal-700/60 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-950/70"
+              >
+                <span>Self-Paced CS ({completedCsCourse}/{CS_COURSE_LESSONS.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenSubject('ce')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300/80 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-900 transition-colors hover:bg-indigo-100/80 whitespace-nowrap dark:border-indigo-700/60 dark:bg-indigo-950/40 dark:text-indigo-200 dark:hover:bg-indigo-950/70"
+              >
+                <span>Self-Paced CompEng ({completedCeCourse}/{CE_COURSE_LESSONS.length})</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -326,7 +342,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           ? `7 modules · ${MATH_COURSE_LESSONS.length}+`
                           : subject.id === 'cs'
                             ? `5 modules · ${CS_COURSE_LESSONS.length}+`
-                            : `${subject.units.length} units`}
+                            : subject.id === 'ce'
+                              ? `6 modules · ${CE_COURSE_LESSONS.length}+`
+                              : `${subject.units.length} units`}
                       </span>
                     </div>
                   </div>
@@ -371,6 +389,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] font-semibold text-teal-700 hover:underline underline-offset-4 dark:text-teal-300"
                       >
                         Open {CS_COURSE_LESSONS.length}-Lesson Map
+                        <ArrowRight className="h-3 w-3 shrink-0" />
+                      </button>
+                    </div>
+                  )}
+
+                  {subject.id === 'ce' && (
+                    <div className="mt-3 rounded-lg border border-indigo-200/80 bg-indigo-50/60 px-2.5 py-2 dark:border-indigo-800/50 dark:bg-indigo-950/30">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-indigo-900 dark:text-indigo-200">
+                        <span>Virtual Workbench</span>
+                        <span className="font-mono tabular-nums">
+                          {completedCeCourse}/{CE_COURSE_LESSONS.length}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenSubject('ce')}
+                        className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] font-semibold text-indigo-700 hover:underline underline-offset-4 dark:text-indigo-300"
+                      >
+                        Open {CE_COURSE_LESSONS.length}-Lesson Map
                         <ArrowRight className="h-3 w-3 shrink-0" />
                       </button>
                     </div>

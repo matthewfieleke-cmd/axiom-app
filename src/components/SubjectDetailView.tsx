@@ -13,6 +13,7 @@ import { computeSubjectMastery } from '../engine/progress';
 import { SubjectIcon } from './SubjectIcon';
 import { MathCourseMapView } from './MathCourseMapView';
 import { CsCourseMapView } from './CsCourseMapView';
+import { CeCourseMapView } from './CeCourseMapView';
 
 interface SubjectDetailViewProps {
   subject: SubjectMeta;
@@ -47,6 +48,19 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   if (subject.id === 'cs') {
     return (
       <CsCourseMapView
+        subject={subject}
+        progress={progress}
+        teacherMode={teacherMode}
+        onToggleTeacherMode={onToggleTeacherMode}
+        onBack={onBack}
+        onOpenLesson={onOpenLesson}
+      />
+    );
+  }
+
+  if (subject.id === 'ce') {
+    return (
+      <CeCourseMapView
         subject={subject}
         progress={progress}
         teacherMode={teacherMode}

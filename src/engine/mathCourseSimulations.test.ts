@@ -89,7 +89,7 @@ describe('Mathematics Self-Paced Curriculum Graph Integrity', () => {
   it('contains 7 modules and 68 complete lessons registered in ALL_LESSONS', () => {
     assert.equal(MATH_COURSE_MODULES.length, 7);
     assert.equal(MATH_COURSE_LESSONS.length, 68);
-    assert.equal(ALL_LESSONS.length, 16 + 68 + 45);
+    assert.equal(ALL_LESSONS.length, 16 + 68 + 45 + 44);
 
     const seenIds = new Set<string>();
     const seenCodes = new Set<string>();

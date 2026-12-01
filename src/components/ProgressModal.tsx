@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import type { UserProgress } from '../types/curriculum';
 import { SUBJECTS } from '../data/subjects';
-import { ALL_LESSONS, CS_COURSE_LESSONS, MATH_COURSE_LESSONS, getLessonById } from '../data/lessons';
+import { ALL_LESSONS, CE_COURSE_LESSONS, CS_COURSE_LESSONS, MATH_COURSE_LESSONS, getLessonById } from '../data/lessons';
 import {
   computeSubjectMastery,
   countCompletedFlagships,
@@ -182,6 +182,13 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                       CS_COURSE_LESSONS.map((l) => l.id)
                     )
                   : 0;
+              const ceCourseDone =
+                sub.id === 'ce'
+                  ? countCompletedFlagships(
+                      progress,
+                      CE_COURSE_LESSONS.map((l) => l.id)
+                    )
+                  : 0;
               const mastery =
                 sub.id === 'math'
                   ? Math.round(
@@ -199,7 +206,15 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                           (CS_COURSE_LESSONS.length + 2) *
                           100
                       )
-                    : Math.round((m1 + m2) / 2);
+                    : sub.id === 'ce'
+                      ? Math.round(
+                          ((progress.lessons[flagship.id]?.completed ? 1 : 0) +
+                            (progress.lessons[explorer.id]?.completed ? 1 : 0) +
+                            ceCourseDone) /
+                            (CE_COURSE_LESSONS.length + 2) *
+                            100
+                        )
+                      : Math.round((m1 + m2) / 2);
               const done =
                 sub.id === 'math'
                   ? mathCourseDone === MATH_COURSE_LESSONS.length &&
@@ -209,8 +224,12 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                     ? csCourseDone === CS_COURSE_LESSONS.length &&
                       Boolean(progress.lessons[flagship.id]?.completed) &&
                       Boolean(progress.lessons[explorer.id]?.completed)
-                    : Boolean(progress.lessons[flagship.id]?.completed) &&
-                      Boolean(progress.lessons[explorer.id]?.completed);
+                    : sub.id === 'ce'
+                      ? ceCourseDone === CE_COURSE_LESSONS.length &&
+                        Boolean(progress.lessons[flagship.id]?.completed) &&
+                        Boolean(progress.lessons[explorer.id]?.completed)
+                      : Boolean(progress.lessons[flagship.id]?.completed) &&
+                        Boolean(progress.lessons[explorer.id]?.completed);
               return (
                 <div
                   key={sub.id}
@@ -227,7 +246,9 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                       ? `${mathCourseDone}/${MATH_COURSE_LESSONS.length} · ${mastery}%`
                       : sub.id === 'cs'
                         ? `${csCourseDone}/${CS_COURSE_LESSONS.length} · ${mastery}%`
-                        : `${mastery}%`}
+                        : sub.id === 'ce'
+                          ? `${ceCourseDone}/${CE_COURSE_LESSONS.length} · ${mastery}%`
+                          : `${mastery}%`}
                   </span>
                 </div>
               );

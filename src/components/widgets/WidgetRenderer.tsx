@@ -34,6 +34,13 @@ import { CsBigHistorySearchWidget } from './cs/CsBigHistorySearchWidget';
 import { CsAlgorithmLabWidget } from './cs/CsAlgorithmLabWidget';
 import { CsRequestTraceWidget } from './cs/CsRequestTraceWidget';
 import { CsFieldStationWidget } from './cs/CsFieldStationWidget';
+import { CeSignalBenchWidget } from './ce/CeSignalBenchWidget';
+import { CeBitsGateLabWidget } from './ce/CeBitsGateLabWidget';
+import { CeComputeProbeWidget } from './ce/CeComputeProbeWidget';
+import { CeAdderOverflowWidget } from './ce/CeAdderOverflowWidget';
+import { CeMemoryClockWidget } from './ce/CeMemoryClockWidget';
+import { CeCpuStepperWidget } from './ce/CeCpuStepperWidget';
+import { CeFieldStationHwWidget } from './ce/CeFieldStationHwWidget';
 
 interface WidgetRendererProps {
   config: WidgetConfig;
@@ -110,5 +117,19 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <CsRequestTraceWidget config={config} accentColor={accentColor} />;
     case 'cs-field-station':
       return <CsFieldStationWidget config={config} accentColor={accentColor} />;
+    case 'ce-signal-bench':
+      return <CeSignalBenchWidget config={config} />;
+    case 'ce-bits-gate-lab':
+      return <CeBitsGateLabWidget config={config} />;
+    case 'ce-compute-probe':
+      return <CeComputeProbeWidget config={config} />;
+    case 'ce-adder-overflow':
+      return <CeAdderOverflowWidget config={config} />;
+    case 'ce-memory-clock':
+      return <CeMemoryClockWidget config={config} />;
+    case 'ce-cpu-stepper':
+      return <CeCpuStepperWidget config={config} />;
+    case 'ce-field-station-hw':
+      return <CeFieldStationHwWidget config={config} />;
   }
 };

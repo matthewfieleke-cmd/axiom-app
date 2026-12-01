@@ -156,9 +156,9 @@ export const SUBJECTS: SubjectMeta[] = [
     shortName: 'CompEng',
     accentHex: '#4F46E5',
     accentDarkHex: '#818CF8',
-    tagline: 'Bridge physics and code—from raw switches to working processors.',
+    tagline: 'From changing a voltage to transistors, adders, memory, and a working CPU.',
     description:
-      'Construct arithmetic units, memory latches, and instruction pipelines from simple binary switches.',
+      'Build, probe, and clock digital hardware on a virtual workbench—from Ohm’s Law and MOSFET switches through binary overflow, flip-flops, a micro-stepped 8-bit CPU, and an embedded Field Station capstone.',
     flagshipLessonId: 'ce-half-adder',
     explorerLessonId: 'exp-ce-vault-lock',
     units: [

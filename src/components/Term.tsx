@@ -163,6 +163,43 @@ interface RichTextProps {
   text: string;
 }
 
+function renderInlineCodeOnly(text: string, keyPrefix: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  const codeRegex = /`[^`]+`/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let i = 0;
+
+  while ((match = codeRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(
+        <React.Fragment key={`${keyPrefix}-bt-${i++}`}>
+          {text.slice(lastIndex, match.index)}
+        </React.Fragment>
+      );
+    }
+    const token = match[0];
+    nodes.push(
+      <code
+        key={`${keyPrefix}-bc-${i++}`}
+        className="rounded bg-[#ECEAE4] px-1.5 py-0.5 font-mono text-[0.88em] font-semibold text-zinc-900 dark:bg-[#242B37] dark:text-zinc-100"
+      >
+        {token.slice(1, -1)}
+      </code>
+    );
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(
+      <React.Fragment key={`${keyPrefix}-be-${i++}`}>
+        {text.slice(lastIndex)}
+      </React.Fragment>
+    );
+  }
+  return nodes;
+}
+
 function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
   const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
@@ -180,12 +217,13 @@ function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[
     }
     const token = match[0];
     if (token.startsWith('**') && token.endsWith('**')) {
+      const inner = token.slice(2, -2);
       nodes.push(
         <strong
           key={`${keyPrefix}-b-${i++}`}
           className="font-semibold text-zinc-900 dark:text-zinc-50"
         >
-          {token.slice(2, -2)}
+          {inner.includes('`') ? renderInlineCodeOnly(inner, `${keyPrefix}-b-${i}`) : inner}
         </strong>
       );
     } else if (token.startsWith('`') && token.endsWith('`')) {
