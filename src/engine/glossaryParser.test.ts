@@ -6,7 +6,7 @@ import {
   parseGlossaryTokens,
 } from './glossaryParser';
 import {
-  ALL_LESSONS,
+  CORE_DISCOVERY_LESSONS,
   EXPLORER_LESSONS,
   FLAGSHIP_LESSONS,
 } from '../data/lessons';
@@ -27,14 +27,14 @@ test('Glossary contains 72 plain-English terms (9 per subject across all 8 subje
   }
 });
 
-test('All 16 lessons (8 Flagship + 8 Explorer) start with Ground Zero and valid inline Term tokens', () => {
+test('All 16 core lessons (8 Flagship + 8 Explorer) start with Ground Zero and valid inline Term tokens', () => {
   assert.equal(FLAGSHIP_LESSONS.length, 8);
   assert.equal(EXPLORER_LESSONS.length, 8);
-  assert.equal(ALL_LESSONS.length, 16);
+  assert.equal(CORE_DISCOVERY_LESSONS.length, 16);
 
   const tokenRegex = /\{\{term:([a-z0-9-]+)(?:\|([^}]+))?\}\}/g;
 
-  for (const lesson of ALL_LESSONS) {
+  for (const lesson of CORE_DISCOVERY_LESSONS) {
     const firstStep = lesson.steps[0];
     assert.equal(firstStep.phase, 'Ground Zero', `${lesson.id} must begin with Ground Zero`);
     assert.ok(firstStep.groundZero, `${lesson.id} Step 0 must include groundZero data`);

@@ -163,13 +163,92 @@ interface RichTextProps {
   text: string;
 }
 
+function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let i = 0;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(
+        <React.Fragment key={`${keyPrefix}-t-${i++}`}>
+          {text.slice(lastIndex, match.index)}
+        </React.Fragment>
+      );
+    }
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      nodes.push(
+        <strong
+          key={`${keyPrefix}-b-${i++}`}
+          className="font-semibold text-zinc-900 dark:text-zinc-50"
+        >
+          {token.slice(2, -2)}
+        </strong>
+      );
+    } else if (token.startsWith('`') && token.endsWith('`')) {
+      nodes.push(
+        <code
+          key={`${keyPrefix}-c-${i++}`}
+          className="rounded bg-[#ECEAE4] px-1.5 py-0.5 font-mono text-[0.88em] font-medium text-zinc-900 dark:bg-[#242B37] dark:text-zinc-100"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(
+      <React.Fragment key={`${keyPrefix}-e-${i++}`}>
+        {text.slice(lastIndex)}
+      </React.Fragment>
+    );
+  }
+  return nodes;
+}
+
+function renderFormattedBlockText(text: string, keyPrefix: string): React.ReactNode[] {
+  const parts: React.ReactNode[] = [];
+  const fenceRegex = /```[a-zA-Z0-9_-]*\n([\s\S]*?)```/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let i = 0;
+
+  while ((match = fenceRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      const before = text.slice(lastIndex, match.index);
+      parts.push(...renderInlineMarkdown(before, `${keyPrefix}-pre-${i++}`));
+    }
+    parts.push(
+      <pre
+        key={`${keyPrefix}-code-${i++}`}
+        className="my-2.5 overflow-x-auto rounded-lg border border-[#242B37] bg-[#0F172A] px-3.5 py-2.5 font-mono text-xs leading-relaxed text-slate-100"
+      >
+        <code>{match[1].replace(/\n$/, '')}</code>
+      </pre>
+    );
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(...renderInlineMarkdown(text.slice(lastIndex), `${keyPrefix}-tail-${i++}`));
+  }
+  return parts;
+}
+
 export const RichText: React.FC<RichTextProps> = ({ text }) => {
   const segments = parseGlossaryTokens(text);
   return (
     <>
       {segments.map((seg, idx) =>
         seg.type === 'text' ? (
-          <React.Fragment key={idx}>{seg.value}</React.Fragment>
+          <React.Fragment key={idx}>
+            {renderFormattedBlockText(seg.value, `seg-${idx}`)}
+          </React.Fragment>
         ) : (
           <Term key={`${seg.id}-${idx}`} id={seg.id}>
             {seg.label}
@@ -179,3 +258,4 @@ export const RichText: React.FC<RichTextProps> = ({ text }) => {
     </>
   );
 };
+

@@ -16,6 +16,24 @@ import { MarsLanderWidget } from './explorer/MarsLanderWidget';
 import { IceLatticeWidget } from './explorer/IceLatticeWidget';
 import { CreatureEvoWidget } from './explorer/CreatureEvoWidget';
 import { CosmicCalendarWidget } from './explorer/CosmicCalendarWidget';
+import { MathNumberLineWidget } from './math/MathNumberLineWidget';
+import { MathFractionStripWidget } from './math/MathFractionStripWidget';
+import { MathPlaceValueWidget } from './math/MathPlaceValueWidget';
+import { MathRatioTapeWidget } from './math/MathRatioTapeWidget';
+import { MathBalanceScaleWidget } from './math/MathBalanceScaleWidget';
+import { MathLinearLabWidget } from './math/MathLinearLabWidget';
+import { MathGeometryLabWidget } from './math/MathGeometryLabWidget';
+import { MathDataLabWidget } from './math/MathDataLabWidget';
+import { MathSpinnerLabWidget } from './math/MathSpinnerLabWidget';
+import { CsRobotGridWidget } from './cs/CsRobotGridWidget';
+import { CsCodeStepperWidget } from './cs/CsCodeStepperWidget';
+import { CsBinaryLogicWidget } from './cs/CsBinaryLogicWidget';
+import { CsDataStructureWidget } from './cs/CsDataStructureWidget';
+import { CsGraphTreeWidget } from './cs/CsGraphTreeWidget';
+import { CsBigHistorySearchWidget } from './cs/CsBigHistorySearchWidget';
+import { CsAlgorithmLabWidget } from './cs/CsAlgorithmLabWidget';
+import { CsRequestTraceWidget } from './cs/CsRequestTraceWidget';
+import { CsFieldStationWidget } from './cs/CsFieldStationWidget';
 
 interface WidgetRendererProps {
   config: WidgetConfig;
@@ -56,5 +74,41 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <CreatureEvoWidget config={config} accentColor={accentColor} />;
     case 'cosmic-calendar':
       return <CosmicCalendarWidget config={config} accentColor={accentColor} />;
+    case 'math-number-line':
+      return <MathNumberLineWidget config={config} accentColor={accentColor} />;
+    case 'math-fraction-strip':
+      return <MathFractionStripWidget config={config} accentColor={accentColor} />;
+    case 'math-place-value':
+      return <MathPlaceValueWidget config={config} accentColor={accentColor} />;
+    case 'math-ratio-tape':
+      return <MathRatioTapeWidget config={config} accentColor={accentColor} />;
+    case 'math-balance-scale':
+      return <MathBalanceScaleWidget config={config} accentColor={accentColor} />;
+    case 'math-linear-lab':
+      return <MathLinearLabWidget config={config} accentColor={accentColor} />;
+    case 'math-geometry-lab':
+      return <MathGeometryLabWidget config={config} accentColor={accentColor} />;
+    case 'math-data-lab':
+      return <MathDataLabWidget config={config} accentColor={accentColor} />;
+    case 'math-spinner-lab':
+      return <MathSpinnerLabWidget config={config} accentColor={accentColor} />;
+    case 'cs-robot-grid':
+      return <CsRobotGridWidget config={config} accentColor={accentColor} />;
+    case 'cs-code-stepper':
+      return <CsCodeStepperWidget config={config} accentColor={accentColor} />;
+    case 'cs-binary-logic':
+      return <CsBinaryLogicWidget config={config} accentColor={accentColor} />;
+    case 'cs-data-structure':
+      return <CsDataStructureWidget config={config} accentColor={accentColor} />;
+    case 'cs-graph-tree':
+      return <CsGraphTreeWidget config={config} accentColor={accentColor} />;
+    case 'cs-bighistory-search':
+      return <CsBigHistorySearchWidget config={config} accentColor={accentColor} />;
+    case 'cs-algorithm-lab':
+      return <CsAlgorithmLabWidget config={config} accentColor={accentColor} />;
+    case 'cs-request-trace':
+      return <CsRequestTraceWidget config={config} accentColor={accentColor} />;
+    case 'cs-field-station':
+      return <CsFieldStationWidget config={config} accentColor={accentColor} />;
   }
 };

@@ -16,6 +16,10 @@ import { expPhysicsMarsLanderLesson } from './explorer/expPhysicsMarsLander';
 import { expChemIceFloatsLesson } from './explorer/expChemIceFloats';
 import { expBioIceAgeCreatureLesson } from './explorer/expBioIceAgeCreature';
 import { expBigHistoryCosmicCalendarLesson } from './explorer/expBigHistoryCosmicCalendar';
+import { MATH_COURSE_LESSONS } from '../mathCourse';
+import { CS_COURSE_LESSONS } from '../csCourse';
+
+export { MATH_COURSE_LESSONS, CS_COURSE_LESSONS };
 
 export const FLAGSHIP_LESSONS: Lesson[] = [
   mathDerivativeLesson,
@@ -39,9 +43,16 @@ export const EXPLORER_LESSONS: Lesson[] = [
   expBigHistoryCosmicCalendarLesson,
 ];
 
+export const CORE_DISCOVERY_LESSONS: Lesson[] = [
+  ...FLAGSHIP_LESSONS,
+  ...EXPLORER_LESSONS,
+];
+
 export const ALL_LESSONS: Lesson[] = [
   ...FLAGSHIP_LESSONS,
   ...EXPLORER_LESSONS,
+  ...MATH_COURSE_LESSONS,
+  ...CS_COURSE_LESSONS,
 ];
 
 export const LESSONS_BY_ID: Record<string, Lesson> = Object.fromEntries(

@@ -7,9 +7,9 @@ export const SUBJECTS: SubjectMeta[] = [
     shortName: 'Math',
     accentHex: '#2563EB',
     accentDarkHex: '#60A5FA',
-    tagline: 'See change, symmetry, and proof with geometric intuition.',
+    tagline: 'From counting and fractions to algebra, geometry, data, and calculus.',
     description:
-      'Move past memorized formulas into visual calculus, discrete logic, probability, and linear transformations.',
+      'Build deep mathematical intuition from place value and fractions through ratios, algebra, geometry, probability, and visual calculus.',
     flagshipLessonId: 'math-derivative',
     explorerLessonId: 'exp-math-paper-fold',
     units: [
@@ -88,9 +88,9 @@ export const SUBJECTS: SubjectMeta[] = [
     shortName: 'CS',
     accentHex: '#0D9488',
     accentDarkHex: '#2DD4BF',
-    tagline: 'Think in invariants, logarithmic leaps, and elegant abstractions.',
+    tagline: 'From algorithmic thinking and Python to data structures, algorithms, and systems.',
     description:
-      'Explore why algorithms scale dramatically differently, how data structures organize information, and what makes problems tractable.',
+      'Turn open questions into working Python programs—progressing from literal robot instructions and bits through data structures, searching and sorting, testing, and an interactive Field Station capstone.',
     flagshipLessonId: 'cs-binary-search',
     explorerLessonId: 'exp-cs-caesar-cipher',
     units: [

@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Flame, GraduationCap, Moon, Sparkles, Sun } from 'lucide-react';
 import { SUBJECTS } from '../data/subjects';
-import { ALL_LESSONS, EXPLORER_LESSONS, getLessonById } from '../data/lessons';
+import {
+  ALL_LESSONS,
+  CORE_DISCOVERY_LESSONS,
+  CS_COURSE_LESSONS,
+  EXPLORER_LESSONS,
+  MATH_COURSE_LESSONS,
+  getLessonById,
+} from '../data/lessons';
 import type { SubjectId, UserProgress } from '../types/curriculum';
 import { computeSubjectMastery, countCompletedFlagships } from '../engine/progress';
 import { SubjectIcon } from './SubjectIcon';
@@ -41,9 +48,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
     EXPLORER_LESSONS.map((l) => l.id)
   );
 
-  // Pick next uncompleted lesson as the focal recommendation
+  const completedMathCourse = countCompletedFlagships(
+    progress,
+    MATH_COURSE_LESSONS.map((l) => l.id)
+  );
+  const completedCsCourse = countCompletedFlagships(
+    progress,
+    CS_COURSE_LESSONS.map((l) => l.id)
+  );
+
+  // Pick next uncompleted core discovery lesson as the focal recommendation
   const nextLesson =
-    ALL_LESSONS.find((l) => !progress.lessons[l.id]?.completed) ?? ALL_LESSONS[0];
+    CORE_DISCOVERY_LESSONS.find((l) => !progress.lessons[l.id]?.completed) ??
+    ALL_LESSONS.find((l) => !progress.lessons[l.id]?.completed) ??
+    ALL_LESSONS[0];
   const nextSubject = SUBJECTS.find((s) => s.id === nextLesson.subjectId)!;
 
   return (
@@ -100,7 +118,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="flex flex-col justify-between py-2">
           <div>
             <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              Active Discovery Curriculum · 8 Interconnected Disciplines · 16 Interactive Lessons
+              Active Discovery Curriculum · 8 Disciplines · {ALL_LESSONS.length} Interactive Lessons
             </p>
             <h1 className="mt-2.5 max-w-2xl font-display text-3xl font-bold tracking-tight text-zinc-900 sm:text-5xl sm:leading-[1.08] dark:text-zinc-50">
               Learn by testing ideas, not memorizing walls of text.
@@ -118,6 +136,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
             >
               <span>{completedCount > 0 ? 'Continue Next Discovery' : 'Start First Discovery'}</span>
               <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenSubject('math')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-300/80 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-900 transition-colors hover:bg-blue-100/80 whitespace-nowrap dark:border-blue-700/60 dark:bg-blue-950/40 dark:text-blue-200 dark:hover:bg-blue-950/70"
+            >
+              <span>Self-Paced Math ({completedMathCourse}/{MATH_COURSE_LESSONS.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenSubject('cs')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300/80 bg-teal-50 px-3.5 py-2.5 text-sm font-semibold text-teal-900 transition-colors hover:bg-teal-100/80 whitespace-nowrap dark:border-teal-700/60 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-950/70"
+            >
+              <span>Self-Paced CS ({completedCsCourse}/{CS_COURSE_LESSONS.length})</span>
             </button>
             <button
               type="button"
@@ -289,7 +321,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       {flagshipDone && explorerDone && (
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       )}
-                      <span>{subject.units.length} units</span>
+                      <span>
+                        {subject.id === 'math'
+                          ? `7 modules · ${MATH_COURSE_LESSONS.length}+`
+                          : subject.id === 'cs'
+                            ? `5 modules · ${CS_COURSE_LESSONS.length}+`
+                            : `${subject.units.length} units`}
+                      </span>
                     </div>
                   </div>
 
@@ -299,6 +337,44 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                     {subject.tagline}
                   </p>
+
+                  {subject.id === 'math' && (
+                    <div className="mt-3 rounded-lg border border-blue-200/80 bg-blue-50/60 px-2.5 py-2 dark:border-blue-800/50 dark:bg-blue-950/30">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-blue-900 dark:text-blue-200">
+                        <span>Self-Paced Course</span>
+                        <span className="font-mono tabular-nums">
+                          {completedMathCourse}/{MATH_COURSE_LESSONS.length}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenSubject('math')}
+                        className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] font-semibold text-blue-700 hover:underline underline-offset-4 dark:text-blue-300"
+                      >
+                        Open {MATH_COURSE_LESSONS.length}-Lesson Map
+                        <ArrowRight className="h-3 w-3 shrink-0" />
+                      </button>
+                    </div>
+                  )}
+
+                  {subject.id === 'cs' && (
+                    <div className="mt-3 rounded-lg border border-teal-200/80 bg-teal-50/60 px-2.5 py-2 dark:border-teal-800/50 dark:bg-teal-950/30">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-teal-900 dark:text-teal-200">
+                        <span>Self-Paced Course</span>
+                        <span className="font-mono tabular-nums">
+                          {completedCsCourse}/{CS_COURSE_LESSONS.length}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenSubject('cs')}
+                        className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] font-semibold text-teal-700 hover:underline underline-offset-4 dark:text-teal-300"
+                      >
+                        Open {CS_COURSE_LESSONS.length}-Lesson Map
+                        <ArrowRight className="h-3 w-3 shrink-0" />
+                      </button>
+                    </div>
+                  )}
 
                   {/* 8th Grade Explorer Mission Slot */}
                   {trackFilter !== 'flagship' && (

@@ -8,10 +8,12 @@ import {
   ChevronUp,
   Compass,
   GraduationCap,
+  HelpCircle,
   XCircle,
 } from 'lucide-react';
 import type { Lesson, SubjectId } from '../types/curriculum';
 import { getSubjectById } from '../data/subjects';
+import { evaluateMathInput, type MathInputEvaluation } from '../engine/mathEquivalence';
 import { WidgetRenderer } from './widgets/WidgetRenderer';
 import { SubjectIcon } from './SubjectIcon';
 import { GroundZeroDiagram } from './GroundZeroDiagram';
@@ -48,6 +50,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   const [firstTryCorrectCount, setFirstTryCorrectCount] = useState(0);
   const [showProfessorNote, setShowProfessorNote] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [mathInputValue, setMathInputValue] = useState('');
+  const [mathInputEval, setMathInputEval] = useState<MathInputEvaluation | null>(null);
+  const [showMathHint, setShowMathHint] = useState(false);
 
   // Reset player cleanly whenever switching to another lesson
   useEffect(() => {
@@ -59,6 +64,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     setFirstTryCorrectCount(0);
     setShowProfessorNote(false);
     setCompleted(false);
+    setMathInputValue('');
+    setMathInputEval(null);
+    setShowMathHint(false);
   }, [lesson.id]);
 
   useEffect(() => {
@@ -67,8 +75,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   const currentStep = lesson.steps[stepIdx];
   const totalSteps = lesson.steps.length;
-  const totalQuizCount = lesson.steps.filter((s) => Boolean(s.quiz)).length;
-  const isQuizStep = Boolean(currentStep.quiz);
+  const totalQuizCount = lesson.steps.filter((s) => Boolean(s.quiz || s.mathInput)).length;
+  const isQuizStep = Boolean(currentStep.quiz || currentStep.mathInput);
   const isStepSolved = !isQuizStep || Boolean(solvedStepIds[currentStep.id]);
 
   const submittedOption =
@@ -96,12 +104,36 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     }
   };
 
+  const handleCheckMathInput = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!currentStep.mathInput) return;
+    const res = evaluateMathInput(mathInputValue, currentStep.mathInput);
+    setMathInputEval(res);
+    const alreadyAttempted = Boolean(attemptedStepIds[currentStep.id]);
+    if (!alreadyAttempted && mathInputValue.trim()) {
+      setAttemptedStepIds((prev) => ({ ...prev, [currentStep.id]: true }));
+      if (res.isCorrect) {
+        setFirstTryCorrectCount((c) => c + 1);
+      }
+    }
+    if (res.isCorrect) {
+      setSolvedStepIds((prev) => ({ ...prev, [currentStep.id]: true }));
+    }
+  };
+
+  const resetStepInteractionState = () => {
+    setSelectedOptionId(null);
+    setSubmittedOptionId(null);
+    setShowProfessorNote(false);
+    setMathInputValue('');
+    setMathInputEval(null);
+    setShowMathHint(false);
+  };
+
   const handleAdvance = () => {
     if (stepIdx + 1 < totalSteps) {
       setStepIdx((prev) => prev + 1);
-      setSelectedOptionId(null);
-      setSubmittedOptionId(null);
-      setShowProfessorNote(false);
+      resetStepInteractionState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setCompleted(true);
@@ -113,9 +145,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   const handlePrevious = () => {
     if (stepIdx > 0) {
       setStepIdx((prev) => prev - 1);
-      setSelectedOptionId(null);
-      setSubmittedOptionId(null);
-      setShowProfessorNote(false);
+      resetStepInteractionState();
     }
   };
 
@@ -147,9 +177,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     if (completed || idx <= stepIdx) {
                       setCompleted(false);
                       setStepIdx(idx);
-                      setSelectedOptionId(null);
-                      setSubmittedOptionId(null);
-                      setShowProfessorNote(false);
+                      resetStepInteractionState();
                     }
                   }}
                   className="h-2 flex-1 rounded-full transition-colors duration-200"
@@ -202,7 +230,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             {/* Step Kicker */}
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
               <span style={{ color: subject.accentHex }} className="font-semibold">
-                {subject.name}
+                {lesson.courseCode ? `${subject.name} · ${lesson.courseCode}` : subject.name}
               </span>
               {lesson.badgeLabel && (
                 <span
@@ -216,9 +244,24 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               <span>
                 {currentStep.phase === 'Ground Zero'
                   ? 'Ground Zero · Start Here'
-                  : `Step ${stepIdx}: ${currentStep.phase}`}
+                  : lesson.track === 'course'
+                    ? `Part ${stepIdx + 1} of ${totalSteps}: ${currentStep.phase}`
+                    : `Step ${stepIdx}: ${currentStep.phase}`}
               </span>
             </div>
+
+            {lesson.track === 'course' && stepIdx === 0 && lesson.centralQuestion && (
+              <div className="mt-3 rounded-xl border border-[#ECEAE4] bg-white px-4 py-3 text-xs text-zinc-600 dark:border-[#28303D] dark:bg-[#161B22] dark:text-zinc-400">
+                <span className="font-semibold text-zinc-900 dark:text-zinc-100">Central Question: </span>
+                {lesson.centralQuestion}
+                {lesson.observableOutcome && (
+                  <div className="mt-1">
+                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">By the end, you can: </span>
+                    {lesson.observableOutcome}
+                  </div>
+                )}
+              </div>
+            )}
 
             <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
               {currentStep.title}
@@ -264,9 +307,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 </p>
               </section>
             ) : (
-              <p className="mt-3.5 text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
+              <div className="mt-3.5 text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
                 <RichText text={currentStep.prompt} />
-              </p>
+              </div>
             )}
 
             {/* Formula Reveal Block */}
@@ -286,6 +329,44 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               <div className="mt-5 rounded-xl border border-[#E6E4DD] bg-[#F4F3EE] px-4 py-3.5 text-sm leading-relaxed text-zinc-800 dark:border-[#28303D] dark:bg-[#161B22] dark:text-zinc-200">
                 <RichText text={currentStep.insightCallout} />
               </div>
+            )}
+
+            {/* Step-by-Step Worked Example explaining WHY each move is valid */}
+            {currentStep.workedExample && (
+              <section
+                data-testid="worked-example-card"
+                className="mt-5 rounded-2xl border border-[#E6E4DD] bg-white p-5 dark:border-[#28303D] dark:bg-[#161B22]"
+              >
+                <div className="text-xs font-semibold" style={{ color: subject.accentHex }}>
+                  Worked Example · Why Each Step Is Valid
+                </div>
+                <h2 className="mt-1 font-display text-base font-bold text-zinc-900 dark:text-zinc-50">
+                  {currentStep.workedExample.title}
+                </h2>
+                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                  {currentStep.workedExample.problem}
+                </p>
+
+                <ol className="mt-4 space-y-2.5">
+                  {currentStep.workedExample.steps.map((ws, i) => (
+                    <li
+                      key={i}
+                      className="rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] px-4 py-3 dark:border-[#242B37] dark:bg-[#0E1117]"
+                    >
+                      <div className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                        {i + 1}. {ws.expression}
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                        <RichText text={ws.explanation} />
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+
+                <div className="mt-3.5 rounded-lg bg-[#F4F3EE] px-3.5 py-2.5 text-xs font-medium text-zinc-800 dark:bg-[#1C232E] dark:text-zinc-200">
+                  <strong>Key takeaway:</strong> <RichText text={currentStep.workedExample.takeaway} />
+                </div>
+              </section>
             )}
 
             {/* Inline Big History Cross-Subject Connection Badge (for Explorer Aha! Reveal) */}
@@ -319,7 +400,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             {currentStep.quiz && (
               <section className="mt-6" aria-label="Interactive knowledge check">
                 <h2 className="font-display text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                  {currentStep.quiz.prompt}
+                  <RichText text={currentStep.quiz.prompt} />
                 </h2>
 
                 <div className="mt-3 space-y-2.5">
@@ -351,7 +432,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                       >
                         <div>
                           <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                            {opt.label}
+                            <RichText text={opt.label} />
                           </div>
                           {opt.sublabel && (
                             <div className="mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
@@ -397,7 +478,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                         </>
                       )}
                     </div>
-                    <p>{submittedOption.feedback}</p>
+                    <div><RichText text={submittedOption.feedback} /></div>
                   </div>
                 )}
 
@@ -412,6 +493,122 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     >
                       Check Answer
                     </button>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* Equivalent-Answer Free-Response Math Input with Hints & Misconception Feedback */}
+            {currentStep.mathInput && (
+              <section
+                className="mt-6 rounded-2xl border border-[#E6E4DD] bg-white p-5 dark:border-[#28303D] dark:bg-[#161B22]"
+                aria-label="Free-response mathematical check"
+                data-testid="math-input-section"
+              >
+                <h2 className="font-display text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                  <RichText text={currentStep.mathInput.prompt} />
+                </h2>
+                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                  Equivalent forms are accepted automatically (for example, fractions, decimals, or equivalent expressions).
+                </p>
+
+                <form onSubmit={handleCheckMathInput} className="mt-3.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative flex-1 min-w-[180px]">
+                      <input
+                        type="text"
+                        inputMode="text"
+                        aria-label="Your mathematical answer"
+                        data-testid="math-answer-input"
+                        value={mathInputValue}
+                        onChange={(e) => {
+                          setMathInputValue(e.target.value);
+                          if (mathInputEval && !mathInputEval.isCorrect) {
+                            setMathInputEval(null);
+                          }
+                        }}
+                        placeholder={currentStep.mathInput.placeholder ?? 'Type your answer...'}
+                        className="w-full rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] px-4 py-2.5 font-mono text-sm font-semibold text-zinc-900 outline-none focus:border-zinc-900 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-100 dark:focus:border-zinc-200"
+                      />
+                      {currentStep.mathInput.unitSuffix && (
+                        <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                          {currentStep.mathInput.unitSuffix}
+                        </span>
+                      )}
+                    </div>
+
+                    {!isStepSolved && (
+                      <button
+                        type="submit"
+                        data-testid="check-math-input-btn"
+                        disabled={!mathInputValue.trim()}
+                        style={mathInputValue.trim() ? { backgroundColor: subject.accentHex } : undefined}
+                        className="rounded-xl bg-zinc-300 px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-92 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-700"
+                      >
+                        Check Answer
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      data-testid="toggle-math-hint-btn"
+                      aria-expanded={showMathHint}
+                      onClick={() => setShowMathHint((h) => !h)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] px-3 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-300"
+                    >
+                      <HelpCircle className="h-3.5 w-3.5" />
+                      {showMathHint ? 'Hide Hint' : 'Hint'}
+                    </button>
+                  </div>
+
+                  {/* Quick-insert math symbol buttons for mobile ease */}
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {(currentStep.mathInput.keypad ?? ['/', '-', '.', '%', 'x']).map((sym) => (
+                      <button
+                        key={sym}
+                        type="button"
+                        onClick={() => setMathInputValue((v) => `${v}${sym}`)}
+                        className="rounded-lg border border-[#E2E0D8] bg-[#FAF9F6] px-2.5 py-1 font-mono text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-[#28303D] dark:bg-[#0E1117] dark:text-zinc-300"
+                      >
+                        {sym}
+                      </button>
+                    ))}
+                  </div>
+                </form>
+
+                {showMathHint && (
+                  <div
+                    data-testid="math-hint-box"
+                    className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs leading-relaxed text-blue-950 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-100"
+                  >
+                    <strong>Hint:</strong> <RichText text={currentStep.mathInput.hint} />
+                  </div>
+                )}
+
+                {mathInputEval && (
+                  <div
+                    role="status"
+                    data-testid="math-input-feedback"
+                    className={`mt-4 rounded-xl border px-4 py-3.5 text-sm leading-relaxed ${
+                      mathInputEval.isCorrect
+                        ? 'border-emerald-600/30 bg-emerald-50 text-emerald-950 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-100'
+                        : 'border-amber-600/30 bg-amber-50 text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-100'
+                    }`}
+                  >
+                    <div className="mb-1 flex items-center gap-1.5 text-xs font-bold">
+                      {mathInputEval.isCorrect ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                          <span>Verified!</span>
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+                          <span>Pause &amp; Reconsider — Try Again</span>
+                        </>
+                      )}
+                    </div>
+                    <div><RichText text={mathInputEval.feedback} /></div>
                   </div>
                 )}
               </section>
@@ -444,7 +641,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                         {currentStep.professorNote.formula}
                       </div>
                     )}
-                    <p>{currentStep.professorNote.body}</p>
+                    <div><RichText text={currentStep.professorNote.body} /></div>
                     {currentStep.professorNote.dimensionalOrEngineeringNote && (
                       <p className="mt-2.5 text-xs text-zinc-500 dark:text-zinc-400">
                         <strong className="text-zinc-700 dark:text-zinc-300">Engineering &amp; Units Note: </strong>

@@ -29,7 +29,12 @@ export type StepPhase =
   | 'The Intuition Trap'
   | 'Playable Mission Toy'
   | 'The "Aha!" Reveal'
-  | 'Mini-Boss Challenge';
+  | 'Mini-Boss Challenge'
+  | 'Try First'
+  | 'Build & Discover'
+  | 'Why It Works'
+  | 'Your Turn'
+  | 'Apply It';
 
 export interface GroundZeroData {
   realWorldAnchor: string;
@@ -54,7 +59,25 @@ export type WidgetType =
   | 'mars-lander'
   | 'ice-lattice'
   | 'creature-evo'
-  | 'cosmic-calendar';
+  | 'cosmic-calendar'
+  | 'math-number-line'
+  | 'math-fraction-strip'
+  | 'math-place-value'
+  | 'math-ratio-tape'
+  | 'math-balance-scale'
+  | 'math-linear-lab'
+  | 'math-geometry-lab'
+  | 'math-data-lab'
+  | 'math-spinner-lab'
+  | 'cs-robot-grid'
+  | 'cs-code-stepper'
+  | 'cs-binary-logic'
+  | 'cs-data-structure'
+  | 'cs-graph-tree'
+  | 'cs-bighistory-search'
+  | 'cs-algorithm-lab'
+  | 'cs-request-trace'
+  | 'cs-field-station';
 
 export interface CoordinateGraphConfig {
   type: 'coordinate-graph';
@@ -187,6 +210,203 @@ export interface CosmicCalendarConfig {
   promptHint?: string;
 }
 
+export interface MathNumberLineConfig {
+  type: 'math-number-line';
+  mode: 'estimate' | 'jump' | 'round' | 'absolute' | 'earth-strip' | 'inequality';
+  min: number;
+  max: number;
+  step: number;
+  initialValue: number;
+  secondaryValue?: number; // e.g., jump delta, target benchmark, or second marker
+  targetValue?: number;
+  tolerance?: number;
+  unitLabel?: string;
+  roundTo?: number;
+  inequalityOp?: '>' | '>=' | '<' | '<=';
+  markers?: { value: number; label: string }[];
+  promptHint?: string;
+}
+
+export interface MathFractionStripConfig {
+  type: 'math-fraction-strip';
+  mode: 'add-unlike' | 'equivalence' | 'compare' | 'multiply' | 'divide';
+  firstNum: number;
+  firstDen: number;
+  secondNum?: number;
+  secondDen?: number;
+  initialSubdivision: number;
+  unitLabel?: string;
+  referenceWhole?: number; // e.g. 1 meter gap
+  allowNumeratorEdit?: boolean;
+  promptHint?: string;
+}
+
+export interface MathPlaceValueConfig {
+  type: 'math-place-value';
+  mode: 'base10' | 'decimals' | 'factors' | 'operations' | 'exponents';
+  initialNumber: number;
+  secondaryNumber?: number;
+  targetNumber?: number;
+  promptHint?: string;
+}
+
+export interface MathRatioTapeConfig {
+  type: 'math-ratio-tape';
+  mode: 'ratio' | 'percent-grid' | 'percent-change' | 'unit-rate' | 'unit-convert';
+  leftLabel: string;
+  rightLabel: string;
+  baseLeft: number;
+  baseRight: number;
+  initialScale: number;
+  unitLeft?: string;
+  unitRight?: string;
+  promptHint?: string;
+}
+
+export interface MathBalanceScaleConfig {
+  type: 'math-balance-scale';
+  mode: 'equation' | 'distributive' | 'expression';
+  a: number; // ax + b = c  OR  a(b + c)
+  b: number;
+  c: number;
+  variableSymbol?: string;
+  promptHint?: string;
+}
+
+export interface MathLinearLabConfig {
+  type: 'math-linear-lab';
+  mode: 'slope-intercept' | 'pattern-table' | 'coordinates' | 'system-compare';
+  initialM: number;
+  initialB: number;
+  compareM?: number;
+  compareB?: number;
+  xLabel?: string;
+  yLabel?: string;
+  promptHint?: string;
+}
+
+export interface MathGeometryLabConfig {
+  type: 'math-geometry-lab';
+  mode: 'fixed-perimeter' | 'angles' | 'pythagorean' | 'scale-area' | 'volume' | 'symmetry';
+  perimeter?: number;
+  initialWidth?: number;
+  initialAngle?: number;
+  initialA?: number;
+  initialB?: number;
+  initialScale?: number;
+  initialHeight?: number;
+  promptHint?: string;
+}
+
+export interface MathDataLabConfig {
+  type: 'math-data-lab';
+  mode: 'mean-median' | 'spread' | 'sample-size' | 'graph-read';
+  initialValues: number[];
+  movableIndex?: number;
+  minValue: number;
+  maxValue: number;
+  unitLabel?: string;
+  promptHint?: string;
+}
+
+export interface MathSpinnerLabConfig {
+  type: 'math-spinner-lab';
+  mode: 'spinner' | 'compound' | 'sample-space';
+  initialWinSectors: number;
+  initialTotalSectors: number;
+  targetProbability?: number;
+  promptHint?: string;
+}
+
+export interface CsRobotGridConfig {
+  type: 'cs-robot-grid';
+  mode: 'program' | 'counterexample' | 'conditional' | 'loop';
+  width: number;
+  height: number;
+  start: { x: number; y: number; dir: 'N' | 'E' | 'S' | 'W' };
+  goal: { x: number; y: number };
+  walls: { x: number; y: number }[];
+  initialProgram: ('FORWARD' | 'TURN_LEFT' | 'TURN_RIGHT' | 'IF_WALL_TURN_RIGHT' | 'REPEAT_2_FORWARD')[];
+  allowWallToggle?: boolean;
+  promptHint?: string;
+}
+
+export interface CsCodeStepperConfig {
+  type: 'cs-code-stepper';
+  mode: 'trace-predict' | 'python-editor';
+  code: string;
+  pauseBeforeStep?: number; // 0-indexed step in trace to pause & ask prediction
+  predictQuestion?: string;
+  predictOptions?: {
+    id: string;
+    label: string;
+    isCorrect: boolean;
+    feedback: string;
+  }[];
+  /** For python-editor mode: automated tests run against the learner's Python code */
+  editorHint?: string;
+  expectedOutputContains?: string[];
+  functionTest?: {
+    fnName: string;
+    cases: { label: string; args: unknown[]; expected: unknown }[];
+  };
+  promptHint?: string;
+}
+
+export interface CsBinaryLogicConfig {
+  type: 'cs-binary-logic';
+  mode: 'bits' | 'ascii' | 'boolean';
+  initialNumber?: number;
+  targetNumber?: number;
+  initialText?: string;
+  booleanOp?: 'AND' | 'OR' | 'NOT_A' | 'A_AND_NOT_B' | 'XOR';
+  promptHint?: string;
+}
+
+export interface CsDataStructureConfig {
+  type: 'cs-data-structure';
+  mode: 'list' | 'set' | 'dict' | 'stack-undo' | 'queue-requests';
+  initialItems?: string[];
+  promptHint?: string;
+}
+
+export interface CsGraphTreeConfig {
+  type: 'cs-graph-tree';
+  mode: 'tree-folders' | 'graph-bfs';
+  startNode?: string;
+  goalNode?: string;
+  promptHint?: string;
+}
+
+export interface CsBigHistorySearchConfig {
+  type: 'cs-bighistory-search';
+  initialPhase: 'discover' | 'code-sync' | 'shuffle-break';
+  targetYear: number;
+  promptHint?: string;
+}
+
+export interface CsAlgorithmLabConfig {
+  type: 'cs-algorithm-lab';
+  mode: 'search-compare' | 'sort-compare' | 'complexity-scale' | 'space-tradeoff';
+  initialArray?: number[];
+  initialN?: number;
+  promptHint?: string;
+}
+
+export interface CsRequestTraceConfig {
+  type: 'cs-request-trace';
+  initialStation: string;
+  initialStart: number;
+  initialEnd: number;
+  promptHint?: string;
+}
+
+export interface CsFieldStationConfig {
+  type: 'cs-field-station';
+  initialTab?: 'code-runner' | 'adversarial-tester';
+  promptHint?: string;
+}
+
 export type WidgetConfig =
   | CoordinateGraphConfig
   | AlgorithmTraceConfig
@@ -203,7 +423,25 @@ export type WidgetConfig =
   | MarsLanderConfig
   | IceLatticeConfig
   | CreatureEvoConfig
-  | CosmicCalendarConfig;
+  | CosmicCalendarConfig
+  | MathNumberLineConfig
+  | MathFractionStripConfig
+  | MathPlaceValueConfig
+  | MathRatioTapeConfig
+  | MathBalanceScaleConfig
+  | MathLinearLabConfig
+  | MathGeometryLabConfig
+  | MathDataLabConfig
+  | MathSpinnerLabConfig
+  | CsRobotGridConfig
+  | CsCodeStepperConfig
+  | CsBinaryLogicConfig
+  | CsDataStructureConfig
+  | CsGraphTreeConfig
+  | CsBigHistorySearchConfig
+  | CsAlgorithmLabConfig
+  | CsRequestTraceConfig
+  | CsFieldStationConfig;
 
 export interface QuizOption {
   id: string;
@@ -217,6 +455,45 @@ export interface QuizQuestion {
   prompt: string;
   options: QuizOption[];
   allowRetry: boolean;
+}
+
+export interface MathInputMisconception {
+  /** Equivalent value or expression that indicates this specific mistake */
+  match: string;
+  feedback: string;
+}
+
+export interface MathInputQuestion {
+  prompt: string;
+  placeholder?: string;
+  unitSuffix?: string;
+  /** Primary canonical answer (used for display after solving & equivalence checking) */
+  acceptedAnswers: string[];
+  /** Whether algebraic equivalence (e.g. 2x+6 === 2(x+3)) should be tested */
+  mode?: 'numeric' | 'algebraic' | 'ratio';
+  tolerance?: number;
+  /** Specific wrong-answer diagnostics */
+  misconceptions?: MathInputMisconception[];
+  /** Progressive hint the learner can reveal before or after trying */
+  hint: string;
+  /** Default encouraging observation when an unexpected wrong answer is entered */
+  fallbackFeedback: string;
+  /** Confirmation explanation shown when solved */
+  successFeedback: string;
+  /** Optional quick-tap symbol keys for mobile ease */
+  keypad?: string[];
+}
+
+export interface WorkedExampleStep {
+  expression: string;
+  explanation: string;
+}
+
+export interface WorkedExample {
+  title: string;
+  problem: string;
+  steps: WorkedExampleStep[];
+  takeaway: string;
 }
 
 export interface ProfessorNote {
@@ -244,8 +521,10 @@ export interface LessonStep {
     equation: string;
     caption: string;
   };
+  workedExample?: WorkedExample;
   widget?: WidgetConfig;
   quiz?: QuizQuestion;
+  mathInput?: MathInputQuestion;
   professorNote?: ProfessorNote;
 }
 
@@ -261,8 +540,13 @@ export interface Lesson {
   id: string;
   subjectId: SubjectId;
   unitId: string;
-  track?: 'flagship' | 'explorer';
+  track?: 'flagship' | 'explorer' | 'course';
   badgeLabel?: string;
+  courseCode?: string; // e.g., "M2.6"
+  centralQuestion?: string;
+  interactionSummary?: string;
+  observableOutcome?: string;
+  prerequisiteIds?: string[]; // Lesson IDs inside the connected course graph
   title: string;
   subtitle: string;
   durationMinutes: number;

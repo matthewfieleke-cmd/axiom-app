@@ -11,6 +11,8 @@ import type { SubjectMeta, UserProgress } from '../types/curriculum';
 import { getLessonById } from '../data/lessons';
 import { computeSubjectMastery } from '../engine/progress';
 import { SubjectIcon } from './SubjectIcon';
+import { MathCourseMapView } from './MathCourseMapView';
+import { CsCourseMapView } from './CsCourseMapView';
 
 interface SubjectDetailViewProps {
   subject: SubjectMeta;
@@ -29,6 +31,32 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   onBack,
   onOpenLesson,
 }) => {
+  if (subject.id === 'math') {
+    return (
+      <MathCourseMapView
+        subject={subject}
+        progress={progress}
+        teacherMode={teacherMode}
+        onToggleTeacherMode={onToggleTeacherMode}
+        onBack={onBack}
+        onOpenLesson={onOpenLesson}
+      />
+    );
+  }
+
+  if (subject.id === 'cs') {
+    return (
+      <CsCourseMapView
+        subject={subject}
+        progress={progress}
+        teacherMode={teacherMode}
+        onToggleTeacherMode={onToggleTeacherMode}
+        onBack={onBack}
+        onOpenLesson={onOpenLesson}
+      />
+    );
+  }
+
   const flagship = getLessonById(subject.flagshipLessonId)!;
   const explorer = getLessonById(subject.explorerLessonId)!;
   const flagshipMastery = computeSubjectMastery(progress, flagship.id, flagship.steps.length);
