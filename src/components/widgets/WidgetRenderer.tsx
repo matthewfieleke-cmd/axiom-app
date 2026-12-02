@@ -41,6 +41,30 @@ import { CeAdderOverflowWidget } from './ce/CeAdderOverflowWidget';
 import { CeMemoryClockWidget } from './ce/CeMemoryClockWidget';
 import { CeCpuStepperWidget } from './ce/CeCpuStepperWidget';
 import { CeFieldStationHwWidget } from './ce/CeFieldStationHwWidget';
+import { PhysicsMotionGraphWidget } from './physics/PhysicsMotionGraphWidget';
+import { PhysicsCartReversalWidget } from './physics/PhysicsCartReversalWidget';
+import { PhysicsForceLabWidget } from './physics/PhysicsForceLabWidget';
+import { PhysicsEnergyMomentumWidget } from './physics/PhysicsEnergyMomentumWidget';
+import { PhysicsThermalFluidWidget } from './physics/PhysicsThermalFluidWidget';
+import { PhysicsWaveOpticsWidget } from './physics/PhysicsWaveOpticsWidget';
+import { PhysicsEmAtomsWidget } from './physics/PhysicsEmAtomsWidget';
+import { PhysicsBuoyancyCapstoneWidget } from './physics/PhysicsBuoyancyCapstoneWidget';
+import { ChemMatterSeparationWidget } from './chemistry/ChemMatterSeparationWidget';
+import { ChemAtomPeriodicWidget } from './chemistry/ChemAtomPeriodicWidget';
+import { ChemBondingMysteryWidget } from './chemistry/ChemBondingMysteryWidget';
+import { ChemStoichBalanceWidget } from './chemistry/ChemStoichBalanceWidget';
+import { ChemGasSolutionWidget } from './chemistry/ChemGasSolutionWidget';
+import { ChemKineticsPhRedoxWidget } from './chemistry/ChemKineticsPhRedoxWidget';
+import { ChemCrystalEquilibriumWidget } from './chemistry/ChemCrystalEquilibriumWidget';
+import { ChemLakeCalibrationWidget } from './chemistry/ChemLakeCalibrationWidget';
+import { EeMeterProbeWidget } from './ee/EeMeterProbeWidget';
+import { EeDcCircuitWidget } from './ee/EeDcCircuitWidget';
+import { EeDividerLoadWidget } from './ee/EeDividerLoadWidget';
+import { EeRcRlTransientWidget } from './ee/EeRcRlTransientWidget';
+import { EeAcFilterWidget } from './ee/EeAcFilterWidget';
+import { EeDevicesEnergyWidget } from './ee/EeDevicesEnergyWidget';
+import { EeMeasurementAdcWidget } from './ee/EeMeasurementAdcWidget';
+import { EeLakeReadoutCapstoneWidget } from './ee/EeLakeReadoutCapstoneWidget';
 
 interface WidgetRendererProps {
   config: WidgetConfig;
@@ -131,5 +155,53 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <CeCpuStepperWidget config={config} />;
     case 'ce-field-station-hw':
       return <CeFieldStationHwWidget config={config} />;
+    case 'physics-motion-graph':
+      return <PhysicsMotionGraphWidget config={config} />;
+    case 'physics-cart-reversal':
+      return <PhysicsCartReversalWidget config={config} />;
+    case 'physics-force-lab':
+      return <PhysicsForceLabWidget config={config} />;
+    case 'physics-energy-momentum':
+      return <PhysicsEnergyMomentumWidget config={config} />;
+    case 'physics-thermal-fluid':
+      return <PhysicsThermalFluidWidget config={config} />;
+    case 'physics-wave-optics':
+      return <PhysicsWaveOpticsWidget config={config} />;
+    case 'physics-em-atoms':
+      return <PhysicsEmAtomsWidget config={config} />;
+    case 'physics-buoyancy-capstone':
+      return <PhysicsBuoyancyCapstoneWidget config={config} />;
+    case 'chem-matter-separation':
+      return <ChemMatterSeparationWidget config={config} />;
+    case 'chem-atom-periodic':
+      return <ChemAtomPeriodicWidget config={config} />;
+    case 'chem-bonding-mystery':
+      return <ChemBondingMysteryWidget config={config} />;
+    case 'chem-stoich-balance':
+      return <ChemStoichBalanceWidget config={config} />;
+    case 'chem-gas-solution':
+      return <ChemGasSolutionWidget config={config} />;
+    case 'chem-kinetics-ph-redox':
+      return <ChemKineticsPhRedoxWidget config={config} />;
+    case 'chem-crystal-equilibrium':
+      return <ChemCrystalEquilibriumWidget config={config} />;
+    case 'chem-lake-calibration':
+      return <ChemLakeCalibrationWidget config={config} />;
+    case 'ee-meter-probe':
+      return <EeMeterProbeWidget config={config} />;
+    case 'ee-dc-circuit':
+      return <EeDcCircuitWidget config={config} />;
+    case 'ee-divider-load':
+      return <EeDividerLoadWidget config={config} />;
+    case 'ee-rc-rl-transient':
+      return <EeRcRlTransientWidget config={config} />;
+    case 'ee-ac-filter':
+      return <EeAcFilterWidget config={config} />;
+    case 'ee-devices-energy':
+      return <EeDevicesEnergyWidget config={config} />;
+    case 'ee-measurement-adc':
+      return <EeMeasurementAdcWidget config={config} />;
+    case 'ee-lake-readout-capstone':
+      return <EeLakeReadoutCapstoneWidget config={config} />;
   }
 };

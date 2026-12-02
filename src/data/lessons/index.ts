@@ -19,8 +19,18 @@ import { expBigHistoryCosmicCalendarLesson } from './explorer/expBigHistoryCosmi
 import { MATH_COURSE_LESSONS } from '../mathCourse';
 import { CS_COURSE_LESSONS } from '../csCourse';
 import { CE_COURSE_LESSONS } from '../ceCourse';
+import { PHYSICS_COURSE_LESSONS } from '../physicsCourse';
+import { CHEMISTRY_COURSE_LESSONS } from '../chemistryCourse';
+import { EE_COURSE_LESSONS } from '../eeCourse';
 
-export { MATH_COURSE_LESSONS, CS_COURSE_LESSONS, CE_COURSE_LESSONS };
+export {
+  MATH_COURSE_LESSONS,
+  CS_COURSE_LESSONS,
+  CE_COURSE_LESSONS,
+  PHYSICS_COURSE_LESSONS,
+  CHEMISTRY_COURSE_LESSONS,
+  EE_COURSE_LESSONS,
+};
 
 export const FLAGSHIP_LESSONS: Lesson[] = [
   mathDerivativeLesson,
@@ -55,6 +65,9 @@ export const ALL_LESSONS: Lesson[] = [
   ...MATH_COURSE_LESSONS,
   ...CS_COURSE_LESSONS,
   ...CE_COURSE_LESSONS,
+  ...PHYSICS_COURSE_LESSONS,
+  ...CHEMISTRY_COURSE_LESSONS,
+  ...EE_COURSE_LESSONS,
 ];
 
 export const LESSONS_BY_ID: Record<string, Lesson> = Object.fromEntries(

@@ -9,7 +9,16 @@ import {
 } from 'lucide-react';
 import type { UserProgress } from '../types/curriculum';
 import { SUBJECTS } from '../data/subjects';
-import { ALL_LESSONS, CE_COURSE_LESSONS, CS_COURSE_LESSONS, MATH_COURSE_LESSONS, getLessonById } from '../data/lessons';
+import {
+  ALL_LESSONS,
+  CE_COURSE_LESSONS,
+  CS_COURSE_LESSONS,
+  MATH_COURSE_LESSONS,
+  PHYSICS_COURSE_LESSONS,
+  CHEMISTRY_COURSE_LESSONS,
+  EE_COURSE_LESSONS,
+  getLessonById,
+} from '../data/lessons';
 import {
   computeSubjectMastery,
   countCompletedFlagships,
@@ -189,6 +198,27 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                       CE_COURSE_LESSONS.map((l) => l.id)
                     )
                   : 0;
+              const physicsCourseDone =
+                sub.id === 'physics'
+                  ? countCompletedFlagships(
+                      progress,
+                      PHYSICS_COURSE_LESSONS.map((l) => l.id)
+                    )
+                  : 0;
+              const chemistryCourseDone =
+                sub.id === 'chemistry'
+                  ? countCompletedFlagships(
+                      progress,
+                      CHEMISTRY_COURSE_LESSONS.map((l) => l.id)
+                    )
+                  : 0;
+              const eeCourseDone =
+                sub.id === 'ee'
+                  ? countCompletedFlagships(
+                      progress,
+                      EE_COURSE_LESSONS.map((l) => l.id)
+                    )
+                  : 0;
               const mastery =
                 sub.id === 'math'
                   ? Math.round(
@@ -214,7 +244,31 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                             (CE_COURSE_LESSONS.length + 2) *
                             100
                         )
-                      : Math.round((m1 + m2) / 2);
+                      : sub.id === 'physics'
+                        ? Math.round(
+                            ((progress.lessons[flagship.id]?.completed ? 1 : 0) +
+                              (progress.lessons[explorer.id]?.completed ? 1 : 0) +
+                              physicsCourseDone) /
+                              (PHYSICS_COURSE_LESSONS.length + 2) *
+                              100
+                          )
+                        : sub.id === 'chemistry'
+                          ? Math.round(
+                              ((progress.lessons[flagship.id]?.completed ? 1 : 0) +
+                                (progress.lessons[explorer.id]?.completed ? 1 : 0) +
+                                chemistryCourseDone) /
+                                (CHEMISTRY_COURSE_LESSONS.length + 2) *
+                                100
+                            )
+                          : sub.id === 'ee'
+                            ? Math.round(
+                                ((progress.lessons[flagship.id]?.completed ? 1 : 0) +
+                                  (progress.lessons[explorer.id]?.completed ? 1 : 0) +
+                                  eeCourseDone) /
+                                  (EE_COURSE_LESSONS.length + 2) *
+                                  100
+                              )
+                            : Math.round((m1 + m2) / 2);
               const done =
                 sub.id === 'math'
                   ? mathCourseDone === MATH_COURSE_LESSONS.length &&
@@ -228,8 +282,20 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                       ? ceCourseDone === CE_COURSE_LESSONS.length &&
                         Boolean(progress.lessons[flagship.id]?.completed) &&
                         Boolean(progress.lessons[explorer.id]?.completed)
-                      : Boolean(progress.lessons[flagship.id]?.completed) &&
-                        Boolean(progress.lessons[explorer.id]?.completed);
+                      : sub.id === 'physics'
+                        ? physicsCourseDone === PHYSICS_COURSE_LESSONS.length &&
+                          Boolean(progress.lessons[flagship.id]?.completed) &&
+                          Boolean(progress.lessons[explorer.id]?.completed)
+                        : sub.id === 'chemistry'
+                          ? chemistryCourseDone === CHEMISTRY_COURSE_LESSONS.length &&
+                            Boolean(progress.lessons[flagship.id]?.completed) &&
+                            Boolean(progress.lessons[explorer.id]?.completed)
+                          : sub.id === 'ee'
+                            ? eeCourseDone === EE_COURSE_LESSONS.length &&
+                              Boolean(progress.lessons[flagship.id]?.completed) &&
+                              Boolean(progress.lessons[explorer.id]?.completed)
+                            : Boolean(progress.lessons[flagship.id]?.completed) &&
+                              Boolean(progress.lessons[explorer.id]?.completed);
               return (
                 <div
                   key={sub.id}
@@ -248,7 +314,13 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                         ? `${csCourseDone}/${CS_COURSE_LESSONS.length} · ${mastery}%`
                         : sub.id === 'ce'
                           ? `${ceCourseDone}/${CE_COURSE_LESSONS.length} · ${mastery}%`
-                          : `${mastery}%`}
+                          : sub.id === 'physics'
+                            ? `${physicsCourseDone}/${PHYSICS_COURSE_LESSONS.length} · ${mastery}%`
+                            : sub.id === 'chemistry'
+                              ? `${chemistryCourseDone}/${CHEMISTRY_COURSE_LESSONS.length} · ${mastery}%`
+                              : sub.id === 'ee'
+                                ? `${eeCourseDone}/${EE_COURSE_LESSONS.length} · ${mastery}%`
+                                : `${mastery}%`}
                   </span>
                 </div>
               );

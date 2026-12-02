@@ -14,6 +14,9 @@ import { SubjectIcon } from './SubjectIcon';
 import { MathCourseMapView } from './MathCourseMapView';
 import { CsCourseMapView } from './CsCourseMapView';
 import { CeCourseMapView } from './CeCourseMapView';
+import { PhysicsCourseMapView } from './PhysicsCourseMapView';
+import { ChemistryCourseMapView } from './ChemistryCourseMapView';
+import { EeCourseMapView } from './EeCourseMapView';
 
 interface SubjectDetailViewProps {
   subject: SubjectMeta;
@@ -61,6 +64,45 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   if (subject.id === 'ce') {
     return (
       <CeCourseMapView
+        subject={subject}
+        progress={progress}
+        teacherMode={teacherMode}
+        onToggleTeacherMode={onToggleTeacherMode}
+        onBack={onBack}
+        onOpenLesson={onOpenLesson}
+      />
+    );
+  }
+
+  if (subject.id === 'physics') {
+    return (
+      <PhysicsCourseMapView
+        subject={subject}
+        progress={progress}
+        teacherMode={teacherMode}
+        onToggleTeacherMode={onToggleTeacherMode}
+        onBack={onBack}
+        onOpenLesson={onOpenLesson}
+      />
+    );
+  }
+
+  if (subject.id === 'chemistry') {
+    return (
+      <ChemistryCourseMapView
+        subject={subject}
+        progress={progress}
+        teacherMode={teacherMode}
+        onToggleTeacherMode={onToggleTeacherMode}
+        onBack={onBack}
+        onOpenLesson={onOpenLesson}
+      />
+    );
+  }
+
+  if (subject.id === 'ee') {
+    return (
+      <EeCourseMapView
         subject={subject}
         progress={progress}
         teacherMode={teacherMode}

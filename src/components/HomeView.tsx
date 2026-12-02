@@ -8,6 +8,9 @@ import {
   CS_COURSE_LESSONS,
   EXPLORER_LESSONS,
   MATH_COURSE_LESSONS,
+  PHYSICS_COURSE_LESSONS,
+  CHEMISTRY_COURSE_LESSONS,
+  EE_COURSE_LESSONS,
   getLessonById,
 } from '../data/lessons';
 import type { SubjectId, UserProgress } from '../types/curriculum';
@@ -60,6 +63,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const completedCeCourse = countCompletedFlagships(
     progress,
     CE_COURSE_LESSONS.map((l) => l.id)
+  );
+  const completedPhysicsCourse = countCompletedFlagships(
+    progress,
+    PHYSICS_COURSE_LESSONS.map((l) => l.id)
+  );
+  const completedChemistryCourse = countCompletedFlagships(
+    progress,
+    CHEMISTRY_COURSE_LESSONS.map((l) => l.id)
+  );
+  const completedEeCourse = countCompletedFlagships(
+    progress,
+    EE_COURSE_LESSONS.map((l) => l.id)
   );
 
   // Pick next uncompleted core discovery lesson as the focal recommendation
@@ -183,6 +198,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300/80 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-900 transition-colors hover:bg-indigo-100/80 whitespace-nowrap dark:border-indigo-700/60 dark:bg-indigo-950/40 dark:text-indigo-200 dark:hover:bg-indigo-950/70"
               >
                 <span>Self-Paced CompEng ({completedCeCourse}/{CE_COURSE_LESSONS.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenSubject('physics')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-violet-300/80 bg-violet-50 px-3.5 py-2 text-xs font-semibold text-violet-900 transition-colors hover:bg-violet-100/80 whitespace-nowrap dark:border-violet-700/60 dark:bg-violet-950/40 dark:text-violet-200 dark:hover:bg-violet-950/70"
+              >
+                <span>Self-Paced Physics ({completedPhysicsCourse}/{PHYSICS_COURSE_LESSONS.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenSubject('chemistry')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/80 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100/80 whitespace-nowrap dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-950/70"
+              >
+                <span>Self-Paced Chemistry ({completedChemistryCourse}/{CHEMISTRY_COURSE_LESSONS.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenSubject('ee')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100/80 whitespace-nowrap dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/70"
+              >
+                <span>Self-Paced EE ({completedEeCourse}/{EE_COURSE_LESSONS.length})</span>
               </button>
             </div>
           </div>
@@ -344,7 +380,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                             ? `5 modules · ${CS_COURSE_LESSONS.length}+`
                             : subject.id === 'ce'
                               ? `6 modules · ${CE_COURSE_LESSONS.length}+`
-                              : `${subject.units.length} units`}
+                              : subject.id === 'physics'
+                                ? `6 modules · ${PHYSICS_COURSE_LESSONS.length}+`
+                                : subject.id === 'chemistry'
+                                  ? `6 modules · ${CHEMISTRY_COURSE_LESSONS.length}+`
+                                  : subject.id === 'ee'
+                                    ? `6 modules · ${EE_COURSE_LESSONS.length}+`
+                                    : `${subject.units.length} units`}
                       </span>
                     </div>
                   </div>
@@ -408,6 +450,63 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] font-semibold text-indigo-700 hover:underline underline-offset-4 dark:text-indigo-300"
                       >
                         Open {CE_COURSE_LESSONS.length}-Lesson Map
+                        <ArrowRight className="h-3 w-3 shrink-0" />
+                      </button>
+                    </div>
+                  )}
+
+                  {subject.id === 'physics' && (
+                    <div className="mt-3 rounded-lg border border-violet-200/80 bg-violet-50/60 px-2.5 py-2 dark:border-violet-800/50 dark:bg-violet-950/30">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-violet-900 dark:text-violet-200">
+                        <span>Discovery Lab</span>
+                        <span className="font-mono tabular-nums">
+                          {completedPhysicsCourse}/{PHYSICS_COURSE_LESSONS.length}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenSubject('physics')}
+                        className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] font-semibold text-violet-700 hover:underline underline-offset-4 dark:text-violet-300"
+                      >
+                        Open {PHYSICS_COURSE_LESSONS.length}-Lesson Map
+                        <ArrowRight className="h-3 w-3 shrink-0" />
+                      </button>
+                    </div>
+                  )}
+
+                  {subject.id === 'chemistry' && (
+                    <div className="mt-3 rounded-lg border border-emerald-200/80 bg-emerald-50/60 px-2.5 py-2 dark:border-emerald-800/50 dark:bg-emerald-950/30">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-900 dark:text-emerald-200">
+                        <span>Virtual Lab</span>
+                        <span className="font-mono tabular-nums">
+                          {completedChemistryCourse}/{CHEMISTRY_COURSE_LESSONS.length}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenSubject('chemistry')}
+                        className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] font-semibold text-emerald-700 hover:underline underline-offset-4 dark:text-emerald-300"
+                      >
+                        Open {CHEMISTRY_COURSE_LESSONS.length}-Lesson Map
+                        <ArrowRight className="h-3 w-3 shrink-0" />
+                      </button>
+                    </div>
+                  )}
+
+                  {subject.id === 'ee' && (
+                    <div className="mt-3 rounded-lg border border-amber-200/80 bg-amber-50/60 px-2.5 py-2 dark:border-amber-800/50 dark:bg-amber-950/30">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+                        <span>Virtual Workbench</span>
+                        <span className="font-mono tabular-nums">
+                          {completedEeCourse}/{EE_COURSE_LESSONS.length}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenSubject('ee')}
+                        className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] font-semibold text-amber-800 hover:underline underline-offset-4 dark:text-amber-300"
+                      >
+                        Open {EE_COURSE_LESSONS.length}-Lesson Map
                         <ArrowRight className="h-3 w-3 shrink-0" />
                       </button>
                     </div>

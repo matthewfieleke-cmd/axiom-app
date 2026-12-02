@@ -214,7 +214,7 @@ test('CE Curriculum DAG integrity: 44 complete lessons across 6 modules, acyclic
   assert.equal(CE_COURSE_MODULES.length, 6);
   assert.equal(CE_COURSE_LESSONS.length, 44);
   assert.equal(CORE_DISCOVERY_LESSONS.length, 16);
-  assert.equal(ALL_LESSONS.length, 173);
+  assert.equal(ALL_LESSONS.length, 317);
 
   const seenIds = new Set<string>();
   const indexById = new Map<string, number>();

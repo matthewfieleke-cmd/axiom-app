@@ -480,6 +480,216 @@ export interface CeFieldStationHwConfig {
   promptHint?: string;
 }
 
+export interface PhysicsMotionGraphConfig {
+  type: 'physics-motion-graph';
+  mode: 'units-uncertainty' | 'reference-frames' | 'motion-graphs' | 'free-fall';
+  initialV0?: number;
+  initialAccel?: number;
+  initialFrameSpeed?: number;
+  allowAirDragToggle?: boolean;
+  promptHint?: string;
+}
+
+export interface PhysicsCartReversalConfig {
+  type: 'physics-cart-reversal';
+  initialTab?: 'reversal-lab' | 'early-release';
+  massKg?: number;
+  initialVelocityMs?: number;
+  leftForceN?: number;
+  defaultReleaseTimeS?: number;
+  promptHint?: string;
+}
+
+export interface PhysicsForceLabConfig {
+  type: 'physics-force-lab';
+  mode: 'fbd-net-force' | 'third-law' | 'friction-block' | 'circular-torque';
+  initialMassKg?: number;
+  initialRightForceN?: number;
+  initialLeftForceN?: number;
+  initialFrictionMu?: number;
+  promptHint?: string;
+}
+
+export interface PhysicsEnergyMomentumConfig {
+  type: 'physics-energy-momentum';
+  mode: 'energy-system' | 'work-power' | 'impulse-collision';
+  initialHeightM?: number;
+  initialMass1Kg?: number;
+  initialVel1Ms?: number;
+  initialMass2Kg?: number;
+  initialVel2Ms?: number;
+  promptHint?: string;
+}
+
+export interface PhysicsThermalFluidConfig {
+  type: 'physics-thermal-fluid';
+  mode: 'density-buoyancy' | 'fluid-pressure' | 'thermal-mixing' | 'phase-change';
+  initialDensity?: number;
+  initialDepthM?: number;
+  initialTempC?: number;
+  promptHint?: string;
+}
+
+export interface PhysicsWaveOpticsConfig {
+  type: 'physics-wave-optics';
+  mode: 'spring-shm' | 'traveling-sound' | 'interference' | 'reflection-refraction';
+  initialFrequencyHz?: number;
+  initialWavelengthM?: number;
+  initialAngleDeg?: number;
+  promptHint?: string;
+}
+
+export interface PhysicsEmAtomsConfig {
+  type: 'physics-em-atoms';
+  mode: 'coulomb-field' | 'circuits-sp' | 'magnetic-induction' | 'star-spectra';
+  initialCharge?: number;
+  initialVoltage?: number;
+  mysteryStar?: 'vega-h' | 'sol-na' | 'helium-giant' | 'iron-core';
+  promptHint?: string;
+}
+
+export interface PhysicsBuoyancyCapstoneConfig {
+  type: 'physics-buoyancy-capstone';
+  initialTab?: 'design-test' | 'dual-hull';
+  hullLengthM?: number;
+  hullHeightM?: number;
+  hullShellMassKg?: number;
+  minFreeboardM?: number;
+  initialWidthM?: number;
+  initialPayloadKg?: number;
+  promptHint?: string;
+}
+
+// ── Self-Paced Chemistry Course Widgets ──────────────────────────────────
+export interface ChemMatterSeparationConfig {
+  type: 'chem-matter-separation';
+  mode: 'triplet-phases' | 'mixture-separation' | 'density-mystery';
+  initialSubstance?: 'water' | 'iron-salt-sand' | 'copper-cube' | 'ethanol';
+  initialTempC?: number;
+  promptHint?: string;
+}
+
+export interface ChemAtomPeriodicConfig {
+  type: 'chem-atom-periodic';
+  mode: 'atom-builder' | 'isotope-ion' | 'valence-trends';
+  initialProtons?: number;
+  initialNeutrons?: number;
+  initialElectrons?: number;
+  targetElement?: string;
+  promptHint?: string;
+}
+
+export interface ChemBondingMysteryConfig {
+  type: 'chem-bonding-mystery';
+  mode: 'bond-types' | 'vsepr-polarity' | 'unknown-substance-lab';
+  initialPreset?: 'nacl' | 'h2o' | 'co2' | 'ch4' | 'nh3' | 'cu';
+  mysterySampleId?: 'sample-x' | 'sample-y' | 'sample-z' | 'sample-w';
+  promptHint?: string;
+}
+
+export interface ChemStoichBalanceConfig {
+  type: 'chem-stoich-balance';
+  mode: 'particle-repair' | 'equation-balancer' | 'limiting-reactant';
+  reactionId?: 'water-synthesis' | 'ammonia-synthesis' | 'methane-combustion';
+  initialLeftA?: number;
+  initialLeftB?: number;
+  promptHint?: string;
+}
+
+export interface ChemGasSolutionConfig {
+  type: 'chem-gas-solution';
+  mode: 'gas-pressure' | 'dissolving-solubility' | 'molarity-dilution';
+  initialTempK?: number;
+  initialVolumeL?: number;
+  initialMoles?: number;
+  soluteType?: 'nacl' | 'sucrose' | 'kno3';
+  promptHint?: string;
+}
+
+export interface ChemKineticsPhRedoxConfig {
+  type: 'chem-kinetics-ph-redox';
+  mode: 'energy-catalyst' | 'acid-base-ph' | 'redox-transfer';
+  initialReaction?: 'exo' | 'endo';
+  initialPh?: number;
+  promptHint?: string;
+}
+
+export interface ChemCrystalEquilibriumConfig {
+  type: 'chem-crystal-equilibrium';
+  initialTab?: 'dynamic-exchange' | 'add-water';
+  promptHint?: string;
+}
+
+export interface ChemLakeCalibrationConfig {
+  type: 'chem-lake-calibration';
+  initialTab?: 'nacl-calibration' | 'different-salt';
+  promptHint?: string;
+}
+
+export interface EeMeterProbeConfig {
+  type: 'ee-meter-probe';
+  mode: 'quantities-power' | 'reference-node' | 'meter-placement';
+  initialVoltageV?: number;
+  initialResistanceOhm?: number;
+  promptHint?: string;
+}
+
+export interface EeDcCircuitConfig {
+  type: 'ee-dc-circuit';
+  mode: 'series-parallel' | 'kcl-kvl' | 'thevenin-source' | 'fault-diagnosis';
+  initialVs?: number;
+  initialR1?: number;
+  initialR2?: number;
+  faultType?: 'open-r2' | 'short-r2' | 'high-rsource';
+  promptHint?: string;
+}
+
+export interface EeDividerLoadConfig {
+  type: 'ee-divider-load';
+  initialTab?: 'investigate-drop' | 'design-challenge';
+  promptHint?: string;
+}
+
+export interface EeRcRlTransientConfig {
+  type: 'ee-rc-rl-transient';
+  mode: 'rc-step' | 'rl-step' | 'energy-kickback';
+  initialR?: number;
+  initialC_uF?: number;
+  initialL_mH?: number;
+  promptHint?: string;
+}
+
+export interface EeAcFilterConfig {
+  type: 'ee-ac-filter';
+  mode: 'sine-phase' | 'dual-domain-filter' | 'rlc-resonance';
+  filterType?: 'low-pass' | 'high-pass';
+  initialR_kOhm?: number;
+  initialC_uF?: number;
+  initialFreqHz?: number;
+  promptHint?: string;
+}
+
+export interface EeDevicesEnergyConfig {
+  type: 'ee-devices-energy';
+  mode: 'diode-rectifier' | 'transistor-switch-amp' | 'opamp-feedback' | 'transformer-motor';
+  initialVin?: number;
+  promptHint?: string;
+}
+
+export interface EeMeasurementAdcConfig {
+  type: 'ee-measurement-adc';
+  mode: 'sensor-conditioning' | 'sampling-aliasing' | 'adc-quantization' | 'system-tradeoffs';
+  initialBits?: number;
+  initialSampleHz?: number;
+  promptHint?: string;
+}
+
+export interface EeLakeReadoutCapstoneConfig {
+  type: 'ee-lake-readout-capstone';
+  initialTab?: 'workbench' | 'defense';
+  promptHint?: string;
+}
+
 export type WidgetConfig =
   | CoordinateGraphConfig
   | AlgorithmTraceConfig
@@ -521,7 +731,31 @@ export type WidgetConfig =
   | CeAdderOverflowConfig
   | CeMemoryClockConfig
   | CeCpuStepperConfig
-  | CeFieldStationHwConfig;
+  | CeFieldStationHwConfig
+  | PhysicsMotionGraphConfig
+  | PhysicsCartReversalConfig
+  | PhysicsForceLabConfig
+  | PhysicsEnergyMomentumConfig
+  | PhysicsThermalFluidConfig
+  | PhysicsWaveOpticsConfig
+  | PhysicsEmAtomsConfig
+  | PhysicsBuoyancyCapstoneConfig
+  | ChemMatterSeparationConfig
+  | ChemAtomPeriodicConfig
+  | ChemBondingMysteryConfig
+  | ChemStoichBalanceConfig
+  | ChemGasSolutionConfig
+  | ChemKineticsPhRedoxConfig
+  | ChemCrystalEquilibriumConfig
+  | ChemLakeCalibrationConfig
+  | EeMeterProbeConfig
+  | EeDcCircuitConfig
+  | EeDividerLoadConfig
+  | EeRcRlTransientConfig
+  | EeAcFilterConfig
+  | EeDevicesEnergyConfig
+  | EeMeasurementAdcConfig
+  | EeLakeReadoutCapstoneConfig;
 
 export interface QuizOption {
   id: string;
