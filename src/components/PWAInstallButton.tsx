@@ -48,12 +48,24 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
         >
           <div className="w-full max-w-md rounded-2xl border border-[#DDD5C5] bg-[#FCFBF7] p-6 shadow-xl dark:border-[#243A52] dark:bg-[#122234]">
             <div className="flex items-start justify-between gap-4">
-              <h3
-                id="pwa-guide-title"
-                className="font-display text-lg font-bold text-[#10253A] dark:text-[#F3EFE6]"
-              >
-                Install Odyssey for Offline Learning
-              </h3>
+              <div className="flex items-center gap-3">
+                <img
+                  src="./pwa-192x192.png?v=2"
+                  alt="Odyssey app icon"
+                  className="h-11 w-11 shrink-0 rounded-[11px] shadow-sm ring-1 ring-[#10253A]/10 dark:ring-white/10"
+                />
+                <div>
+                  <h3
+                    id="pwa-guide-title"
+                    className="font-display text-lg font-bold leading-snug text-[#10253A] dark:text-[#F3EFE6]"
+                  >
+                    Install Odyssey
+                  </h3>
+                  <p className="text-xs text-[#42586E] dark:text-[#A5B8CB]">
+                    Add to Home Screen for offline learning
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}

@@ -27,26 +27,26 @@ export const OdysseyIcon: React.FC<OdysseyIconProps> = ({
     aria-label={ariaLabel}
     aria-hidden={ariaLabel ? undefined : true}
   >
-    {/* Subtle outer meridian tick ring for atlas feel at larger sizes, crisp at 16px */}
+    {/* Primary curved expedition path forming the letter O with symmetric NE portal */}
     <path
-      d="M 24.3 9.2 A 10.7 10.7 0 1 0 26.7 16.3"
+      d="M 26.37 13.80 A 10.6 10.6 0 1 1 18.20 5.63"
       stroke="currentColor"
       strokeWidth="3.2"
       strokeLinecap="round"
     />
-    {/* Fine inner compass arc echoing scale exploration */}
+    {/* Inner compass meridian arc aligned to the upper radial bearing */}
     <path
-      d="M 10.4 20.6 A 6.8 6.8 0 0 1 13.8 9.6"
+      d="M 10.95 20.55 A 6.8 6.8 0 0 1 17.41 9.35"
       stroke={monochrome ? 'currentColor' : 'var(--odyssey-teal, #0F766E)'}
-      strokeWidth="1.6"
+      strokeWidth="1.65"
       strokeLinecap="round"
-      strokeOpacity={monochrome ? 0.5 : 0.9}
+      strokeOpacity={monochrome ? 0.5 : 0.92}
     />
-    {/* Single waypoint anchored on the open upper-right trajectory */}
+    {/* Single waypoint centered cleanly on the -45 deg trajectory */}
     <circle
-      cx="24.8"
-      cy="10.8"
-      r="3.2"
+      cx="23.5"
+      cy="8.5"
+      r="2.9"
       fill={monochrome ? 'currentColor' : 'var(--odyssey-amber, #D97706)'}
     />
   </svg>

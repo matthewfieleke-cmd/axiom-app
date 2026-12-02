@@ -43,11 +43,11 @@ export default function App() {
       document.title = `${lesson.title} — Odyssey`;
     } else if (route.view === 'subject') {
       const sub = getSubjectById(route.subjectId);
-      document.title = sub ? `${sub.name} — Odyssey` : 'Odyssey — STEM & Big History Field Atlas';
+      document.title = sub ? `${sub.name} — Odyssey` : 'Odyssey';
     } else if (route.view === 'connections') {
       document.title = 'Connections — Odyssey';
     } else {
-      document.title = 'Odyssey — STEM & Big History Field Atlas';
+      document.title = 'Odyssey';
     }
   }, [route]);
 
