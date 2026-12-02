@@ -1,5 +1,5 @@
 /**
- * Pure simulation engines for Axiom's 9 interactive Mathematics Course widgets.
+ * Pure simulation engines for Odyssey's 9 interactive Mathematics Course widgets.
  * Decoupled from React so every computation is deterministic and unit-tested.
  */
 

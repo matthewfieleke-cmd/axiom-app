@@ -67,7 +67,7 @@ export const CHEMISTRY_COURSE_MODULES: ChemistryCourseModuleMeta[] = [
     title: 'Kinetics, Equilibrium, Acids/Bases, Redox & Capstone',
     shortLabel: 'M6 Kinetics/Eq',
     summary:
-      'Investigate reaction energy, catalysts, dynamic crystal equilibrium (Model Lesson C6.4), Le Chatelier shifts, logarithmic pH, redox electron transfer, and the Axiom Lake Station Capstone (C6.8).',
+      'Investigate reaction energy, catalysts, dynamic crystal equilibrium (Model Lesson C6.4), Le Chatelier shifts, logarithmic pH, redox electron transfer, and the Odyssey Lake Station Capstone (C6.8).',
     lessons: CHEM_MODULE_6_LESSONS,
   },
 ];

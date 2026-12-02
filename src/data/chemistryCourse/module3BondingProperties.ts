@@ -226,7 +226,7 @@ export const CHEM_MODULE_3_LESSONS: Lesson[] = [
         ],
         takeaway: 'Dry solid conductivity immediately flags metallic (or graphite) bonding.',
       },
-      professorBody: 'This is also the bridge to Axiom’s Computer Engineering course—every wire and copper trace inside a CPU relies on this exact metallic electron sea!',
+      professorBody: 'This is also the bridge to Odyssey’s Computer Engineering course—every wire and copper trace inside a CPU relies on this exact metallic electron sea!',
     },
     yourTurn: {
       title: 'Identify the Solid From One Clue',

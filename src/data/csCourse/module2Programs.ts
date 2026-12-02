@@ -96,7 +96,7 @@ export const CS_MODULE_2_LESSONS: Lesson[] = [
     applyIt: {
       title: 'How Many Bits for 500 Field Stations?',
       prompt:
-        'Axiom plans to assign every weather station a unique binary ID from 0 to 499 (500 distinct IDs). What is the minimum number of bits needed?',
+        'Odyssey plans to assign every weather station a unique binary ID from 0 to 499 (500 distinct IDs). What is the minimum number of bits needed?',
       quiz: {
         prompt: 'Choose the smallest bit width that holds at least 500 distinct IDs:',
         allowRetry: true,
@@ -187,7 +187,7 @@ export const CS_MODULE_2_LESSONS: Lesson[] = [
       widget: {
         type: 'cs-binary-logic',
         mode: 'ascii',
-        initialText: 'Axiom',
+        initialText: 'Odyssey',
         promptHint: 'Compare "A" vs "a" and notice how "0" starts at code 48.',
       },
     },

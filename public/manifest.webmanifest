@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Axiom — Interactive STEM & Big History",
-  "short_name": "Axiom",
-  "description": "Interactive high school discovery lessons across Mathematics, Computer Science, Engineering, Physics, Chemistry, Biology, and Big History.",
+  "name": "Odyssey — Interactive STEM & Big History",
+  "short_name": "Odyssey",
+  "description": "A modern scientific field atlas for exploring mathematics, computer science, engineering, physics, chemistry, biology, and Big History through interactive labs.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#FAF9F6",
-  "theme_color": "#18181B",
+  "background_color": "#F6F2E9",
+  "theme_color": "#10253A",
   "categories": ["education", "science"],
   "icons": [
     {

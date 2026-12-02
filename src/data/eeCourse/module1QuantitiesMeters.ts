@@ -58,7 +58,7 @@ export const EE_MODULE_1_LESSONS: Lesson[] = [
     },
     yourTurn: {
       title: 'Engineering Decision: Sizing a Battery Run',
-      prompt: 'Apply Q = I·t to a battery-powered Axiom field sensor.',
+      prompt: 'Apply Q = I·t to a battery-powered Odyssey field sensor.',
       quizPrompt: 'If a circuit draws 50 mA steadily, how many coulombs leave the battery in 100 seconds?',
       options: [
         { id: 'a', label: '5.0 C', isCorrect: true, feedback: 'Correct! 0.050 A × 100 s = 5.0 C.' },
@@ -281,7 +281,7 @@ export const EE_MODULE_1_LESSONS: Lesson[] = [
     },
     yourTurn: {
       title: 'Energy Budget Tradeoff',
-      prompt: 'Compare two sampling schedules for an Axiom field station.',
+      prompt: 'Compare two sampling schedules for an Odyssey field station.',
       quizPrompt: 'Cutting average station power from 20 mW to 5 mW changes battery life on the same pack by what factor?',
       options: [
         { id: 'a', label: '4× longer runtime', isCorrect: true, feedback: 'Correct! For fixed stored energy E, runtime t = E / P scales inversely with power.' },

@@ -291,7 +291,7 @@ export const PhysicsSimWidget: React.FC<PhysicsSimWidgetProps> = ({ config, acce
             value={velocity}
             onChange={(e) => setVelocity(parseFloat(e.target.value))}
             style={{ '--slider-accent': accentColor } as React.CSSProperties}
-            className="axiom-slider w-full"
+            className="odyssey-slider w-full"
           />
         </div>
 

@@ -1116,7 +1116,7 @@ export const MODULE_5_LESSONS: Lesson[] = [
       goDeeper: {
         title: 'The Direct Bridge to Calculus (Derivatives)',
         formula: 'f′(x) = lim(Δx → 0) Δy / Δx',
-        body: 'Straight lines have constant slope everywhere. When a curve bends, its slope changes from point to point—and zooming in until a tiny piece looks straight gives the derivative, explored in Axiom’s Flagship Calculus lesson.',
+        body: 'Straight lines have constant slope everywhere. When a curve bends, its slope changes from point to point—and zooming in until a tiny piece looks straight gives the derivative, explored in Odyssey’s Flagship Calculus lesson.',
       },
     },
     yourTurn: {
@@ -1158,7 +1158,7 @@ export const MODULE_5_LESSONS: Lesson[] = [
         targetSubjectId: 'math',
         targetConcept: 'Instantaneous Slope & Derivatives',
         bridgeTitle: 'When Slope Changes at Every Instant',
-        explanation: 'Ready to see how slope extends from straight lines to curving trajectories? Try Axiom’s Flagship Calculus lesson!',
+        explanation: 'Ready to see how slope extends from straight lines to curving trajectories? Try Odyssey’s Flagship Calculus lesson!',
         targetLessonId: 'math-derivative',
       },
     ],

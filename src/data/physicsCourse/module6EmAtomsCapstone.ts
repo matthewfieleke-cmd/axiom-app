@@ -261,7 +261,7 @@ export const MODULE_6_EM_ATOMS_CAPSTONE: Lesson[] = [
         ],
         takeaway: 'That I²R scaling is why long-distance transmission grids run at hundreds of thousands of Volts!',
       },
-      professorBody: 'If you have explored Axiom’s Computer Engineering course, notice this is the exact physical bridge where analog voltage and current turn into digital 0s and 1s!',
+      professorBody: 'If you have explored Odyssey’s Computer Engineering course, notice this is the exact physical bridge where analog voltage and current turn into digital 0s and 1s!',
       assumptionNote: 'Ohmic resistors keep constant R; light-bulb filaments heat up and raise R, while diodes and transistors are strongly nonlinear.',
     },
     yourTurn: {
@@ -697,9 +697,9 @@ export const MODULE_6_EM_ATOMS_CAPSTONE: Lesson[] = [
     unitId: 'phys-m6',
     courseCode: 'P6.8',
     badgeLabel: 'Course Capstone',
-    title: 'Capstone: Keep an Axiom Field Station Afloat',
+    title: 'Capstone: Keep an Odyssey Field Station Afloat',
     subtitle: 'Predict waterline first, engineer safe freeboard in fresh vs. salt water, and solve the Equal-Mass Dual-Hull Challenge.',
-    centralQuestion: 'How do you size a floating Axiom Field Station hull so its deck stays safely above fresh and salt water—and prove two equal-mass hulls can float at different depths while displacing the exact same water volume?',
+    centralQuestion: 'How do you size a floating Odyssey Field Station hull so its deck stays safely above fresh and salt water—and prove two equal-mass hulls can float at different depths while displacing the exact same water volume?',
     interactionSummary: 'Configure hull width and instrument payload (L = 2.0 m, H = 0.80 m, shell = 40 kg, min freeboard = 0.25 m), predict the waterline before testing, toggle freshwater vs. seawater, and solve the Equal-Mass Dual-Hull Challenge.',
     observableOutcome: 'Predict draft within ±0.03 m using V_sub = m/ρ and d = V_sub/(L·W), keep freeboard ≥ 0.25 m, and prove equal-mass hulls of different widths displace identical water volume at different depths.',
     prerequisiteIds: ['phys-c-4-3', 'phys-c-4-4', 'phys-c-6-4'],
@@ -708,7 +708,7 @@ export const MODULE_6_EM_ATOMS_CAPSTONE: Lesson[] = [
     standardsTag: 'P6-Capstone-FieldStation',
     tryFirst: {
       title: 'Predict Before Launching Your Hull',
-      prompt: 'Your Axiom Field Station hull has fixed length `L = 2.0 m`, wall height `H = 0.80 m`, shell mass `40 kg`, and requires at least **`0.25 m` freeboard** above freshwater (`1000 kg/m³`). Pick hull width & payload, slide your **Predicted Waterline**, and click **Test Hull in Water**!',
+      prompt: 'Your Odyssey Field Station hull has fixed length `L = 2.0 m`, wall height `H = 0.80 m`, shell mass `40 kg`, and requires at least **`0.25 m` freeboard** above freshwater (`1000 kg/m³`). Pick hull width & payload, slide your **Predicted Waterline**, and click **Test Hull in Water**!',
       widget: {
         type: 'physics-buoyancy-capstone',
         initialTab: 'design-test',
@@ -735,7 +735,7 @@ export const MODULE_6_EM_ATOMS_CAPSTONE: Lesson[] = [
         initialWidthM: 1.0,
         initialPayloadKg: 1060,
       },
-      quizPrompt: 'Your Axiom Field Station (L = 2.0 m, W = 1.0 m, H = 0.80 m, shell = 40 kg) needs at least 0.25 m freeboard in freshwater (ρ = 1000 kg/m³). What is the MAXIMUM instrument payload it can carry safely?',
+      quizPrompt: 'Your Odyssey Field Station (L = 2.0 m, W = 1.0 m, H = 0.80 m, shell = 40 kg) needs at least 0.25 m freeboard in freshwater (ρ = 1000 kg/m³). What is the MAXIMUM instrument payload it can carry safely?',
       options: [
         {
           id: 'a',
@@ -758,8 +758,8 @@ export const MODULE_6_EM_ATOMS_CAPSTONE: Lesson[] = [
       ],
     },
     whyItWorks: {
-      title: 'Physics + Hardware + Software = One Axiom Field Station',
-      prompt: 'Every floating marine sensor buoy combines three Axiom disciplines: **Physics** keeps the hull upright and buoyant (`V_sub = m/ρ`, `d = V_sub/(LW)`), **Computer Engineering** digitizes temperature and battery volts into RAM (`CE6.7`), and **Computer Science** detects weather anomalies cleanly (`CS5.9`)!',
+      title: 'Physics + Hardware + Software = One Odyssey Field Station',
+      prompt: 'Every floating marine sensor buoy combines three Odyssey disciplines: **Physics** keeps the hull upright and buoyant (`V_sub = m/ρ`, `d = V_sub/(LW)`), **Computer Engineering** digitizes temperature and battery volts into RAM (`CE6.7`), and **Computer Science** detects weather anomalies cleanly (`CS5.9`)!',
       equation: 'V_sub = (m_shell + m_payload) / ρ_water   |   d = V_sub / (L · W)   |   Freeboard = H − d ≥ 0.25 m',
       equationCaption: 'Complete buoyancy and freeboard design equations',
       workedExample: {
@@ -772,7 +772,7 @@ export const MODULE_6_EM_ATOMS_CAPSTONE: Lesson[] = [
         ],
         takeaway: 'Never confuse deeper draft with more displaced water—check footprint area L × W!',
       },
-      professorBody: 'Congratulations on completing Axiom’s 48-lesson Physics journey—from SI estimation and reversing carts to atomic starlight and naval engineering!',
+      professorBody: 'Congratulations on completing Odyssey’s 48-lesson Physics journey—from SI estimation and reversing carts to atomic starlight and naval engineering!',
       assumptionNote: 'Our hydrostatic model assumes calm water and centered mass; real ocean buoys also add ballast keel weight to stay upright in choppy swells.',
     },
     yourTurn: {

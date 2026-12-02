@@ -246,7 +246,7 @@ export const CE_MODULE_6_LESSONS: Lesson[] = [
         takeaway: 'Hardware engineers turn fixed bit-width rollover from a bug into an elegant data structure.',
       },
       professorBody:
-        'This connects directly to Axiom’s Computer Science **Queue** lesson — a circular ring buffer is the fastest, lowest-memory queue implementation in systems engineering.',
+        'This connects directly to Odyssey’s Computer Science **Queue** lesson — a circular ring buffer is the fastest, lowest-memory queue implementation in systems engineering.',
     },
     yourTurn: {
       title: 'Why Choose 8, 16, or 64 Slots Instead of 10?',
@@ -516,10 +516,10 @@ export const CE_MODULE_6_LESSONS: Lesson[] = [
           { expression: 'Pushing f higher required higher V to beat critical-path delay', explanation: 'Higher V² × f caused runaway heat density.' },
           { expression: 'Engineers pivoted to multi-core + specialized accelerators', explanation: 'More work per watt instead of cranking one clock higher!' },
         ],
-        takeaway: 'Every architectural choice you have learned now comes together in our final Capstone: building the Axiom Field Station hardware!',
+        takeaway: 'Every architectural choice you have learned now comes together in our final Capstone: building the Odyssey Field Station hardware!',
       },
       professorBody:
-        'Notice how your Capstone (CE6.7) pairs directly with Axiom’s Computer Science Field Station Capstone (`cs-c-5-8`) — the CS software literally reads the `(minute, temperature_c)` records your CE hardware logs!',
+        'Notice how your Capstone (CE6.7) pairs directly with Odyssey’s Computer Science Field Station Capstone (`cs-c-5-8`) — the CS software literally reads the `(minute, temperature_c)` records your CE hardware logs!',
     },
     yourTurn: {
       title: 'Pick the Right Architecture for a Remote Glacier Sensor',
@@ -549,7 +549,7 @@ export const CE_MODULE_6_LESSONS: Lesson[] = [
   }),
 
   // =========================================================================
-  // CAPSTONE CE6.7: "Build the Hardware for an Axiom Field Station"
+  // CAPSTONE CE6.7: "Build the Hardware for an Odyssey Field Station"
   // =========================================================================
   {
     id: 'ce-c-6-7',
@@ -558,12 +558,12 @@ export const CE_MODULE_6_LESSONS: Lesson[] = [
     track: 'course',
     badgeLabel: 'Capstone · CE6.7',
     courseCode: 'CE6.7',
-    centralQuestion: 'How do sensors, an ADC, timers, RAM, and a comparator work together to build a complete Axiom Field Station?',
+    centralQuestion: 'How do sensors, an ADC, timers, RAM, and a comparator work together to build a complete Odyssey Field Station?',
     interactionSummary: 'Assemble 4 hardware blocks, inject a temperature spike, trace TP1→TP4 into RAM & LED, then solve the 8-slot sampling tradeoff',
     observableOutcome: 'Verify an end-to-end hardware pipeline from analog voltage to `(minute, temperature_c)` RAM records and alert LED, and justify a fixed-memory design',
     prerequisiteIds: ['ce-c-3-5', 'ce-c-5-7', 'ce-c-6-6'],
-    title: 'Capstone: Build the Hardware for an Axiom Field Station',
-    subtitle: 'End-to-end embedded hardware lab connecting physics, bits, memory, and Axiom’s CS Field Station software',
+    title: 'Capstone: Build the Hardware for an Odyssey Field Station',
+    subtitle: 'End-to-end embedded hardware lab connecting physics, bits, memory, and Odyssey’s CS Field Station software',
     durationMinutes: 12,
     difficulty: 'Honors',
     learningObjectives: [
@@ -587,7 +587,7 @@ export const CE_MODULE_6_LESSONS: Lesson[] = [
           memorySlots: 8,
         },
         insightCallout:
-          'Notice the exact data format saved at TP3: `(minute, temperature_c)` — the identical record structure consumed by Axiom’s Computer Science Field Station Capstone!',
+          'Notice the exact data format saved at TP3: `(minute, temperature_c)` — the identical record structure consumed by Odyssey’s Computer Science Field Station Capstone!',
       },
       {
         id: 'ce-c-6-7-diagnose',
@@ -679,13 +679,13 @@ export const CE_MODULE_6_LESSONS: Lesson[] = [
           steps: [
             { expression: 'Module 1 (Signals): Sensor outputs 3.60 V analog voltage', explanation: 'Continuous electrical signal.' },
             { expression: 'Module 2–3 (Bits & Compute): ADC digitizes to 10111000₂ (184); Comparator checks 36.1 ≥ 28 → 1', explanation: 'Clean digital bits & logic.' },
-            { expression: 'Module 4–6 (Memory, CPU & I/O): Timer latches (6m, 36.1°C) into RAM[6] and lights Alert LED', explanation: 'Ready for software analysis in Axiom CS!' },
+            { expression: 'Module 4–6 (Memory, CPU & I/O): Timer latches (6m, 36.1°C) into RAM[6] and lights Alert LED', explanation: 'Ready for software analysis in Odyssey CS!' },
           ],
           takeaway: 'You can now look at ANY computing device — phone, rover, microcontroller, or server — and trace how voltages become working instructions.',
         },
         professorNote: {
           title: 'Course Completion Milestone',
-          body: 'You have completed Axiom’s entire 44-lesson Computer Engineering virtual workbench — from Ohm’s Law and MOSFET switches through binary overflow, edge-triggered memory, a micro-stepped 8-bit CPU, and an embedded field station!',
+          body: 'You have completed Odyssey’s entire 44-lesson Computer Engineering virtual workbench — from Ohm’s Law and MOSFET switches through binary overflow, edge-triggered memory, a micro-stepped 8-bit CPU, and an embedded field station!',
           dimensionalOrEngineeringNote: 'Next step: jump over to Computer Science Capstone CS5.9 to write the Python software that analyzes the exact `(minute, temperature_c)` stream your hardware just logged!',
         },
       },
@@ -696,7 +696,7 @@ export const CE_MODULE_6_LESSONS: Lesson[] = [
         targetConcept: 'Field Station Data Pipeline (CS5.9)',
         bridgeTitle: 'Hardware Logs What Software Analyzes',
         explanation:
-          'Your CE6.7 hardware pipeline produces `(minute, temperature_c)` readings that feed directly into Axiom’s CS5.9 Field Station Python analyzer!',
+          'Your CE6.7 hardware pipeline produces `(minute, temperature_c)` readings that feed directly into Odyssey’s CS5.9 Field Station Python analyzer!',
         targetLessonId: 'cs-c-5-9',
       },
       {

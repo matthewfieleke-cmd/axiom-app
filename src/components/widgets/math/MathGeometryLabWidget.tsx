@@ -125,7 +125,7 @@ export const MathGeometryLabWidget: React.FC<MathGeometryLabWidgetProps> = ({
             value={rect.width}
             aria-label="Rectangle width in meters"
             onChange={(e) => setWidth(Number(e.target.value))}
-            className="axiom-slider flex-1"
+            className="odyssey-slider flex-1"
             style={{ ['--slider-accent' as string]: accentColor }}
           />
           <button
@@ -273,7 +273,7 @@ export const MathGeometryLabWidget: React.FC<MathGeometryLabWidgetProps> = ({
           <button type="button" aria-label="Decrease angle" onClick={() => setAngle((a) => Math.max(10, a - 5))} className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] dark:border-[#323B4B] dark:bg-[#0E1117]">
             <Minus className="h-4 w-4" />
           </button>
-          <input type="range" min={10} max={180} step={5} value={angle} aria-label="Angle in degrees" onChange={(e) => setAngle(Number(e.target.value))} className="axiom-slider flex-1" style={{ ['--slider-accent' as string]: accentColor }} />
+          <input type="range" min={10} max={180} step={5} value={angle} aria-label="Angle in degrees" onChange={(e) => setAngle(Number(e.target.value))} className="odyssey-slider flex-1" style={{ ['--slider-accent' as string]: accentColor }} />
           <button type="button" aria-label="Increase angle" onClick={() => setAngle((a) => Math.min(180, a + 5))} className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] dark:border-[#323B4B] dark:bg-[#0E1117]">
             <Plus className="h-4 w-4" />
           </button>
@@ -326,7 +326,7 @@ export const MathGeometryLabWidget: React.FC<MathGeometryLabWidgetProps> = ({
         <button type="button" aria-label="Decrease scale factor" onClick={() => setScaleK((k) => Math.max(1, Number((k - 0.5).toFixed(1))))} className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] dark:border-[#323B4B] dark:bg-[#0E1117]">
           <Minus className="h-4 w-4" />
         </button>
-        <input type="range" min={1} max={5} step={0.5} value={scaleK} aria-label="Scale factor k" onChange={(e) => setScaleK(Number(e.target.value))} className="axiom-slider flex-1" style={{ ['--slider-accent' as string]: accentColor }} />
+        <input type="range" min={1} max={5} step={0.5} value={scaleK} aria-label="Scale factor k" onChange={(e) => setScaleK(Number(e.target.value))} className="odyssey-slider flex-1" style={{ ['--slider-accent' as string]: accentColor }} />
         <button type="button" aria-label="Increase scale factor" onClick={() => setScaleK((k) => Math.min(5, Number((k + 0.5).toFixed(1))))} className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] dark:border-[#323B4B] dark:bg-[#0E1117]">
           <Plus className="h-4 w-4" />
         </button>

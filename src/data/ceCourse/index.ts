@@ -67,7 +67,7 @@ export const CE_COURSE_MODULES: CeCourseModuleMeta[] = [
     shortLabel: 'M6 Embedded',
     title: 'Embedded Systems & Engineering Tradeoffs',
     summary:
-      'Digitize analog sensors with ADCs, pace timers and ring buffers, deploy threshold interrupts, probe faults, and build the Axiom Field Station hardware capstone.',
+      'Digitize analog sensors with ADCs, pace timers and ring buffers, deploy threshold interrupts, probe faults, and build the Odyssey Field Station hardware capstone.',
     lessons: CE_MODULE_6_LESSONS,
   },
 ];

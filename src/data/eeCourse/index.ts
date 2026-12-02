@@ -67,7 +67,7 @@ export const EE_COURSE_MODULES: EeCourseModule[] = [
     shortLabel: 'M6 Lake Capstone',
     title: 'Measurement Systems & Lake Station Capstone',
     summary:
-      'Design complete sensor-to-digital chains covering transduction, analog conditioning, noise rejection, Nyquist sampling, ADC quantization, multi-constraint tradeoffs, and the Axiom Lake Station Readout Capstone (E6.8).',
+      'Design complete sensor-to-digital chains covering transduction, analog conditioning, noise rejection, Nyquist sampling, ADC quantization, multi-constraint tradeoffs, and the Odyssey Lake Station Readout Capstone (E6.8).',
     lessons: EE_MODULE_6_LESSONS,
   },
 ];

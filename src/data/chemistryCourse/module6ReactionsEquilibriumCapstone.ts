@@ -531,7 +531,7 @@ export const CHEM_MODULE_6_LESSONS: Lesson[] = [
     },
     whyItWorks: {
       title: 'Batteries Are Just Redox Reactions Separated by a Wire',
-      prompt: 'If you let Zn touch Cu²⁺ directly, electrons jump locally and warm the beaker. Separate the two half-reactions with a copper wire and salt bridge, and those exact 2e⁻ travel through your phone or Axiom Field Station as electric current!',
+      prompt: 'If you let Zn touch Cu²⁺ directly, electrons jump locally and warm the beaker. Separate the two half-reactions with a copper wire and salt bridge, and those exact 2e⁻ travel through your phone or Odyssey Field Station as electric current!',
       equation: 'Oxidation: Zn → Zn²⁺ + 2e⁻   |   Reduction: Cu²⁺ + 2e⁻ → Cu',
       equationCaption: 'Electrons lost MUST equal electrons gained',
       workedExample: {
@@ -562,9 +562,9 @@ export const CHEM_MODULE_6_LESSONS: Lesson[] = [
     id: 'chem-c-6-8',
     unitId: 'chem-m6',
     courseCode: 'C6.8',
-    title: 'Capstone: Interpret an Axiom Lake Station’s Water Sample',
+    title: 'Capstone: Interpret an Odyssey Lake Station’s Water Sample',
     subtitle: 'Build a real NaCl conductivity calibration curve, measure an unknown lake sample, and test the limits when a different salt appears!',
-    centralQuestion: 'Your floating Axiom Lake Station reports a water conductivity of 7.02 mS/cm at 25 °C. How do you calibrate that reading into concentration—and what breaks if road-salt CaCl₂ entered the lake?',
+    centralQuestion: 'Your floating Odyssey Lake Station reports a water conductivity of 7.02 mS/cm at 25 °C. How do you calibrate that reading into concentration—and what breaks if road-salt CaCl₂ entered the lake?',
     interactionSummary: 'Prepare NaCl standards, plot the calibration line, estimate the unknown lake molarity, then confront a CaCl₂ sample with identical conductivity.',
     observableOutcome: 'Construct and use a linear conductivity calibration curve, explain its particle assumptions, and identify what conclusions survive vs require ion-specific tests when a different salt is present.',
     prerequisiteIds: ['chem-c-5-6', 'chem-c-5-7', 'chem-c-5-8', 'chem-c-6-4'],
@@ -574,7 +574,7 @@ export const CHEM_MODULE_6_LESSONS: Lesson[] = [
     badgeLabel: 'Course Capstone',
     tryFirst: {
       title: 'Part 1: Build Your NaCl Calibration Curve & Measure Lake Sample A',
-      prompt: 'Measure at least 3 NaCl reference standards (or all 5 from 0.000 to 0.150 mol/L) at 25 °C to fit the calibration line (κ = 108 · [NaCl]). Then dip the probe into Axiom Lake Station Sample A (7.02 mS/cm) and dial in your calibrated molarity estimate!',
+      prompt: 'Measure at least 3 NaCl reference standards (or all 5 from 0.000 to 0.150 mol/L) at 25 °C to fit the calibration line (κ = 108 · [NaCl]). Then dip the probe into Odyssey Lake Station Sample A (7.02 mS/cm) and dial in your calibrated molarity estimate!',
       widget: {
         type: 'chem-lake-calibration',
         initialTab: 'nacl-calibration',
@@ -618,7 +618,7 @@ export const CHEM_MODULE_6_LESSONS: Lesson[] = [
       equation: '7.02 mS/cm  =  108 × (0.065 M NaCl)  =  236 × (0.030 M CaCl₂)',
       equationCaption: 'Identical macroscopic readings can hide different particle identities and molarities',
       workedExample: {
-        title: 'Designing the Follow-Up Test for Axiom Lake Station',
+        title: 'Designing the Follow-Up Test for Odyssey Lake Station',
         problem: 'What two additional measurements resolve the ambiguity between 0.065 M NaCl and 0.030 M CaCl₂?',
         steps: [
           { expression: 'Test 1: Add Na₂CO₃(aq) carbonate test (or flame test)', explanation: 'White CaCO₃ precipitate (or orange-red flame vs bright yellow Na flame) immediately detects Ca²⁺!' },
@@ -626,7 +626,7 @@ export const CHEM_MODULE_6_LESSONS: Lesson[] = [
         ],
         takeaway: 'Never confuse a calibrated equivalent reading ("NaCl-eq") with a direct proof of chemical identity!',
       },
-      professorBody: 'Congratulations on completing all 48 lessons of Axiom’s Self-Paced Chemistry Course! Your water-quality calibration now connects directly with Axiom’s Physics Buoyancy Hull (P6.8), Computer Engineering Hardware Node (CE6.7), and Computer Science Telemetry Software (CS5.9).',
+      professorBody: 'Congratulations on completing all 48 lessons of Odyssey’s Self-Paced Chemistry Course! Your water-quality calibration now connects directly with Odyssey’s Physics Buoyancy Hull (P6.8), Computer Engineering Hardware Node (CE6.7), and Computer Science Telemetry Software (CS5.9).',
     },
     yourTurn: {
       title: 'Final Lake Station Report Review',
@@ -657,7 +657,7 @@ export const CHEM_MODULE_6_LESSONS: Lesson[] = [
       {
         targetSubjectId: 'physics',
         targetConcept: 'Buoyancy & Water Density',
-        bridgeTitle: 'Floating the Axiom Lake Station Hull',
+        bridgeTitle: 'Floating the Odyssey Lake Station Hull',
         explanation: 'Dissolved salt does not only raise electrical conductivity—it also raises water density (1000 → 1025 kg/m³), lifting the Field Station hull higher out of the water!',
         targetLessonId: 'phys-c-6-8',
       },

@@ -28,7 +28,7 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     },
     buildDiscover: {
       title: 'Invert a Documented Sensor Equation',
-      prompt: 'The Axiom Lake Station conductivity module has datasheet equation V_sensor = 0.20 V + (0.25 V / (mS/cm)) · κ. Your voltmeter reads 1.70 V.',
+      prompt: 'The Odyssey Lake Station conductivity module has datasheet equation V_sensor = 0.20 V + (0.25 V / (mS/cm)) · κ. Your voltmeter reads 1.70 V.',
       quizPrompt: 'What is the water’s conductivity κ?',
       options: [
         {
@@ -65,7 +65,7 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
         ],
         takeaway: 'Every measurement chain starts with a documented physical-to-electrical model—never guess what a voltage means without its transfer curve.',
       },
-      professorBody: 'That exact 0.20 V + 0.25·κ conductivity sensor module returns in your Capstone E6.8, linking this Electrical Engineering course straight to Axiom’s Chemistry lake-calibration lab.',
+      professorBody: 'That exact 0.20 V + 0.25·κ conductivity sensor module returns in your Capstone E6.8, linking this Electrical Engineering course straight to Odyssey’s Chemistry lake-calibration lab.',
       engineeringNote: 'Industrial 4–20 mA current-loop sensors use the same “live-zero” principle: 4 mA means zero reading, while 0 mA flags a severed cable.',
     },
     yourTurn: {
@@ -641,7 +641,7 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
         takeaway: 'Every probe measurement should answer a specific question: “If this reads X, what does it rule out?”',
       },
       professorBody: 'Professional circuit boards include labeled copper “Test Points” (TP1, TP2, TP3…) between major stages specifically so engineers can clip an oscilloscope probe and execute half-split diagnosis in seconds.',
-      engineeringNote: 'You are now ready for the Course Capstone (E6.8): building, tuning, testing, and defending the complete Axiom Lake Station readout!',
+      engineeringNote: 'You are now ready for the Course Capstone (E6.8): building, tuning, testing, and defending the complete Odyssey Lake Station readout!',
     },
     yourTurn: {
       title: 'Interpret a Surprise Midpoint Reading',
@@ -674,7 +674,7 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     id: 'ee-c-6-8',
     courseCode: 'E6.8',
     unitId: 'ee-m6',
-    title: 'Capstone: Build the Readout for an Axiom Lake Station',
+    title: 'Capstone: Build the Readout for an Odyssey Lake Station',
     subtitle: 'Condition, filter, sample, and digitize a conductivity probe to reject spikes and beat the detection deadline',
     badgeLabel: 'Course Capstone',
     durationMinutes: 20,
@@ -686,7 +686,7 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     interactionSummary: 'Inject both a brief noise spike and a genuine conductivity step on the 3-trace Lake Station workbench, tune R, C, sample period, ADC bits, threshold, and confirmation samples, then defend your tradeoffs with live measurements.',
     observableOutcome: 'Qualify a 4-spec measurement system (0 false alarms, detection ≤ 1.50 s, Δκ ≤ 0.050 mS/cm, power ≤ 15.0 mW) and defend the design quantitatively using simultaneous raw, filtered, and digital readout traces.',
     tryFirst: {
-      title: 'Qualify & Defend the Axiom Lake Station Readout',
+      title: 'Qualify & Defend the Odyssey Lake Station Readout',
       prompt: 'Inspect the failing baseline readout on the 3-trace workbench (Raw Sensor, Filtered Signal, and Reported Station Readout)—notice how the +1.50 V glitch triggers a FALSE ALARM! Tune the RC filter (R and C), ADC bit depth, sampling period, threshold, and confirmation count until all 4 engineering requirements pass simultaneously, then switch to the Defend Design tab.',
       widget: {
         type: 'ee-lake-readout-capstone',
@@ -724,7 +724,7 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
       title: 'Every Module Converges in One Real Instrument',
       prompt: 'Your qualified Lake Station synthesizes the entire Electrical Engineering course: reference nodes & measurement (M1), buffered non-loading impedance matching (M2 & M5), exponential RC time constant τ = RC (M3), time-vs-frequency tradeoff f_c = 1/(2πτ) (M4), and calibrated sampling, quantization, and power budgeting (M6).',
       equation: 'τ = R·C ≈ 0.50 s (f_c ≈ 0.32 Hz),   Δκ = 3.30 / (2¹⁰ · 0.25) = 0.0129 mS/cm,   P ≈ 9.55 mW',
-      equationCaption: 'Verified Axiom Lake Station readout specification summary',
+      equationCaption: 'Verified Odyssey Lake Station readout specification summary',
       workedExample: {
         title: 'Hand-Verifying All 4 Capstone Specs',
         problem: 'Verify R = 20 kΩ, C = 25 µF, 10-bit ADC, T_s = 0.20 s (5 Hz), threshold = 1.30 V, 1–2 confirmation samples.',
@@ -736,7 +736,7 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
         ],
         takeaway: 'When hand equations and oscilloscope traces agree on all four margins, you don’t have to hope your hardware works—you know why it works.',
       },
-      professorBody: 'Congratulations on completing Axiom’s 48-lesson Electrical Engineering course! You can now follow energy and signals from a single coulomb of charge all the way to a verified, field-ready digital measurement system.',
+      professorBody: 'Congratulations on completing Odyssey’s 48-lesson Electrical Engineering course! You can now follow energy and signals from a single coulomb of charge all the way to a verified, field-ready digital measurement system.',
       engineeringNote: 'Switch to the Defend Design tab inside the workbench to test your engineering justification against live telemetry from your own tuned circuit.',
     },
     yourTurn: {
@@ -768,7 +768,7 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
       {
         targetSubjectId: 'chemistry',
         targetConcept: 'Calibration Curve & Unknown Lake Water Conductivity',
-        bridgeTitle: 'Complete the Axiom Lake Station Across Disciplines',
+        bridgeTitle: 'Complete the Odyssey Lake Station Across Disciplines',
         explanation: 'In Chemistry C6.8 you calibrated the physical salt-to-conductivity relationship; here in EE E6.8 you built the electronics that read that probe reliably in the field.',
         targetLessonId: 'chem-c-6-8',
       },

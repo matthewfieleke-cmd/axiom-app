@@ -68,7 +68,7 @@ export const MODULE_4_FLUIDS_THERMAL: Lesson[] = [
         ],
         takeaway: '1 g/cm³ equals 1000 kg/m³ because a cubic meter holds 1,000,000 cm³.',
       },
-      professorBody: 'That hollow-hull average-density insight is the exact bridge to our Course Capstone (P6.8), where you will engineer a floating Axiom Field Station!',
+      professorBody: 'That hollow-hull average-density insight is the exact bridge to our Course Capstone (P6.8), where you will engineer a floating Odyssey Field Station!',
       assumptionNote: 'Liquid density changes slightly with temperature and dissolved salt—seawater (~1025 kg/m³) is ~2.5% denser than freshwater.',
     },
     yourTurn: {
@@ -260,7 +260,7 @@ export const MODULE_4_FLUIDS_THERMAL: Lesson[] = [
         ],
         takeaway: 'Every 1000 kg of floating cargo demands exactly 1.0 m³ of submerged hull volume in freshwater.',
       },
-      professorBody: 'That single formula `V_sub = m_total / ρ_fluid` is the heart of naval architecture—and the exact law you will apply in Capstone P6.8 to keep an Axiom Field Station above waves!',
+      professorBody: 'That single formula `V_sub = m_total / ρ_fluid` is the heart of naval architecture—and the exact law you will apply in Capstone P6.8 to keep an Odyssey Field Station above waves!',
       assumptionNote: 'Valid in static fluids; fast-moving boats also gain dynamic lift on planing hulls.',
     },
     yourTurn: {
@@ -554,7 +554,7 @@ export const MODULE_4_FLUIDS_THERMAL: Lesson[] = [
     },
     yourTurn: {
       title: 'Cool an Orbiting Satellite',
-      prompt: 'An Axiom telemetry satellite orbiting in vacuum generates `200 W` of internal electronics heat.',
+      prompt: 'An Odyssey telemetry satellite orbiting in vacuum generates `200 W` of internal electronics heat.',
       quizPrompt: 'Which mechanism can remove that heat from the satellite into deep space?',
       options: [
         {

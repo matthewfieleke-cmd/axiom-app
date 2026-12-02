@@ -1,5 +1,5 @@
 /**
- * Pure, deterministic simulation engines for Axiom's 44-lesson Computer Engineering course
+ * Pure, deterministic simulation engines for Odyssey's 44-lesson Computer Engineering course
  * (Modules 1–4 + Model Lesson CE3.5: "Where did the 4 go?").
  *
  * Every engine is decoupled from React so it can be unit-tested cleanly via node:test.

@@ -92,7 +92,7 @@ export const EeLakeReadoutCapstoneWidget: React.FC<EeLakeReadoutCapstoneWidgetPr
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-            Course Capstone E6.8 · Axiom Lake Station Readout System
+            Course Capstone E6.8 · Odyssey Lake Station Readout System
           </div>
           <p className="text-xs text-zinc-600 dark:text-zinc-400">
             Sensor Model: V_sensor = 0.20 V + 0.25 V/(mS/cm) · Baseline 0.70 V (2.0 mS/cm) → Step 1.70 V (6.0 mS/cm)
@@ -496,7 +496,7 @@ export const EeLakeReadoutCapstoneWidget: React.FC<EeLakeReadoutCapstoneWidgetPr
         /* TAB 2: ENGINEERING DESIGN DEFENSE */
         <div className="space-y-3 rounded-lg border border-[#E6E4DD] bg-white p-3.5 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
           <div className="font-bold text-zinc-900 dark:text-zinc-100">
-            Engineering Review: Defend Your Axiom Lake Readout Using Live Measurements
+            Engineering Review: Defend Your Odyssey Lake Readout Using Live Measurements
           </div>
           <div className="grid gap-2 sm:grid-cols-3 font-mono text-[11px]">
             <div className="rounded bg-[#FAF9F6] p-2.5 dark:bg-[#0E1117]">

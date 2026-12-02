@@ -189,7 +189,7 @@ test('Course Capstone C6.8: NaCl linear calibration recovers 0.065 M lake sample
   assert.ok(CACL2_MOLAR_CONDUCTIVITY > NACL_MOLAR_CONDUCTIVITY * 2);
 });
 
-test('Chemistry 48-lesson curriculum integrity: 6 modules, valid prerequisites, unique IDs, no raw backticks in titles, and 317 total Axiom lessons', () => {
+test('Chemistry 48-lesson curriculum integrity: 6 modules, valid prerequisites, unique IDs, no raw backticks in titles, and 317 total Odyssey lessons', () => {
   assert.equal(CHEMISTRY_COURSE_MODULES.length, 6);
   assert.equal(CHEMISTRY_COURSE_LESSONS.length, 48);
 

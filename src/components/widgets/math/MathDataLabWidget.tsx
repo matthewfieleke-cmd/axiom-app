@@ -138,7 +138,7 @@ export const MathDataLabWidget: React.FC<MathDataLabWidgetProps> = ({
             value={values[movableIdx]}
             aria-label="Highlighted data point value"
             onChange={(e) => setMovable(Number(e.target.value))}
-            className="axiom-slider flex-1"
+            className="odyssey-slider flex-1"
             style={{ ['--slider-accent' as string]: '#D97706' }}
           />
           <button

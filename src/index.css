@@ -2,24 +2,55 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --odyssey-paper: #F6F2E9;
+  --odyssey-surface: #FCFBF7;
+  --odyssey-surface-subtle: #EFE9DC;
+  --odyssey-ink: #10253A;
+  --odyssey-ink-muted: #455A6E;
+  --odyssey-border: #DCD5C5;
+  --odyssey-border-subtle: #E7E1D3;
+  --odyssey-teal: #0F766E;
+  --odyssey-teal-soft: #E6F4F1;
+  --odyssey-amber: #C47A14;
+  --odyssey-amber-soft: #FDF3E1;
+}
+
+.dark {
+  --odyssey-paper: #0B1623;
+  --odyssey-surface: #122234;
+  --odyssey-surface-subtle: #182C42;
+  --odyssey-ink: #F2EFE7;
+  --odyssey-ink-muted: #A9BCCF;
+  --odyssey-border: #233A52;
+  --odyssey-border-subtle: #1C3045;
+  --odyssey-teal: #2DD4BF;
+  --odyssey-teal-soft: rgba(45, 212, 191, 0.14);
+  --odyssey-amber: #F59E0B;
+  --odyssey-amber-soft: rgba(245, 158, 11, 0.16);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--odyssey-paper);
+    color: var(--odyssey-ink);
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
+    font-variation-settings: "SOFT" 25, "WONK" 0;
   }
 
   .dark body {
-    letter-spacing: 0.008em;
+    letter-spacing: 0.01em;
   }
 
   button:not(:disabled),
@@ -27,86 +58,89 @@
   input[type="range"] {
     cursor: pointer;
   }
+
+  /* High-contrast visible keyboard focus across every interactive element */
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2.5px solid var(--odyssey-teal);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 }
 
-/* Tactile range slider styling */
+/* Tactile range slider styling (supports both odyssey-slider and legacy axiom-slider class) */
+input[type="range"].odyssey-slider,
 input[type="range"].axiom-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: #E4E2DC;
+  background: var(--odyssey-border);
   outline: none;
 }
 
-.dark input[type="range"].axiom-slider {
-  background: #2A3241;
-}
-
+input[type="range"].odyssey-slider::-webkit-slider-thumb,
 input[type="range"].axiom-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  background: var(--slider-accent, #2563EB);
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  background: var(--slider-accent, var(--odyssey-teal));
+  border: 2px solid var(--odyssey-surface);
+  box-shadow: 0 1px 4px rgba(16, 37, 58, 0.25);
   transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.dark input[type="range"].axiom-slider::-webkit-slider-thumb {
-  border-color: #0E1117;
-}
-
+input[type="range"].odyssey-slider::-webkit-slider-thumb:hover,
 input[type="range"].axiom-slider::-webkit-slider-thumb:hover {
   transform: scale(1.1);
 }
 
+input[type="range"].odyssey-slider::-moz-range-thumb,
 input[type="range"].axiom-slider::-moz-range-thumb {
   width: 20px;
   height: 20px;
   border-radius: 9999px;
-  background: var(--slider-accent, #2563EB);
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  background: var(--slider-accent, var(--odyssey-teal));
+  border: 2px solid var(--odyssey-surface);
+  box-shadow: 0 1px 4px rgba(16, 37, 58, 0.25);
 }
 
-/* Cohesive dark-mode palette for Computer Engineering virtual workbench widgets */
+/* Cohesive deep-ink-blue dark-mode palette for virtual workbench widgets */
 .dark [data-testid^="ce-"] {
-  background-color: #161B22;
-  border-color: #28303D;
-  color: #E2E8F0;
+  background-color: #122234;
+  border-color: #233A52;
+  color: #E6EDF3;
 }
 .dark [data-testid^="ce-"] .bg-white {
-  background-color: #1C2330;
+  background-color: #16293E;
 }
 .dark [data-testid^="ce-"] .bg-slate-50 {
-  background-color: #0E1117;
+  background-color: #0B1623;
 }
 .dark [data-testid^="ce-"] .bg-slate-100 {
-  background-color: #212836;
+  background-color: #1B3047;
 }
 .dark [data-testid^="ce-"] .bg-slate-200 {
-  background-color: #2A3242;
+  background-color: #233A52;
 }
 .dark [data-testid^="ce-"] .hover\:bg-slate-100:hover,
 .dark [data-testid^="ce-"] .hover\:bg-slate-200:hover {
-  background-color: #2B3445;
+  background-color: #27415D;
 }
 .dark [data-testid^="ce-"] .border-slate-100,
 .dark [data-testid^="ce-"] .border-slate-200,
 .dark [data-testid^="ce-"] .border-slate-300 {
-  border-color: #2C3546;
+  border-color: #253D56;
 }
 .dark [data-testid^="ce-"] .text-slate-900,
 .dark [data-testid^="ce-"] .text-slate-800,
 .dark [data-testid^="ce-"] .text-slate-700 {
-  color: #E6EDF3;
+  color: #F2EFE7;
 }
 .dark [data-testid^="ce-"] .text-slate-600,
 .dark [data-testid^="ce-"] .text-slate-500 {
-  color: #94A3B8;
+  color: #A9BCCF;
 }
 .dark [data-testid^="ce-"] .bg-indigo-50,
 .dark [data-testid^="ce-"] .bg-indigo-50\/70 {

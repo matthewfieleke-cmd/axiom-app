@@ -493,7 +493,7 @@ export const CHEM_MODULE_5_LESSONS: Lesson[] = [
         ],
         takeaway: 'Every salt has its own conductivity slope—so knowing the salt identity is essential to turn κ into true molarity!',
       },
-      professorBody: 'You now have the exact quantitative toolset needed for our Course Capstone (C6.8) analyzing Axiom Lake Station water!',
+      professorBody: 'You now have the exact quantitative toolset needed for our Course Capstone (C6.8) analyzing Odyssey Lake Station water!',
     },
     yourTurn: {
       title: 'Rank Three 0.10 M Solutions by Conductivity',

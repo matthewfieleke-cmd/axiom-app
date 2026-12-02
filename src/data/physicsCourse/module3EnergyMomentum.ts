@@ -453,7 +453,7 @@ export const MODULE_3_ENERGY_MOMENTUM: Lesson[] = [
     },
     yourTurn: {
       title: 'Size a Battery Pack',
-      prompt: 'An Axiom weather beacon draws a steady `10 W` from a `240 Wh` battery pack.',
+      prompt: 'An Odyssey weather beacon draws a steady `10 W` from a `240 Wh` battery pack.',
       quizPrompt: 'How long can the beacon run before needing solar recharge?',
       options: [
         {

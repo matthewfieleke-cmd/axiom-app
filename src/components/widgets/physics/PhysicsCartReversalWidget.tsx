@@ -43,7 +43,9 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
 
   // Tab 2: Transfer Challenge — release force BEFORE the cart stops
   const [releaseTimeS, setReleaseTimeS] = useState<number>(config.defaultReleaseTimeS ?? 1.5);
-  const [transferPrediction, setTransferPrediction] = useState<'constant-right' | 'still-stops' | 'reverses-left' | null>(null);
+  const [transferPrediction, setTransferPrediction] = useState<
+    'constant-right' | 'still-stops' | 'reverses-left' | null
+  >(null);
   const [tTransfer, setTTransfer] = useState<number>(0);
   const [runningTransfer, setRunningTransfer] = useState<boolean>(false);
 
@@ -96,10 +98,14 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
   const state = evaluateReversingCart(activeParams, curTime);
   const curve = sampleReversingCartCurve(activeParams, maxTimeS, 0.2);
 
-  // Map cart x (-2..+10 m) to SVG pixel x (40..360)
+  // Map cart x (-2..+10 m) to SVG pixel x (64..576) across full stage width
   const xMin = -2;
   const xMax = 10;
-  const cartSvgX = Math.max(36, Math.min(364, 40 + ((state.x - xMin) / (xMax - xMin)) * 320));
+  const trackLeft = 64;
+  const trackSpan = 512;
+  const mapTrackX = (meters: number) =>
+    trackLeft + ((meters - xMin) / (xMax - xMin)) * trackSpan;
+  const cartSvgX = Math.max(trackLeft, Math.min(trackLeft + trackSpan, mapTrackX(state.x)));
 
   // Map v(t) graph: t in [0..6] -> gx [44..364], v in [-4..+4] -> gy [136..20]
   const mapT = (sec: number) => 44 + (sec / maxTimeS) * 320;
@@ -107,7 +113,9 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
 
   const actualPathD = curve
     .filter((pt) => pt.t <= curTime + 0.001)
-    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${mapT(pt.t).toFixed(1)} ${mapV(pt.v).toFixed(1)}`)
+    .map(
+      (pt, idx) => `${idx === 0 ? 'M' : 'L'} ${mapT(pt.t).toFixed(1)} ${mapV(pt.v).toFixed(1)}`
+    )
     .join(' ');
 
   const predictedPathD =
@@ -134,11 +142,11 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
 
   return (
     <div
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#28303D] dark:bg-[#161B22]"
+      className="rounded-2xl border border-[#DDD5C5] bg-[#FCFBF7] p-4 shadow-xs sm:p-5 dark:border-[#243A52] dark:bg-[#122234]"
       data-testid="phys-cart-reversal"
     >
-      {/* Tabs + Reset */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-[#242B37]">
+      {/* Compact Workbench Mode Tabs + Reset */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5DFD2] pb-2.5 dark:border-[#1D3045]">
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -148,8 +156,8 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
             }}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
               activeTab === 'reversal-lab'
-                ? 'bg-violet-600 text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#212836] dark:text-slate-300 dark:hover:bg-[#2B3445]'
+                ? 'bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#0B1623]'
+                : 'bg-[#F6F2E9] text-[#42586E] hover:bg-[#EFE9DC] dark:bg-[#0B1623] dark:text-[#A5B8CB] dark:hover:bg-[#182C42]'
             }`}
             data-testid="tab-cart-reversal"
           >
@@ -163,8 +171,8 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
             }}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
               activeTab === 'early-release'
-                ? 'bg-violet-600 text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#212836] dark:text-slate-300 dark:hover:bg-[#2B3445]'
+                ? 'bg-[#C47A14] text-white dark:bg-[#F59E0B] dark:text-[#0B1623]'
+                : 'bg-[#F6F2E9] text-[#42586E] hover:bg-[#EFE9DC] dark:bg-[#0B1623] dark:text-[#A5B8CB] dark:hover:bg-[#182C42]'
             }`}
             data-testid="tab-cart-early-release"
           >
@@ -174,264 +182,368 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200 dark:bg-[#212836] dark:text-slate-300 dark:hover:bg-[#2B3445]"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#DDD5C5] bg-[#F6F2E9] px-2.5 py-1 text-xs font-medium text-[#10253A] hover:bg-[#EFE9DC] dark:border-[#243A52] dark:bg-[#0B1623] dark:text-[#F3EFE6] dark:hover:bg-[#182C42]"
         >
-          <RotateCcw className="h-3.5 w-3.5" /> Reset
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset
         </button>
       </div>
 
-      {/* Step A: Prediction Panel before running (Tab 1) */}
-      {activeTab === 'reversal-lab' && (
-        <div className="mb-4 rounded-xl border border-violet-200 bg-violet-50/70 p-3.5 dark:border-violet-800/50 dark:bg-violet-950/25">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-violet-900 dark:text-violet-200">
-              Step 1 · Predict Before Running (2 kg cart, v₀ = +3 m/s right, F = −2 N left)
-            </span>
-            <span className="font-mono text-[11px] text-violet-700 dark:text-violet-300">
-              a = F / m = −2 / 2 = −1.0 m/s²
-            </span>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {(
-              [
-                ['down-linear', 'Straight line sloping down through 0 into negative v'],
-                ['stops-flat', 'Slopes down to 0 and stays flat at rest'],
-                ['instant-flip', 'Jumps instantly from +3 to −3 m/s'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  setGraphPrediction(id);
-                  setPredictionLocked(true);
-                }}
-                className={`rounded-lg border px-2.5 py-2 text-left text-[11px] font-medium transition-colors ${
-                  graphPrediction === id
-                    ? 'border-violet-600 bg-violet-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2C3546] dark:bg-[#0E1117] dark:text-slate-300'
-                }`}
-                data-testid={`predict-graph-${id}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <label htmlFor="cart-turn-pred" className="font-medium text-slate-700 dark:text-slate-300">
-              Mark when you think the cart reverses (v = 0):
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                id="cart-turn-pred"
-                type="range"
-                min={1}
-                max={6}
-                step={0.5}
-                value={predictedTurnTimeS}
-                onChange={(e) => {
-                  setPredictedTurnTimeS(Number(e.target.value));
-                  setPredictionLocked(true);
-                }}
-                className="w-28 accent-violet-600"
-                data-testid="predict-turn-slider"
-              />
-              <span className="font-mono font-bold text-violet-800 dark:text-violet-200" data-testid="predict-turn-val">
-                t = {predictedTurnTimeS.toFixed(1)} s
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Transfer Challenge Controls (Tab 2) */}
-      {activeTab === 'early-release' && (
-        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 dark:border-amber-800/50 dark:bg-amber-950/25">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-amber-950 dark:text-amber-200">
-              Transfer Challenge · Switch OFF the −2 N force BEFORE the cart stops!
-            </span>
-            <span className="font-mono font-semibold text-amber-800 dark:text-amber-300">
-              Release at t = {releaseTimeS.toFixed(1)} s (while v = +{(v0Ms - releaseTimeS).toFixed(1)} m/s)
-            </span>
-          </div>
-          <div className="mb-2.5 flex items-center gap-3">
-            <label htmlFor="cart-release-time" className="text-xs text-slate-700 dark:text-slate-300">
-              Force release time:
-            </label>
-            <input
-              id="cart-release-time"
-              type="range"
-              min={0.5}
-              max={2.5}
-              step={0.5}
-              value={releaseTimeS}
-              onChange={(e) => {
-                setReleaseTimeS(Number(e.target.value));
-                setTTransfer(0);
-                setRunningTransfer(false);
-              }}
-              className="flex-1 accent-amber-600"
-              data-testid="release-time-slider"
-            />
-          </div>
-          <div className="grid gap-1.5 sm:grid-cols-3">
-            {(
-              [
-                ['constant-right', 'Keeps coasting right at constant velocity forever'],
-                ['still-stops', 'Still slows down and stops at t = 3 s'],
-                ['reverses-left', 'Reverses direction left once released'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTransferPrediction(id)}
-                className={`rounded-lg border px-2.5 py-1.5 text-left text-[11px] font-medium ${
-                  transferPrediction === id
-                    ? 'border-amber-600 bg-amber-600 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 dark:border-[#2C3546] dark:bg-[#0E1117] dark:text-slate-300'
-                }`}
-                data-testid={`transfer-pred-${id}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Live Motion Track + Force/Velocity Arrows SVG */}
-      <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-[#2C3546] dark:bg-[#0E1117]">
-        <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-          <span>LIVE TRACK · {frictionOn && activeTab === 'reversal-lab' ? 'Friction ON (μ = 0.08)' : 'Assumption: Frictionless Track (μ = 0)'}</span>
-          <span className="font-mono text-slate-700 dark:text-slate-200" data-testid="cart-live-readout">
-            t = {state.t.toFixed(1)} s · x = {state.x.toFixed(2)} m · v = {state.v >= 0 ? '+' : ''}{state.v.toFixed(2)} m/s
+      {/* STAGE FIRST: Live Motion Track + Moving Cart + Force & Velocity Arrows */}
+      <div className="mb-3 rounded-xl border border-[#DDD5C5] bg-[#F6F2E9] p-3.5 dark:border-[#243A52] dark:bg-[#0B1623]">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-mono font-semibold text-[#42586E] dark:text-[#A5B8CB]">
+            LIVE TRACK ·{' '}
+            {frictionOn && activeTab === 'reversal-lab'
+              ? 'Friction ON (μ = 0.08)'
+              : 'Frictionless Track (μ = 0)'}
+          </span>
+          <span
+            className="font-mono font-semibold tabular-nums text-[#10253A] dark:text-[#F3EFE6]"
+            data-testid="cart-live-readout"
+          >
+            t = {state.t.toFixed(1)} s · x = {state.x.toFixed(2)} m · v ={' '}
+            {state.v >= 0 ? '+' : ''}
+            {state.v.toFixed(2)} m/s
           </span>
         </div>
-        <svg viewBox="0 0 400 94" className="h-24 w-full" role="img" aria-label="2 kg cart on horizontal track with velocity and force arrows">
-          {/* Track rail */}
-          <line x1="20" y1="68" x2="380" y2="68" stroke="#64748B" strokeWidth="3" />
-          {/* Distance ticks */}
+
+        <svg
+          viewBox="0 0 640 108"
+          className="h-28 w-full sm:h-32"
+          role="img"
+          aria-label="2 kg cart on horizontal track with velocity and force arrows"
+        >
+          {/* Subtle grid hairlines */}
           {[-2, 0, 2, 4, 6, 8, 10].map((mMark) => {
-            const tx = 40 + ((mMark - xMin) / (xMax - xMin)) * 320;
+            const tx = mapTrackX(mMark);
             return (
               <g key={mMark}>
-                <line x1={tx} y1="68" x2={tx} y2="74" stroke="#94A3B8" strokeWidth="1.5" />
-                <text x={tx} y="86" textAnchor="middle" className="fill-slate-500 text-[9px] font-mono">
+                <line
+                  x1={tx}
+                  y1="14"
+                  x2={tx}
+                  y2="78"
+                  stroke="currentColor"
+                  strokeOpacity="0.08"
+                  strokeWidth="1"
+                />
+                <line x1={tx} y1="78" x2={tx} y2="85" stroke="#64748B" strokeWidth="1.5" />
+                <text
+                  x={tx}
+                  y="99"
+                  textAnchor="middle"
+                  className="fill-[#42586E] dark:fill-[#A5B8CB] text-[10.5px] font-mono"
+                >
                   {mMark}m
                 </text>
               </g>
             );
           })}
-          {/* Cart body */}
+
+          {/* Track rail */}
+          <line x1="28" y1="78" x2="612" y2="78" stroke="#475569" strokeWidth="3" strokeLinecap="round" />
+
+          {/* Cart body (Odyssey deep teal) */}
           <rect
-            x={cartSvgX - 24}
-            y="38"
-            width="48"
-            height="24"
+            x={cartSvgX - 28}
+            y="44"
+            width="56"
+            height="27"
             rx="5"
-            fill="#7C3AED"
-            stroke="#5B21B6"
+            fill="#0F766E"
+            stroke="#10253A"
             strokeWidth="2"
           />
-          <text x={cartSvgX} y="53" textAnchor="middle" className="fill-white text-[10px] font-mono font-bold">
+          <text
+            x={cartSvgX}
+            y="61"
+            textAnchor="middle"
+            className="fill-white text-[11px] font-mono font-bold"
+          >
             2 kg
           </text>
-          <circle cx={cartSvgX - 14} cy="64" r="4" fill="#1E293B" />
-          <circle cx={cartSvgX + 14} cy="64" r="4" fill="#1E293B" />
+          <circle cx={cartSvgX - 15} cy="74" r="4.5" fill="#10253A" stroke="#F6F2E9" strokeWidth="1.2" />
+          <circle cx={cartSvgX + 15} cy="74" r="4.5" fill="#10253A" stroke="#F6F2E9" strokeWidth="1.2" />
 
-          {/* Velocity arrow (Emerald, above cart) */}
+          {/* Velocity arrow (Emerald/Teal above cart) */}
           {Math.abs(state.v) > 0.05 ? (
             <g>
               <line
                 x1={cartSvgX}
-                y1="26"
-                x2={cartSvgX + state.v * 18}
-                y2="26"
-                stroke="#10B981"
+                y1="29"
+                x2={cartSvgX + state.v * 26}
+                y2="29"
+                stroke="#059669"
                 strokeWidth="3.5"
+                strokeLinecap="round"
               />
               <polygon
                 points={
                   state.v > 0
-                    ? `${cartSvgX + state.v * 18 + 6},26 ${cartSvgX + state.v * 18 - 2},21 ${cartSvgX + state.v * 18 - 2},31`
-                    : `${cartSvgX + state.v * 18 - 6},26 ${cartSvgX + state.v * 18 + 2},21 ${cartSvgX + state.v * 18 + 2},31`
+                    ? `${cartSvgX + state.v * 26 + 8},29 ${cartSvgX + state.v * 26 - 2},24 ${cartSvgX + state.v * 26 - 2},34`
+                    : `${cartSvgX + state.v * 26 - 8},29 ${cartSvgX + state.v * 26 + 2},24 ${cartSvgX + state.v * 26 + 2},34`
                 }
-                fill="#10B981"
+                fill="#059669"
               />
-              <text x={cartSvgX} y="15" textAnchor="middle" className="fill-emerald-600 text-[10px] font-mono font-bold">
-                v = {state.v > 0 ? '+' : ''}{state.v.toFixed(1)} m/s
+              <text
+                x={cartSvgX + state.v * 11}
+                y="16"
+                textAnchor="middle"
+                className="fill-[#047857] dark:fill-[#34D399] text-[11px] font-mono font-bold"
+              >
+                v = {state.v > 0 ? '+' : ''}
+                {state.v.toFixed(1)} m/s
               </text>
             </g>
           ) : (
-            <text x={cartSvgX} y="19" textAnchor="middle" className="fill-amber-600 text-[10px] font-mono font-bold">
-              v = 0.0 m/s (Instantaneous Stop!)
+            <text
+              x={cartSvgX}
+              y="22"
+              textAnchor="middle"
+              className="fill-[#B45309] dark:fill-[#FBBF24] text-[11px] font-mono font-bold"
+            >
+              v = 0.0 m/s (Turning Point)
             </text>
           )}
 
-          {/* Force arrow (Rose, left of cart when active) */}
+          {/* Force arrow (Coral/Rose pulling left) */}
           {Math.abs(state.netForceN) > 0.05 && (
             <g>
               <line
-                x1={cartSvgX - 26}
-                y1="50"
-                x2={cartSvgX - 26 + state.netForceN * 18}
-                y2="50"
-                stroke="#F43F5E"
+                x1={cartSvgX - 31}
+                y1="57"
+                x2={cartSvgX - 31 + state.netForceN * 26}
+                y2="57"
+                stroke="#E11D48"
                 strokeWidth="3.5"
+                strokeLinecap="round"
               />
               <polygon
                 points={
                   state.netForceN < 0
-                    ? `${cartSvgX - 26 + state.netForceN * 18 - 6},50 ${cartSvgX - 26 + state.netForceN * 18 + 2},45 ${cartSvgX - 26 + state.netForceN * 18 + 2},55`
-                    : `${cartSvgX - 26 + state.netForceN * 18 + 6},50 ${cartSvgX - 26 + state.netForceN * 18 - 2},45 ${cartSvgX - 26 + state.netForceN * 18 - 2},55`
+                    ? `${cartSvgX - 31 + state.netForceN * 26 - 8},57 ${cartSvgX - 31 + state.netForceN * 26 + 2},52 ${cartSvgX - 31 + state.netForceN * 26 + 2},62`
+                    : `${cartSvgX - 31 + state.netForceN * 26 + 8},57 ${cartSvgX - 31 + state.netForceN * 26 - 2},52 ${cartSvgX - 31 + state.netForceN * 26 - 2},62`
                 }
-                fill="#F43F5E"
+                fill="#E11D48"
               />
               <text
-                x={cartSvgX - 62}
-                y="41"
-                textAnchor="middle"
-                className="fill-rose-600 text-[10px] font-mono font-bold"
+                x={Math.max(78, cartSvgX - 36)}
+                y="45"
+                textAnchor="end"
+                className="fill-[#BE123C] dark:fill-[#FB7185] text-[11px] font-mono font-bold"
               >
-                F={state.netForceN.toFixed(1)}N
+                F = {state.netForceN.toFixed(1)} N
               </text>
             </g>
           )}
         </svg>
+
+        {/* Playback Controls directly attached to the Live Track */}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[#E5DFD2] pt-2.5 dark:border-[#1D3045]">
+          {activeTab === 'reversal-lab' ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  if (t >= maxTimeS) setT(0);
+                  if (pausedAtTurn) {
+                    setInspectedEvidence(true);
+                    setPausedAtTurn(false);
+                  }
+                  setRunning((r) => !r);
+                }}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#0F766E] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:text-[#0B1623] dark:hover:bg-[#5EEAD4]"
+                data-testid="cart-run-btn"
+              >
+                {running ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
+                {running
+                  ? 'Pause'
+                  : pausedAtTurn
+                    ? 'Resume Past t = 3.0 s'
+                    : t > 0
+                      ? 'Continue'
+                      : 'Run Experiment'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRunning(false);
+                  setT(3.0);
+                  setPausedAtTurn(true);
+                }}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#C47A14]/50 bg-[#FEF7EC] px-3 py-1.5 text-xs font-semibold text-[#B45309] hover:bg-[#FDEBC8] dark:border-[#F59E0B]/45 dark:bg-[#451A03]/45 dark:text-[#FBBF24]"
+                data-testid="cart-jump-3s"
+              >
+                <Compass className="h-3.5 w-3.5" aria-hidden="true" /> Pause at t = 3.0 s (v = 0)
+              </button>
+              <input
+                type="range"
+                aria-label="Scrub cart time"
+                min={0}
+                max={maxTimeS}
+                step={0.1}
+                value={t}
+                onChange={(e) => {
+                  setRunning(false);
+                  setT(Number(e.target.value));
+                }}
+                className="odyssey-slider min-w-[120px] flex-1"
+              />
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  if (tTransfer >= maxTimeS) setTTransfer(0);
+                  setRunningTransfer((r) => !r);
+                }}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#C47A14] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#B45309] dark:bg-[#F59E0B] dark:text-[#0B1623]"
+                data-testid="transfer-run-btn"
+              >
+                {runningTransfer ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
+                {runningTransfer ? 'Pause' : 'Run Early-Release Test'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRunningTransfer(false);
+                  setTTransfer(5.0);
+                }}
+                className="min-h-[38px] rounded-lg border border-[#DDD5C5] bg-[#FCFBF7] px-3 py-1.5 text-xs font-semibold text-[#10253A] hover:bg-[#EFE9DC] dark:border-[#243A52] dark:bg-[#122234] dark:text-[#F3EFE6]"
+                data-testid="transfer-jump-5s"
+              >
+                Inspect t = 5.0 s
+              </button>
+              <input
+                type="range"
+                aria-label="Scrub early release time"
+                min={0}
+                max={maxTimeS}
+                step={0.1}
+                value={tTransfer}
+                onChange={(e) => {
+                  setRunningTransfer(false);
+                  setTTransfer(Number(e.target.value));
+                }}
+                className="odyssey-slider min-w-[120px] flex-1"
+              />
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Synchronized Velocity vs Time Graph + Equation */}
-      <div className="mb-4 grid gap-3 md:grid-cols-[1.35fr_0.85fr]">
-        <div className="rounded-xl border border-slate-200 bg-slate-900 p-3 text-white dark:border-[#2C3546]">
-          <div className="mb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      {/* Auto-Pause at t = 3.0 s Interactive Inquiry Box (right under the track when active) */}
+      {activeTab === 'reversal-lab' && pausedAtTurn && (
+        <div
+          className="mb-3 rounded-xl border border-[#C47A14]/55 bg-[#FEF7EC] p-3.5 text-xs dark:border-[#F59E0B]/45 dark:bg-[#1A2D42]"
+          data-testid="cart-pause-prompt"
+        >
+          <div className="mb-2 font-bold text-[#10253A] dark:text-[#F3EFE6]">
+            Paused at t = 3.0 s (v = 0.0 m/s): Which way will the cart move next, and what tells you?
+          </div>
+          <div className="grid gap-1.5 sm:grid-cols-3">
+            {(
+              [
+                ['left', 'Moves LEFT — force arrow is still −2 N left & graph slope is −1 m/s²'],
+                ['stay', 'Stays at REST forever because velocity reached zero'],
+                ['right', 'Continues RIGHT because it started going right'],
+              ] as const
+            ).map(([ans, lbl]) => (
+              <button
+                key={ans}
+                type="button"
+                onClick={() => {
+                  setPauseAnswer(ans);
+                  if (ans === 'left') setInspectedEvidence(true);
+                }}
+                className={`rounded-lg border px-2.5 py-2 text-left text-[11px] font-medium transition-colors ${
+                  pauseAnswer === ans
+                    ? ans === 'left'
+                      ? 'border-[#0F766E] bg-[#0F766E] text-white'
+                      : 'border-[#E11D48] bg-[#E11D48] text-white'
+                    : 'border-[#DDD5C5] bg-[#FCFBF7] text-[#10253A] dark:border-[#243A52] dark:bg-[#0B1623] dark:text-[#F3EFE6]'
+                }`}
+                data-testid={`pause-choice-${ans}`}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+          {pauseAnswer && (
+            <div
+              className="mt-2 flex items-start gap-1.5 text-[11px] font-medium text-[#10253A] dark:text-[#F3EFE6]"
+              data-testid="pause-feedback"
+            >
+              {pauseAnswer === 'left' ? (
+                <>
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" aria-hidden="true" />
+                  <span>
+                    Evidence confirmed! Even though v = 0 for an instant, the red force arrow still pulls −2.0 N left and the v(t) slope stays −1.0 m/s². Click <strong>Resume Past t = 3.0 s</strong> to watch velocity turn negative.
+                  </span>
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48]" aria-hidden="true" />
+                  <span>
+                    Look at the live red force arrow on the cart and the slope of v(t): the −2.0 N leftward force did not shut off at v = 0. What must a leftward net force do to a stationary cart?
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Synchronized Velocity vs Time Graph + Live Evidence & Equations */}
+      <div className="mb-3 grid gap-3 md:grid-cols-[1.35fr_0.85fr]">
+        <div className="rounded-xl border border-[#243A52] bg-[#10253A] p-3 text-[#F3EFE6]">
+          <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#A5B8CB]">
             <span>Velocity Graph v(t)</span>
-            <span className="font-mono text-emerald-300" data-testid="cart-slope-readout">
+            <span className="font-mono text-[#2DD4BF]" data-testid="cart-slope-readout">
               Slope dv/dt = {state.velocitySlopeMs2.toFixed(1)} m/s²
             </span>
           </div>
-          <svg viewBox="0 0 390 154" className="h-36 w-full" role="img" aria-label="Velocity versus time graph">
-            {/* Axes */}
+          <svg
+            viewBox="0 0 390 154"
+            className="h-36 w-full"
+            role="img"
+            aria-label="Velocity versus time graph"
+          >
             <line x1="44" y1="78" x2="368" y2="78" stroke="#64748B" strokeWidth="1.5" />
             <line x1="44" y1="18" x2="44" y2="140" stroke="#64748B" strokeWidth="1.5" />
-            {/* Y labels */}
             {[4, 2, 0, -2, -4].map((vTick) => (
               <g key={vTick}>
-                <line x1="40" y1={mapV(vTick)} x2="366" y2={mapV(vTick)} stroke="#1E293B" strokeWidth="1" />
-                <text x="36" y={mapV(vTick) + 3} textAnchor="end" className="fill-slate-400 text-[9px] font-mono">
+                <line
+                  x1="40"
+                  y1={mapV(vTick)}
+                  x2="366"
+                  y2={mapV(vTick)}
+                  stroke="#1E3650"
+                  strokeWidth="1"
+                />
+                <text
+                  x="36"
+                  y={mapV(vTick) + 3}
+                  textAnchor="end"
+                  className="fill-[#A5B8CB] text-[9px] font-mono"
+                >
                   {vTick > 0 ? `+${vTick}` : vTick}
                 </text>
               </g>
             ))}
-            {/* X labels */}
             {[0, 1, 2, 3, 4, 5, 6].map((tTick) => (
-              <text key={tTick} x={mapT(tTick)} y="150" textAnchor="middle" className="fill-slate-400 text-[9px] font-mono">
+              <text
+                key={tTick}
+                x={mapT(tTick)}
+                y="150"
+                textAnchor="middle"
+                className="fill-[#A5B8CB] text-[9px] font-mono"
+              >
                 {tTick}s
               </text>
             ))}
 
-            {/* Predicted dashed sketch (Tab 1) */}
             {activeTab === 'reversal-lab' && predictedPathD && (
               <path
                 d={predictedPathD}
@@ -439,11 +551,10 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
                 stroke="#F59E0B"
                 strokeWidth="2"
                 strokeDasharray="5 4"
-                opacity="0.85"
+                opacity="0.9"
               />
             )}
 
-            {/* Release marker (Tab 2) */}
             {activeTab === 'early-release' && (
               <line
                 x1={mapT(releaseTimeS)}
@@ -456,41 +567,47 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
               />
             )}
 
-            {/* Actual measured curve */}
             {actualPathD && (
-              <path d={actualPathD} fill="none" stroke="#34D399" strokeWidth="3" />
+              <path d={actualPathD} fill="none" stroke="#2DD4BF" strokeWidth="3" />
             )}
 
-            {/* Current dot */}
-            <circle cx={mapT(curTime)} cy={mapV(state.v)} r="5" fill="#A78BFA" stroke="#FFFFFF" strokeWidth="2" />
+            <circle
+              cx={mapT(curTime)}
+              cy={mapV(state.v)}
+              r="5"
+              fill="#F59E0B"
+              stroke="#FFFFFF"
+              strokeWidth="2"
+            />
           </svg>
         </div>
 
         {/* Synchronized Live Evidence & Equation Box */}
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-[#2C3546] dark:bg-[#0E1117]">
+        <div className="flex flex-col justify-between rounded-xl border border-[#DDD5C5] bg-[#F6F2E9] p-3 text-xs dark:border-[#243A52] dark:bg-[#0B1623]">
           <div className="space-y-1.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Synchronized Physics Evidence
+            <div className="font-mono text-[11px] font-bold text-[#42586E] dark:text-[#A5B8CB]">
+              Live Physics Evidence
             </div>
             <div className="flex justify-between font-mono">
-              <span className="text-slate-600 dark:text-slate-400">Net Force F:</span>
-              <span className="font-bold text-rose-600 dark:text-rose-400" data-testid="cart-force-val">
+              <span className="text-[#42586E] dark:text-[#A5B8CB]">Net Force F:</span>
+              <span className="font-bold text-[#BE123C] dark:text-[#FB7185]" data-testid="cart-force-val">
                 {state.netForceN.toFixed(1)} N {state.netForceN < 0 ? '(Left)' : '(Zero)'}
               </span>
             </div>
             <div className="flex justify-between font-mono">
-              <span className="text-slate-600 dark:text-slate-400">Accel a = F/m:</span>
-              <span className="font-bold text-violet-700 dark:text-violet-300" data-testid="cart-accel-val">
+              <span className="text-[#42586E] dark:text-[#A5B8CB]">Accel a = F/m:</span>
+              <span className="font-bold text-[#10253A] dark:text-[#F3EFE6]" data-testid="cart-accel-val">
                 {state.a.toFixed(1)} m/s²
               </span>
             </div>
             <div className="flex justify-between font-mono">
-              <span className="text-slate-600 dark:text-slate-400">Velocity v(t):</span>
-              <span className="font-bold text-emerald-700 dark:text-emerald-300" data-testid="cart-vel-val">
-                {state.v >= 0 ? '+' : ''}{state.v.toFixed(1)} m/s
+              <span className="text-[#42586E] dark:text-[#A5B8CB]">Velocity v(t):</span>
+              <span className="font-bold text-[#0F766E] dark:text-[#2DD4BF]" data-testid="cart-vel-val">
+                {state.v >= 0 ? '+' : ''}
+                {state.v.toFixed(1)} m/s
               </span>
             </div>
-            <div className="mt-2 rounded-lg border border-slate-200 bg-white p-2 font-mono text-[11px] text-slate-800 dark:border-[#2C3546] dark:bg-[#161B22] dark:text-slate-200">
+            <div className="mt-2 rounded-lg border border-[#DDD5C5] bg-[#FCFBF7] p-2 font-mono text-[11px] text-[#10253A] dark:border-[#243A52] dark:bg-[#122234] dark:text-[#F3EFE6]">
               {activeTab === 'reversal-lab'
                 ? 'v(t) = +3 + (−1)·t'
                 : curTime <= releaseTimeS
@@ -510,183 +627,160 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
               }}
               className={`mt-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
                 frictionOn
-                  ? 'border-amber-400 bg-amber-100 text-amber-950 dark:border-amber-600 dark:bg-amber-950/50 dark:text-amber-200'
-                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-[#2C3546] dark:bg-[#161B22] dark:text-slate-300'
+                  ? 'border-[#C47A14] bg-[#FEF7EC] text-[#B45309] dark:border-[#F59E0B] dark:bg-[#451A03]/50 dark:text-[#FBBF24]'
+                  : 'border-[#DDD5C5] bg-[#FCFBF7] text-[#10253A] hover:bg-[#EFE9DC] dark:border-[#243A52] dark:bg-[#122234] dark:text-[#F3EFE6]'
               }`}
               data-testid="toggle-cart-friction"
             >
-              <Sliders className="h-3.5 w-3.5" />
-              {frictionOn ? 'Assumption Broken: Friction ON (μ=0.08)' : 'Test Assumption: Add Track Friction'}
+              <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
+              {frictionOn
+                ? 'Friction ON (μ = 0.08)'
+                : 'Test Assumption: Add Track Friction'}
             </button>
           )}
         </div>
       </div>
 
-      {/* Controls: Run / Pause / Jump to t=3.0s / Scrub */}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {activeTab === 'reversal-lab' ? (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                if (t >= maxTimeS) setT(0);
-                if (pausedAtTurn) {
-                  setInspectedEvidence(true);
-                  setPausedAtTurn(false);
-                }
-                setRunning((r) => !r);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-700"
-              data-testid="cart-run-btn"
-            >
-              {running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              {running ? 'Pause' : pausedAtTurn ? 'Resume Past t = 3.0 s' : t > 0 ? 'Continue' : 'Run Experiment'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRunning(false);
-                setT(3.0);
-                setPausedAtTurn(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
-              data-testid="cart-jump-3s"
-            >
-              <Compass className="h-3.5 w-3.5" /> Pause at t = 3.0 s (v = 0)
-            </button>
-            <input
-              type="range"
-              aria-label="Scrub cart time"
-              min={0}
-              max={maxTimeS}
-              step={0.1}
-              value={t}
-              onChange={(e) => {
-                setRunning(false);
-                setT(Number(e.target.value));
-              }}
-              className="min-w-[120px] flex-1 accent-violet-600"
-            />
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                if (tTransfer >= maxTimeS) setTTransfer(0);
-                setRunningTransfer((r) => !r);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700"
-              data-testid="transfer-run-btn"
-            >
-              {runningTransfer ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              {runningTransfer ? 'Pause' : 'Run Early-Release Test'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRunningTransfer(false);
-                setTTransfer(5.0);
-              }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-[#2C3546] dark:bg-[#0E1117] dark:text-slate-200"
-              data-testid="transfer-jump-5s"
-            >
-              Inspect t = 5.0 s
-            </button>
-            <input
-              type="range"
-              aria-label="Scrub early release time"
-              min={0}
-              max={maxTimeS}
-              step={0.1}
-              value={tTransfer}
-              onChange={(e) => {
-                setRunningTransfer(false);
-                setTTransfer(Number(e.target.value));
-              }}
-              className="min-w-[120px] flex-1 accent-amber-600"
-            />
-          </>
-        )}
-      </div>
-
-      {/* Auto-Pause at t = 3.0 s Interactive Inquiry Box */}
-      {activeTab === 'reversal-lab' && pausedAtTurn && (
-        <div
-          className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs dark:border-amber-700/60 dark:bg-amber-950/35"
-          data-testid="cart-pause-prompt"
-        >
-          <div className="mb-2 font-bold text-amber-950 dark:text-amber-200">
-            Paused at t = 3.0 s (v = 0.0 m/s): Which way will it move next, and what tells you?
+      {/* Compact Prediction Strip (Tab 1) or Release-Time Controls (Tab 2) */}
+      {activeTab === 'reversal-lab' ? (
+        <div className="mb-3 rounded-xl border border-[#DDD5C5] bg-[#F6F2E9]/80 p-3 dark:border-[#243A52] dark:bg-[#0B1623]">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[#10253A] dark:text-[#F3EFE6]">
+              Sketch your prediction on the v(t) graph (dashed amber line):
+            </span>
+            <span className="font-mono text-[11px] text-[#0F766E] dark:text-[#2DD4BF]">
+              a = F / m = −2 / 2 = −1.0 m/s²
+            </span>
           </div>
           <div className="grid gap-1.5 sm:grid-cols-3">
             {(
               [
-                ['left', 'Moves LEFT — force arrow is still −2 N left & graph slope is −1 m/s²'],
-                ['stay', 'Stays at REST forever because velocity reached zero'],
-                ['right', 'Continues RIGHT because it started going right'],
+                ['down-linear', 'Straight line sloping down through 0 into negative v'],
+                ['stops-flat', 'Slopes down to 0 and stays flat at rest'],
+                ['instant-flip', 'Jumps instantly from +3 to −3 m/s'],
               ] as const
-            ).map(([ans, lbl]) => (
+            ).map(([id, label]) => (
               <button
-                key={ans}
+                key={id}
                 type="button"
                 onClick={() => {
-                  setPauseAnswer(ans);
-                  if (ans === 'left') setInspectedEvidence(true);
+                  setGraphPrediction(id);
+                  setPredictionLocked(true);
                 }}
-                className={`rounded-lg border px-2.5 py-2 text-left text-[11px] font-medium ${
-                  pauseAnswer === ans
-                    ? ans === 'left'
-                      ? 'border-emerald-600 bg-emerald-600 text-white'
-                      : 'border-rose-500 bg-rose-600 text-white'
-                    : 'border-amber-300 bg-white text-slate-800 dark:border-amber-800 dark:bg-[#0E1117] dark:text-slate-200'
+                className={`rounded-lg border px-2.5 py-2 text-left text-[11px] font-medium transition-colors ${
+                  graphPrediction === id
+                    ? 'border-[#C47A14] bg-[#C47A14] text-white dark:border-[#F59E0B] dark:bg-[#F59E0B] dark:text-[#0B1623]'
+                    : 'border-[#DDD5C5] bg-[#FCFBF7] text-[#10253A] hover:border-[#0F766E] dark:border-[#243A52] dark:bg-[#122234] dark:text-[#F3EFE6]'
                 }`}
-                data-testid={`pause-choice-${ans}`}
+                data-testid={`predict-graph-${id}`}
               >
-                {lbl}
+                {label}
               </button>
             ))}
           </div>
-          {pauseAnswer && (
-            <div className="mt-2 flex items-start gap-1.5 text-[11px] font-medium text-slate-800 dark:text-slate-200" data-testid="pause-feedback">
-              {pauseAnswer === 'left' ? (
-                <>
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>
-                    Evidence confirmed! Even though v = 0 for an instant, the red force arrow still pulls −2.0 N left and the v(t) slope stays −1.0 m/s². Click <strong>Resume Past t = 3.0 s</strong> to watch velocity turn negative!
-                  </span>
-                </>
-              ) : (
-                <>
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-                  <span>
-                    Look at the live red force arrow on the cart and the slope of v(t): the −2.0 N leftward force did NOT shut off at v = 0! What must a leftward net force do to a stationary cart?
-                  </span>
-                </>
-              )}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label htmlFor="cart-turn-pred" className="font-medium text-[#42586E] dark:text-[#A5B8CB]">
+              Predicted reversal time (v = 0):
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                id="cart-turn-pred"
+                type="range"
+                min={1}
+                max={6}
+                step={0.5}
+                value={predictedTurnTimeS}
+                onChange={(e) => {
+                  setPredictedTurnTimeS(Number(e.target.value));
+                  setPredictionLocked(true);
+                }}
+                className="odyssey-slider w-28"
+                data-testid="predict-turn-slider"
+              />
+              <span
+                className="font-mono font-bold text-[#B45309] dark:text-[#FBBF24]"
+                data-testid="predict-turn-val"
+              >
+                t = {predictedTurnTimeS.toFixed(1)} s
+              </span>
             </div>
-          )}
+          </div>
+        </div>
+      ) : (
+        <div className="mb-3 rounded-xl border border-[#C47A14]/45 bg-[#FEF7EC] p-3 dark:border-[#F59E0B]/40 dark:bg-[#1A2D42]">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-bold text-[#10253A] dark:text-[#F3EFE6]">
+              Transfer Challenge · Switch OFF the −2 N force BEFORE the cart stops
+            </span>
+            <span className="font-mono font-semibold text-[#B45309] dark:text-[#FBBF24]">
+              Release at t = {releaseTimeS.toFixed(1)} s (while v = +
+              {(v0Ms - releaseTimeS).toFixed(1)} m/s)
+            </span>
+          </div>
+          <div className="mb-2.5 flex items-center gap-3">
+            <label htmlFor="cart-release-time" className="text-xs text-[#42586E] dark:text-[#A5B8CB]">
+              Force release time:
+            </label>
+            <input
+              id="cart-release-time"
+              type="range"
+              min={0.5}
+              max={2.5}
+              step={0.5}
+              value={releaseTimeS}
+              onChange={(e) => {
+                setReleaseTimeS(Number(e.target.value));
+                setTTransfer(0);
+                setRunningTransfer(false);
+              }}
+              className="odyssey-slider flex-1"
+              data-testid="release-time-slider"
+            />
+          </div>
+          <div className="grid gap-1.5 sm:grid-cols-3">
+            {(
+              [
+                ['constant-right', 'Keeps coasting right at constant velocity forever'],
+                ['still-stops', 'Still slows down and stops at t = 3 s'],
+                ['reverses-left', 'Reverses direction left once released'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTransferPrediction(id)}
+                className={`rounded-lg border px-2.5 py-1.5 text-left text-[11px] font-medium ${
+                  transferPrediction === id
+                    ? 'border-[#C47A14] bg-[#C47A14] text-white dark:border-[#F59E0B] dark:bg-[#F59E0B] dark:text-[#0B1623]'
+                    : 'border-[#DDD5C5] bg-[#FCFBF7] text-[#10253A] dark:border-[#243A52] dark:bg-[#0B1623] dark:text-[#F3EFE6]'
+                }`}
+                data-testid={`transfer-pred-${id}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
       {/* Diagnostic Summary Footer */}
       <div
-        className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 dark:border-[#2C3546] dark:bg-[#0E1117] dark:text-slate-300"
+        className="rounded-lg border border-[#E5DFD2] bg-[#F6F2E9] p-3 text-xs text-[#42586E] dark:border-[#1D3045] dark:bg-[#0B1623] dark:text-[#A5B8CB]"
         data-testid="cart-diagnostic"
       >
         {activeTab === 'reversal-lab' ? (
           predictionLocked && t >= 4 ? (
             <span>
-              <strong className="text-emerald-700 dark:text-emerald-400">Evidence Check:</strong> From 0–3 s, velocity pointed right (+) while acceleration pointed left (−), so the cart slowed smoothly to 0 at t = 3.0 s, then reversed left. Same constant slope (−1 m/s²) the whole time!
+              <strong className="text-[#0F766E] dark:text-[#2DD4BF]">Evidence Check:</strong> From 0–3 s, velocity pointed right (+) while acceleration pointed left (−), so the cart slowed smoothly to 0 at t = 3.0 s, then reversed left. Same constant slope (−1 m/s²) the whole time.
             </span>
           ) : (
             <span>
-              <strong>Notice the vectors:</strong> Velocity (green) tells you <em>which way the cart is moving right now</em>. Net force &amp; acceleration (red) tell you <em>which way velocity is changing</em>.
+              <strong className="text-[#10253A] dark:text-[#F3EFE6]">Notice the vectors:</strong> Velocity (green) tells you <em>which way the cart is moving right now</em>. Net force &amp; acceleration (red) tell you <em>which way velocity is changing</em>.
             </span>
           )
         ) : (
           <span>
-            <strong className="text-amber-800 dark:text-amber-300">Early-Release Result:</strong> Because the −2 N force shut off at t = {releaseTimeS.toFixed(1)} s while v was still +{(v0Ms - releaseTimeS).toFixed(1)} m/s, net force drops to 0 N, acceleration becomes 0 m/s², and the v(t) graph turns completely flat — the cart coasts right forever without reversing!
+            <strong className="text-[#B45309] dark:text-[#FBBF24]">Early-Release Result:</strong> Because the −2 N force shut off at t = {releaseTimeS.toFixed(1)} s while v was still +{(v0Ms - releaseTimeS).toFixed(1)} m/s, net force drops to 0 N, acceleration becomes 0 m/s², and the v(t) graph turns flat—the cart coasts right forever without reversing.
           </span>
         )}
       </div>

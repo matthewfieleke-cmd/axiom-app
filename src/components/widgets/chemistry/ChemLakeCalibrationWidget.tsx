@@ -73,7 +73,7 @@ export const ChemLakeCalibrationWidget: React.FC<Props> = ({ config }) => {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-            Course Capstone C6.8 · Axiom Lake Station Conductivity Lab (25 °C)
+            Course Capstone C6.8 · Odyssey Lake Station Conductivity Lab (25 °C)
           </div>
           {config.promptHint && (
             <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{config.promptHint}</p>
@@ -274,7 +274,7 @@ export const ChemLakeCalibrationWidget: React.FC<Props> = ({ config }) => {
             {/* Unknown Sample Measurement & Calibration Estimate */}
             <div className="min-w-0 space-y-3 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                Step 2 · Measure Axiom Lake Station Water Sample
+                Step 2 · Measure Odyssey Lake Station Water Sample
               </div>
 
               <div className="rounded-md bg-[#FAF9F6] p-2 font-mono text-[11px] text-zinc-700 dark:bg-[#0E1117] dark:text-zinc-300">

@@ -1,5 +1,5 @@
 /**
- * Pure engine for the CS Capstone: "Build the Software for an Axiom Field Station" (CS5.9).
+ * Pure engine for the CS Capstone: "Build the Software for an Odyssey Field Station" (CS5.9).
  *
  * Handles:
  * 1. Parsing CSV timestamped temperature readings (`minute,temperature_c`)

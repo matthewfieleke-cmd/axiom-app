@@ -534,7 +534,7 @@ print(froze)`,
     applyIt: {
       title: 'Choose the Cleanest Representation',
       prompt:
-        'You want to track which minutes an Axiom field station lost power during an hour. Which input representation is cleanest for a computer to analyze?',
+        'You want to track which minutes an Odyssey field station lost power during an hour. Which input representation is cleanest for a computer to analyze?',
       quiz: {
         prompt: 'Select the best machine-ready representation:',
         allowRetry: true,

@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="112" fill="#18181B"/>
-  <circle cx="256" cy="256" r="146" stroke="#FAF9F6" stroke-width="18" stroke-opacity="0.22"/>
-  <path d="M256 108L384 352H128L256 108Z" stroke="#FAF9F6" stroke-width="26" stroke-linejoin="round"/>
-  <circle cx="256" cy="264" r="34" fill="#3B82F6"/>
-  <circle cx="256" cy="108" r="16" fill="#FAF9F6"/>
+  <rect width="512" height="512" rx="112" fill="#10253A"/>
+  <!-- Outer curved expedition path forming the letter O -->
+  <path d="M 382 152 A 164 164 0 1 0 420 260" stroke="#F6F2E9" stroke-width="46" stroke-linecap="round"/>
+  <!-- Inner teal meridian contour -->
+  <path d="M 171 324 A 104 104 0 0 1 224 157" stroke="#2DD4BF" stroke-width="20" stroke-linecap="round" stroke-opacity="0.9"/>
+  <!-- Single luminous amber waypoint -->
+  <circle cx="390" cy="176" r="46" fill="#F59E0B"/>
 </svg>

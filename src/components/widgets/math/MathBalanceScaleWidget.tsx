@@ -117,7 +117,7 @@ export const MathBalanceScaleWidget: React.FC<MathBalanceScaleWidgetProps> = ({
             value={testX}
             aria-label={`Choose value for ${sym}`}
             onChange={(e) => setTestX(Number(e.target.value))}
-            className="axiom-slider flex-1"
+            className="odyssey-slider flex-1"
             style={{ ['--slider-accent' as string]: accentColor }}
           />
           <button

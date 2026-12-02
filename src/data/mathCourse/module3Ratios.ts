@@ -250,7 +250,7 @@ export const MODULE_3_LESSONS: Lesson[] = [
       },
       goDeeper: {
         title: 'Unit Rates Are the Slope of a Proportional Line',
-        body: 'In Module 5 you’ll see that a constant unit rate like 7 m/s is literally the slope of the distance-vs-time graph—and in Axiom’s Calculus flagship, changing speed becomes an instantaneous unit rate (a derivative).',
+        body: 'In Module 5 you’ll see that a constant unit rate like 7 m/s is literally the slope of the distance-vs-time graph—and in Odyssey’s Calculus flagship, changing speed becomes an instantaneous unit rate (a derivative).',
       },
     },
     yourTurn: {
@@ -850,7 +850,7 @@ export const MODULE_3_LESSONS: Lesson[] = [
       },
     },
     connections: [
-      { targetSubjectId: 'bighistory', targetConcept: 'The Cosmic Calendar', bridgeTitle: 'Same Deep-Time Idea, Calendar Format', explanation: 'Compare this 1-meter Earth strip with Axiom’s Cosmic Calendar compressing 13.8 billion years into 12 months!', targetLessonId: 'exp-bighistory-cosmic-calendar' },
+      { targetSubjectId: 'bighistory', targetConcept: 'The Cosmic Calendar', bridgeTitle: 'Same Deep-Time Idea, Calendar Format', explanation: 'Compare this 1-meter Earth strip with Odyssey’s Cosmic Calendar compressing 13.8 billion years into 12 months!', targetLessonId: 'exp-bighistory-cosmic-calendar' },
       { targetSubjectId: 'math', targetConcept: 'Signed Numbers', bridgeTitle: 'Next Module: Signed Numbers, Powers & Roots', explanation: 'Move into Module 4 to extend the number line below zero and tame cosmic scales with powers of 10.', targetLessonId: 'math-c-4-1' },
     ],
   }),

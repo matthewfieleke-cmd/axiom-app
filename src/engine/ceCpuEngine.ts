@@ -1,5 +1,5 @@
 /**
- * Pure, deterministic educational 8-bit CPU simulator for Axiom's Computer Engineering Module 5.
+ * Pure, deterministic educational 8-bit CPU simulator for Odyssey's Computer Engineering Module 5.
  *
  * Supports FETCH -> DECODE -> EXECUTE micro-stepping so learners can watch:
  * - Program Counter (PC) address instruction memory

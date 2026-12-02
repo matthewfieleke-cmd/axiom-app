@@ -1,6 +1,6 @@
 /**
- * Pure, deterministic hardware simulator for Axiom's Computer Engineering Capstone (CE6.7):
- * "Build the hardware for an Axiom field station"
+ * Pure, deterministic hardware simulator for Odyssey's Computer Engineering Capstone (CE6.7):
+ * "Build the hardware for an Odyssey field station"
  *
  * Models:
  * 1. Continuous analog temperature environment with injectable brief temperature spike

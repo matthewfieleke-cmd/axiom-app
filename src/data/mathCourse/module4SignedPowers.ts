@@ -557,7 +557,7 @@ export const MODULE_4_LESSONS: Lesson[] = [
         takeaway: 'Notice the base carefully: exponents apply only to what sits immediately below them.',
       },
       goDeeper: {
-        title: 'Link to Axiom’s Paper-Folding Mission',
+        title: 'Link to Odyssey’s Paper-Folding Mission',
         formula: 't(n) = t₀ · 2ⁿ',
         body: 'Doubling 42 times multiplies thickness by 2⁴² ≈ 4.4 × 10¹²—enough for a 0.1 mm sheet of paper to pass the Moon. That is why exponential growth defies linear intuition.',
       },
@@ -598,7 +598,7 @@ export const MODULE_4_LESSONS: Lesson[] = [
         targetSubjectId: 'math',
         targetConcept: 'Paper Fold to the Moon',
         bridgeTitle: 'See Doubling Reach the Moon',
-        explanation: 'Play Axiom’s 8th Grade Explorer paper-folding mission to watch 2ⁿ outrun every skyscraper and planet.',
+        explanation: 'Play Odyssey’s 8th Grade Explorer paper-folding mission to watch 2ⁿ outrun every skyscraper and planet.',
         targetLessonId: 'exp-math-paper-fold',
       },
       {

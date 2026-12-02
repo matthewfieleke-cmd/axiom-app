@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
-  CheckCircle2,
+  Check,
   Download,
   Flame,
   RotateCcw,
@@ -64,7 +64,7 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `axiom-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `odyssey-progress-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -113,63 +113,63 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1623]/60 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="progress-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E4DD] bg-white p-6 shadow-xl dark:border-[#28303D] dark:bg-[#161B22]">
+      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#DDD5C5] bg-[#FCFBF7] p-6 shadow-xl dark:border-[#243A52] dark:bg-[#122234]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
               id="progress-modal-title"
-              className="font-display text-xl font-bold text-zinc-900 dark:text-zinc-50"
+              className="font-display text-xl font-bold text-[#10253A] dark:text-[#F3EFE6]"
             >
-              Learning Progress &amp; Local Backup
+              Odyssey Progress &amp; Local Backup
             </h2>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              Stored privately on this device with zero accounts required.
+            <p className="mt-1 text-xs text-[#42586E] dark:text-[#A5B8CB]">
+              Saved privately on this device—no account required.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close progress dialog"
-            className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="rounded-lg p-1.5 text-[#42586E] hover:bg-[#EFE9DC] hover:text-[#10253A] dark:text-[#A5B8CB] dark:hover:bg-[#182C42] dark:hover:text-[#F3EFE6]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Summary KPI Strip */}
         <div className="mt-5 grid grid-cols-3 gap-3">
-          <div className="rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] p-3.5 dark:border-[#242B37] dark:bg-[#0E1117]">
-            <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-              <Flame className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+          <div className="rounded-xl border border-[#E5DFD2] bg-[#F6F2E9] p-3.5 dark:border-[#1D3045] dark:bg-[#0B1623]">
+            <div className="flex items-center gap-1.5 text-xs text-[#42586E] dark:text-[#A5B8CB]">
+              <Flame className="h-3.5 w-3.5 text-[#C47A14] dark:text-[#F59E0B]" aria-hidden="true" />
               <span>Daily Streak</span>
             </div>
-            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#10253A] dark:text-[#F3EFE6]">
               {progress.streakDays}d
             </div>
           </div>
-          <div className="rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] p-3.5 dark:border-[#242B37] dark:bg-[#0E1117]">
-            <div className="text-xs text-zinc-500 dark:text-zinc-400">Mastered</div>
-            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          <div className="rounded-xl border border-[#E5DFD2] bg-[#F6F2E9] p-3.5 dark:border-[#1D3045] dark:bg-[#0B1623]">
+            <div className="text-xs text-[#42586E] dark:text-[#A5B8CB]">Completed</div>
+            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#10253A] dark:text-[#F3EFE6]">
               {completedCount} / {ALL_LESSONS.length}
             </div>
           </div>
-          <div className="rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] p-3.5 dark:border-[#242B37] dark:bg-[#0E1117]">
-            <div className="text-xs text-zinc-500 dark:text-zinc-400">Total XP</div>
-            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          <div className="rounded-xl border border-[#E5DFD2] bg-[#F6F2E9] p-3.5 dark:border-[#1D3045] dark:bg-[#0B1623]">
+            <div className="text-xs text-[#42586E] dark:text-[#A5B8CB]">Total XP</div>
+            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#10253A] dark:text-[#F3EFE6]">
               {progress.xp}
             </div>
           </div>
         </div>
 
-        {/* Per-Subject Mastery List */}
+        {/* Per-Subject Progress List */}
         <div className="mt-5 space-y-2.5">
-          <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-            Subject Mastery
+          <div className="text-xs font-semibold text-[#10253A] dark:text-[#F3EFE6]">
+            Subject Progress
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             {SUBJECTS.map((sub) => {
@@ -177,150 +177,60 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
               const explorer = getLessonById(sub.explorerLessonId)!;
               const m1 = computeSubjectMastery(progress, flagship.id, flagship.steps.length);
               const m2 = computeSubjectMastery(progress, explorer.id, explorer.steps.length);
-              const mathCourseDone =
+              const courseList =
                 sub.id === 'math'
+                  ? MATH_COURSE_LESSONS
+                  : sub.id === 'cs'
+                    ? CS_COURSE_LESSONS
+                    : sub.id === 'ce'
+                      ? CE_COURSE_LESSONS
+                      : sub.id === 'physics'
+                        ? PHYSICS_COURSE_LESSONS
+                        : sub.id === 'chemistry'
+                          ? CHEMISTRY_COURSE_LESSONS
+                          : sub.id === 'ee'
+                            ? EE_COURSE_LESSONS
+                            : [];
+              const courseDone =
+                courseList.length > 0
                   ? countCompletedFlagships(
                       progress,
-                      MATH_COURSE_LESSONS.map((l) => l.id)
-                    )
-                  : 0;
-              const csCourseDone =
-                sub.id === 'cs'
-                  ? countCompletedFlagships(
-                      progress,
-                      CS_COURSE_LESSONS.map((l) => l.id)
-                    )
-                  : 0;
-              const ceCourseDone =
-                sub.id === 'ce'
-                  ? countCompletedFlagships(
-                      progress,
-                      CE_COURSE_LESSONS.map((l) => l.id)
-                    )
-                  : 0;
-              const physicsCourseDone =
-                sub.id === 'physics'
-                  ? countCompletedFlagships(
-                      progress,
-                      PHYSICS_COURSE_LESSONS.map((l) => l.id)
-                    )
-                  : 0;
-              const chemistryCourseDone =
-                sub.id === 'chemistry'
-                  ? countCompletedFlagships(
-                      progress,
-                      CHEMISTRY_COURSE_LESSONS.map((l) => l.id)
-                    )
-                  : 0;
-              const eeCourseDone =
-                sub.id === 'ee'
-                  ? countCompletedFlagships(
-                      progress,
-                      EE_COURSE_LESSONS.map((l) => l.id)
+                      courseList.map((l) => l.id)
                     )
                   : 0;
               const mastery =
-                sub.id === 'math'
+                courseList.length > 0
                   ? Math.round(
-                      ((progress.lessons[flagship.id]?.completed ? 1 : 0) +
+                      (((progress.lessons[flagship.id]?.completed ? 1 : 0) +
                         (progress.lessons[explorer.id]?.completed ? 1 : 0) +
-                        mathCourseDone) /
-                        (MATH_COURSE_LESSONS.length + 2) *
+                        courseDone) /
+                        (courseList.length + 2)) *
                         100
                     )
-                  : sub.id === 'cs'
-                    ? Math.round(
-                        ((progress.lessons[flagship.id]?.completed ? 1 : 0) +
-                          (progress.lessons[explorer.id]?.completed ? 1 : 0) +
-                          csCourseDone) /
-                          (CS_COURSE_LESSONS.length + 2) *
-                          100
-                      )
-                    : sub.id === 'ce'
-                      ? Math.round(
-                          ((progress.lessons[flagship.id]?.completed ? 1 : 0) +
-                            (progress.lessons[explorer.id]?.completed ? 1 : 0) +
-                            ceCourseDone) /
-                            (CE_COURSE_LESSONS.length + 2) *
-                            100
-                        )
-                      : sub.id === 'physics'
-                        ? Math.round(
-                            ((progress.lessons[flagship.id]?.completed ? 1 : 0) +
-                              (progress.lessons[explorer.id]?.completed ? 1 : 0) +
-                              physicsCourseDone) /
-                              (PHYSICS_COURSE_LESSONS.length + 2) *
-                              100
-                          )
-                        : sub.id === 'chemistry'
-                          ? Math.round(
-                              ((progress.lessons[flagship.id]?.completed ? 1 : 0) +
-                                (progress.lessons[explorer.id]?.completed ? 1 : 0) +
-                                chemistryCourseDone) /
-                                (CHEMISTRY_COURSE_LESSONS.length + 2) *
-                                100
-                            )
-                          : sub.id === 'ee'
-                            ? Math.round(
-                                ((progress.lessons[flagship.id]?.completed ? 1 : 0) +
-                                  (progress.lessons[explorer.id]?.completed ? 1 : 0) +
-                                  eeCourseDone) /
-                                  (EE_COURSE_LESSONS.length + 2) *
-                                  100
-                              )
-                            : Math.round((m1 + m2) / 2);
+                  : Math.round((m1 + m2) / 2);
               const done =
-                sub.id === 'math'
-                  ? mathCourseDone === MATH_COURSE_LESSONS.length &&
+                courseList.length > 0
+                  ? courseDone === courseList.length &&
                     Boolean(progress.lessons[flagship.id]?.completed) &&
                     Boolean(progress.lessons[explorer.id]?.completed)
-                  : sub.id === 'cs'
-                    ? csCourseDone === CS_COURSE_LESSONS.length &&
-                      Boolean(progress.lessons[flagship.id]?.completed) &&
-                      Boolean(progress.lessons[explorer.id]?.completed)
-                    : sub.id === 'ce'
-                      ? ceCourseDone === CE_COURSE_LESSONS.length &&
-                        Boolean(progress.lessons[flagship.id]?.completed) &&
-                        Boolean(progress.lessons[explorer.id]?.completed)
-                      : sub.id === 'physics'
-                        ? physicsCourseDone === PHYSICS_COURSE_LESSONS.length &&
-                          Boolean(progress.lessons[flagship.id]?.completed) &&
-                          Boolean(progress.lessons[explorer.id]?.completed)
-                        : sub.id === 'chemistry'
-                          ? chemistryCourseDone === CHEMISTRY_COURSE_LESSONS.length &&
-                            Boolean(progress.lessons[flagship.id]?.completed) &&
-                            Boolean(progress.lessons[explorer.id]?.completed)
-                          : sub.id === 'ee'
-                            ? eeCourseDone === EE_COURSE_LESSONS.length &&
-                              Boolean(progress.lessons[flagship.id]?.completed) &&
-                              Boolean(progress.lessons[explorer.id]?.completed)
-                            : Boolean(progress.lessons[flagship.id]?.completed) &&
-                              Boolean(progress.lessons[explorer.id]?.completed);
+                  : Boolean(progress.lessons[flagship.id]?.completed) &&
+                    Boolean(progress.lessons[explorer.id]?.completed);
+
               return (
                 <div
                   key={sub.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[#ECEAE4] bg-[#FAF9F6] px-3 py-2 text-xs dark:border-[#242B37] dark:bg-[#0E1117]"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[#E5DFD2] bg-[#F6F2E9] px-3 py-2 text-xs dark:border-[#1D3045] dark:bg-[#0B1623]"
                 >
-                  <span className="flex items-center gap-1.5 font-medium text-zinc-800 dark:text-zinc-200">
+                  <span className="flex items-center gap-1.5 font-medium text-[#10253A] dark:text-[#F3EFE6]">
                     {done && (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" aria-hidden="true" />
                     )}
                     {sub.name}
                   </span>
-                  <span className="font-mono font-semibold tabular-nums text-zinc-600 dark:text-zinc-400">
-                    {sub.id === 'math'
-                      ? `${mathCourseDone}/${MATH_COURSE_LESSONS.length} · ${mastery}%`
-                      : sub.id === 'cs'
-                        ? `${csCourseDone}/${CS_COURSE_LESSONS.length} · ${mastery}%`
-                        : sub.id === 'ce'
-                          ? `${ceCourseDone}/${CE_COURSE_LESSONS.length} · ${mastery}%`
-                          : sub.id === 'physics'
-                            ? `${physicsCourseDone}/${PHYSICS_COURSE_LESSONS.length} · ${mastery}%`
-                            : sub.id === 'chemistry'
-                              ? `${chemistryCourseDone}/${CHEMISTRY_COURSE_LESSONS.length} · ${mastery}%`
-                              : sub.id === 'ee'
-                                ? `${eeCourseDone}/${EE_COURSE_LESSONS.length} · ${mastery}%`
-                                : `${mastery}%`}
+                  <span className="font-mono font-semibold tabular-nums text-[#42586E] dark:text-[#A5B8CB]">
+                    {courseList.length > 0
+                      ? `${courseDone}/${courseList.length} · ${mastery}%`
+                      : `${mastery}%`}
                   </span>
                 </div>
               );
@@ -329,30 +239,30 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
         </div>
 
         {/* Export / Import JSON Controls */}
-        <div className="mt-6 border-t border-[#ECEAE4] pt-5 dark:border-[#242B37]">
-          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="mt-6 border-t border-[#E5DFD2] pt-5 dark:border-[#1D3045]">
+          <div className="text-xs font-semibold text-[#10253A] dark:text-[#F3EFE6]">
             Portable JSON Backup
           </div>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Transfer your streak and completed lessons between school and home devices.
+          <p className="mt-1 text-xs text-[#42586E] dark:text-[#A5B8CB]">
+            Move your saved lessons and streak between devices. Compatible with earlier JSON backups as well.
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleExportDownload}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-800 whitespace-nowrap dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#115E59] whitespace-nowrap dark:bg-[#2DD4BF] dark:text-[#0B1623] dark:hover:bg-[#5EEAD4]"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Export JSON
             </button>
 
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8D6CE] bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 whitespace-nowrap dark:border-[#323B4B] dark:bg-[#1E2530] dark:text-zinc-200"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDD5C5] bg-[#FCFBF7] px-3.5 py-2 text-xs font-semibold text-[#10253A] hover:bg-[#EFE9DC] whitespace-nowrap dark:border-[#243A52] dark:bg-[#0B1623] dark:text-[#F3EFE6] dark:hover:bg-[#182C42]"
             >
-              <Upload className="h-3.5 w-3.5" />
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               Import File
             </button>
 
@@ -362,7 +272,7 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                 setPasteMode((p) => !p);
                 setStatusMessage(null);
               }}
-              className="rounded-lg border border-[#D8D6CE] bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 whitespace-nowrap dark:border-[#323B4B] dark:bg-[#1E2530] dark:text-zinc-300"
+              className="rounded-lg border border-[#DDD5C5] bg-[#FCFBF7] px-3.5 py-2 text-xs font-medium text-[#42586E] hover:bg-[#EFE9DC] whitespace-nowrap dark:border-[#243A52] dark:bg-[#0B1623] dark:text-[#A5B8CB] dark:hover:bg-[#182C42]"
             >
               {pasteMode ? 'Hide JSON Paste' : 'Paste JSON'}
             </button>
@@ -378,8 +288,11 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
 
           {pasteMode && (
             <div className="mt-3 space-y-2">
-              <label htmlFor="progress-json-paste" className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Paste exported Axiom JSON below
+              <label
+                htmlFor="progress-json-paste"
+                className="block text-xs font-medium text-[#10253A] dark:text-[#F3EFE6]"
+              >
+                Paste exported Odyssey JSON below
               </label>
               <textarea
                 id="progress-json-paste"
@@ -387,12 +300,12 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                 value={pasteValue}
                 onChange={(e) => setPasteValue(e.target.value)}
                 placeholder='{"version": 1, "streakDays": 2, "lessons": {...}}'
-                className="w-full rounded-lg border border-[#D8D6CE] bg-[#FAF9F6] p-2.5 font-mono text-xs text-zinc-900 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-100"
+                className="w-full rounded-lg border border-[#DDD5C5] bg-[#F6F2E9] p-2.5 font-mono text-xs text-[#10253A] dark:border-[#243A52] dark:bg-[#0B1623] dark:text-[#F3EFE6]"
               />
               <button
                 type="button"
                 onClick={handlePasteImport}
-                className="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900"
+                className="rounded-lg bg-[#0F766E] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:text-[#0B1623]"
               >
                 Restore from Pasted JSON
               </button>
@@ -404,8 +317,8 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
               role="status"
               className={`mt-3 rounded-lg border px-3 py-2 text-xs font-medium ${
                 statusMessage.type === 'success'
-                  ? 'border-emerald-600/30 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200'
-                  : 'border-rose-600/30 bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200'
+                  ? 'border-[#0F766E]/35 bg-[#0F766E]/10 text-[#10253A] dark:border-[#2DD4BF]/35 dark:bg-[#2DD4BF]/12 dark:text-[#F3EFE6]'
+                  : 'border-rose-600/35 bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200'
               }`}
             >
               {statusMessage.text}
@@ -414,21 +327,21 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
         </div>
 
         {/* Footer Actions: Offline Install + Reset */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEAE4] pt-4 dark:border-[#242B37]">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5DFD2] pt-4 dark:border-[#1D3045]">
           <PWAInstallButton />
 
           {!confirmReset ? (
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 hover:underline dark:text-rose-400"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 hover:underline dark:text-rose-400"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Reset Local Progress
             </button>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-zinc-600 dark:text-zinc-400">Clear all data?</span>
+              <span className="text-xs text-[#42586E] dark:text-[#A5B8CB]">Clear all data?</span>
               <button
                 type="button"
                 onClick={() => {
@@ -443,7 +356,7 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="rounded-md border border-[#D8D6CE] px-2.5 py-1 text-xs font-medium text-zinc-600 dark:border-[#323B4B] dark:text-zinc-300"
+                className="rounded-md border border-[#DDD5C5] px-2.5 py-1 text-xs font-medium text-[#42586E] dark:border-[#243A52] dark:text-[#A5B8CB]"
               >
                 Cancel
               </button>

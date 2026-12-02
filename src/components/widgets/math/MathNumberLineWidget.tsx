@@ -362,7 +362,7 @@ export const MathNumberLineWidget: React.FC<MathNumberLineWidgetProps> = ({
             value={val}
             aria-label="Position on number line"
             onChange={(e) => setVal(Number(e.target.value))}
-            className="axiom-slider w-full"
+            className="odyssey-slider w-full"
             style={{ ['--slider-accent' as string]: accentColor }}
           />
         </div>

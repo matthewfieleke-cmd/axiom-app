@@ -79,7 +79,6 @@ export const Term: React.FC<TermProps> = ({ id, children }) => {
   }
 
   const subject = getSubjectById(entry.subjectId);
-  const accent = subject?.accentHex ?? '#2563EB';
 
   return (
     <>
@@ -94,7 +93,7 @@ export const Term: React.FC<TermProps> = ({ id, children }) => {
           e.stopPropagation();
           setOpen((prev) => !prev);
         }}
-        className="inline cursor-pointer rounded-xs px-0.5 py-0.5 font-medium text-zinc-900 underline decoration-dotted decoration-zinc-500 decoration-[1.5px] underline-offset-[4px] transition-colors hover:bg-zinc-200/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-zinc-100 dark:decoration-zinc-400 dark:hover:bg-zinc-800 dark:focus-visible:outline-zinc-100"
+        className="inline cursor-pointer rounded-xs px-0.5 py-0.5 font-medium text-[#10253A] underline decoration-dotted decoration-[#0F766E] decoration-[1.5px] underline-offset-[4px] transition-colors hover:bg-[#EFE9DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C47A14] dark:text-[#F3EFE6] dark:decoration-[#2DD4BF] dark:hover:bg-[#182C42] dark:focus-visible:outline-[#F59E0B]"
       >
         {children ?? entry.term}
       </button>
@@ -116,17 +115,14 @@ export const Term: React.FC<TermProps> = ({ id, children }) => {
               width: `${coords.width}px`,
               zIndex: 60,
             }}
-            className="rounded-xl border border-[#DDDAD0] bg-white p-4 text-left shadow-lg dark:border-[#303948] dark:bg-[#161B22]"
+            className="rounded-xl border border-[#DDD5C5] bg-[#FCFBF7] p-4 text-left shadow-lg dark:border-[#243A52] dark:bg-[#122234]"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div
-                  className="text-[11px] font-semibold"
-                  style={{ color: accent }}
-                >
+                <div className="font-mono text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                   {subject?.name ?? 'Glossary'} · Definition
                 </div>
-                <div className="mt-0.5 font-display text-sm font-bold text-zinc-900 dark:text-zinc-50">
+                <div className="mt-0.5 font-display text-sm font-bold text-[#10253A] dark:text-[#F3EFE6]">
                   {entry.term}
                 </div>
               </div>
@@ -134,19 +130,19 @@ export const Term: React.FC<TermProps> = ({ id, children }) => {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={`Close ${entry.term} definition`}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#42586E] transition-colors hover:bg-[#EFE9DC] hover:text-[#10253A] dark:text-[#A5B8CB] dark:hover:bg-[#182C42] dark:hover:text-[#F3EFE6]"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+            <p className="mt-2 text-xs leading-relaxed text-[#42586E] dark:text-[#CBD5E1]">
               {entry.definition}
             </p>
 
             {entry.analogy && (
-              <p className="mt-2.5 border-t border-[#ECEAE4] pt-2 text-xs leading-relaxed text-zinc-500 dark:border-[#242B37] dark:text-zinc-400">
-                <strong className="font-semibold text-zinc-700 dark:text-zinc-300">
+              <p className="mt-2.5 border-t border-[#E5DFD2] pt-2 text-xs leading-relaxed text-[#42586E] dark:border-[#1D3045] dark:text-[#A5B8CB]">
+                <strong className="font-semibold text-[#10253A] dark:text-[#F3EFE6]">
                   Everyday picture:{' '}
                 </strong>
                 {entry.analogy}
@@ -182,7 +178,7 @@ function renderInlineCodeOnly(text: string, keyPrefix: string): React.ReactNode[
     nodes.push(
       <code
         key={`${keyPrefix}-bc-${i++}`}
-        className="rounded bg-[#ECEAE4] px-1.5 py-0.5 font-mono text-[0.88em] font-semibold text-zinc-900 dark:bg-[#242B37] dark:text-zinc-100"
+        className="rounded bg-[#EFE9DC] px-1.5 py-0.5 font-mono text-[0.88em] font-semibold text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]"
       >
         {token.slice(1, -1)}
       </code>
@@ -221,7 +217,7 @@ function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[
       nodes.push(
         <strong
           key={`${keyPrefix}-b-${i++}`}
-          className="font-semibold text-zinc-900 dark:text-zinc-50"
+          className="font-semibold text-[#10253A] dark:text-[#F3EFE6]"
         >
           {inner.includes('`') ? renderInlineCodeOnly(inner, `${keyPrefix}-b-${i}`) : inner}
         </strong>
@@ -230,7 +226,7 @@ function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[
       nodes.push(
         <code
           key={`${keyPrefix}-c-${i++}`}
-          className="rounded bg-[#ECEAE4] px-1.5 py-0.5 font-mono text-[0.88em] font-medium text-zinc-900 dark:bg-[#242B37] dark:text-zinc-100"
+          className="rounded bg-[#EFE9DC] px-1.5 py-0.5 font-mono text-[0.88em] font-medium text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]"
         >
           {token.slice(1, -1)}
         </code>
@@ -264,7 +260,7 @@ function renderFormattedBlockText(text: string, keyPrefix: string): React.ReactN
     parts.push(
       <pre
         key={`${keyPrefix}-code-${i++}`}
-        className="my-2.5 overflow-x-auto rounded-lg border border-[#242B37] bg-[#0F172A] px-3.5 py-2.5 font-mono text-xs leading-relaxed text-slate-100"
+        className="my-2.5 overflow-x-auto rounded-lg border border-[#243A52] bg-[#10253A] px-3.5 py-2.5 font-mono text-xs leading-relaxed text-[#F3EFE6]"
       >
         <code>{match[1].replace(/\n$/, '')}</code>
       </pre>

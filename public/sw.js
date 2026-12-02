@@ -1,4 +1,4 @@
-const CACHE_NAME = 'axiom-pwa-v1';
+const CACHE_NAME = 'odyssey-pwa-v1';
 const PRECACHE_URLS = [
   './',
   './index.html',

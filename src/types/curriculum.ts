@@ -902,6 +902,8 @@ export interface LessonProgressRecord {
   completed: boolean;
   completedAt?: string;
   highestStepIndex: number;
+  currentStepIndex?: number;
+  lastVisitedAt?: string;
   firstTryCorrect: number;
   totalQuestions: number;
 }
@@ -910,6 +912,7 @@ export interface UserProgress {
   version: number;
   streakDays: number;
   lastActiveDate: string | null; // YYYY-MM-DD
+  lastLessonId?: string | null;
   lessons: Record<string, LessonProgressRecord>;
   xp: number;
 }

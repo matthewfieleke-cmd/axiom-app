@@ -463,7 +463,7 @@ export const CE_MODULE_5_LESSONS: Lesson[] = [
     unitId: 'ce-m5',
     courseCode: 'CE5.6',
     title: 'How High-Level Python Maps to Machine Instructions',
-    subtitle: 'Bridging Axiom’s Computer Science course straight down to silicon registers',
+    subtitle: 'Bridging Odyssey’s Computer Science course straight down to silicon registers',
     centralQuestion: 'When you write `total = total + n` in Python, what exact sequence of silicon actions actually happens?',
     interactionSummary: 'Compare the 6-line Python loop side-by-side with its 7 machine instructions on the CPU stepper',
     observableOutcome: 'Translate simple variable assignments, array writes, and `if`/`while` statements into register-level CPU instructions',

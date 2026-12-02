@@ -86,7 +86,7 @@ export const CosmicTimelineWidget: React.FC<CosmicTimelineWidgetProps> = ({
             value={logProgress}
             onChange={(e) => setLogProgress(parseFloat(e.target.value))}
             style={{ '--slider-accent': accentColor } as React.CSSProperties}
-            className="axiom-slider w-full"
+            className="odyssey-slider w-full"
           />
         </div>
 

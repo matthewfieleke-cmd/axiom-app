@@ -19,11 +19,11 @@ interface Props {
 export const CsDataStructureWidget: React.FC<Props> = ({ config, accentColor }) => {
   // Stack Undo state
   const [undoState, setUndoState] = useState<UndoState>({
-    currentText: 'Axiom Lab',
-    undoStack: ['Axiom'],
+    currentText: 'Odyssey Lab',
+    undoStack: ['Odyssey'],
     redoStack: [],
   });
-  const [draftEdit, setDraftEdit] = useState('Axiom Lab v2');
+  const [draftEdit, setDraftEdit] = useState('Odyssey Lab v2');
 
   // Queue state
   const [queueState, setQueueState] = useState<RequestQueueState>({

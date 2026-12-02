@@ -939,7 +939,7 @@ print(avg)`,
     tryFirst: {
       title: 'One Giant Function vs. Three Focused Helpers',
       prompt:
-        'You need to build Axiom’s Field Station software: (1) order readings, (2) answer interval questions, (3) list missing minutes. Why should each capability be its own named function?',
+        'You need to build Odyssey’s Field Station software: (1) order readings, (2) answer interval questions, (3) list missing minutes. Why should each capability be its own named function?',
       quiz: {
         prompt: 'What makes a 3-function design stronger than 1 giant function?',
         allowRetry: true,
@@ -995,7 +995,7 @@ def station_report(readings, start_min, end_min):
         'First sketch the high-level contract (what functions exist and what they return). Then implement and test the smallest helper first so every higher layer rests on rock-solid foundations.',
       workedExample: {
         title: 'Capstone Architecture Blueprint',
-        problem: 'Design the 3-function API for the Axiom Field Station.',
+        problem: 'Design the 3-function API for the Odyssey Field Station.',
         steps: [
           { expression: 'sort_readings(readings) → ordered list of [minute, temp]', explanation: 'Non-destructive chronological ordering.' },
           { expression: 'interval_stats(readings, start, end) → [count, min, max, avg]', explanation: 'Inclusive window analytics with empty guard.' },
@@ -1032,7 +1032,7 @@ def station_report(readings, start_min, end_min):
     },
     applyIt: {
       title: 'Ready for Launch: Capstone Checklist',
-      prompt: 'Before building our Axiom Field Station Capstone next, which four edge cases should you verify automatically?',
+      prompt: 'Before building our Odyssey Field Station Capstone next, which four edge cases should you verify automatically?',
       quiz: {
         prompt: 'Pick the complete Field Station verification checklist:',
         allowRetry: true,
@@ -1056,7 +1056,7 @@ def station_report(readings, start_min, end_min):
       {
         targetSubjectId: 'cs',
         targetConcept: 'Field Station Capstone',
-        bridgeTitle: 'Final Capstone: Build the Software for an Axiom Field Station',
+        bridgeTitle: 'Final Capstone: Build the Software for an Odyssey Field Station',
         explanation: 'Write & verify the full Python station pipeline, then invent an adversarial dataset that breaks buggy solutions!',
         targetLessonId: 'cs-c-5-9',
       },
@@ -1064,14 +1064,14 @@ def station_report(readings, start_min, end_min):
   }),
 
   // ==========================================================================
-  // CAPSTONE LESSON (CS5.9): "Build the software for an Axiom field station"
+  // CAPSTONE LESSON (CS5.9): "Build the software for an Odyssey field station"
   // ==========================================================================
   buildCsCourseLesson({
     id: 'cs-c-5-9',
     courseCode: 'CS5.9',
     unitId: 'cs-m5',
     badgeLabel: 'Capstone',
-    title: 'Capstone: Build the Software for an Axiom Field Station',
+    title: 'Capstone: Build the Software for an Odyssey Field Station',
     centralQuestion: 'Can you build reliable field-station software for `minute,temperature_c` logs — and invent an adversarial dataset that exposes subtle bugs in someone else’s code?',
     interactionSummary: 'Write, debug, and verify Python code for sorting, interval queries, and missing minutes, then invent a custom CSV test dataset that catches 4 buggy student solutions.',
     observableOutcome: 'Deliver verified Python software for ordered logs, interval queries, and gap detection, and construct counterexample datasets that expose hidden bugs.',
@@ -1083,7 +1083,7 @@ def station_report(readings, start_min, end_min):
     tryFirst: {
       title: 'Inspect the Incoming Field Station Log',
       prompt:
-        'Our Axiom Field Station beams back raw CSV rows (`minute,temperature_c`):\n```text\n14,18.6\n10,17.2\n12,17.9\n15,19.1\n11,17.5\n```\nBefore running code, look closely at the period `[10, 15]`: what is the ordered sequence, and which minute went missing?',
+        'Our Odyssey Field Station beams back raw CSV rows (`minute,temperature_c`):\n```text\n14,18.6\n10,17.2\n12,17.9\n15,19.1\n11,17.5\n```\nBefore running code, look closely at the period `[10, 15]`: what is the ordered sequence, and which minute went missing?',
       quiz: {
         prompt: 'In the observation window `[10, 15]`, which minute has NO reading?',
         allowRetry: true,
@@ -1120,7 +1120,7 @@ def station_report(readings, start_min, end_min):
       prompt:
         'Let’s review the exact complexity and safety guarantees of each function in your Field Station software.',
       workedExample: {
-        title: 'Engineering Audit of the Axiom Field Station Pipeline',
+        title: 'Engineering Audit of the Odyssey Field Station Pipeline',
         problem: 'Verify correctness and Big-O scaling across all 3 functions.',
         steps: [
           { expression: 'sort_readings(readings) → O(n log n) time, O(n) space', explanation: 'Uses `sorted()` non-destructively so raw logs stay intact.' },

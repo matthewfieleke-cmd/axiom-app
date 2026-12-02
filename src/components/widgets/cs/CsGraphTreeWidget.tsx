@@ -38,7 +38,7 @@ interface FolderNode {
 }
 
 const SAMPLE_TREE: FolderNode = {
-  name: 'axiom_station/',
+  name: 'odyssey_station/',
   children: [
     {
       name: 'logs/',
@@ -63,7 +63,7 @@ function computeFolderTotal(node: FolderNode): number {
 export const CsGraphTreeWidget: React.FC<Props> = ({ config, accentColor }) => {
   const [goalNode, setGoalNode] = useState<string>(config.goalNode ?? 'Summit');
   const [bfsStep, setBfsStep] = useState<number>(1);
-  const [selectedFolder, setSelectedFolder] = useState<string>('axiom_station/');
+  const [selectedFolder, setSelectedFolder] = useState<string>('odyssey_station/');
 
   const startNode = config.startNode ?? 'HQ';
 

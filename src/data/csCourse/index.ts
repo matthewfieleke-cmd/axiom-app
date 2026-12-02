@@ -57,7 +57,7 @@ export const CS_COURSE_MODULES: CsCourseModule[] = [
     title: 'Testing, Debugging & Real-World Systems',
     shortTitle: 'Systems',
     summary:
-      'Design systematic test suites, debug by bisection, parse CSV logs, trace client-to-storage requests, and build & battle-test the Axiom Field Station Capstone (CS5.9).',
+      'Design systematic test suites, debug by bisection, parse CSV logs, trace client-to-storage requests, and build & battle-test the Odyssey Field Station Capstone (CS5.9).',
     lessons: CS_MODULE_5_LESSONS,
   },
 ];

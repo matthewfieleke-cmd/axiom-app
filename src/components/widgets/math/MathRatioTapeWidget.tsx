@@ -65,7 +65,7 @@ export const MathRatioTapeWidget: React.FC<MathRatioTapeWidgetProps> = ({
             value={pct}
             aria-label="Percentage shaded"
             onChange={(e) => setScale(Number(e.target.value))}
-            className="axiom-slider flex-1"
+            className="odyssey-slider flex-1"
             style={{ ['--slider-accent' as string]: accentColor }}
           />
           <button
@@ -146,7 +146,7 @@ export const MathRatioTapeWidget: React.FC<MathRatioTapeWidgetProps> = ({
             value={pctChange}
             aria-label="Percent change amount"
             onChange={(e) => setScale(Number(e.target.value))}
-            className="axiom-slider flex-1"
+            className="odyssey-slider flex-1"
             style={{ ['--slider-accent' as string]: accentColor }}
           />
           <button
@@ -235,7 +235,7 @@ export const MathRatioTapeWidget: React.FC<MathRatioTapeWidgetProps> = ({
           value={scale}
           aria-label="Scale multiplier"
           onChange={(e) => setScale(Number(e.target.value))}
-          className="axiom-slider flex-1"
+          className="odyssey-slider flex-1"
           style={{ ['--slider-accent' as string]: accentColor }}
         />
         <button

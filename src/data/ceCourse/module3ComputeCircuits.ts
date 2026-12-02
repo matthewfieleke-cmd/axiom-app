@@ -246,7 +246,7 @@ export const CE_MODULE_3_LESSONS: Lesson[] = [
         takeaway: 'To add numbers wider than 1 bit, we must upgrade from a 2-input Half Adder to a 3-input Full Adder.',
       },
       professorBody:
-        'You can also explore Axiom’s original Flagship Half-Adder lesson (`ce-half-adder`) directly from the Computer Engineering map.',
+        'You can also explore Odyssey’s original Flagship Half-Adder lesson (`ce-half-adder`) directly from the Computer Engineering map.',
     },
     yourTurn: {
       title: 'Verify Every Half Adder Case',

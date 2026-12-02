@@ -1,6 +1,6 @@
 // Pure, deterministic Electrical Engineering circuit & signal simulation engine
 // Powers all 48 virtual electronics workbench lessons (E1.1 – E6.8),
-// including Model Lesson E2.6 (Loaded Voltage Divider) and Capstone E6.8 (Axiom Lake Readout).
+// including Model Lesson E2.6 (Loaded Voltage Divider) and Capstone E6.8 (Odyssey Lake Readout).
 
 // ── 1. Electrical Quantities, Reference Nodes & Meter Placement ──────────
 
@@ -788,7 +788,7 @@ export function evaluateSamplingAliasing(
   };
 }
 
-// ── 8. COURSE CAPSTONE E6.8: Axiom Lake Station Readout System ───────────
+// ── 8. COURSE CAPSTONE E6.8: Odyssey Lake Station Readout System ───────────
 // Documented simulated conductivity sensor module:
 //   - Transfer function: V_sensor = 0.20 V + 0.25 V/(mS/cm) * conductivity_mS_cm
 //   - Clean baseline water: 2.0 mS/cm -> 0.70 V
@@ -977,7 +977,7 @@ export function evaluateLakeStationReadout(
     passesPowerBudget;
 
   let diagnosticHint =
-    'All four Axiom Lake Station specifications met! Your RC filter attenuates the 0.15 s spike below threshold while detecting the genuine 6.0 mS/cm runoff step well inside the 1.50 s deadline.';
+    'All four Odyssey Lake Station specifications met! Your RC filter attenuates the 0.15 s spike below threshold while detecting the genuine 6.0 mS/cm runoff step well inside the 1.50 s deadline.';
   if (!cfg.injectSpike || !cfg.injectStep) {
     diagnosticHint =
       'Enable BOTH the brief noise spike and the genuine step change to verify your readout against the full station qualification test.';

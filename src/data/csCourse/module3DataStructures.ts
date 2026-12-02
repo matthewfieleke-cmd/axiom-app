@@ -232,7 +232,7 @@ export const CS_MODULE_3_LESSONS: Lesson[] = [
     applyIt: {
       title: 'Keep Raw Station Logs Untouched',
       prompt:
-        'In the Axiom Field Station software, `sort_readings(readings)` uses `sorted(readings)` instead of `readings.sort()`. Why?',
+        'In the Odyssey Field Station software, `sort_readings(readings)` uses `sorted(readings)` instead of `readings.sort()`. Why?',
       quiz: {
         prompt: 'What is the difference between `sorted(readings)` and `readings.sort()`?',
         allowRetry: true,
@@ -735,7 +735,7 @@ export const CS_MODULE_3_LESSONS: Lesson[] = [
     tryFirst: {
       title: 'Why Lists Aren’t Enough for Nested Folders',
       prompt:
-        'A field station stores files inside subfolders inside folders (`axiom_station/logs/day1.csv`). Why does a flat list fail to capture that organization?',
+        'A field station stores files inside subfolders inside folders (`odyssey_station/logs/day1.csv`). Why does a flat list fail to capture that organization?',
       quiz: {
         prompt: 'What relationship does a Tree capture that a flat list cannot directly express?',
         allowRetry: true,
@@ -758,7 +758,7 @@ export const CS_MODULE_3_LESSONS: Lesson[] = [
     buildDiscover: {
       title: 'Inspect Subtrees in the Folder Hierarchy',
       prompt:
-        'Click `axiom_station/`, `logs/`, `alerts/`, and individual leaf files below. Watch how each folder’s size equals the sum of its children’s sizes!',
+        'Click `odyssey_station/`, `logs/`, `alerts/`, and individual leaf files below. Watch how each folder’s size equals the sum of its children’s sizes!',
       widget: {
         type: 'cs-graph-tree',
         mode: 'tree-folders',
@@ -771,11 +771,11 @@ export const CS_MODULE_3_LESSONS: Lesson[] = [
         'A tree starts at a single **root**, branches downward from **parents** to **children**, ends at **leaves** (nodes with no children), and never loops back in a cycle.',
       workedExample: {
         title: 'Counting Folder Size Bottom-Up',
-        problem: 'Find the total size of `axiom_station/`.',
+        problem: 'Find the total size of `odyssey_station/`.',
         steps: [
           { expression: 'logs/ = day1.csv (12) + day2.csv (18) = 30 KB', explanation: 'Sum the leaf children of logs/.' },
           { expression: 'alerts/ = frost.txt (4) = 4 KB', explanation: 'Single leaf child.' },
-          { expression: 'axiom_station/ = 30 + 4 + README.md (2) = 36 KB', explanation: 'Combine child subtrees + direct leaf.' },
+          { expression: 'odyssey_station/ = 30 + 4 + README.md (2) = 36 KB', explanation: 'Combine child subtrees + direct leaf.' },
         ],
         takeaway: 'Every child of a tree is itself a smaller tree — which is why recursion pairs with trees like a key in a lock.',
       },
@@ -786,7 +786,7 @@ export const CS_MODULE_3_LESSONS: Lesson[] = [
     },
     yourTurn: {
       title: 'Identify the Leaves',
-      prompt: 'In the `axiom_station/` tree (`logs/` → `day1.csv`, `day2.csv`; `alerts/` → `frost.txt`; `README.md`), how many **leaf** nodes are there?',
+      prompt: 'In the `odyssey_station/` tree (`logs/` → `day1.csv`, `day2.csv`; `alerts/` → `frost.txt`; `README.md`), how many **leaf** nodes are there?',
       mathInput: {
         prompt: 'Enter the number of leaf nodes:',
         placeholder: 'e.g. 4',
@@ -801,14 +801,14 @@ export const CS_MODULE_3_LESSONS: Lesson[] = [
     },
     applyIt: {
       title: 'Tree vs. Cycle',
-      prompt: 'If a shortcut inside `alerts/` pointed back up to `axiom_station/`, what would go wrong with a naive recursive size calculator?',
+      prompt: 'If a shortcut inside `alerts/` pointed back up to `odyssey_station/`, what would go wrong with a naive recursive size calculator?',
       quiz: {
         prompt: 'Why must a standard tree never contain a cycle?',
         allowRetry: true,
         options: [
           {
             id: 'inf',
-            label: 'Following children from `axiom_station/` → `alerts/` → `axiom_station/` loops forever!',
+            label: 'Following children from `odyssey_station/` → `alerts/` → `odyssey_station/` loops forever!',
             isCorrect: true,
             feedback: 'Spot on! Once cycles appear, you have a general Graph and must track a `visited` set!',
           },
@@ -838,7 +838,7 @@ export const CS_MODULE_3_LESSONS: Lesson[] = [
     unitId: 'cs-m3',
     title: 'Graphs: Modeling Connections, Roads & Networks',
     centralQuestion: 'How do you represent a map of radio towers or city roads inside a Python dictionary?',
-    interactionSummary: 'Inspect an adjacency-list network of Axiom weather stations and trace connections across cycles.',
+    interactionSummary: 'Inspect an adjacency-list network of Odyssey weather stations and trace connections across cycles.',
     observableOutcome: 'Represent an undirected graph as a Python adjacency-list dictionary and distinguish graphs from trees.',
     prerequisiteIds: ['cs-c-3-7'],
     prerequisites: ['CS3.7 Trees'],
@@ -846,7 +846,7 @@ export const CS_MODULE_3_LESSONS: Lesson[] = [
     tryFirst: {
       title: 'Trees vs. Real Networks',
       prompt:
-        'Axiom links 6 weather stations by radio relays so that if one relay fails, a backup route still reaches HQ. Why is this network a **Graph** rather than a Tree?',
+        'Odyssey links 6 weather stations by radio relays so that if one relay fails, a backup route still reaches HQ. Why is this network a **Graph** rather than a Tree?',
       quiz: {
         prompt: 'What feature makes a redundant radio network a Graph instead of a Tree?',
         allowRetry: true,
@@ -894,7 +894,7 @@ export const CS_MODULE_3_LESSONS: Lesson[] = [
       },
       goDeeper: {
         title: 'Directed vs. Undirected Graphs',
-        body: 'Two-way radio links are undirected (`A ↔ B`). One-way streets, web hyperlinks, and course prerequisite maps (like Axiom’s own curriculum DAG!) are directed (`A → B`).',
+        body: 'Two-way radio links are undirected (`A ↔ B`). One-way streets, web hyperlinks, and course prerequisite maps (like Odyssey’s own curriculum DAG!) are directed (`A → B`).',
       },
     },
     yourTurn: {
@@ -922,7 +922,7 @@ export const CS_MODULE_3_LESSONS: Lesson[] = [
     },
     applyIt: {
       title: 'Model Course Prerequisites as a Graph',
-      prompt: 'Should Axiom’s lesson prerequisite map (`CS1.1 → CS1.2 → CS1.3`) be a directed or undirected graph?',
+      prompt: 'Should Odyssey’s lesson prerequisite map (`CS1.1 → CS1.2 → CS1.3`) be a directed or undirected graph?',
       quiz: {
         prompt: 'Choose the right graph type:',
         allowRetry: true,

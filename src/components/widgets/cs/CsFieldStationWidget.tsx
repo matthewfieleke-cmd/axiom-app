@@ -93,7 +93,7 @@ export const CsFieldStationWidget: React.FC<Props> = ({ config, accentColor }) =
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-xs font-semibold" style={{ color: accentColor }}>
-            Capstone Studio · Axiom Field Station Software
+            Capstone Studio · Odyssey Field Station Software
           </div>
           <h3 className="font-display text-base font-bold text-zinc-900 dark:text-zinc-50">
             Order Readings, Query Intervals, Find Gaps &amp; Break Buggy Solutions

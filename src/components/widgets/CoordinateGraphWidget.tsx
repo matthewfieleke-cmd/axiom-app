@@ -305,7 +305,7 @@ export const CoordinateGraphWidget: React.FC<CoordinateGraphWidgetProps> = ({
             value={xVal}
             onChange={(e) => setXVal(parseFloat(e.target.value))}
             style={{ '--slider-accent': accentColor } as React.CSSProperties}
-            className="axiom-slider w-full"
+            className="odyssey-slider w-full"
           />
         </div>
 
@@ -328,7 +328,7 @@ export const CoordinateGraphWidget: React.FC<CoordinateGraphWidgetProps> = ({
               value={hVal}
               onChange={(e) => setHVal(parseFloat(e.target.value))}
               style={{ '--slider-accent': '#D97706' } as React.CSSProperties}
-              className="axiom-slider w-full"
+              className="odyssey-slider w-full"
             />
           </div>
         )}

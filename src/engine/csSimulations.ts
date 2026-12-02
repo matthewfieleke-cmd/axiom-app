@@ -1,5 +1,5 @@
 /**
- * Pure, deterministic simulation engines for Axiom's 45-lesson Computer Science course.
+ * Pure, deterministic simulation engines for Odyssey's 45-lesson Computer Science course.
  * Every engine is decoupled from React so it can be unit-tested via node:test.
  */
 

@@ -1,4 +1,4 @@
-// Pure deterministic simulation engines for the 48-lesson Axiom Physics self-paced course.
+// Pure deterministic simulation engines for the 48-lesson Odyssey Physics self-paced course.
 // Zero UI/DOM dependencies — fully unit-tested via node:test.
 
 export const GRAVITY_MS2 = 9.8; // Standard Earth surface gravity (m/s^2)

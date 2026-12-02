@@ -432,7 +432,7 @@ export const CHEM_MODULE_1_LESSONS: Lesson[] = [
         ],
         takeaway: 'Density helps test purity because changing the size of a pure sample never changes m/V.',
       },
-      professorBody: 'Connect this straight to Axiom’s Explorer lab "Why Does Ice Float?": water’s open hexagonal hydrogen-bond lattice makes ice 0.92 g/cm³, less dense than 1.00 g/cm³ liquid water.',
+      professorBody: 'Connect this straight to Odyssey’s Explorer lab "Why Does Ice Float?": water’s open hexagonal hydrogen-bond lattice makes ice 0.92 g/cm³, less dense than 1.00 g/cm³ liquid water.',
     },
     yourTurn: {
       title: 'Predict Floating vs Sinking',

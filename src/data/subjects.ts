@@ -226,7 +226,7 @@ export const SUBJECTS: SubjectMeta[] = [
     accentDarkHex: '#FBBF24',
     tagline: 'Probe circuits, predict waveforms, diagnose faults, and build a lake readout.',
     description:
-      'Learn electronics on a 48-lesson virtual workbench—from voltmeters, loaded voltage dividers, and RC/RL transients through dual-domain filters, op-amps, motors, and the Axiom Lake Station readout capstone.',
+      'Learn electronics on a 48-lesson virtual workbench—from voltmeters, loaded voltage dividers, and RC/RL transients through dual-domain filters, op-amps, motors, and the Odyssey Lake Station readout capstone.',
     flagshipLessonId: 'ee-ohms-law',
     explorerLessonId: 'exp-ee-led-circuit',
     units: [
@@ -300,7 +300,7 @@ export const SUBJECTS: SubjectMeta[] = [
         id: 'ee-m6',
         number: 6,
         title: 'Measurement Systems & Lake Station Capstone',
-        summary: 'Condition, filter, sample, and digitize the Axiom Lake Station conductivity probe to reject spikes and beat the detection deadline.',
+        summary: 'Condition, filter, sample, and digitize the Odyssey Lake Station conductivity probe to reject spikes and beat the detection deadline.',
         prerequisites: ['Modules 1–5'],
         learningObjectives: [
           'Balance RC spike rejection, step detection deadline, ADC bit depth, and milliwatt power.',
@@ -475,7 +475,7 @@ export const SUBJECTS: SubjectMeta[] = [
         id: 'chem-m6',
         number: 6,
         title: 'Kinetics, Equilibrium, Acids/Bases, Redox & Capstone',
-        summary: 'Investigate bond energy, catalysts, dynamic crystal equilibrium (C6.4), pH, redox, and the Axiom Lake Station Capstone (C6.8).',
+        summary: 'Investigate bond energy, catalysts, dynamic crystal equilibrium (C6.4), pH, redox, and the Odyssey Lake Station Capstone (C6.8).',
         prerequisites: ['Module 5: Gases & Solutions'],
         learningObjectives: [
           'Explain dynamic equilibrium and disturbance responses from opposing particle rates.',

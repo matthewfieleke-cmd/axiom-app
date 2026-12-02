@@ -724,7 +724,7 @@ export const EE_MODULE_5_LESSONS: Lesson[] = [
           { expression: 'Motor pulse I = 5 A across 0.05 Ω ground trace → ΔV_gnd = 250 mV!', explanation: 'Shared ground resistance injects 250 mV of noise.' },
           { expression: 'Star grounding separates motor return from sensor reference', explanation: 'Sensor ground stays quiet at 0.000 V.' },
         ],
-        takeaway: 'With active devices mastered, Module 6 puts everything together into a complete digital measurement system—culminating in your Axiom Lake Station capstone.',
+        takeaway: 'With active devices mastered, Module 6 puts everything together into a complete digital measurement system—culminating in your Odyssey Lake Station capstone.',
       },
       professorBody: 'Every time you look inside a real instrument—an ECG monitor, an environmental buoy, or a robot controller—you will now recognize the same handful of active blocks working together.',
       engineeringNote: 'Never treat “ground” as a magic zero-ohm void when heavy motor currents share a trace with millivolt sensors.',

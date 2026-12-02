@@ -1,4 +1,4 @@
-// Pure, deterministic simulation engine for Axiom's 48-Lesson Chemistry Course.
+// Pure, deterministic simulation engine for Odyssey's 48-Lesson Chemistry Course.
 // Connects three synchronized views across every lab:
 // 1. Macroscopic (Observable)  2. Submicroscopic (Particles)  3. Symbolic (Formulas & Measurements)
 
@@ -854,7 +854,7 @@ export function evaluateDilutionPredictions(pred: DilutionPredictionSet): Diluti
   };
 }
 
-// ── 8. COURSE CAPSTONE C6.8: Axiom Lake Station Conductivity Calibration ──
+// ── 8. COURSE CAPSTONE C6.8: Odyssey Lake Station Conductivity Calibration ──
 // Realistic dilute-solution conductivity slopes at 25 °C (mS/cm per mol/L)
 export const NACL_MOLAR_CONDUCTIVITY = 108; // 1 Na⁺ + 1 Cl⁻ -> ~108 mS/cm per M
 export const CACL2_MOLAR_CONDUCTIVITY = 236; // 1 Ca²⁺ (charge 2+) + 2 Cl⁻ -> ~236 mS/cm per M

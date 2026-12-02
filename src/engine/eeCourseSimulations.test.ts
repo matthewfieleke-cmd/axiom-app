@@ -185,7 +185,7 @@ test('M5: Diodes, Op-Amp buffer solving E2.6, ideal transformer, and DC motor ba
   assert.equal(motorStall.copperHeatLossW, 72);
 });
 
-test('M6 & Capstone E6.8: ADC quantization, Nyquist aliasing, and Axiom Lake Station qualification', () => {
+test('M6 & Capstone E6.8: ADC quantization, Nyquist aliasing, and Odyssey Lake Station qualification', () => {
   const adc10 = evaluateAdcConversion(10, 3.3, 1.65);
   assert.equal(adc10.levels, 1024);
   assert.ok(Math.abs(adc10.lsbStepMv - 3.223) < 0.01);
@@ -233,7 +233,7 @@ test('M6 & Capstone E6.8: ADC quantization, Nyquist aliasing, and Axiom Lake Sta
   assert.ok(qualified.samples.length > 100);
 });
 
-test('EE 48-lesson curriculum integrity: 6 modules, valid prerequisite DAG, unique IDs, no raw backticks, and 317 total Axiom lessons', () => {
+test('EE 48-lesson curriculum integrity: 6 modules, valid prerequisite DAG, unique IDs, no raw backticks, and 317 total Odyssey lessons', () => {
   assert.equal(EE_COURSE_MODULES.length, 6);
   assert.equal(EE_COURSE_LESSONS.length, 48);
 

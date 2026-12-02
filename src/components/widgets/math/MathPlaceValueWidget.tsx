@@ -79,7 +79,7 @@ export const MathPlaceValueWidget: React.FC<MathPlaceValueWidgetProps> = ({
             value={Math.min(36, Math.max(2, num))}
             aria-label="Select integer to factor"
             onChange={(e) => setNum(Number(e.target.value))}
-            className="axiom-slider flex-1"
+            className="odyssey-slider flex-1"
             style={{ ['--slider-accent' as string]: accentColor }}
           />
           <button
@@ -195,7 +195,7 @@ export const MathPlaceValueWidget: React.FC<MathPlaceValueWidgetProps> = ({
             value={exp}
             aria-label="Exponent value"
             onChange={(e) => setNum(Number(e.target.value))}
-            className="axiom-slider flex-1"
+            className="odyssey-slider flex-1"
             style={{ ['--slider-accent' as string]: accentColor }}
           />
           <button

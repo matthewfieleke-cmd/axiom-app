@@ -303,7 +303,7 @@ export const CircuitSandboxWidget: React.FC<CircuitSandboxWidgetProps> = ({
             value={voltage}
             onChange={(e) => setVoltage(parseInt(e.target.value, 10))}
             style={{ '--slider-accent': accentColor } as React.CSSProperties}
-            className="axiom-slider w-full"
+            className="odyssey-slider w-full"
           />
         </div>
 
@@ -325,7 +325,7 @@ export const CircuitSandboxWidget: React.FC<CircuitSandboxWidgetProps> = ({
             value={r1}
             onChange={(e) => setR1(parseInt(e.target.value, 10))}
             style={{ '--slider-accent': accentColor } as React.CSSProperties}
-            className="axiom-slider w-full"
+            className="odyssey-slider w-full"
           />
         </div>
 
@@ -348,7 +348,7 @@ export const CircuitSandboxWidget: React.FC<CircuitSandboxWidgetProps> = ({
               value={r2}
               onChange={(e) => setR2(parseInt(e.target.value, 10))}
               style={{ '--slider-accent': '#059669' } as React.CSSProperties}
-              className="axiom-slider w-full"
+              className="odyssey-slider w-full"
             />
           </div>
         )}
