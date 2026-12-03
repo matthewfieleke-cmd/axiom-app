@@ -5,14 +5,20 @@ import {
   getSubjectAllLessons,
   getSubjectSubtopics,
 } from '../data/subjectCatalog';
-import { OdysseyMascot } from './OdysseyBrand';
+import type { RectBox } from '../engine/birdFlightMath';
+import { FlightSoundToggle, OdysseyMascot } from './OdysseyBrand';
 
 interface SubtopicGridViewProps {
   subject: SubjectMeta;
   progress: UserProgress;
   onBack: () => void;
   onGoHome: () => void;
-  onOpenSubtopic: (subtopicId: string) => void;
+  onOpenSubtopic: (subtopicId: string, cardRect?: RectBox) => void;
+  perchEmpty?: boolean;
+  launchingSubtopicId?: string | null;
+  arriveViaFlight?: boolean;
+  soundMuted: boolean;
+  onToggleSound: () => void;
 }
 
 /**
@@ -26,6 +32,11 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
   onBack,
   onGoHome,
   onOpenSubtopic,
+  perchEmpty = false,
+  launchingSubtopicId = null,
+  arriveViaFlight = false,
+  soundMuted,
+  onToggleSound,
 }) => {
   const subtopics = useMemo(
     () => getSubjectSubtopics(subject.id),
@@ -67,9 +78,9 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
       data-testid={`subject-subtopics-${subject.id}`}
       className="flex h-dvh w-full flex-col overflow-hidden bg-[#F4ECE0] text-[#16364E]"
     >
-      {/* Compact Top Navigation Bar */}
+      {/* Compact Top Navigation Bar with Perched Top-Right Mascot Tile */}
       <header className="shrink-0 border-b border-[#DFD4C2] bg-[#F4ECE0] pt-safe">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6">
           <button
             type="button"
             onClick={onBack}
@@ -83,17 +94,23 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
             {subject.name}
           </h1>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <span className="font-mono text-xs tabular-nums text-[#476072] whitespace-nowrap">
+          <div className="flex shrink-0 items-center gap-1">
+            <span className="hidden font-mono text-xs tabular-nums text-[#476072] whitespace-nowrap sm:inline">
               {completedTotal}/{allLessons.length}
             </span>
+            <FlightSoundToggle muted={soundMuted} onToggle={onToggleSound} />
             <button
               type="button"
               onClick={onGoHome}
               aria-label="Odyssey home"
-              className="flex h-10 w-10 items-center justify-center rounded-xl transition-transform active:scale-95"
+              className="flex h-11 w-11 items-center justify-center rounded-xl transition-transform active:scale-95"
             >
-              <OdysseyMascot className="h-7 w-7" alt="" />
+              <OdysseyMascot
+                className="h-9 w-9 sm:h-10 sm:w-10"
+                alt=""
+                perched={!perchEmpty}
+                isActivePerch
+              />
             </button>
           </div>
         </div>
@@ -107,9 +124,8 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
             {subtopics.length} topics
           </span>
         </p>
-        <span className="hidden font-mono text-xs tabular-nums text-[#225D58] sm:inline">
-          {Math.round((completedTotal / Math.max(1, allLessons.length)) * 100)}%
-          complete
+        <span className="font-mono text-xs tabular-nums text-[#225D58]">
+          {completedTotal}/{allLessons.length} done
         </span>
       </div>
 
@@ -125,7 +141,7 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
             isEightGrid ? 'grid-rows-4' : 'grid-rows-3'
           }`}
         >
-          {subtopics.map((sub) => {
+          {subtopics.map((sub, idx) => {
             const doneCount = sub.lessons.filter((l) =>
               Boolean(progress.lessons[l.id]?.completed)
             ).length;
@@ -134,17 +150,35 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
               totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
             const isDone = totalCount > 0 && doneCount === totalCount;
             const isUpNext = sub.id === activeSubtopicId && !isDone;
+            const isLaunching = launchingSubtopicId === sub.id;
 
             return (
               <button
                 key={sub.id}
                 type="button"
                 data-testid={`subtopic-card-${sub.id}`}
-                onClick={() => onOpenSubtopic(sub.id)}
-                className={`group flex h-full min-h-0 w-full flex-col justify-between overflow-hidden rounded-2xl border bg-[#FBF7F0] p-3 text-left transition-all duration-150 active:scale-[0.985] sm:p-4 ${
-                  isUpNext
-                    ? 'border-[#D95826]/75 shadow-[0_1px_3px_rgba(217,88,38,0.1)]'
-                    : 'border-[#D4C6B0] hover:border-[#225D58] hover:bg-[#FDFBF7]'
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  onOpenSubtopic(sub.id, {
+                    left: rect.left,
+                    top: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                  });
+                }}
+                style={
+                  arriveViaFlight
+                    ? { animationDelay: `${560 + idx * 42}ms` }
+                    : undefined
+                }
+                className={`group flex h-full min-h-0 w-full flex-col justify-between overflow-hidden rounded-2xl border p-3 text-left transition-all duration-150 active:scale-[0.985] sm:p-4 ${
+                  arriveViaFlight ? 'odyssey-card-arrive' : ''
+                } ${
+                  isLaunching
+                    ? 'border-[#D95826] bg-[#FBECE5] ring-2 ring-[#D95826]/35 shadow-[0_4px_14px_rgba(217,88,38,0.18)]'
+                    : isUpNext
+                      ? 'border-[#D95826]/75 bg-[#FBF7F0] shadow-[0_1px_3px_rgba(217,88,38,0.1)]'
+                      : 'border-[#D4C6B0] bg-[#FBF7F0] hover:border-[#225D58] hover:bg-[#FDFBF7]'
                 }`}
               >
                 <div className="min-h-0 min-w-0 flex-1 overflow-hidden">

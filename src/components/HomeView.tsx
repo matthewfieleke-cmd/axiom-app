@@ -8,22 +8,31 @@ import {
 } from '../data/subjectCatalog';
 import { getResumeLessonState } from '../engine/progress';
 import type { SubjectId, UserProgress } from '../types/curriculum';
-import { OdysseyWordmark } from './OdysseyBrand';
+import type { RectBox } from '../engine/birdFlightMath';
+import { FlightSoundToggle, OdysseyWordmark } from './OdysseyBrand';
 import { SubjectIllustration } from './SubjectIllustration';
 
 interface HomeViewProps {
   progress: UserProgress;
-  onOpenSubject: (subjectId: SubjectId) => void;
+  onOpenSubject: (subjectId: SubjectId, cardRect?: RectBox) => void;
+  perchEmpty?: boolean;
+  launchingSubjectId?: SubjectId | null;
+  soundMuted: boolean;
+  onToggleSound: () => void;
 }
 
 /**
  * Zero-scroll, mobile-first Home screen:
- * Strictly displays the Odyssey Arctic tern mascot header and all 8 subjects
- * arranged in a clean 2-column by 4-row grid that fits 100dvh without scrolling.
+ * Displays the Odyssey Arctic tern mascot header (with quiet flight sound toggle)
+ * and all 8 subjects in a symmetric 2-column by 4-row grid that fits 100dvh cleanly.
  */
 export const HomeView: React.FC<HomeViewProps> = ({
   progress,
   onOpenSubject,
+  perchEmpty = false,
+  launchingSubjectId = null,
+  soundMuted,
+  onToggleSound,
 }) => {
   const resumeState = useMemo(
     () => getResumeLessonState(progress, ALL_LESSONS),
@@ -37,13 +46,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
       data-testid="home-view"
       className="flex h-dvh w-full flex-col overflow-hidden bg-[#F4ECE0] text-[#16364E]"
     >
-      {/* Mascot Header Only */}
+      {/* Mascot Header with Balanced Quiet Sound Toggle */}
       <header className="shrink-0 border-b border-[#DFD4C2] bg-[#F4ECE0] pt-safe">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-center px-4 sm:h-16 sm:px-6">
-          <OdysseyWordmark
-            className="text-[1.5rem] sm:text-[1.75rem]"
-            mascotClassName="h-9 w-9 sm:h-10 sm:w-10"
-          />
+        <div className="mx-auto grid h-14 max-w-5xl grid-cols-[44px_1fr_44px] items-center px-3 sm:h-16 sm:px-6">
+          <div aria-hidden="true" />
+          <div className="flex justify-center">
+            <OdysseyWordmark
+              className="text-[1.5rem] sm:text-[1.75rem]"
+              mascotClassName="h-9 w-9 sm:h-10 sm:w-10"
+              mascotPerched={!perchEmpty}
+              isActivePerch
+            />
+          </div>
+          <div className="flex justify-end">
+            <FlightSoundToggle muted={soundMuted} onToggle={onToggleSound} />
+          </div>
         </div>
       </header>
 
@@ -70,17 +87,28 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 : 0;
             const isAllDone = totalCount > 0 && completedCount === totalCount;
             const isActive = activeSubjectId === subject.id;
+            const isLaunching = launchingSubjectId === subject.id;
 
             return (
               <button
                 key={subject.id}
                 type="button"
                 data-testid={`subject-card-${subject.id}`}
-                onClick={() => onOpenSubject(subject.id)}
-                className={`group relative flex h-full min-h-0 w-full flex-col justify-between overflow-hidden rounded-2xl border bg-[#FBF7F0] p-2.5 text-left transition-all duration-150 active:scale-[0.985] sm:p-4 md:flex-row md:items-center md:gap-4 ${
-                  isActive
-                    ? 'border-[#D95826]/75 shadow-[0_1px_3px_rgba(217,88,38,0.12)]'
-                    : 'border-[#D4C6B0] hover:border-[#225D58] hover:bg-[#FDFBF7]'
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  onOpenSubject(subject.id, {
+                    left: rect.left,
+                    top: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                  });
+                }}
+                className={`group relative flex h-full min-h-0 w-full flex-col justify-between overflow-hidden rounded-2xl border p-2.5 text-left transition-all duration-150 active:scale-[0.985] sm:p-4 md:flex-row md:items-center md:gap-4 ${
+                  isLaunching
+                    ? 'border-[#D95826] bg-[#FBECE5] ring-2 ring-[#D95826]/35 shadow-[0_4px_14px_rgba(217,88,38,0.18)]'
+                    : isActive
+                      ? 'border-[#D95826]/75 bg-[#FBF7F0] shadow-[0_1px_3px_rgba(217,88,38,0.12)]'
+                      : 'border-[#D4C6B0] bg-[#FBF7F0] hover:border-[#225D58] hover:bg-[#FDFBF7]'
                 }`}
               >
                 {/* Field-Atlas Subject Illustration (Top on mobile, Right on desktop) */}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSubjectById } from './data/subjects';
 import { ALL_LESSONS, getLessonById } from './data/lessons';
 import {
@@ -12,14 +12,45 @@ import {
   recordLessonStepProgress,
   saveProgressToStorage,
 } from './engine/progress';
-import { useHashRoute } from './hooks/useHashRoute';
+import type { RectBox } from './engine/birdFlightMath';
+import {
+  loadFlightSoundMuted,
+  saveFlightSoundMuted,
+  unlockFlightAudio,
+} from './engine/flightAudio';
+import { routeToHash, useHashRoute, type AppRoute } from './hooks/useHashRoute';
 import { useTheme } from './hooks/useTheme';
 import { HomeView } from './components/HomeView';
 import { SubtopicGridView } from './components/SubtopicGridView';
 import { SubtopicLessonsView } from './components/SubtopicLessonsView';
 import { LessonPlayer } from './components/LessonPlayer';
+import {
+  BirdFlightOverlay,
+  type ActiveFlightRequest,
+} from './components/BirdFlightOverlay';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import type { SubjectId, UserProgress } from './types/curriculum';
+
+interface PendingFlightState {
+  request: ActiveFlightRequest;
+  pendingRoute: AppRoute;
+  launchingSubjectId?: SubjectId;
+  launchingSubtopicId?: string;
+}
+
+function measureActivePerchRect(fallbackSide: 'center' | 'right'): RectBox {
+  const el = document.querySelector<HTMLElement>('[data-odyssey-perch="active"]');
+  if (el) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      return { left: r.left, top: r.top, width: r.width, height: r.height };
+    }
+  }
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 430;
+  return fallbackSide === 'center'
+    ? { left: vw * 0.5 - 64, top: 10, width: 38, height: 38 }
+    : { left: vw - 52, top: 10, width: 38, height: 38 };
+}
 
 export default function App() {
   useTheme(); // Enforces warm parchment light mode
@@ -27,10 +58,46 @@ export default function App() {
   const [progress, setProgress] = useState<UserProgress>(() =>
     loadProgressFromStorage()
   );
+  const [soundMuted, setSoundMuted] = useState<boolean>(() =>
+    loadFlightSoundMuted()
+  );
+
+  // Bird-flight POV navigation controller
+  const flightCounterRef = useRef(0);
+  const expectedHashRef = useRef<string | null>(null);
+  const [flightState, setFlightState] = useState<PendingFlightState | null>(null);
+  const flightStateRef = useRef<PendingFlightState | null>(null);
+  flightStateRef.current = flightState;
+  const [perchEmpty, setPerchEmpty] = useState(false);
+  const [arrivedViaFlight, setArrivedViaFlight] = useState(false);
 
   useEffect(() => {
     saveProgressToStorage(progress);
   }, [progress]);
+
+  const handleToggleSound = useCallback(() => {
+    setSoundMuted((prev) => {
+      const next = !prev;
+      saveFlightSoundMuted(next);
+      return next;
+    });
+  }, []);
+
+  // Safely abort any active flight if browser Back/Forward changes hash externally
+  useEffect(() => {
+    const onHashChange = () => {
+      const currentHash = window.location.hash;
+      if (expectedHashRef.current && currentHash === expectedHashRef.current) {
+        expectedHashRef.current = null;
+        return;
+      }
+      setFlightState(null);
+      setPerchEmpty(false);
+      setArrivedViaFlight(false);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   // Synchronize document.title with active Odyssey screen
   useEffect(() => {
@@ -75,36 +142,143 @@ export default function App() {
     []
   );
 
-  const handleOpenSubject = useCallback(
-    (subjectId: SubjectId) => navigate({ view: 'subject', subjectId }),
+  // Direct navigation (Back taps, Home button, or Lesson launch)
+  const navigateDirect = useCallback(
+    (next: AppRoute) => {
+      expectedHashRef.current = null;
+      setFlightState(null);
+      setPerchEmpty(false);
+      setArrivedViaFlight(false);
+      navigate(next);
+    },
     [navigate]
   );
 
+  // Trigger 2-second 3D origami tern flight into a Subject (Home -> Subtopics)
+  const handleOpenSubject = useCallback(
+    (subjectId: SubjectId, cardRect?: RectBox) => {
+      if (flightState) return; // Guard against rapid double taps mid-flight
+
+      if (!soundMuted) {
+        unlockFlightAudio();
+      }
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const fromPerch = measureActivePerchRect('center');
+      const targetCard: RectBox = cardRect ?? {
+        left: vw * 0.5 - 90,
+        top: vh * 0.5 - 70,
+        width: 180,
+        height: 140,
+      };
+      const id = ++flightCounterRef.current;
+
+      setPerchEmpty(true);
+      setArrivedViaFlight(false);
+      setFlightState({
+        request: { id, fromPerch, targetCard, soundMuted },
+        pendingRoute: { view: 'subject', subjectId },
+        launchingSubjectId: subjectId,
+      });
+    },
+    [flightState, soundMuted]
+  );
+
+  // Trigger 2-second 3D origami tern flight into a Subtopic (Subtopics -> Lessons)
   const handleOpenSubtopic = useCallback(
-    (subjectId: SubjectId, subtopicId: string) =>
-      navigate({ view: 'subtopic', subjectId, subtopicId }),
+    (subjectId: SubjectId, subtopicId: string, cardRect?: RectBox) => {
+      if (flightState) return;
+
+      if (!soundMuted) {
+        unlockFlightAudio();
+      }
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const fromPerch = measureActivePerchRect('right');
+      const targetCard: RectBox = cardRect ?? {
+        left: vw * 0.5 - 90,
+        top: vh * 0.5 - 70,
+        width: 180,
+        height: 140,
+      };
+      const id = ++flightCounterRef.current;
+
+      setPerchEmpty(true);
+      setArrivedViaFlight(false);
+      setFlightState({
+        request: { id, fromPerch, targetCard, soundMuted },
+        pendingRoute: { view: 'subtopic', subjectId, subtopicId },
+        launchingSubtopicId: subtopicId,
+      });
+    },
+    [flightState, soundMuted]
+  );
+
+  const handleCommitFlightRoute = useCallback(
+    (flightId: number) => {
+      const curr = flightStateRef.current;
+      if (!curr || curr.request.id !== flightId) return;
+      expectedHashRef.current = routeToHash(curr.pendingRoute);
+      setArrivedViaFlight(true);
+      setPerchEmpty(true);
+      navigate(curr.pendingRoute);
+    },
     [navigate]
   );
+
+  const handlePerchHandover = useCallback((flightId: number) => {
+    const curr = flightStateRef.current;
+    if (!curr || curr.request.id !== flightId) return;
+    setPerchEmpty(false);
+  }, []);
+
+  const handleFlightComplete = useCallback((flightId: number) => {
+    setFlightState((curr) => {
+      if (!curr || curr.request.id !== flightId) return curr;
+      return null;
+    });
+    setPerchEmpty(false);
+  }, []);
+
+  const measureDestPerch = useCallback((): RectBox | null => {
+    const el = document.querySelector<HTMLElement>('[data-odyssey-perch="active"]');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return null;
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  }, []);
 
   const handleOpenLesson = useCallback(
-    (lessonId: string) => navigate({ view: 'lesson', lessonId }),
-    [navigate]
+    (lessonId: string) => navigateDirect({ view: 'lesson', lessonId }),
+    [navigateDirect]
   );
 
   const handleExitLesson = useCallback(
     (lessonId: string, subjectId: SubjectId) => {
       const loc = findSubtopicForLesson(lessonId);
       if (loc) {
-        navigate({
+        navigateDirect({
           view: 'subtopic',
           subjectId: loc.subjectId,
           subtopicId: loc.subtopic.id,
         });
       } else {
-        navigate({ view: 'subject', subjectId });
+        navigateDirect({ view: 'subject', subjectId });
       }
     },
-    [navigate]
+    [navigateDirect]
+  );
+
+  const overlay = (
+    <BirdFlightOverlay
+      flight={flightState?.request ?? null}
+      onCommitRoute={handleCommitFlightRoute}
+      onPerchHandover={handlePerchHandover}
+      onComplete={handleFlightComplete}
+      measureDestPerch={measureDestPerch}
+    />
   );
 
   if (route.view === 'lesson') {
@@ -120,6 +294,7 @@ export default function App() {
           onStepReached={handleStepReached}
           onLessonComplete={handleLessonComplete}
         />
+        {overlay}
         <OfflineIndicator />
       </>
     );
@@ -137,10 +312,17 @@ export default function App() {
           subject={subject}
           subtopic={subtopic}
           progress={progress}
-          onBackToSubject={() => handleOpenSubject(subject.id)}
-          onGoHome={() => navigate({ view: 'home' })}
+          onBackToSubject={() =>
+            navigateDirect({ view: 'subject', subjectId: subject.id })
+          }
+          onGoHome={() => navigateDirect({ view: 'home' })}
           onOpenLesson={handleOpenLesson}
+          perchEmpty={perchEmpty}
+          arriveViaFlight={arrivedViaFlight}
+          soundMuted={soundMuted}
+          onToggleSound={handleToggleSound}
         />
+        {overlay}
         <OfflineIndicator />
       </>
     );
@@ -153,12 +335,18 @@ export default function App() {
         <SubtopicGridView
           subject={subject}
           progress={progress}
-          onBack={() => navigate({ view: 'home' })}
-          onGoHome={() => navigate({ view: 'home' })}
-          onOpenSubtopic={(subtopicId) =>
-            handleOpenSubtopic(subject.id, subtopicId)
+          onBack={() => navigateDirect({ view: 'home' })}
+          onGoHome={() => navigateDirect({ view: 'home' })}
+          onOpenSubtopic={(subtopicId, cardRect) =>
+            handleOpenSubtopic(subject.id, subtopicId, cardRect)
           }
+          perchEmpty={perchEmpty}
+          launchingSubtopicId={flightState?.launchingSubtopicId ?? null}
+          arriveViaFlight={arrivedViaFlight}
+          soundMuted={soundMuted}
+          onToggleSound={handleToggleSound}
         />
+        {overlay}
         <OfflineIndicator />
       </>
     );
@@ -166,7 +354,15 @@ export default function App() {
 
   return (
     <>
-      <HomeView progress={progress} onOpenSubject={handleOpenSubject} />
+      <HomeView
+        progress={progress}
+        onOpenSubject={handleOpenSubject}
+        perchEmpty={perchEmpty}
+        launchingSubjectId={flightState?.launchingSubjectId ?? null}
+        soundMuted={soundMuted}
+        onToggleSound={handleToggleSound}
+      />
+      {overlay}
       <OfflineIndicator />
     </>
   );

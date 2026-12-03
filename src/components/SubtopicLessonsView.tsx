@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import type { SubjectMeta, UserProgress } from '../types/curriculum';
 import { paginateItems, type SubtopicMeta } from '../data/subjectCatalog';
-import { OdysseyMascot } from './OdysseyBrand';
+import { FlightSoundToggle, OdysseyMascot } from './OdysseyBrand';
 
 interface SubtopicLessonsViewProps {
   subject: SubjectMeta;
@@ -17,6 +17,10 @@ interface SubtopicLessonsViewProps {
   onBackToSubject: () => void;
   onGoHome: () => void;
   onOpenLesson: (lessonId: string) => void;
+  perchEmpty?: boolean;
+  arriveViaFlight?: boolean;
+  soundMuted: boolean;
+  onToggleSound: () => void;
 }
 
 const LESSONS_PER_PAGE = 5;
@@ -33,6 +37,10 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
   onBackToSubject,
   onGoHome,
   onOpenLesson,
+  perchEmpty = false,
+  arriveViaFlight = false,
+  soundMuted,
+  onToggleSound,
 }) => {
   // Open on the page containing the learner's next incomplete lesson in this subtopic
   const nextLessonIdx = useMemo(() => {
@@ -76,9 +84,9 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
       data-testid={`subtopic-lessons-${subtopic.id}`}
       className="flex h-dvh w-full flex-col overflow-hidden bg-[#F4ECE0] text-[#16364E]"
     >
-      {/* Compact Top Navigation Bar */}
+      {/* Compact Top Navigation Bar with Perched Top-Right Mascot Tile */}
       <header className="shrink-0 border-b border-[#DFD4C2] bg-[#F4ECE0] pt-safe">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6">
           <button
             type="button"
             onClick={onBackToSubject}
@@ -95,17 +103,23 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <span className="font-mono text-xs tabular-nums text-[#476072] whitespace-nowrap">
+          <div className="flex shrink-0 items-center gap-1">
+            <span className="hidden font-mono text-xs tabular-nums text-[#476072] whitespace-nowrap sm:inline">
               {completedCount}/{subtopic.lessons.length}
             </span>
+            <FlightSoundToggle muted={soundMuted} onToggle={onToggleSound} />
             <button
               type="button"
               onClick={onGoHome}
               aria-label="Odyssey home"
-              className="flex h-10 w-10 items-center justify-center rounded-xl transition-transform active:scale-95"
+              className="flex h-11 w-11 items-center justify-center rounded-xl transition-transform active:scale-95"
             >
-              <OdysseyMascot className="h-7 w-7" alt="" />
+              <OdysseyMascot
+                className="h-9 w-9 sm:h-10 sm:w-10"
+                alt=""
+                perched={!perchEmpty}
+                isActivePerch
+              />
             </button>
           </div>
         </div>
@@ -113,9 +127,14 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
 
       {/* Subtopic Title & Compact Focus Line */}
       <div className="mx-auto w-full max-w-4xl shrink-0 px-4 pt-3 pb-1.5 sm:px-6 sm:pt-4">
-        <h1 className="truncate font-display text-lg font-bold text-[#16364E] sm:text-2xl">
-          {subtopic.title}
-        </h1>
+        <div className="flex items-baseline justify-between gap-2">
+          <h1 className="truncate font-display text-lg font-bold text-[#16364E] sm:text-2xl">
+            {subtopic.title}
+          </h1>
+          <span className="shrink-0 font-mono text-xs tabular-nums text-[#476072] sm:hidden">
+            {completedCount}/{subtopic.lessons.length}
+          </span>
+        </div>
         <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-[#476072] sm:text-sm">
           {subtopic.summary}
         </p>
@@ -140,7 +159,14 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
               type="button"
               data-testid={`lesson-row-${lesson.id}`}
               onClick={() => onOpenLesson(lesson.id)}
+              style={
+                arriveViaFlight
+                  ? { animationDelay: `${560 + idx * 45}ms` }
+                  : undefined
+              }
               className={`group flex min-h-[58px] max-h-[104px] w-full flex-1 items-center gap-3 rounded-2xl border bg-[#FBF7F0] px-3.5 py-2 text-left transition-all duration-150 active:scale-[0.99] sm:gap-4 sm:px-5 ${
+                arriveViaFlight ? 'odyssey-card-arrive' : ''
+              } ${
                 isNext || inProgress
                   ? 'border-[#D95826]/75 shadow-[0_1px_3px_rgba(217,88,38,0.1)]'
                   : 'border-[#D4C6B0] hover:border-[#225D58] hover:bg-[#FDFBF7]'
