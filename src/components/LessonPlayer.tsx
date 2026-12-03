@@ -645,60 +645,68 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         maxWidthClass={
           activeSlide.kind === 'step-explore' ? 'max-w-5xl' : 'max-w-2xl'
         }
+        fillHeight={activeSlide.kind !== 'step-explore'}
         animationClass={animClass}
       >
-        <main id="lesson-main" className="w-full">
+        <main
+          id="lesson-main"
+          className={`w-full ${
+            activeSlide.kind !== 'step-explore' ? 'flex flex-1 flex-col' : ''
+          }`}
+        >
           {/* INTRO SLIDE 1: OVERVIEW */}
           {activeSlide.kind === 'intro-overview' && (
             <article
               data-testid="lesson-intro-view"
-              className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8"
+              className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8"
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#476072]">
-                <span className="font-semibold text-[#225D58]">
-                  {lesson.courseCode
-                    ? `${subject.name} · ${lesson.courseCode}`
-                    : subject.name}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>Introduction</span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{lesson.durationMinutes} min</span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#476072] sm:text-sm">
+                  <span className="font-semibold text-[#225D58]">
+                    {lesson.courseCode
+                      ? `${subject.name} · ${lesson.courseCode}`
+                      : subject.name}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>Introduction</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">{lesson.durationMinutes} min</span>
+                </div>
+
+                <h1 className="mt-3 font-display text-[26px] font-bold leading-[1.18] text-[#16364E] sm:text-[32px]">
+                  <RichText text={lesson.title} />
+                </h1>
+
+                {lesson.centralQuestion && (
+                  <div className="mt-5 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-4 py-4 text-[16px] font-medium leading-[1.58] text-[#16364E] sm:text-[17px]">
+                    <RichText text={lesson.centralQuestion} />
+                  </div>
+                )}
+
+                <p
+                  data-testid="lesson-intro-paragraphs"
+                  className="mt-5 text-[17px] leading-[1.7] text-[#243E52] sm:text-[18px]"
+                >
+                  <RichText
+                    text={
+                      lesson.centralQuestion &&
+                      activeSlide.paragraph.includes(lesson.centralQuestion)
+                        ? activeSlide.paragraph
+                            .replace(
+                              new RegExp(
+                                `\\s*At the center of this investigation is a concrete question:\\s*${lesson.centralQuestion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+                                'i'
+                              ),
+                              ''
+                            )
+                            .trim() || activeSlide.paragraph
+                        : activeSlide.paragraph
+                    }
+                  />
+                </p>
               </div>
 
-              <h1 className="mt-2.5 font-display text-2xl font-bold leading-tight text-[#16364E] sm:text-3xl">
-                <RichText text={lesson.title} />
-              </h1>
-
-              {lesson.centralQuestion && (
-                <div className="mt-4 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-4 py-3 text-sm font-medium leading-relaxed text-[#16364E]">
-                  <RichText text={lesson.centralQuestion} />
-                </div>
-              )}
-
-              <p
-                data-testid="lesson-intro-paragraphs"
-                className="mt-4 text-[15px] leading-[1.7] text-[#16364E]/90 sm:text-base"
-              >
-                <RichText
-                  text={
-                    lesson.centralQuestion &&
-                    activeSlide.paragraph.includes(lesson.centralQuestion)
-                      ? activeSlide.paragraph
-                          .replace(
-                            new RegExp(
-                              `\\s*At the center of this investigation is a concrete question:\\s*${lesson.centralQuestion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
-                              'i'
-                            ),
-                            ''
-                          )
-                          .trim() || activeSlide.paragraph
-                      : activeSlide.paragraph
-                  }
-                />
-              </p>
-
-              <div className="mt-5 flex items-center gap-2 border-t border-[#E1D6C3] pt-3 text-xs font-mono tabular-nums text-[#476072]">
+              <div className="mt-6 flex items-center gap-2 border-t border-[#E1D6C3] pt-3.5 font-mono text-xs tabular-nums text-[#476072] sm:text-sm">
                 <span>{interactiveStepCount} interactive steps</span>
                 <span aria-hidden="true">·</span>
                 <span>{lesson.difficulty}</span>
@@ -708,151 +716,184 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
           {/* INTRO DIAGRAM SLIDE */}
           {activeSlide.kind === 'intro-diagram' && (
-            <article className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-7">
-              <div className="font-mono text-xs font-semibold text-[#225D58]">
-                Visual Orientation
+            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+              <div>
+                <div className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
+                  Visual Orientation
+                </div>
+                <h2 className="mt-1.5 font-display text-[22px] font-bold leading-tight text-[#16364E] sm:text-2xl">
+                  <RichText text={lesson.title} />
+                </h2>
               </div>
-              <h2 className="mt-1 font-display text-xl font-bold text-[#16364E]">
-                <RichText text={lesson.title} />
-              </h2>
-              <div className="mt-4" data-testid="ground-zero-card">
+              <div className="my-auto py-4" data-testid="ground-zero-card">
                 <GroundZeroDiagram
                   diagramId={activeSlide.diagramId}
                   accentColor="#225D58"
                   caption={activeSlide.caption}
                 />
               </div>
+              <div className="font-mono text-xs text-[#476072]">
+                {subject.name} · Visual Guide
+              </div>
             </article>
           )}
 
           {/* INTRO FOUNDATIONS SLIDE */}
           {activeSlide.kind === 'intro-foundations' && (
-            <article className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8">
-              <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#225D58]">
-                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Core Foundations</span>
+            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+              <div className="space-y-5">
+                <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
+                  <Compass className="h-4 w-4" aria-hidden="true" />
+                  <span>Core Foundations</span>
+                </div>
+
+                <p className="text-[17px] leading-[1.7] text-[#16364E] sm:text-[18px]">
+                  <RichText text={activeSlide.paragraph} />
+                </p>
+
+                {activeSlide.concepts.length > 0 && (
+                  <div className="border-t border-[#E1D6C3] pt-4">
+                    <div className="font-display text-base font-bold text-[#16364E] sm:text-lg">
+                      {activeSlide.concepts.length === 1
+                        ? 'Key Idea to Watch For'
+                        : 'What You Will Build & Explain'}
+                    </div>
+                    <ol
+                      className="mt-3 space-y-3"
+                      data-testid="lesson-intro-concepts"
+                    >
+                      {activeSlide.concepts.map((c) => (
+                        <li
+                          key={c.indexLabel}
+                          className="flex items-start gap-3 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/75 p-4"
+                        >
+                          <span className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#225D58]">
+                            {c.indexLabel}
+                          </span>
+                          <div className="min-w-0 space-y-1">
+                            {c.heading && (
+                              <div className="font-display text-[16px] font-bold leading-snug text-[#16364E] sm:text-[17px]">
+                                <RichText text={c.heading} />
+                              </div>
+                            )}
+                            <p className="text-[15.5px] leading-[1.6] text-[#334E63] sm:text-base">
+                              <RichText text={c.description} />
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
               </div>
 
-              <p className="mt-3 text-[15px] leading-[1.72] text-[#16364E] sm:text-base">
-                <RichText text={activeSlide.paragraph} />
-              </p>
-
-              {activeSlide.concepts.length > 0 && (
-                <div className="mt-5 border-t border-[#E1D6C3] pt-4">
-                  <div className="font-display text-sm font-bold text-[#16364E]">
-                    Key Idea to Watch For
-                  </div>
-                  <ol className="mt-2.5 space-y-3" data-testid="lesson-intro-concepts">
-                    {activeSlide.concepts.map((c) => (
-                      <li key={c.indexLabel} className="flex items-start gap-2.5">
-                        <span className="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#225D58]">
-                          {c.indexLabel}
-                        </span>
-                        <div className="min-w-0">
-                          {c.heading && (
-                            <div className="text-sm font-semibold text-[#16364E]">
-                              <RichText text={c.heading} />
-                            </div>
-                          )}
-                          <p className="text-xs leading-relaxed text-[#476072] sm:text-sm">
-                            <RichText text={c.description} />
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
+              <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                {lesson.title}
+              </div>
             </article>
           )}
 
           {/* INTRO IMPORTANT CONCEPTS SLIDE */}
           {activeSlide.kind === 'intro-concepts' && (
-            <article className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8">
-              <div className="flex items-center justify-between text-xs font-mono text-[#225D58]">
-                <span className="font-semibold">Important Concepts</span>
-                {activeSlide.pageCount > 1 && (
-                  <span className="tabular-nums text-[#476072]">
-                    {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
-                  </span>
-                )}
+            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+              <div>
+                <div className="flex items-center justify-between font-mono text-xs text-[#225D58] sm:text-sm">
+                  <span className="font-semibold">Important Concepts</span>
+                  {activeSlide.pageCount > 1 && (
+                    <span className="tabular-nums text-[#476072]">
+                      {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
+                    </span>
+                  )}
+                </div>
+
+                <h2 className="mt-2 font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
+                  What You Will Build &amp; Explain
+                </h2>
+
+                <ol
+                  data-testid="lesson-intro-concepts"
+                  className="mt-5 space-y-3.5"
+                >
+                  {activeSlide.concepts.map((c) => (
+                    <li
+                      key={c.indexLabel}
+                      className="flex items-start gap-3.5 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/75 p-4 sm:p-5"
+                    >
+                      <span className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#225D58]">
+                        {c.indexLabel}
+                      </span>
+                      <div className="min-w-0 space-y-1">
+                        {c.heading && (
+                          <h3 className="font-display text-[17px] font-bold leading-snug text-[#16364E] sm:text-lg">
+                            <RichText text={c.heading} />
+                          </h3>
+                        )}
+                        <p className="text-[15.5px] leading-[1.6] text-[#334E63] sm:text-base">
+                          <RichText text={c.description} />
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               </div>
 
-              <h2 className="mt-1.5 font-display text-xl font-bold text-[#16364E]">
-                What You Will Build &amp; Explain
-              </h2>
-
-              <ol
-                data-testid="lesson-intro-concepts"
-                className="mt-4 space-y-3.5"
-              >
-                {activeSlide.concepts.map((c) => (
-                  <li
-                    key={c.indexLabel}
-                    className="flex items-start gap-3 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/70 p-4"
-                  >
-                    <span className="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#225D58]">
-                      {c.indexLabel}
-                    </span>
-                    <div className="min-w-0 space-y-1">
-                      {c.heading && (
-                        <h3 className="font-display text-sm font-bold text-[#16364E] sm:text-base">
-                          <RichText text={c.heading} />
-                        </h3>
-                      )}
-                      <p className="text-xs leading-relaxed text-[#476072] sm:text-sm">
-                        <RichText text={c.description} />
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+              <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                {subject.name} · Lesson Roadmap
+              </div>
             </article>
           )}
 
-          {/* INTRO KEY TERMS SLIDE (2 TERMS PER SLIDE) */}
+          {/* INTRO KEY TERMS SLIDE (BALANCED 2-3 TERMS PER SLIDE) */}
           {activeSlide.kind === 'intro-terms' && (
-            <article className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#225D58]">
-                  <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Key Terms</span>
-                </span>
-                <span className="tabular-nums text-[#476072]">
-                  Part {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
-                </span>
+            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+              <div>
+                <div className="flex items-center justify-between font-mono text-xs sm:text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#225D58]">
+                    <BookMarked className="h-4 w-4" aria-hidden="true" />
+                    <span>Key Terms</span>
+                  </span>
+                  {activeSlide.pageCount > 1 && (
+                    <span className="tabular-nums text-[#476072]">
+                      Part {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
+                    </span>
+                  )}
+                </div>
+
+                <h2 className="mt-2 font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
+                  Vocabulary for This Lesson
+                </h2>
+
+                <dl
+                  data-testid="lesson-intro-key-terms"
+                  className="mt-5 space-y-3.5"
+                >
+                  {activeSlide.terms.map((term) => (
+                    <div
+                      key={term.id}
+                      className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/75 p-4 sm:p-5"
+                    >
+                      <dt className="font-display text-[18px] font-bold leading-snug text-[#16364E] sm:text-[19px]">
+                        {term.term}
+                      </dt>
+                      <dd className="mt-1.5 text-[15.5px] leading-[1.62] text-[#334E63] sm:text-base">
+                        <RichText text={term.definition} />
+                        {term.analogy && (
+                          <span className="mt-2 block text-[14.5px] leading-relaxed text-[#476072]">
+                            <strong className="font-semibold text-[#16364E]">
+                              Intuition:{' '}
+                            </strong>
+                            {term.analogy}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
 
-              <h2 className="mt-1.5 font-display text-xl font-bold text-[#16364E]">
-                Vocabulary for This Lesson
-              </h2>
-
-              <dl
-                data-testid="lesson-intro-key-terms"
-                className="mt-4 space-y-3.5"
-              >
-                {activeSlide.terms.map((term) => (
-                  <div
-                    key={term.id}
-                    className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/70 p-4"
-                  >
-                    <dt className="font-display text-base font-bold text-[#16364E]">
-                      {term.term}
-                    </dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-[#476072]">
-                      <RichText text={term.definition} />
-                      {term.analogy && (
-                        <span className="mt-1.5 block text-xs text-[#476072]">
-                          <strong className="font-semibold text-[#16364E]">
-                            Intuition:{' '}
-                          </strong>
-                          {term.analogy}
-                        </span>
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                Tap Terms anytime in the top right to review
+              </div>
             </article>
           )}
 
@@ -911,16 +952,21 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
           {/* STEP CONTEXT SLIDE (LONG PROMPT BEFORE CHECK) */}
           {activeSlide.kind === 'step-context' && currentStep && (
-            <article className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8">
-              <div className="font-mono text-xs font-semibold text-[#225D58]">
-                {currentStep.phase}
+            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+              <div>
+                <div className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
+                  {currentStep.phase}
+                </div>
+                <h1 className="mt-2.5 font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
+                  <RichText text={currentStep.title} />
+                </h1>
+                <p className="mt-5 text-[17px] leading-[1.72] text-[#243E52] sm:text-[18px]">
+                  <RichText text={currentStep.prompt} />
+                </p>
               </div>
-              <h1 className="mt-2 font-display text-xl font-bold leading-snug text-[#16364E] sm:text-2xl">
-                <RichText text={currentStep.title} />
-              </h1>
-              <p className="mt-4 text-[15px] leading-[1.72] text-[#16364E]/90 sm:text-base">
-                <RichText text={currentStep.prompt} />
-              </p>
+              <div className="mt-6 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                Continue to test this idea
+              </div>
             </article>
           )}
 
@@ -928,79 +974,85 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {(activeSlide.kind === 'step-insight' ||
             activeSlide.kind === 'step-concept') &&
             currentStep && (
-              <article className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8 space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#225D58]">
-                    {activeSlide.label}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {activeProfessorNote && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveSheet('deeper')}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#225D58] hover:underline"
-                      >
-                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Go Deeper</span>
-                      </button>
-                    )}
-                    {activeHowWeKnow && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveSheet('evidence')}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#B84316] hover:underline"
-                      >
-                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>How We Know</span>
-                      </button>
-                    )}
+              <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
+                      {activeSlide.label}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      {activeProfessorNote && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveSheet('deeper')}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#225D58] hover:underline sm:text-sm"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Go Deeper</span>
+                        </button>
+                      )}
+                      {activeHowWeKnow && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveSheet('evidence')}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#B84316] hover:underline sm:text-sm"
+                        >
+                          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>How We Know</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
+
+                  <h1 className="font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
+                    <RichText text={currentStep.title} />
+                  </h1>
+
+                  {activeSlide.kind === 'step-concept' && (
+                    <p className="text-[17px] leading-[1.7] text-[#334E63] sm:text-[18px]">
+                      <RichText text={currentStep.prompt} />
+                    </p>
+                  )}
+
+                  {currentStep.formulaReveal && (
+                    <div
+                      data-testid="formula-reveal-plate"
+                      className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-5 py-5 text-center"
+                    >
+                      <div className="font-mono text-xs font-semibold text-[#225D58]">
+                        Core Relationship
+                      </div>
+                      <div className="mt-2 overflow-x-auto font-mono text-[18px] font-semibold text-[#16364E] sm:text-xl">
+                        <MathText text={currentStep.formulaReveal.equation} />
+                      </div>
+                      <p className="mx-auto mt-2.5 max-w-[54ch] text-[14.5px] leading-relaxed text-[#334E63] sm:text-[15px]">
+                        <RichText text={currentStep.formulaReveal.caption} />
+                      </p>
+                    </div>
+                  )}
+
+                  {currentStep.insightCallout && (
+                    <div className="rounded-2xl border border-[#DFD4C2] bg-[#EAE0CE]/60 px-5 py-4 text-[16px] leading-[1.66] text-[#16364E] sm:text-[17px]">
+                      <RichText text={currentStep.insightCallout} />
+                    </div>
+                  )}
+
+                  {currentStep.bigHistoryBadge && (
+                    <div className="rounded-2xl border border-[#D95826]/35 bg-[#FBECE5]/75 px-5 py-4">
+                      <div className="flex items-center gap-1.5 text-sm font-bold text-[#B84316]">
+                        <Compass className="h-4 w-4" aria-hidden="true" />
+                        <span>{currentStep.bigHistoryBadge.title}</span>
+                      </div>
+                      <p className="mt-1.5 text-[15.5px] leading-[1.62] text-[#16364E] sm:text-base">
+                        <RichText text={currentStep.bigHistoryBadge.summary} />
+                      </p>
+                    </div>
+                  )}
                 </div>
 
-                <h1 className="font-display text-xl font-bold leading-snug text-[#16364E] sm:text-2xl">
-                  <RichText text={currentStep.title} />
-                </h1>
-
-                {activeSlide.kind === 'step-concept' && (
-                  <p className="text-[15px] leading-[1.7] text-[#476072] sm:text-base">
-                    <RichText text={currentStep.prompt} />
-                  </p>
-                )}
-
-                {currentStep.formulaReveal && (
-                  <div
-                    data-testid="formula-reveal-plate"
-                    className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-5 py-4 text-center"
-                  >
-                    <div className="font-mono text-[11px] font-semibold text-[#225D58]">
-                      Core Relationship
-                    </div>
-                    <div className="mt-1.5 overflow-x-auto font-mono text-base font-semibold text-[#16364E] sm:text-lg">
-                      <MathText text={currentStep.formulaReveal.equation} />
-                    </div>
-                    <p className="mx-auto mt-2 max-w-[54ch] text-xs leading-relaxed text-[#476072]">
-                      <RichText text={currentStep.formulaReveal.caption} />
-                    </p>
-                  </div>
-                )}
-
-                {currentStep.insightCallout && (
-                  <div className="rounded-2xl border border-[#DFD4C2] bg-[#EAE0CE]/60 px-4 py-3.5 text-sm leading-relaxed text-[#16364E]">
-                    <RichText text={currentStep.insightCallout} />
-                  </div>
-                )}
-
-                {currentStep.bigHistoryBadge && (
-                  <div className="rounded-2xl border border-[#D95826]/35 bg-[#FBECE5]/75 px-4 py-3.5">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#B84316]">
-                      <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{currentStep.bigHistoryBadge.title}</span>
-                    </div>
-                    <p className="mt-1 text-sm leading-relaxed text-[#16364E]">
-                      <RichText text={currentStep.bigHistoryBadge.summary} />
-                    </p>
-                  </div>
-                )}
+                <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                  {lesson.title}
+                </div>
               </article>
             )}
 
@@ -1009,54 +1061,60 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             currentStep?.workedExample && (
               <article
                 data-testid="worked-example-card"
-                className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-7 space-y-3.5"
+                className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8"
               >
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="font-semibold text-[#225D58]">
-                    Worked Example
-                  </span>
-                  {activeSlide.pageCount > 1 && (
-                    <span className="tabular-nums text-[#476072]">
-                      Part {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between font-mono text-xs sm:text-sm">
+                    <span className="font-semibold text-[#225D58]">
+                      Worked Example
                     </span>
+                    {activeSlide.pageCount > 1 && (
+                      <span className="tabular-nums text-[#476072]">
+                        Part {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="font-display text-[22px] font-bold leading-tight text-[#16364E] sm:text-2xl">
+                    <RichText text={currentStep.workedExample.title} />
+                  </h2>
+
+                  {activeSlide.showProblem && (
+                    <p className="text-[16px] leading-[1.64] text-[#334E63] sm:text-[17px]">
+                      <RichText text={currentStep.workedExample.problem} />
+                    </p>
                   )}
+
+                  <ol className="space-y-3">
+                    {activeSlide.workedSteps.map((ws, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-3.5 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-4 py-4"
+                      >
+                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E4EFEA] font-mono text-xs font-bold text-[#225D58]">
+                          {activeSlide.startOrdinal + i}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="overflow-x-auto font-mono text-[15.5px] font-bold text-[#16364E] sm:text-base">
+                            <MathText text={ws.expression} />
+                          </div>
+                          <p className="mt-1.5 text-[15px] leading-[1.58] text-[#334E63]">
+                            <RichText text={ws.explanation} />
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
 
-                <h2 className="font-display text-lg font-bold text-[#16364E] sm:text-xl">
-                  <RichText text={currentStep.workedExample.title} />
-                </h2>
-
-                {activeSlide.showProblem && (
-                  <p className="text-sm leading-relaxed text-[#476072]">
-                    <RichText text={currentStep.workedExample.problem} />
-                  </p>
-                )}
-
-                <ol className="space-y-2.5">
-                  {activeSlide.workedSteps.map((ws, i) => (
-                    <li
-                      key={i}
-                      className="flex items-start gap-3 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-4 py-3"
-                    >
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E4EFEA] font-mono text-xs font-bold text-[#225D58]">
-                        {activeSlide.startOrdinal + i}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="overflow-x-auto font-mono text-sm font-bold text-[#16364E]">
-                          <MathText text={ws.expression} />
-                        </div>
-                        <p className="mt-1 text-xs leading-relaxed text-[#476072]">
-                          <RichText text={ws.explanation} />
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-
-                {activeSlide.showTakeaway && (
-                  <div className="rounded-xl bg-[#EAE0CE] px-4 py-2.5 text-xs font-medium leading-relaxed text-[#16364E]">
+                {activeSlide.showTakeaway ? (
+                  <div className="mt-5 rounded-2xl bg-[#EAE0CE] px-4 py-3.5 text-[14.5px] font-medium leading-relaxed text-[#16364E] sm:text-[15px]">
                     <strong>Key takeaway:</strong>{' '}
                     <RichText text={currentStep.workedExample.takeaway} />
+                  </div>
+                ) : (
+                  <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                    Continue for the next step
                   </div>
                 )}
               </article>
@@ -1064,324 +1122,277 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
           {/* STEP CHECK SLIDE (MULTIPLE CHOICE OR MATH INPUT) */}
           {activeSlide.kind === 'step-check' && currentStep && (
-            <article className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-7 space-y-4">
-              <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                <span className="font-semibold text-[#225D58]">
-                  Check Your Understanding
-                </span>
-                <div className="flex items-center gap-2">
-                  {activeProfessorNote && (
-                    <button
-                      type="button"
-                      onClick={() => setActiveSheet('deeper')}
-                      className="text-xs font-semibold text-[#225D58] hover:underline"
-                    >
-                      Deeper
-                    </button>
-                  )}
-                  {activeHowWeKnow && (
-                    <button
-                      type="button"
-                      onClick={() => setActiveSheet('evidence')}
-                      className="text-xs font-semibold text-[#B84316] hover:underline"
-                    >
-                      Evidence
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {activeSlide.showStepPrompt && (
-                <p className="text-sm leading-relaxed text-[#476072]">
-                  <RichText text={currentStep.prompt} />
-                </p>
-              )}
-
-              {currentStep.quiz && (
-                <section aria-label="Interactive knowledge check" className="space-y-3">
-                  <h1 className="font-display text-lg font-bold leading-snug text-[#16364E] sm:text-xl">
-                    <RichText text={currentStep.quiz.prompt} />
-                  </h1>
-
-                  <div className="space-y-2">
-                    {currentStep.quiz.options.map((opt, optIdx) => {
-                      const isSelected = selectedOptionId === opt.id;
-                      const isSubmittedThis = submittedOptionId === opt.id;
-                      const showCorrect = isSubmittedThis && opt.isCorrect;
-                      const showWrong = isSubmittedThis && !opt.isCorrect;
-                      const letter = OPTION_LETTERS[optIdx] ?? String(optIdx + 1);
-
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          aria-pressed={isSelected}
-                          onClick={() => {
-                            setSelectedOptionId(opt.id);
-                            if (submittedOptionId && !solvedStepIds[currentStep.id]) {
-                              setSubmittedOptionId(null);
-                            }
-                          }}
-                          className={`flex min-h-[48px] w-full items-start gap-3 rounded-2xl border px-3.5 py-3 text-left transition-all duration-150 ${
-                            showCorrect
-                              ? 'border-[#225D58] bg-[#E4EFEA]'
-                              : showWrong
-                                ? 'border-[#D95826] bg-[#FBECE5]'
-                                : isSelected
-                                  ? 'border-[#16364E] bg-[#F4ECE0] ring-1 ring-[#16364E]'
-                                  : 'border-[#D4C6B0] bg-[#FBF7F0] hover:border-[#225D58]'
-                          }`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${
-                              showCorrect
-                                ? 'bg-[#225D58] text-white'
-                                : showWrong
-                                  ? 'bg-[#D95826] text-white'
-                                  : isSelected
-                                    ? 'bg-[#16364E] text-white'
-                                    : 'border border-[#CBBCA4] bg-[#F4ECE0] text-[#476072]'
-                            }`}
-                          >
-                            {letter}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-sm font-medium leading-snug text-[#16364E]">
-                              <RichText text={opt.label} />
-                            </div>
-                            {opt.sublabel && (
-                              <div className="mt-0.5 font-mono text-xs text-[#476072]">
-                                {opt.sublabel}
-                              </div>
-                            )}
-                          </div>
-                          {showCorrect && (
-                            <CheckCircle2
-                              className="mt-0.5 h-5 w-5 shrink-0 text-[#225D58]"
-                              aria-label="Correct"
-                            />
-                          )}
-                          {showWrong && (
-                            <XCircle
-                              className="mt-0.5 h-5 w-5 shrink-0 text-[#B84316]"
-                              aria-label="Try again"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {currentStep.mathInput && (
-                <section
-                  aria-label="Free-response mathematical check"
-                  data-testid="math-input-section"
-                  className="space-y-3"
-                >
-                  <h1 className="font-display text-lg font-bold leading-snug text-[#16364E] sm:text-xl">
-                    <RichText text={currentStep.mathInput.prompt} />
-                  </h1>
-                  <p className="text-xs text-[#476072]">
-                    Equivalent forms are accepted automatically.
-                  </p>
-                  <form onSubmit={handleCheckMathInput} className="space-y-2.5">
-                    <div className="flex items-center gap-2">
-                      <div className="relative flex-1">
-                        <input
-                          type="text"
-                          inputMode="text"
-                          aria-label="Your mathematical answer"
-                          data-testid="math-answer-input"
-                          value={mathInputValue}
-                          onChange={(e) => {
-                            setMathInputValue(e.target.value);
-                            if (mathInputEval && !mathInputEval.isCorrect) {
-                              setMathInputEval(null);
-                            }
-                          }}
-                          placeholder={
-                            currentStep.mathInput.placeholder ?? 'Type your answer...'
-                          }
-                          className="w-full rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-4 py-3 font-mono text-sm font-semibold text-[#16364E] focus:border-[#225D58]"
-                        />
-                        {currentStep.mathInput.unitSuffix && (
-                          <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[#476072]">
-                            {currentStep.mathInput.unitSuffix}
-                          </span>
-                        )}
-                      </div>
+            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2 font-mono text-xs sm:text-sm">
+                  <span className="font-semibold text-[#225D58]">
+                    Check Your Understanding
+                  </span>
+                  <div className="flex items-center gap-3">
+                    {activeProfessorNote && (
                       <button
                         type="button"
-                        data-testid="toggle-math-hint-btn"
-                        aria-expanded={showMathHint}
-                        onClick={() => setShowMathHint((h) => !h)}
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3 text-xs font-semibold text-[#16364E] hover:bg-[#EAE0CE]"
+                        onClick={() => setActiveSheet('deeper')}
+                        className="text-xs font-semibold text-[#225D58] hover:underline sm:text-sm"
                       >
-                        <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Hint</span>
+                        Deeper
                       </button>
-                    </div>
+                    )}
+                    {activeHowWeKnow && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveSheet('evidence')}
+                        className="text-xs font-semibold text-[#B84316] hover:underline sm:text-sm"
+                      >
+                        Evidence
+                      </button>
+                    )}
+                  </div>
+                </div>
 
-                    <div className="flex flex-wrap gap-1.5">
-                      {(currentStep.mathInput.keypad ?? ['/', '-', '.', '%', 'x']).map(
-                        (sym) => (
+                {activeSlide.showStepPrompt && (
+                  <p className="text-[15.5px] leading-[1.62] text-[#334E63] sm:text-base">
+                    <RichText text={currentStep.prompt} />
+                  </p>
+                )}
+
+                {currentStep.quiz && (
+                  <section aria-label="Interactive knowledge check" className="space-y-4">
+                    <h1 className="font-display text-[21px] font-bold leading-snug text-[#16364E] sm:text-[24px]">
+                      <RichText text={currentStep.quiz.prompt} />
+                    </h1>
+
+                    <div className="space-y-2.5">
+                      {currentStep.quiz.options.map((opt, optIdx) => {
+                        const isSelected = selectedOptionId === opt.id;
+                        const isSubmittedThis = submittedOptionId === opt.id;
+                        const showCorrect = isSubmittedThis && opt.isCorrect;
+                        const showWrong = isSubmittedThis && !opt.isCorrect;
+                        const letter = OPTION_LETTERS[optIdx] ?? String(optIdx + 1);
+
+                        return (
                           <button
-                            key={sym}
+                            key={opt.id}
                             type="button"
-                            onClick={() => setMathInputValue((v) => `${v}${sym}`)}
-                            className="min-h-[36px] min-w-[36px] rounded-lg border border-[#CBBCA4] bg-[#F4ECE0] px-2.5 font-mono text-xs font-semibold text-[#16364E] hover:bg-[#EAE0CE]"
+                            aria-pressed={isSelected}
+                            onClick={() => {
+                              setSelectedOptionId(opt.id);
+                              if (submittedOptionId && !solvedStepIds[currentStep.id]) {
+                                setSubmittedOptionId(null);
+                              }
+                            }}
+                            className={`flex min-h-[54px] w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all duration-150 ${
+                              showCorrect
+                                ? 'border-[#225D58] bg-[#E4EFEA]'
+                                : showWrong
+                                  ? 'border-[#D95826] bg-[#FBECE5]'
+                                  : isSelected
+                                    ? 'border-[#16364E] bg-[#F4ECE0] ring-1 ring-[#16364E]'
+                                    : 'border-[#D4C6B0] bg-[#FBF7F0] hover:border-[#225D58]'
+                            }`}
                           >
-                            {sym}
+                            <span
+                              aria-hidden="true"
+                              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${
+                                showCorrect
+                                  ? 'bg-[#225D58] text-white'
+                                  : showWrong
+                                    ? 'bg-[#D95826] text-white'
+                                    : isSelected
+                                      ? 'bg-[#16364E] text-white'
+                                      : 'border border-[#CBBCA4] bg-[#F4ECE0] text-[#476072]'
+                              }`}
+                            >
+                              {letter}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[15.5px] font-medium leading-snug text-[#16364E] sm:text-base">
+                                <RichText text={opt.label} />
+                              </div>
+                              {opt.sublabel && (
+                                <div className="mt-0.5 font-mono text-xs text-[#476072]">
+                                  {opt.sublabel}
+                                </div>
+                              )}
+                            </div>
+                            {showCorrect && (
+                              <CheckCircle2
+                                className="mt-0.5 h-5 w-5 shrink-0 text-[#225D58]"
+                                aria-label="Correct"
+                              />
+                            )}
+                            {showWrong && (
+                              <XCircle
+                                className="mt-0.5 h-5 w-5 shrink-0 text-[#B84316]"
+                                aria-label="Try again"
+                              />
+                            )}
                           </button>
-                        )
-                      )}
+                        );
+                      })}
                     </div>
-                  </form>
+                  </section>
+                )}
 
-                  {showMathHint && (
-                    <div
-                      data-testid="math-hint-box"
-                      className="rounded-xl border border-[#225D58]/30 bg-[#E4EFEA] px-4 py-2.5 text-xs leading-relaxed text-[#16364E]"
-                    >
-                      <strong>Hint:</strong>{' '}
-                      <RichText text={currentStep.mathInput.hint} />
-                    </div>
-                  )}
-                </section>
-              )}
+                {currentStep.mathInput && (
+                  <section
+                    aria-label="Free-response mathematical check"
+                    data-testid="math-input-section"
+                    className="space-y-4"
+                  >
+                    <h1 className="font-display text-[21px] font-bold leading-snug text-[#16364E] sm:text-[24px]">
+                      <RichText text={currentStep.mathInput.prompt} />
+                    </h1>
+                    <p className="text-sm text-[#476072]">
+                      Equivalent forms are accepted automatically.
+                    </p>
+                    <form onSubmit={handleCheckMathInput} className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <div className="relative flex-1">
+                          <input
+                            type="text"
+                            inputMode="text"
+                            aria-label="Your mathematical answer"
+                            data-testid="math-answer-input"
+                            value={mathInputValue}
+                            onChange={(e) => {
+                              setMathInputValue(e.target.value);
+                              if (mathInputEval && !mathInputEval.isCorrect) {
+                                setMathInputEval(null);
+                              }
+                            }}
+                            placeholder={
+                              currentStep.mathInput.placeholder ?? 'Type your answer...'
+                            }
+                            className="w-full rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-4 py-3.5 font-mono text-base font-semibold text-[#16364E] focus:border-[#225D58]"
+                          />
+                          {currentStep.mathInput.unitSuffix && (
+                            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-[#476072]">
+                              {currentStep.mathInput.unitSuffix}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          data-testid="toggle-math-hint-btn"
+                          aria-expanded={showMathHint}
+                          onClick={() => setShowMathHint((h) => !h)}
+                          className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 text-sm font-semibold text-[#16364E] hover:bg-[#EAE0CE]"
+                        >
+                          <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                          <span>Hint</span>
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {(currentStep.mathInput.keypad ?? ['/', '-', '.', '%', 'x']).map(
+                          (sym) => (
+                            <button
+                              key={sym}
+                              type="button"
+                              onClick={() => setMathInputValue((v) => `${v}${sym}`)}
+                              className="min-h-[40px] min-w-[40px] rounded-lg border border-[#CBBCA4] bg-[#F4ECE0] px-3 font-mono text-sm font-semibold text-[#16364E] hover:bg-[#EAE0CE]"
+                            >
+                              {sym}
+                            </button>
+                          )
+                        )}
+                      </div>
+                    </form>
+
+                    {showMathHint && (
+                      <div
+                        data-testid="math-hint-box"
+                        className="rounded-xl border border-[#225D58]/30 bg-[#E4EFEA] px-4 py-3 text-sm leading-relaxed text-[#16364E]"
+                      >
+                        <strong>Hint:</strong>{' '}
+                        <RichText text={currentStep.mathInput.hint} />
+                      </div>
+                    )}
+                  </section>
+                )}
+              </div>
+
+              <div className="mt-4 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                Select an answer and tap Check Answer
+              </div>
             </article>
           )}
 
-          {/* SUMMARY SLIDE 1: THE BIG IDEA IN PLAIN WORDS */}
+          {/* SUMMARY SLIDE 1: THE BIG IDEA IN PLAIN WORDS (+ FOLDED FORMULATION WHEN COMPACT) */}
           {activeSlide.kind === 'summary-big-idea' && (
             <article
               data-testid="lesson-complete-view"
-              className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8 space-y-4"
+              className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8"
             >
-              {activeSlide.showCompletionHeader ? (
-                <div className="border-b border-[#E1D6C3] pb-4">
-                  <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#225D58]">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      <span>Lesson Summary</span>
-                    </span>
-                    <span className="font-semibold tabular-nums text-[#225D58]">
-                      +{xpEarned} XP
-                      {totalQuizCount > 0
-                        ? ` · ${firstTryCorrectCount}/${totalQuizCount} first-try`
-                        : ''}
-                    </span>
+              <div className="space-y-5">
+                {activeSlide.showCompletionHeader ? (
+                  <div className="border-b border-[#E1D6C3] pb-4">
+                    <div className="flex items-center justify-between gap-2 font-mono text-xs sm:text-sm">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#225D58]">
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        <span>Lesson Summary</span>
+                      </span>
+                      <span className="font-semibold tabular-nums text-[#225D58]">
+                        +{xpEarned} XP
+                        {totalQuizCount > 0
+                          ? ` · ${firstTryCorrectCount}/${totalQuizCount} first-try`
+                          : ''}
+                      </span>
+                    </div>
+                    <h1 className="mt-2 font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
+                      <RichText text={lesson.title} />
+                    </h1>
                   </div>
-                  <h1 className="mt-2 font-display text-2xl font-bold leading-tight text-[#16364E]">
-                    <RichText text={lesson.title} />
-                  </h1>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between text-xs font-mono text-[#476072]">
-                  <span className="font-semibold text-[#225D58]">
-                    The Big Idea — Continued
-                  </span>
-                  <span className="tabular-nums">
-                    {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
-                  </span>
-                </div>
-              )}
-
-              <div className="space-y-3" data-testid="summary-big-idea">
-                {activeSlide.showCompletionHeader && (
-                  <div className="font-mono text-xs font-semibold text-[#225D58]">
-                    The Big Idea — In Plain Words
+                ) : (
+                  <div className="flex items-center justify-between font-mono text-xs text-[#476072] sm:text-sm">
+                    <span className="font-semibold text-[#225D58]">
+                      The Big Idea — Continued
+                    </span>
+                    <span className="tabular-nums">
+                      {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
+                    </span>
                   </div>
                 )}
-                {activeSlide.paragraphs.map((p, idx) => (
-                  <p
-                    key={idx}
-                    className="text-[15.5px] leading-[1.76] text-[#16364E] sm:text-base"
-                  >
-                    <RichText text={p} />
-                  </p>
-                ))}
-              </div>
-            </article>
-          )}
 
-          {/* SUMMARY SLIDE 2+: UNDERLYING PRINCIPLES (MAX 2 PER SLIDE) */}
-          {activeSlide.kind === 'summary-principles' && (
-            <article className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8 space-y-4">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="font-semibold text-[#225D58]">
-                  Underlying Principles
-                </span>
-                {activeSlide.pageCount > 1 && (
-                  <span className="tabular-nums text-[#476072]">
-                    Part {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
-                  </span>
-                )}
-              </div>
-
-              <h2 className="font-display text-xl font-bold text-[#16364E]">
-                What Holds This Topic Together
-              </h2>
-
-              <ol
-                data-testid="summary-detailed-concepts"
-                className="space-y-3.5"
-              >
-                {activeSlide.concepts.map((concept, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-3 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/70 p-4"
-                  >
-                    <span className="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#225D58]">
-                      {String(activeSlide.startOrdinal + idx).padStart(2, '0')}
-                    </span>
-                    <div className="min-w-0 space-y-1">
-                      {concept.heading && (
-                        <h3 className="font-display text-base font-bold leading-snug text-[#16364E]">
-                          <RichText text={concept.heading} />
-                        </h3>
-                      )}
-                      <p className="text-sm leading-[1.68] text-[#476072]">
-                        <RichText text={concept.explanation} />
-                      </p>
+                <div className="space-y-3.5" data-testid="summary-big-idea">
+                  {activeSlide.showCompletionHeader && (
+                    <div className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
+                      The Big Idea — In Plain Words
                     </div>
-                  </li>
-                ))}
-              </ol>
-            </article>
-          )}
-
-          {/* SUMMARY SLIDE: WORDS & SYMBOLS + FORMAL PRECISION SHEET */}
-          {activeSlide.kind === 'summary-symbols' && (
-            <article className="rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8 space-y-4">
-              <div className="font-mono text-xs font-semibold text-[#225D58]">
-                In Plain Words &amp; Symbols
-              </div>
-
-              {briefing.summary.coreFormulation && (
-                <div data-testid="summary-core-formula" className="space-y-4">
-                  <p className="text-[15.5px] leading-[1.74] text-[#16364E] sm:text-base">
-                    <RichText text={briefing.summary.coreFormulation.inPlainWords} />
-                  </p>
-                  <div className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-5 py-4 text-center">
-                    <div className="overflow-x-auto font-mono text-base font-semibold text-[#16364E] sm:text-lg">
-                      <MathText text={briefing.summary.coreFormulation.equation} />
-                    </div>
-                  </div>
+                  )}
+                  {activeSlide.paragraphs.map((p, idx) => (
+                    <p
+                      key={idx}
+                      className="text-[17px] leading-[1.7] text-[#16364E] sm:text-[18px]"
+                    >
+                      <RichText text={p} />
+                    </p>
+                  ))}
                 </div>
-              )}
 
-              {briefing.summary.formalFormulation && (
+                {activeSlide.includeFormulation &&
+                  briefing.summary.coreFormulation && (
+                    <div
+                      data-testid="summary-core-formula"
+                      className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-4 py-4 text-center"
+                    >
+                      <div className="overflow-x-auto font-mono text-[15px] font-semibold leading-relaxed text-[#16364E] sm:text-lg">
+                        <MathText text={briefing.summary.coreFormulation.equation} />
+                      </div>
+                    </div>
+                  )}
+              </div>
+
+              {activeSlide.includeFormulation &&
+              briefing.summary.formalFormulation ? (
                 <button
                   type="button"
                   data-testid="summary-formal-toggle"
                   onClick={() => setActiveSheet('deeper')}
-                  className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-2xl border border-[#CBBCA4] bg-[#F4ECE0]/80 px-4 py-3 text-left transition-colors hover:border-[#225D58]"
+                  className="mt-5 flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl border border-[#CBBCA4] bg-[#F4ECE0]/85 px-4 py-3 text-left transition-colors hover:border-[#225D58]"
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="flex min-w-0 items-center gap-2.5">
                     <GraduationCap
                       className="h-4 w-4 shrink-0 text-[#B84316]"
                       aria-hidden="true"
@@ -1390,13 +1401,127 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                       <span className="block font-mono text-[11px] font-semibold text-[#B84316]">
                         Go Deeper · Formal Precision
                       </span>
-                      <span className="block truncate font-display text-sm font-bold text-[#16364E]">
+                      <span className="block truncate font-display text-[15px] font-bold text-[#16364E]">
                         <RichText text={briefing.summary.formalFormulation.title} />
                       </span>
                     </span>
                   </span>
                   <ArrowRight className="h-4 w-4 shrink-0 text-[#476072]" aria-hidden="true" />
                 </button>
+              ) : (
+                <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                  Continue for underlying principles
+                </div>
+              )}
+            </article>
+          )}
+
+          {/* SUMMARY SLIDE 2+: UNDERLYING PRINCIPLES (BALANCED 2-3 PER SLIDE) */}
+          {activeSlide.kind === 'summary-principles' && (
+            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+              <div>
+                <div className="flex items-center justify-between font-mono text-xs sm:text-sm">
+                  <span className="font-semibold text-[#225D58]">
+                    Underlying Principles
+                  </span>
+                  {activeSlide.pageCount > 1 && (
+                    <span className="tabular-nums text-[#476072]">
+                      Part {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
+                    </span>
+                  )}
+                </div>
+
+                <h2 className="mt-2 font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
+                  What Holds This Topic Together
+                </h2>
+
+                <ol
+                  data-testid="summary-detailed-concepts"
+                  className="mt-5 space-y-3.5"
+                >
+                  {activeSlide.concepts.map((concept, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-3.5 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/75 p-4 sm:p-5"
+                    >
+                      <span className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#225D58]">
+                        {String(activeSlide.startOrdinal + idx).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0 space-y-1">
+                        {concept.heading && (
+                          <h3 className="font-display text-[17px] font-bold leading-snug text-[#16364E] sm:text-lg">
+                            <RichText text={concept.heading} />
+                          </h3>
+                        )}
+                        <p className="text-[15.5px] leading-[1.62] text-[#334E63] sm:text-base">
+                          <RichText text={concept.explanation} />
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                {lesson.title}
+              </div>
+            </article>
+          )}
+
+          {/* SUMMARY SLIDE: WORDS & SYMBOLS + FORMAL PRECISION SHEET */}
+          {activeSlide.kind === 'summary-symbols' && (
+            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+              <div className="space-y-5">
+                <div>
+                  <div className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
+                    In Plain Words &amp; Symbols
+                  </div>
+                  <h2 className="mt-2 font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
+                    How the Idea Writes Itself
+                  </h2>
+                </div>
+
+                {briefing.summary.coreFormulation && (
+                  <div data-testid="summary-core-formula" className="space-y-5">
+                    <p className="text-[17px] leading-[1.7] text-[#16364E] sm:text-[18px]">
+                      <RichText text={briefing.summary.coreFormulation.inPlainWords} />
+                    </p>
+                    <div className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-5 py-5 text-center">
+                      <div className="overflow-x-auto font-mono text-[18px] font-semibold text-[#16364E] sm:text-xl">
+                        <MathText text={briefing.summary.coreFormulation.equation} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {briefing.summary.formalFormulation ? (
+                <button
+                  type="button"
+                  data-testid="summary-formal-toggle"
+                  onClick={() => setActiveSheet('deeper')}
+                  className="mt-6 flex min-h-[54px] w-full items-center justify-between gap-3 rounded-2xl border border-[#CBBCA4] bg-[#F4ECE0]/85 px-4 py-3.5 text-left transition-colors hover:border-[#225D58]"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <GraduationCap
+                      className="h-5 w-5 shrink-0 text-[#B84316]"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0">
+                      <span className="block font-mono text-xs font-semibold text-[#B84316]">
+                        Go Deeper · Formal Precision
+                      </span>
+                      <span className="block truncate font-display text-[15.5px] font-bold text-[#16364E]">
+                        <RichText text={briefing.summary.formalFormulation.title} />
+                      </span>
+                    </span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#476072]" aria-hidden="true" />
+                </button>
+              ) : (
+                <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                  {lesson.title}
+                </div>
               )}
             </article>
           )}
@@ -1405,37 +1530,39 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {activeSlide.kind === 'summary-curiosity' && (
             <article
               data-testid="summary-curiosity-spark"
-              className="rounded-3xl border border-[#D95826]/40 bg-[#FBF7F0] p-5 sm:p-8 space-y-4"
+              className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D95826]/40 bg-[#FBF7F0] p-6 sm:p-8"
             >
-              <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#B84316]">
-                <Telescope className="h-4 w-4" aria-hidden="true" />
-                <span>{briefing.summary.curiositySpark.kicker}</span>
-              </div>
-
-              <h2 className="font-display text-xl font-bold leading-snug text-[#16364E] sm:text-2xl">
-                <RichText text={briefing.summary.curiositySpark.question} />
-              </h2>
-
-              <p className="text-sm leading-[1.72] text-[#476072] sm:text-[15px]">
-                <RichText text={briefing.summary.curiositySpark.explorationNote} />
-              </p>
-
-              <div className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] p-4">
-                <div className="font-mono text-[11px] font-semibold text-[#225D58]">
-                  Notice It Beyond This Lesson
+              <div className="space-y-5">
+                <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#B84316] sm:text-sm">
+                  <Telescope className="h-4 w-4" aria-hidden="true" />
+                  <span>{briefing.summary.curiositySpark.kicker}</span>
                 </div>
-                <p className="mt-1 text-sm leading-relaxed text-[#16364E]">
-                  <RichText text={briefing.summary.curiositySpark.realWorldLens} />
+
+                <h2 className="font-display text-[24px] font-bold leading-snug text-[#16364E] sm:text-[28px]">
+                  <RichText text={briefing.summary.curiositySpark.question} />
+                </h2>
+
+                <p className="text-[16.5px] leading-[1.7] text-[#334E63] sm:text-[17.5px]">
+                  <RichText text={briefing.summary.curiositySpark.explorationNote} />
                 </p>
+
+                <div className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] p-4 sm:p-5">
+                  <div className="font-mono text-xs font-semibold text-[#225D58]">
+                    Notice It Beyond This Lesson
+                  </div>
+                  <p className="mt-1.5 text-[15.5px] leading-[1.64] text-[#16364E] sm:text-base">
+                    <RichText text={briefing.summary.curiositySpark.realWorldLens} />
+                  </p>
+                </div>
               </div>
 
               {/* Quiet Sheet Triggers for Evidence, Connections & Replay */}
-              <div className="flex flex-wrap items-center gap-2 pt-1">
+              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#E1D6C3] pt-4">
                 {activeHowWeKnow && (
                   <button
                     type="button"
                     onClick={() => setActiveSheet('evidence')}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3 py-1.5 text-xs font-semibold text-[#16364E] hover:border-[#225D58]"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 py-2 text-xs font-semibold text-[#16364E] hover:border-[#225D58] sm:text-sm"
                   >
                     <FileText className="h-3.5 w-3.5 text-[#B84316]" aria-hidden="true" />
                     <span>How We Know</span>
@@ -1445,7 +1572,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveSheet('connections')}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3 py-1.5 text-xs font-semibold text-[#16364E] hover:border-[#225D58]"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 py-2 text-xs font-semibold text-[#16364E] hover:border-[#225D58] sm:text-sm"
                   >
                     <Compass className="h-3.5 w-3.5 text-[#225D58]" aria-hidden="true" />
                     <span>Connections ({lesson.connections.length})</span>
@@ -1454,7 +1581,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 <button
                   type="button"
                   onClick={() => goToSlide(0, 'backward')}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#476072] hover:bg-[#EAE0CE] hover:text-[#16364E]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#476072] hover:bg-[#EAE0CE] hover:text-[#16364E] sm:text-sm"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Restart</span>

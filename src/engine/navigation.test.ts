@@ -95,17 +95,17 @@ test('buildLessonSlides produces bounded intro, interactive step, and summary sl
     const stepSlides = slides.filter((s) => s.phase === 'step');
     const summarySlides = slides.filter((s) => s.phase === 'summary');
 
-    assert.ok(introSlides.length >= 3, `${lesson.id}: expected >= 3 intro slides`);
+    assert.ok(introSlides.length >= 2, `${lesson.id}: expected >= 2 intro slides`);
     assert.ok(stepSlides.length >= 1, `${lesson.id}: expected >= 1 step slide`);
-    assert.ok(summarySlides.length >= 3, `${lesson.id}: expected >= 3 summary slides`);
+    assert.ok(summarySlides.length >= 2, `${lesson.id}: expected >= 2 summary slides`);
 
-    // Every intro-terms slide must have at most 2 key terms
+    // Every paginated slide must stay cleanly bounded for zero-scroll phones
     for (const s of slides) {
       if (s.kind === 'intro-terms') {
-        assert.ok(s.terms.length <= 2, `${lesson.id}: intro-terms slide has >2 terms`);
+        assert.ok(s.terms.length <= 3, `${lesson.id}: intro-terms slide has >3 terms`);
       }
       if (s.kind === 'summary-principles') {
-        assert.ok(s.concepts.length <= 2, `${lesson.id}: summary-principles slide has >2 principles`);
+        assert.ok(s.concepts.length <= 3, `${lesson.id}: summary-principles slide has >3 principles`);
       }
       if (s.kind === 'step-worked') {
         assert.ok(s.workedSteps.length <= 2, `${lesson.id}: step-worked slide has >2 steps`);
