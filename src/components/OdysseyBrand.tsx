@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 
-const MASCOT_SRC = '/assets/aistudio/IMG_2224_4ae1ba9a.jpeg';
+const MASCOT_SOURCES = [
+  {
+    src: './assets/aistudio/IMG_2224_4ae1ba9a.jpeg',
+    scaleClass: 'scale-[1.275]',
+  },
+  {
+    src: './apple-touch-icon.png?v=3',
+    scaleClass: 'scale-100',
+  },
+] as const;
 
 interface OdysseyMascotProps {
   className?: string;
@@ -9,16 +18,18 @@ interface OdysseyMascotProps {
 
 /**
  * Odyssey's Arctic tern & sage-ring emblem.
- * Uses the provided mascot artwork cropped cleanly inside its rounded parchment frame
- * so zero outer checkerboard pixels are ever visible.
+ * Uses relative paths (`./`) so the mascot loads reliably both at domain root
+ * and under subpath hosts such as GitHub Pages, falling back to the cropped
+ * mascot icon PNG before ever falling back to the vector mark.
  */
 export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
   className = 'h-10 w-10',
   alt = 'Odyssey mascot',
 }) => {
-  const [failed, setFailed] = useState(false);
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const current = MASCOT_SOURCES[sourceIndex];
 
-  if (failed) {
+  if (!current) {
     return (
       <span
         aria-hidden={!alt}
@@ -34,11 +45,11 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
       className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22%] bg-[#EFE3D2] shadow-[0_1px_2px_rgba(22,54,78,0.12)] ring-1 ring-[#CBBCA4]/70 ${className}`}
     >
       <img
-        src={MASCOT_SRC}
+        src={current.src}
         alt={alt}
         referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
-        className="h-full w-full scale-[1.275] object-cover object-center select-none pointer-events-none"
+        onError={() => setSourceIndex((idx) => idx + 1)}
+        className={`h-full w-full ${current.scaleClass} object-cover object-center select-none pointer-events-none`}
       />
     </span>
   );

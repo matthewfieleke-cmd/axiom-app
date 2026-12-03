@@ -114,7 +114,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       <span className="truncate">
                         {completedCount > 0
                           ? `${completedCount}/${totalCount} done`
-                          : `${subtopics.length} topics · ${totalCount} labs`}
+                          : isActive
+                            ? `${totalCount} labs`
+                            : `${subtopics.length} topics · ${totalCount} labs`}
                       </span>
                       {isActive && !isAllDone && (
                         <>

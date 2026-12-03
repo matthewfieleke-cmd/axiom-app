@@ -50,7 +50,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ compact = fa
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <img
-                  src="./pwa-192x192.png?v=2"
+                  src="./pwa-192x192.png?v=3"
                   alt="Odyssey app icon"
                   className="h-11 w-11 shrink-0 rounded-[11px] shadow-sm ring-1 ring-[#10253A]/10 dark:ring-white/10"
                 />

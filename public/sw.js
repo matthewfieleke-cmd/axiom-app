@@ -1,13 +1,13 @@
-const CACHE_NAME = 'odyssey-pwa-v2';
+const CACHE_NAME = 'odyssey-pwa-v4';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './manifest.webmanifest?v=2',
-  './icon.svg?v=2',
-  './pwa-192x192.png?v=2',
-  './pwa-512x512.png?v=2',
-  './pwa-maskable-512x512.png?v=2',
-  './apple-touch-icon.png?v=2',
+  './manifest.webmanifest?v=3',
+  './pwa-192x192.png?v=3',
+  './pwa-512x512.png?v=3',
+  './pwa-maskable-512x512.png?v=3',
+  './apple-touch-icon.png?v=3',
+  './assets/aistudio/IMG_2224_4ae1ba9a.jpeg',
 ];
 
 self.addEventListener('install', (event) => {
