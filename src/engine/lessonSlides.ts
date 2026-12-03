@@ -217,12 +217,12 @@ export function buildLessonSlides(
   const slides: LessonSlide[] = [];
   const { introduction, summary } = briefing;
 
-  // 1. INTRODUCTION SLIDES
+  // 1. INTRODUCTION SLIDES: Story Hook -> (Visual Map) -> Starting From the Basics -> Foundational Principles -> Key Terms
   slides.push({
     kind: 'intro-overview',
     phase: 'intro',
     id: `${lesson.id}__intro-overview`,
-    label: 'Introduction',
+    label: 'The Story',
     paragraph: introduction.paragraphs[0] ?? lesson.subtitle,
   });
 
@@ -238,52 +238,32 @@ export function buildLessonSlides(
   }
 
   const p2 = introduction.paragraphs[1] ?? '';
-  const concepts = introduction.importantConcepts;
-  const totalConceptsLen = concepts.reduce(
-    (sum, c) => sum + c.description.length + (c.heading?.length ?? 0),
-    0
+  slides.push({
+    kind: 'intro-foundations',
+    phase: 'intro',
+    id: `${lesson.id}__intro-foundations`,
+    label: 'The Basics',
+    paragraph: p2,
+    concepts: [],
+  });
+
+  const conceptChunks = chunkBalanced(
+    introduction.importantConcepts,
+    3,
+    680,
+    (c) => c.description.length + (c.heading?.length ?? 0)
   );
-
-  // Pair Core Foundations + concepts onto one rich slide whenever they fit comfortably
-  if (concepts.length <= 3 && p2.length + totalConceptsLen <= 680) {
+  conceptChunks.forEach((chunk, idx) => {
     slides.push({
-      kind: 'intro-foundations',
+      kind: 'intro-concepts',
       phase: 'intro',
-      id: `${lesson.id}__intro-foundations`,
-      label: 'Core Foundations',
-      paragraph: p2,
-      concepts,
+      id: `${lesson.id}__intro-concepts-${idx}`,
+      label: 'Foundational Principles',
+      concepts: chunk,
+      pageIndex: idx,
+      pageCount: conceptChunks.length,
     });
-  } else {
-    const inlineCount = p2.length <= 360 && concepts.length >= 3 ? 1 : 0;
-    slides.push({
-      kind: 'intro-foundations',
-      phase: 'intro',
-      id: `${lesson.id}__intro-foundations`,
-      label: 'Core Foundations',
-      paragraph: p2,
-      concepts: concepts.slice(0, inlineCount),
-    });
-
-    const remainingConcepts = concepts.slice(inlineCount);
-    const conceptChunks = chunkBalanced(
-      remainingConcepts,
-      3,
-      540,
-      (c) => c.description.length + (c.heading?.length ?? 0)
-    );
-    conceptChunks.forEach((chunk, idx) => {
-      slides.push({
-        kind: 'intro-concepts',
-        phase: 'intro',
-        id: `${lesson.id}__intro-concepts-${idx}`,
-        label: 'Important Concepts',
-        concepts: chunk,
-        pageIndex: idx,
-        pageCount: conceptChunks.length,
-      });
-    });
-  }
+  });
 
   // Pack 2-3 Key Terms per slide cleanly inside full-height cards (no 1-term sparse slides)
   const termChunks = chunkBalanced(

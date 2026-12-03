@@ -130,6 +130,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   const currentStep =
     activeSlide.phase === 'step' ? lesson.steps[activeSlide.stepIndex] : null;
+  const activeStepGuide =
+    activeSlide.phase === 'step'
+      ? briefing.introduction.stepGuides[activeSlide.stepIndex] ?? null
+      : null;
 
   const totalQuizCount = useMemo(
     () => lesson.steps.filter((s) => Boolean(s.quiz || s.mathInput)).length,
@@ -654,7 +658,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             activeSlide.kind !== 'step-explore' ? 'flex flex-1 flex-col' : ''
           }`}
         >
-          {/* INTRO SLIDE 1: OVERVIEW */}
+          {/* INTRO SLIDE 1: THE STORY & CONTEXT */}
           {activeSlide.kind === 'intro-overview' && (
             <article
               data-testid="lesson-intro-view"
@@ -668,45 +672,48 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                       : subject.name}
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span>Introduction</span>
+                  <span>
+                    {briefing.introduction.subtopicTitle ?? 'The Story'}
+                  </span>
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums">{lesson.durationMinutes} min</span>
                 </div>
 
-                <h1 className="mt-3 font-display text-[26px] font-bold leading-[1.18] text-[#16364E] sm:text-[32px]">
+                <h1 className="mt-3 text-balance font-display text-[25px] font-bold leading-[1.16] text-[#16364E] sm:text-[31px]">
                   <RichText text={lesson.title} />
                 </h1>
 
-                {lesson.centralQuestion && (
-                  <div className="mt-5 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-4 py-4 text-[16px] font-medium leading-[1.58] text-[#16364E] sm:text-[17px]">
-                    <RichText text={lesson.centralQuestion} />
+                <div className="mt-4">
+                  <div className="font-mono text-xs font-semibold text-[#B84316] sm:text-sm">
+                    The Story · <RichText text={briefing.introduction.storyTitle} />
                   </div>
-                )}
+                  <p
+                    data-testid="lesson-intro-paragraphs"
+                    className="mt-2 text-[16.5px] leading-[1.68] text-[#16364E] sm:text-[18px]"
+                  >
+                    <RichText text={activeSlide.paragraph} />
+                  </p>
+                </div>
 
-                <p
-                  data-testid="lesson-intro-paragraphs"
-                  className="mt-5 text-[17px] leading-[1.7] text-[#243E52] sm:text-[18px]"
-                >
-                  <RichText
-                    text={
-                      lesson.centralQuestion &&
-                      activeSlide.paragraph.includes(lesson.centralQuestion)
-                        ? activeSlide.paragraph
-                            .replace(
-                              new RegExp(
-                                `\\s*At the center of this investigation is a concrete question:\\s*${lesson.centralQuestion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
-                                'i'
-                              ),
-                              ''
-                            )
-                            .trim() || activeSlide.paragraph
-                        : activeSlide.paragraph
-                    }
-                  />
-                </p>
+                <div className="mt-5 space-y-2.5 rounded-2xl bg-[#F4ECE0] px-4 py-3.5 sm:px-5 sm:py-4">
+                  <p className="text-[14.5px] leading-[1.58] text-[#334E63] sm:text-[15.5px]">
+                    <strong className="font-semibold text-[#225D58]">
+                      Why this matters:{' '}
+                    </strong>
+                    <RichText text={briefing.introduction.contextWhyItMatters} />
+                  </p>
+                  {lesson.centralQuestion && (
+                    <p className="border-t border-[#DFD4C2] pt-2.5 text-[15px] font-medium leading-[1.52] text-[#16364E] sm:text-[16px]">
+                      <strong className="font-semibold text-[#16364E]">
+                        Question we will solve:{' '}
+                      </strong>
+                      <RichText text={lesson.centralQuestion} />
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="mt-6 flex items-center gap-2 border-t border-[#E1D6C3] pt-3.5 font-mono text-xs tabular-nums text-[#476072] sm:text-sm">
+              <div className="mt-5 flex items-center gap-2 border-t border-[#E1D6C3] pt-3.5 font-mono text-xs tabular-nums text-[#476072] sm:text-sm">
                 <span>{interactiveStepCount} interactive steps</span>
                 <span aria-hidden="true">·</span>
                 <span>{lesson.difficulty}</span>
@@ -721,7 +728,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 <div className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
                   Visual Orientation
                 </div>
-                <h2 className="mt-1.5 font-display text-[22px] font-bold leading-tight text-[#16364E] sm:text-2xl">
+                <h2 className="mt-1.5 text-balance font-display text-[22px] font-bold leading-tight text-[#16364E] sm:text-2xl">
                   <RichText text={lesson.title} />
                 </h2>
               </div>
@@ -738,67 +745,56 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             </article>
           )}
 
-          {/* INTRO FOUNDATIONS SLIDE */}
+          {/* INTRO BASICS SLIDE: STARTING FROM THE BASICS IN PLAIN WORDS */}
           {activeSlide.kind === 'intro-foundations' && (
             <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
-              <div className="space-y-5">
-                <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
-                  <Compass className="h-4 w-4" aria-hidden="true" />
-                  <span>Core Foundations</span>
+              <div className="space-y-4">
+                <div>
+                  <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
+                    <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Starting From the Basics</span>
+                  </div>
+                  <h2 className="mt-2 text-balance font-display text-[23px] font-bold leading-tight text-[#16364E] sm:text-[27px]">
+                    How It Works — In Plain Words
+                  </h2>
                 </div>
 
-                <p className="text-[17px] leading-[1.7] text-[#16364E] sm:text-[18px]">
+                <p className="text-[16.5px] leading-[1.68] text-[#16364E] sm:text-[18px]">
                   <RichText text={activeSlide.paragraph} />
                 </p>
 
-                {activeSlide.concepts.length > 0 && (
-                  <div className="border-t border-[#E1D6C3] pt-4">
-                    <div className="font-display text-base font-bold text-[#16364E] sm:text-lg">
-                      {activeSlide.concepts.length === 1
-                        ? 'Key Idea to Watch For'
-                        : 'What You Will Build & Explain'}
-                    </div>
-                    <ol
-                      className="mt-3 space-y-3"
-                      data-testid="lesson-intro-concepts"
-                    >
-                      {activeSlide.concepts.map((c) => (
-                        <li
-                          key={c.indexLabel}
-                          className="flex items-start gap-3 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/75 p-4"
-                        >
-                          <span className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#225D58]">
-                            {c.indexLabel}
-                          </span>
-                          <div className="min-w-0 space-y-1">
-                            {c.heading && (
-                              <div className="font-display text-[16px] font-bold leading-snug text-[#16364E] sm:text-[17px]">
-                                <RichText text={c.heading} />
-                              </div>
-                            )}
-                            <p className="text-[15.5px] leading-[1.6] text-[#334E63] sm:text-base">
-                              <RichText text={c.description} />
-                            </p>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
+                <div className="space-y-2 rounded-2xl bg-[#F4ECE0] px-4 py-3.5 sm:px-5 sm:py-4">
+                  <div className="font-mono text-xs font-semibold text-[#225D58]">
+                    Bringing You Along · How We Explore This
                   </div>
-                )}
+                  <p className="text-[14.5px] leading-[1.58] text-[#334E63] sm:text-[15.5px]">
+                    <RichText text={briefing.introduction.howWeExploreBridge} />
+                  </p>
+                  {briefing.introduction.prerequisiteSummary && (
+                    <p className="border-t border-[#DFD4C2] pt-2 text-xs leading-relaxed text-[#476072] sm:text-[13px]">
+                      <strong className="font-semibold text-[#16364E]">
+                        Builds on:{' '}
+                      </strong>
+                      <RichText text={briefing.introduction.prerequisiteSummary} />
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
-                {lesson.title}
+                {briefing.introduction.subtopicTitle
+                  ? `${subject.name} · ${briefing.introduction.subtopicTitle}`
+                  : lesson.title}
               </div>
             </article>
           )}
 
-          {/* INTRO IMPORTANT CONCEPTS SLIDE */}
+          {/* INTRO FOUNDATIONAL PRINCIPLES SLIDE */}
           {activeSlide.kind === 'intro-concepts' && (
             <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
               <div>
                 <div className="flex items-center justify-between font-mono text-xs text-[#225D58] sm:text-sm">
-                  <span className="font-semibold">Important Concepts</span>
+                  <span className="font-semibold">Foundational Principles</span>
                   {activeSlide.pageCount > 1 && (
                     <span className="tabular-nums text-[#476072]">
                       {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
@@ -806,29 +802,29 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   )}
                 </div>
 
-                <h2 className="mt-2 font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
-                  What You Will Build &amp; Explain
+                <h2 className="mt-2 text-balance font-display text-[23px] font-bold leading-tight text-[#16364E] sm:text-[27px]">
+                  Three Principles That Govern This Topic
                 </h2>
 
                 <ol
                   data-testid="lesson-intro-concepts"
-                  className="mt-5 space-y-3.5"
+                  className="mt-4 space-y-3"
                 >
                   {activeSlide.concepts.map((c) => (
                     <li
                       key={c.indexLabel}
-                      className="flex items-start gap-3.5 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/75 p-4 sm:p-5"
+                      className="flex items-start gap-3.5 rounded-2xl bg-[#F4ECE0] p-4 sm:p-4"
                     >
                       <span className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#225D58]">
                         {c.indexLabel}
                       </span>
                       <div className="min-w-0 space-y-1">
                         {c.heading && (
-                          <h3 className="font-display text-[17px] font-bold leading-snug text-[#16364E] sm:text-lg">
+                          <h3 className="font-display text-[16.5px] font-bold leading-snug text-[#16364E] sm:text-[17.5px]">
                             <RichText text={c.heading} />
                           </h3>
                         )}
-                        <p className="text-[15.5px] leading-[1.6] text-[#334E63] sm:text-base">
+                        <p className="text-[15px] leading-[1.58] text-[#334E63] sm:text-[15.5px]">
                           <RichText text={c.description} />
                         </p>
                       </div>
@@ -838,7 +834,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               </div>
 
               <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
-                {subject.name} · Lesson Roadmap
+                {subject.name} · {briefing.introduction.storyTitle}
               </div>
             </article>
           )}
@@ -849,7 +845,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               <div>
                 <div className="flex items-center justify-between font-mono text-xs sm:text-sm">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#225D58]">
-                    <BookMarked className="h-4 w-4" aria-hidden="true" />
+                    <BookMarked className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Key Terms</span>
                   </span>
                   {activeSlide.pageCount > 1 && (
@@ -859,26 +855,26 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   )}
                 </div>
 
-                <h2 className="mt-2 font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
-                  Vocabulary for This Lesson
+                <h2 className="mt-2 text-balance font-display text-[23px] font-bold leading-tight text-[#16364E] sm:text-[27px]">
+                  Plain-Language Vocabulary for This Lesson
                 </h2>
 
                 <dl
                   data-testid="lesson-intro-key-terms"
-                  className="mt-5 space-y-3.5"
+                  className="mt-4 space-y-3"
                 >
                   {activeSlide.terms.map((term) => (
                     <div
                       key={term.id}
-                      className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/75 p-4 sm:p-5"
+                      className="rounded-2xl bg-[#F4ECE0] p-4 sm:p-4"
                     >
-                      <dt className="font-display text-[18px] font-bold leading-snug text-[#16364E] sm:text-[19px]">
+                      <dt className="font-display text-[17.5px] font-bold leading-snug text-[#16364E] sm:text-[18.5px]">
                         {term.term}
                       </dt>
-                      <dd className="mt-1.5 text-[15.5px] leading-[1.62] text-[#334E63] sm:text-base">
+                      <dd className="mt-1 text-[15px] leading-[1.6] text-[#334E63] sm:text-[15.5px]">
                         <RichText text={term.definition} />
                         {term.analogy && (
-                          <span className="mt-2 block text-[14.5px] leading-relaxed text-[#476072]">
+                          <span className="mt-1.5 block text-[14px] leading-relaxed text-[#476072]">
                             <strong className="font-semibold text-[#16364E]">
                               Intuition:{' '}
                             </strong>
@@ -904,8 +900,11 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 <div className="min-w-0">
                   <div className="font-mono text-[11px] font-semibold text-[#225D58]">
                     {currentStep.phase}
+                    {activeStepGuide
+                      ? ` · ${activeStepGuide.principleAnchorTitle}`
+                      : ''}
                   </div>
-                  <h1 className="font-display text-base font-bold leading-snug text-[#16364E] sm:text-xl">
+                  <h1 className="text-balance font-display text-base font-bold leading-snug text-[#16364E] sm:text-xl">
                     <RichText text={currentStep.title} />
                   </h1>
                 </div>
@@ -915,9 +914,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveSheet('deeper')}
-                      className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#CBBCA4] bg-[#FBF7F0] px-2.5 text-xs font-semibold text-[#16364E] hover:border-[#225D58]"
+                      className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#CBBCA4] bg-[#FBF7F0] px-2.5 text-xs font-semibold text-[#16364E] hover:border-[#225D58] whitespace-nowrap shrink-0"
                     >
-                      <BookOpen className="h-3.5 w-3.5 text-[#225D58]" aria-hidden="true" />
+                      <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#225D58]" aria-hidden="true" />
                       <span>Deeper</span>
                     </button>
                   )}
@@ -925,9 +924,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveSheet('evidence')}
-                      className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#CBBCA4] bg-[#FBF7F0] px-2.5 text-xs font-semibold text-[#16364E] hover:border-[#D95826]"
+                      className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[#CBBCA4] bg-[#FBF7F0] px-2.5 text-xs font-semibold text-[#16364E] hover:border-[#D95826] whitespace-nowrap shrink-0"
                     >
-                      <FileText className="h-3.5 w-3.5 text-[#B84316]" aria-hidden="true" />
+                      <FileText className="h-3.5 w-3.5 shrink-0 text-[#B84316]" aria-hidden="true" />
                       <span>Evidence</span>
                     </button>
                   )}
@@ -936,6 +935,12 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
               <p className="px-0.5 text-xs leading-snug text-[#476072] sm:text-sm">
                 <RichText text={currentStep.prompt} />
+                {activeStepGuide && currentStep.prompt.length < 135 && (
+                  <span className="text-[#225D58]">
+                    {' '}
+                    <RichText text={activeStepGuide.coachBridge} />
+                  </span>
+                )}
               </p>
 
               {currentStep.widget && (
@@ -955,16 +960,24 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
               <div>
                 <div className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
-                  {currentStep.phase}
+                  {activeStepGuide ? activeStepGuide.eyebrow : currentStep.phase}
                 </div>
-                <h1 className="mt-2.5 font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
+                <h1 className="mt-2.5 text-balance font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
                   <RichText text={currentStep.title} />
                 </h1>
-                <p className="mt-5 text-[17px] leading-[1.72] text-[#243E52] sm:text-[18px]">
+                <p className="mt-5 text-[16.5px] leading-[1.7] text-[#243E52] sm:text-[18px]">
                   <RichText text={currentStep.prompt} />
                 </p>
+                {activeStepGuide && (
+                  <div className="mt-5 rounded-2xl bg-[#F4ECE0] px-4 py-3.5 text-[14.5px] leading-[1.58] text-[#334E63] sm:text-[15px]">
+                    <strong className="font-semibold text-[#225D58]">
+                      {activeStepGuide.principleAnchorTitle}:{' '}
+                    </strong>
+                    <RichText text={activeStepGuide.principleAnchorBody} />
+                  </div>
+                )}
               </div>
-              <div className="mt-6 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+              <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
                 Continue to test this idea
               </div>
             </article>
@@ -975,19 +988,19 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             activeSlide.kind === 'step-concept') &&
             currentStep && (
               <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
-                <div className="space-y-5">
+                <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
                       {activeSlide.label}
                     </span>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 shrink-0">
                       {activeProfessorNote && (
                         <button
                           type="button"
                           onClick={() => setActiveSheet('deeper')}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#225D58] hover:underline sm:text-sm"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#225D58] hover:underline whitespace-nowrap shrink-0 sm:text-sm"
                         >
-                          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                          <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>Go Deeper</span>
                         </button>
                       )}
@@ -995,29 +1008,35 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                         <button
                           type="button"
                           onClick={() => setActiveSheet('evidence')}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#B84316] hover:underline sm:text-sm"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#B84316] hover:underline whitespace-nowrap shrink-0 sm:text-sm"
                         >
-                          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                          <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>How We Know</span>
                         </button>
                       )}
                     </div>
                   </div>
 
-                  <h1 className="font-display text-[24px] font-bold leading-tight text-[#16364E] sm:text-[28px]">
+                  <h1 className="text-balance font-display text-[23px] font-bold leading-tight text-[#16364E] sm:text-[27px]">
                     <RichText text={currentStep.title} />
                   </h1>
 
-                  {activeSlide.kind === 'step-concept' && (
-                    <p className="text-[17px] leading-[1.7] text-[#334E63] sm:text-[18px]">
+                  {activeSlide.kind === 'step-concept' ? (
+                    <p className="text-[16.5px] leading-[1.68] text-[#334E63] sm:text-[18px]">
                       <RichText text={currentStep.prompt} />
                     </p>
+                  ) : (
+                    activeStepGuide && (
+                      <p className="text-[15.5px] leading-[1.62] text-[#334E63] sm:text-[16.5px]">
+                        <RichText text={activeStepGuide.coachBridge} />
+                      </p>
+                    )
                   )}
 
                   {currentStep.formulaReveal && (
                     <div
                       data-testid="formula-reveal-plate"
-                      className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-5 py-5 text-center"
+                      className="rounded-2xl bg-[#F4ECE0] px-5 py-4 text-center"
                     >
                       <div className="font-mono text-xs font-semibold text-[#225D58]">
                         Core Relationship
@@ -1025,25 +1044,25 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                       <div className="mt-2 overflow-x-auto font-mono text-[18px] font-semibold text-[#16364E] sm:text-xl">
                         <MathText text={currentStep.formulaReveal.equation} />
                       </div>
-                      <p className="mx-auto mt-2.5 max-w-[54ch] text-[14.5px] leading-relaxed text-[#334E63] sm:text-[15px]">
+                      <p className="mx-auto mt-2 max-w-[54ch] text-[14.5px] leading-relaxed text-[#334E63] sm:text-[15px]">
                         <RichText text={currentStep.formulaReveal.caption} />
                       </p>
                     </div>
                   )}
 
                   {currentStep.insightCallout && (
-                    <div className="rounded-2xl border border-[#DFD4C2] bg-[#EAE0CE]/60 px-5 py-4 text-[16px] leading-[1.66] text-[#16364E] sm:text-[17px]">
+                    <div className="rounded-2xl bg-[#EAE0CE]/65 px-5 py-4 text-[15.5px] leading-[1.64] text-[#16364E] sm:text-[16.5px]">
                       <RichText text={currentStep.insightCallout} />
                     </div>
                   )}
 
                   {currentStep.bigHistoryBadge && (
-                    <div className="rounded-2xl border border-[#D95826]/35 bg-[#FBECE5]/75 px-5 py-4">
+                    <div className="rounded-2xl bg-[#FBECE5]/80 px-5 py-4">
                       <div className="flex items-center gap-1.5 text-sm font-bold text-[#B84316]">
-                        <Compass className="h-4 w-4" aria-hidden="true" />
+                        <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>{currentStep.bigHistoryBadge.title}</span>
                       </div>
-                      <p className="mt-1.5 text-[15.5px] leading-[1.62] text-[#16364E] sm:text-base">
+                      <p className="mt-1.5 text-[15px] leading-[1.6] text-[#16364E] sm:text-base">
                         <RichText text={currentStep.bigHistoryBadge.summary} />
                       </p>
                     </div>
@@ -1064,18 +1083,21 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8"
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between font-mono text-xs sm:text-sm">
+                  <div className="flex items-center justify-between gap-2 font-mono text-xs sm:text-sm">
                     <span className="font-semibold text-[#225D58]">
                       Worked Example
+                      {activeStepGuide
+                        ? ` · ${activeStepGuide.principleAnchorTitle}`
+                        : ''}
                     </span>
                     {activeSlide.pageCount > 1 && (
-                      <span className="tabular-nums text-[#476072]">
+                      <span className="tabular-nums text-[#476072] whitespace-nowrap">
                         Part {activeSlide.pageIndex + 1} of {activeSlide.pageCount}
                       </span>
                     )}
                   </div>
 
-                  <h2 className="font-display text-[22px] font-bold leading-tight text-[#16364E] sm:text-2xl">
+                  <h2 className="text-balance font-display text-[22px] font-bold leading-tight text-[#16364E] sm:text-2xl">
                     <RichText text={currentStep.workedExample.title} />
                   </h2>
 
@@ -1089,9 +1111,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     {activeSlide.workedSteps.map((ws, i) => (
                       <li
                         key={i}
-                        className="flex items-start gap-3.5 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-4 py-4"
+                        className="flex items-start gap-3.5 rounded-2xl bg-[#F4ECE0] px-4 py-4"
                       >
-                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E4EFEA] font-mono text-xs font-bold text-[#225D58]">
+                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E4EFEA] font-mono text-xs font-bold tabular-nums text-[#225D58]">
                           {activeSlide.startOrdinal + i}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -1123,17 +1145,17 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {/* STEP CHECK SLIDE (MULTIPLE CHOICE OR MATH INPUT) */}
           {activeSlide.kind === 'step-check' && currentStep && (
             <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 <div className="flex items-center justify-between gap-2 font-mono text-xs sm:text-sm">
                   <span className="font-semibold text-[#225D58]">
                     Check Your Understanding
                   </span>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 shrink-0">
                     {activeProfessorNote && (
                       <button
                         type="button"
                         onClick={() => setActiveSheet('deeper')}
-                        className="text-xs font-semibold text-[#225D58] hover:underline sm:text-sm"
+                        className="text-xs font-semibold text-[#225D58] hover:underline whitespace-nowrap shrink-0 sm:text-sm"
                       >
                         Deeper
                       </button>
@@ -1142,7 +1164,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                       <button
                         type="button"
                         onClick={() => setActiveSheet('evidence')}
-                        className="text-xs font-semibold text-[#B84316] hover:underline sm:text-sm"
+                        className="text-xs font-semibold text-[#B84316] hover:underline whitespace-nowrap shrink-0 sm:text-sm"
                       >
                         Evidence
                       </button>
@@ -1150,15 +1172,24 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   </div>
                 </div>
 
-                {activeSlide.showStepPrompt && (
+                {activeSlide.showStepPrompt ? (
                   <p className="text-[15.5px] leading-[1.62] text-[#334E63] sm:text-base">
                     <RichText text={currentStep.prompt} />
                   </p>
+                ) : (
+                  activeStepGuide && (
+                    <div className="rounded-xl bg-[#F4ECE0] px-3.5 py-2.5 text-[14px] leading-[1.54] text-[#334E63] sm:text-[14.5px]">
+                      <strong className="font-semibold text-[#225D58]">
+                        {activeStepGuide.principleAnchorTitle}:{' '}
+                      </strong>
+                      <RichText text={activeStepGuide.principleAnchorBody} />
+                    </div>
+                  )
                 )}
 
                 {currentStep.quiz && (
-                  <section aria-label="Interactive knowledge check" className="space-y-4">
-                    <h1 className="font-display text-[21px] font-bold leading-snug text-[#16364E] sm:text-[24px]">
+                  <section aria-label="Interactive knowledge check" className="space-y-3.5">
+                    <h1 className="text-balance font-display text-[20px] font-bold leading-snug text-[#16364E] sm:text-[23px]">
                       <RichText text={currentStep.quiz.prompt} />
                     </h1>
 
@@ -1357,14 +1388,14 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
                 <div className="space-y-3.5" data-testid="summary-big-idea">
                   {activeSlide.showCompletionHeader && (
-                    <div className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
-                      The Big Idea — In Plain Words
+                    <div className="font-mono text-xs font-semibold text-[#B84316] sm:text-sm">
+                      Closing the Story · <RichText text={briefing.introduction.storyTitle} />
                     </div>
                   )}
                   {activeSlide.paragraphs.map((p, idx) => (
                     <p
                       key={idx}
-                      className="text-[17px] leading-[1.7] text-[#16364E] sm:text-[18px]"
+                      className="text-[16.5px] leading-[1.68] text-[#16364E] sm:text-[18px]"
                     >
                       <RichText text={p} />
                     </p>
@@ -1375,7 +1406,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   briefing.summary.coreFormulation && (
                     <div
                       data-testid="summary-core-formula"
-                      className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0] px-4 py-4 text-center"
+                      className="rounded-2xl bg-[#F4ECE0] px-4 py-4 text-center"
                     >
                       <div className="overflow-x-auto font-mono text-[15px] font-semibold leading-relaxed text-[#16364E] sm:text-lg">
                         <MathText text={briefing.summary.coreFormulation.equation} />
@@ -1562,9 +1593,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveSheet('evidence')}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 py-2 text-xs font-semibold text-[#16364E] hover:border-[#225D58] sm:text-sm"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 py-2 text-xs font-semibold text-[#16364E] hover:border-[#225D58] whitespace-nowrap shrink-0 sm:text-sm"
                   >
-                    <FileText className="h-3.5 w-3.5 text-[#B84316]" aria-hidden="true" />
+                    <FileText className="h-3.5 w-3.5 shrink-0 text-[#B84316]" aria-hidden="true" />
                     <span>How We Know</span>
                   </button>
                 )}
@@ -1572,18 +1603,18 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveSheet('connections')}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 py-2 text-xs font-semibold text-[#16364E] hover:border-[#225D58] sm:text-sm"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 py-2 text-xs font-semibold text-[#16364E] hover:border-[#225D58] whitespace-nowrap shrink-0 sm:text-sm"
                   >
-                    <Compass className="h-3.5 w-3.5 text-[#225D58]" aria-hidden="true" />
+                    <Compass className="h-3.5 w-3.5 shrink-0 text-[#225D58]" aria-hidden="true" />
                     <span>Connections ({lesson.connections.length})</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => goToSlide(0, 'backward')}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#476072] hover:bg-[#EAE0CE] hover:text-[#16364E] sm:text-sm"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#476072] hover:bg-[#EAE0CE] hover:text-[#16364E] whitespace-nowrap shrink-0 sm:text-sm"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Restart</span>
                 </button>
               </div>

@@ -7,6 +7,13 @@ import type {
 } from '../types/curriculum';
 import { GLOSSARY, type GlossaryEntry, parseGlossaryTokens } from './glossaryParser';
 import { normalizeMathTypography } from '../data/scholarlyEnrichment';
+import {
+  buildStepNarrativeGuides,
+  getLessonNarrative,
+  type LessonNarrativeEntry,
+  type LessonStepNarrativeGuide,
+} from '../data/lessonStorytelling';
+import { findSubtopicForLesson } from '../data/subjectCatalog';
 
 export interface LessonConceptPillar {
   indexLabel: string;
@@ -15,12 +22,26 @@ export interface LessonConceptPillar {
 }
 
 export interface LessonIntroductionData {
-  /** Two substantive, clear foundational paragraphs introducing the topic and its basics */
+  /** Vivid, human scene/story title */
+  storyTitle: string;
+  /** Engaging real-world, historical, or everyday story hook */
+  storyHook: string;
+  /** Appropriate context: why this concept matters & how it fits into real life and curriculum */
+  contextWhyItMatters: string;
+  /** Crystal-clear, jargon-free explanation of the concept's ground-floor basics */
+  basicsPlainLanguage: string;
+  /** Supportive walkthrough bridge bringing the learner along into the interactive steps */
+  howWeExploreBridge: string;
+  /** Subtopic / module title situating this lesson inside its surrounding chapter */
+  subtopicTitle?: string;
+  /** Two substantive, clear foundational paragraphs ([storyHook, basicsPlainLanguage]) */
   paragraphs: [string, string];
-  /** Core concepts the learner will build and test in this lesson */
+  /** Three named foundational principles the learner will build and test in this lesson */
   importantConcepts: LessonConceptPillar[];
   /** Clear explanations of the key terms actually used in this lesson */
   keyTerms: GlossaryEntry[];
+  /** Step-by-step coaching bridges connecting interactive labs & checks back to the story and principles */
+  stepGuides: LessonStepNarrativeGuide[];
   /** Optional Ground Zero diagram when folded from a Flagship/Explorer lesson */
   groundZeroDiagram?: {
     diagramId: GroundZeroDiagramId;
@@ -49,9 +70,11 @@ export interface LessonCuriositySpark {
 export interface LessonSummaryData {
   /** Crisp single-sentence anchor summarizing the core insight */
   centralResolution: string;
+  /** Closes the opening story loop from the introduction */
+  storyResolution: string;
   /** Two warm, readable plain-English paragraphs explaining the underlying principle in words */
   bigIdeaParagraphs: [string, string];
-  /** 2–4 clean, readable underlying principles (zero robotic boilerplate labels) */
+  /** 3–4 clean, readable underlying principles (zero robotic boilerplate labels) */
   detailedConcepts: LessonSummaryConcept[];
   /** Core relationship paired with a clear plain-English verbal explanation */
   coreFormulation?: {
@@ -127,7 +150,7 @@ function humanizeOutcomeForReader(outcome: string): string {
     return ensureTerminalPunctuation(clean);
   }
   const lowered = clean.charAt(0).toLowerCase() + clean.slice(1);
-  return `With this principle in hand, you can ${lowered}.`;
+  return `With these foundations in place, you can ${lowered}.`;
 }
 
 /** Ensure a prose sentence ends cleanly with terminal punctuation */
@@ -197,7 +220,6 @@ function countPhraseMatch(haystackLower: string, phrase: string): boolean {
   return haystackLower.includes(clean);
 }
 
-/** Strip generic meta-labels like "Validity check:" or "Model assumption:" from validity notes */
 const GENERIC_VALIDITY_LABELS = new Set([
   'validity check',
   'model assumption',
@@ -245,24 +267,6 @@ function parseValidityNote(note?: string): { label?: string; body: string } {
   return { label: rawLabel, body: rest };
 }
 
-/** Pick the most readable, jargon-light explanatory sentence from a professorNote body */
-function extractReadableProseSentence(body?: string, excludeAgainst = ''): string | null {
-  if (!body) return null;
-  const sentences = splitSentences(body);
-  let best: { text: string; score: number } | null = null;
-  for (const s of sentences) {
-    if (s.length < 55 || s.length > 260) continue;
-    if (excludeAgainst && overlapsSignificantly(excludeAgainst, s)) continue;
-    // Penalize heavy inline equations / backtick math so Summary stays warm and words-first
-    const symbolCount = (s.match(/[=`∂∫Σ∏∀∃∈⊆⟨⟩|]/g) ?? []).length;
-    const score = 100 - symbolCount * 14 - Math.abs(145 - s.length) * 0.2;
-    if (!best || score > best.score) {
-      best = { text: s, score };
-    }
-  }
-  return best && best.score >= 30 ? best.text : null;
-}
-
 /** Default fallback term IDs per subject, ordered from most foundational outward */
 const SUBJECT_CORE_FALLBACKS: Record<SubjectId, string[]> = {
   math: ['variable', 'function', 'ratio', 'linear-equation', 'slope', 'mean-median-spread'],
@@ -275,7 +279,6 @@ const SUBJECT_CORE_FALLBACKS: Record<SubjectId, string[]> = {
   bighistory: ['deep-time', 'radiometric-dating', 'stellar-nucleosynthesis', 'plate-tectonics', 'collective-learning', 'goldilocks-conditions'],
 };
 
-/** Subject-grounded real-world observation prompts when a lesson has no Ground Zero anchor */
 const SUBJECT_OBSERVATION_LENSES: Record<SubjectId, string> = {
   math: 'Next time you see a graph, a headline statistic, or a rate of change in the news, ask what quantity is actually varying and which hidden assumption keeps the relationship proportional.',
   cs: 'Next time an app loads instantly or stalls under heavy data, picture the data structure and step-by-step algorithm working beneath the screen.',
@@ -431,148 +434,47 @@ export function extractLessonKeyTerms(lesson: Lesson, maxTerms = 6): GlossaryEnt
   return selected;
 }
 
-/** Format a learning objective cleanly without mid-sentence truncation or mismatched headings */
-function formatObjectiveAsConcept(objective: string, idx: number): LessonConceptPillar {
-  const clean = normalizeMathTypography(objective.trim());
-  const indexLabel = String(idx + 1).padStart(2, '0');
-
-  const colonMatch = clean.match(/^([^:—–]{4,52})[:—–]\s+(.+)$/);
-  if (colonMatch) {
-    const h = colonMatch[1].trim();
-    const d = ensureTerminalPunctuation(colonMatch[2].trim());
-    if (
-      !/^(?:Answer|Note|Hint|Goal|Objective)$/i.test(h) &&
-      !/\b(?:a|an|the|to|of|in|on|for|with|by|from|into|through|and|or)$/i.test(h)
-    ) {
-      return {
-        indexLabel,
-        heading: h,
-        description: d,
-      };
-    }
-  }
-
-  return {
-    indexLabel,
-    description: ensureTerminalPunctuation(clean),
-  };
-}
-
-/**
- * Builds two clear, non-redundant, Ivy League-accurate introductory paragraphs explaining
- * the topic's context and foundational principles for any Odyssey lesson.
- */
-function buildIntroductionParagraphs(
+/** Build a warm, learner-centered walkthrough bridge explaining how we explore this lesson together */
+function buildHowWeExploreBridge(
   lesson: Lesson,
+  subtopicTitle?: string,
   subject?: SubjectMeta
-): [string, string] {
-  const unit = subject?.units.find((u) => u.id === lesson.unitId);
-  const gz = lesson.steps[0]?.groundZero;
-  const formulaStep = lesson.steps.find((s) => Boolean(s.formulaReveal));
-  const profStep = lesson.steps.find((s) => Boolean(s.professorNote));
-  const cleanSubtitle = stripEditorialLead(lesson.subtitle);
+): string {
+  const chapterCtx = subtopicTitle
+    ? `Part of ${subtopicTitle}${subject ? ` in ${subject.name}` : ''}. `
+    : '';
 
-  let para1 = '';
-  if (gz?.realWorldAnchor) {
-    const anchor = ensureTerminalPunctuation(gz.realWorldAnchor);
-    if (cleanSubtitle && !overlapsSignificantly(anchor, cleanSubtitle)) {
-      para1 = `${anchor} ${ensureTerminalPunctuation(cleanSubtitle)}`;
-    } else {
-      para1 = anchor;
-    }
-  } else {
-    const p1Sentences: string[] = [];
-    if (cleanSubtitle) {
-      p1Sentences.push(ensureTerminalPunctuation(cleanSubtitle));
-    }
-    if (
-      lesson.centralQuestion &&
-      !overlapsSignificantly(lesson.centralQuestion, cleanSubtitle)
-    ) {
-      p1Sentences.push(
-        `At the center of this investigation is a concrete question: ${ensureTerminalPunctuation(lesson.centralQuestion)}`
-      );
-    }
-    if (
-      p1Sentences.join(' ').length < 130 &&
-      unit?.summary &&
-      !overlapsSignificantly(p1Sentences.join(' '), unit.summary)
-    ) {
-      p1Sentences.push(ensureTerminalPunctuation(unit.summary));
-    }
-    para1 = p1Sentences.join(' ');
+  if (lesson.interactionSummary && lesson.interactionSummary.trim().length >= 25) {
+    const cleanInter = lesson.interactionSummary.trim().replace(/[.!?]+$/, '');
+    const lowered = cleanInter.charAt(0).toLowerCase() + cleanInter.slice(1);
+    return normalizeMathTypography(
+      `${chapterCtx}Rather than starting with abstract memorization, we will explore this hands-on: ${lowered}, see why the pattern holds, and test it on a real example.`
+    );
   }
 
-  const p2Sentences: string[] = [];
-
-  if (gz?.basicPrinciple && !overlapsSignificantly(para1, gz.basicPrinciple)) {
-    p2Sentences.push(ensureTerminalPunctuation(gz.basicPrinciple));
-  } else {
-    if (
-      lesson.howWeKnow?.whatItEstablishes &&
-      !overlapsSignificantly(para1, lesson.howWeKnow.whatItEstablishes)
-    ) {
-      p2Sentences.push(ensureTerminalPunctuation(lesson.howWeKnow.whatItEstablishes));
-    }
-
-    if (
-      formulaStep?.formulaReveal?.caption &&
-      formulaStep.formulaReveal.caption.trim().length >= 55 &&
-      !overlapsSignificantly(para1, formulaStep.formulaReveal.caption) &&
-      !overlapsSignificantly(p2Sentences.join(' '), formulaStep.formulaReveal.caption)
-    ) {
-      p2Sentences.push(ensureTerminalPunctuation(formulaStep.formulaReveal.caption));
-    }
-
-    if (
-      lesson.observableOutcome &&
-      !overlapsSignificantly(para1, lesson.observableOutcome) &&
-      !overlapsSignificantly(p2Sentences.join(' '), lesson.observableOutcome)
-    ) {
-      const outcomeClean = lesson.observableOutcome.trim();
-      const startsWithVerb = /^[A-Z][a-z]+\b/.test(outcomeClean);
-      const framedOutcome = startsWithVerb
-        ? `By working directly with the models and measurements in this lesson, you will build the tools to ${outcomeClean.charAt(0).toLowerCase()}${outcomeClean.slice(1)}`
-        : outcomeClean;
-      p2Sentences.push(ensureTerminalPunctuation(framedOutcome));
-    }
+  const hasWidget = lesson.steps.some((s) => Boolean(s.widget));
+  const hasWorked = lesson.steps.some((s) => Boolean(s.workedExample));
+  if (hasWidget && hasWorked) {
+    return normalizeMathTypography(
+      `${chapterCtx}We will build intuition in three calm steps: experiment directly on the interactive workbench first, walk through a clear worked example, and then check your understanding.`
+    );
   }
-
-  if (p2Sentences.join(' ').length < 140 && profStep?.professorNote?.body) {
-    const firstSentence = splitSentences(profStep.professorNote.body)[0] ?? '';
-    if (
-      firstSentence.length >= 45 &&
-      !overlapsSignificantly(para1, firstSentence) &&
-      !overlapsSignificantly(p2Sentences.join(' '), firstSentence)
-    ) {
-      p2Sentences.push(ensureTerminalPunctuation(firstSentence));
-    }
-  }
-
-  if (para1.trim().length < 90) {
-    const unitCtx = unit ? `Within ${unit.title}, ` : '';
-    para1 = `${unitCtx}${ensureTerminalPunctuation(lesson.title)} ${para1}`.trim();
-  }
-  let para2 = p2Sentences.join(' ').trim();
-  if (para2.length < 90) {
-    const objSentence = lesson.learningObjectives.slice(0, 2).map(ensureTerminalPunctuation).join(' ');
-    para2 = `${para2} ${objSentence}`.trim();
-  }
-
-  return [normalizeMathTypography(para1), normalizeMathTypography(para2)];
+  return normalizeMathTypography(
+    `${chapterCtx}We will start from everyday intuition, test how each foundational principle behaves under change, and connect the plain-language picture to exact reasoning.`
+  );
 }
 
 /**
- * Builds an engaging, words-first, curiosity-sparking Lesson Summary synthesizing
- * underlying principles in plain language, core equations with verbal translations,
- * PhD-grade regimes of validity, and an open frontier question for every Odyssey lesson.
+ * Builds an engaging, story-closed, plain-words Lesson Summary synthesizing
+ * underlying principles, core equations with verbal translations, optional PhD-grade
+ * formalization, and an open curiosity spark for every Odyssey lesson.
  */
 function buildLessonSummary(
   lesson: Lesson,
+  narrative: LessonNarrativeEntry,
   keyTerms: GlossaryEntry[],
-  subject?: SubjectMeta
+  subtopicSummary?: string
 ): LessonSummaryData {
-  const unit = subject?.units.find((u) => u.id === lesson.unitId);
   const formulaStep = lesson.steps.find((s) => Boolean(s.formulaReveal));
   const profSteps = lesson.steps.filter((s) => Boolean(s.professorNote));
   const primaryProfNote = profSteps.sort(
@@ -587,12 +489,10 @@ function buildLessonSummary(
   );
   const cleanSubtitle = stripEditorialLead(lesson.subtitle);
 
-  // ---- 1. Plain-Words Narrative ("The Big Idea in Plain Words") — cohesive, zero rubric-speak ----
-  const p1Parts: string[] = [];
   const pushUniqueTo = (bucket: string[], candidate?: string, against = '') => {
     if (!candidate) return false;
     const clean = ensureTerminalPunctuation(candidate);
-    if (clean.length < 36) return false;
+    if (clean.length < 32) return false;
     if (isRubricImperative(clean)) return false;
     const existing = `${bucket.join(' ')} ${against}`.trim();
     if (existing && overlapsSignificantly(existing, clean)) return false;
@@ -600,85 +500,54 @@ function buildLessonSummary(
     return true;
   };
 
-  // Lead Paragraph 1 with the broadest, clearest conceptual framing (so Underlying Principles stays fresh!)
-  if (gz?.basicPrinciple) {
+  // ---- 1. Plain-Words Narrative ("Closing the Story & The Big Idea") — zero PhD monoid leakage ----
+  const p1Parts: string[] = [];
+  pushUniqueTo(p1Parts, narrative.storyResolution);
+  if (p1Parts.join(' ').length < 95 && gz?.basicPrinciple) {
     pushUniqueTo(p1Parts, gz.basicPrinciple);
-  } else if (howWeKnow?.whatItEstablishes) {
+  }
+  if (p1Parts.join(' ').length < 95 && howWeKnow?.whatItEstablishes) {
     pushUniqueTo(p1Parts, howWeKnow.whatItEstablishes);
-  } else {
-    const leadProf = extractReadableProseSentence(primaryProfNote?.body);
-    if (leadProf) {
-      pushUniqueTo(p1Parts, leadProf);
-    }
-    if (p1Parts.join(' ').length < 120 && cleanSubtitle) {
-      pushUniqueTo(p1Parts, cleanSubtitle);
-    }
   }
-
-  if (p1Parts.join(' ').length < 110 && cleanSubtitle) {
-    pushUniqueTo(p1Parts, cleanSubtitle);
-  }
-  if (p1Parts.join(' ').length < 100 && workedStep?.workedExample?.takeaway) {
-    pushUniqueTo(p1Parts, workedStep.workedExample.takeaway);
-  }
-  if (p1Parts.join(' ').length < 100 && insightSteps[0]?.insightCallout) {
-    pushUniqueTo(p1Parts, insightSteps[0].insightCallout);
-  }
-  if (p1Parts.join(' ').length < 90 && lesson.observableOutcome) {
-    const humanized = humanizeOutcomeForReader(lesson.observableOutcome);
-    if (!overlapsSignificantly(p1Parts.join(' '), humanized)) {
-      p1Parts.push(humanized);
-    }
+  if (p1Parts.join(' ').length < 95) {
+    const firstBasic = splitSentences(narrative.basicsPlainLanguage)[0];
+    pushUniqueTo(p1Parts, firstBasic);
   }
   if (p1Parts.length === 0) {
-    p1Parts.push(ensureTerminalPunctuation(cleanSubtitle || lesson.title));
+    p1Parts.push(ensureTerminalPunctuation(narrative.storyResolution || cleanSubtitle || lesson.title));
   }
   const bigIdeaPara1 = normalizeMathTypography(p1Parts.join(' '));
 
-  // Paragraph 2: Why the principle holds together & how to apply it cleanly
+  // Paragraph 2: Practical synthesis in plain everyday words
   const p2Parts: string[] = [];
-  const secondProfSentence = extractReadableProseSentence(
-    primaryProfNote?.body,
-    bigIdeaPara1
-  );
-  if (secondProfSentence) {
-    pushUniqueTo(p2Parts, secondProfSentence, bigIdeaPara1);
-  }
-  if (p2Parts.join(' ').length < 150 && lesson.observableOutcome) {
+  if (lesson.observableOutcome) {
     const humanized = humanizeOutcomeForReader(lesson.observableOutcome);
-    if (
-      !overlapsSignificantly(bigIdeaPara1, humanized) &&
-      !overlapsSignificantly(p2Parts.join(' '), humanized)
-    ) {
-      p2Parts.push(humanized);
-    }
+    pushUniqueTo(p2Parts, humanized, bigIdeaPara1);
   }
   if (p2Parts.join(' ').length < 130 && workedStep?.workedExample?.takeaway) {
     pushUniqueTo(p2Parts, workedStep.workedExample.takeaway, bigIdeaPara1);
   }
-  if (p2Parts.join(' ').length < 120 && unit?.summary) {
-    pushUniqueTo(p2Parts, unit.summary, bigIdeaPara1);
+  if (p2Parts.join(' ').length < 120 && narrative.contextWhyItMatters) {
+    pushUniqueTo(p2Parts, narrative.contextWhyItMatters, bigIdeaPara1);
   }
-  if (p2Parts.join(' ').length < 100 && insightSteps[0]?.insightCallout) {
-    pushUniqueTo(p2Parts, insightSteps[0].insightCallout, bigIdeaPara1);
+  if (p2Parts.join(' ').length < 110 && subtopicSummary) {
+    pushUniqueTo(p2Parts, subtopicSummary, bigIdeaPara1);
   }
   if (p2Parts.length === 0) {
     p2Parts.push(
-      `Seeing the mechanism behind ${lesson.title.replace(/[?]+$/, '')} lets you reason from first principles rather than memorizing isolated cases.`
+      normalizeMathTypography(
+        ensureTerminalPunctuation(narrative.contextWhyItMatters)
+      )
     );
   }
   const bigIdeaPara2 = normalizeMathTypography(p2Parts.join(' '));
   const bigIdeaAll = `${bigIdeaPara1} ${bigIdeaPara2}`;
 
-  // Crisp 1-2 sentence centralResolution (never raw rubric imperative)
-  const p1Sents = splitSentences(bigIdeaPara1);
   const centralResolution = normalizeMathTypography(
-    p1Sents.length >= 2 && p1Sents[0].length < 55
-      ? `${p1Sents[0]} ${p1Sents[1]}`
-      : p1Sents[0] ?? bigIdeaPara1
+    ensureTerminalPunctuation(narrative.storyResolution)
   );
 
-  // ---- 2. Underlying Principles You Now Understand (Fresh, zero verbatim repeats of Big Idea) ----
+  // ---- 2. Underlying Principles You Now Understand ----
   const detailedConcepts: LessonSummaryConcept[] = [];
   const seenFingerprints: string[] = [];
 
@@ -688,7 +557,7 @@ function buildLessonSummary(
     allowBigIdeaOverlap = false
   ) => {
     const cleanExp = normalizeMathTypography(ensureTerminalPunctuation(explanation));
-    if (cleanExp.length < 32) return;
+    if (cleanExp.length < 30) return;
     if (!allowBigIdeaOverlap && overlapsSignificantly(bigIdeaAll, cleanExp)) return;
     if (seenFingerprints.some((fp) => overlapsSignificantly(fp, cleanExp))) return;
     seenFingerprints.push(cleanExp);
@@ -708,48 +577,17 @@ function buildLessonSummary(
     });
   };
 
-  for (const step of insightSteps) {
-    if (detailedConcepts.length >= 4) break;
-    pushConcept(step.title, step.insightCallout!);
+  // Lead with our 3 crisp named Foundational Principles
+  for (const fp of narrative.foundationalPrinciples) {
+    if (detailedConcepts.length >= 3) break;
+    pushConcept(fp.title, fp.explanation, true);
   }
 
+  // Add a 4th applied takeaway from worked example or insight when non-redundant and compact
   if (workedStep?.workedExample && detailedConcepts.length < 4) {
     pushConcept(workedStep.workedExample.title, workedStep.workedExample.takeaway);
-  }
-
-  // Pull distinct learning objectives as crisp readable principles
-  for (let i = 0; i < lesson.learningObjectives.length; i++) {
-    if (detailedConcepts.length >= 4) break;
-    const pillar = formatObjectiveAsConcept(lesson.learningObjectives[i], i);
-    const friendlyText = isRubricImperative(pillar.description)
-      ? humanizeOutcomeForReader(pillar.description)
-      : pillar.description;
-    pushConcept(pillar.heading, friendlyText);
-  }
-
-  if (formulaStep?.formulaReveal?.caption && detailedConcepts.length < 3) {
-    const cap = formulaStep.formulaReveal.caption.trim();
-    if (cap.length >= 48) {
-      pushConcept('The Governing Relationship', cap);
-    }
-  }
-
-  // Safety pass: guarantee at least 2 distinct concepts even on ultra-compact lessons
-  if (detailedConcepts.length < 2) {
-    for (const step of insightSteps) {
-      if (detailedConcepts.length >= 2) break;
-      pushConcept(step.title, step.insightCallout!, true);
-    }
-  }
-  if (detailedConcepts.length < 2 && workedStep?.workedExample) {
-    pushConcept(workedStep.workedExample.title, workedStep.workedExample.takeaway, true);
-  }
-  if (detailedConcepts.length < 2 && primaryProfNote?.dimensionalOrEngineeringNote) {
-    const parsed = parseValidityNote(primaryProfNote.dimensionalOrEngineeringNote);
-    pushConcept(parsed.label ?? 'Where the Model Reaches Its Edge', parsed.body, true);
-  }
-  if (detailedConcepts.length < 2 && gz?.basicPrinciple) {
-    pushConcept('Core Principle', gz.basicPrinciple, true);
+  } else if (insightSteps[0]?.insightCallout && detailedConcepts.length < 4) {
+    pushConcept(insightSteps[0].title, insightSteps[0].insightCallout);
   }
 
   // ---- 3. Core Relationship in Plain Words + Symbols ----
@@ -757,13 +595,12 @@ function buildLessonSummary(
   if (formulaStep?.formulaReveal) {
     const rawCap = normalizeMathTypography(formulaStep.formulaReveal.caption.trim());
     let inPlainWords = ensureTerminalPunctuation(rawCap);
-    // If caption is a terse noun phrase (< 65 chars), enrich with a plain-English explanation
     if (rawCap.length < 65) {
       const enrichCandidate =
         workedStep?.workedExample?.takeaway &&
         !overlapsSignificantly(rawCap, workedStep.workedExample.takeaway)
           ? workedStep.workedExample.takeaway
-          : p1Sents[0];
+          : narrative.storyResolution;
       if (enrichCandidate && !overlapsSignificantly(rawCap, enrichCandidate)) {
         inPlainWords = `${ensureTerminalPunctuation(rawCap)} ${ensureTerminalPunctuation(enrichCandidate)}`;
       }
@@ -775,7 +612,7 @@ function buildLessonSummary(
     };
   }
 
-  // ---- 4. Tailored Curiosity Spark ("Where Curiosity Leads Next") — 100% natural editorial prose ----
+  // ---- 4. Tailored Curiosity Spark ("Where Curiosity Leads Next") ----
   const parsedValidity = parseValidityNote(primaryProfNote?.dimensionalOrEngineeringNote);
   const firstConn = lesson.connections[0];
 
@@ -810,7 +647,6 @@ function buildLessonSummary(
       'Every scientific model shines inside a clear regime—testing where it bends is how researchers discover the next deeper law.';
   }
 
-  // Real-world observation lens — NEVER verbatim-duplicate Cross-Disciplinary Connections right below it!
   let realWorldLens = '';
   if (gz?.realWorldAnchor && !overlapsSignificantly(bigIdeaAll, gz.realWorldAnchor)) {
     realWorldLens = normalizeMathTypography(ensureTerminalPunctuation(gz.realWorldAnchor));
@@ -825,6 +661,7 @@ function buildLessonSummary(
 
   return {
     centralResolution,
+    storyResolution: normalizeMathTypography(narrative.storyResolution),
     bigIdeaParagraphs: [bigIdeaPara1, bigIdeaPara2],
     detailedConcepts,
     coreFormulation,
@@ -858,65 +695,38 @@ function buildLessonSummary(
 }
 
 /**
- * Produces the complete Introduction (2 foundational paragraphs, important concepts,
- * key term explanations) and Detailed Lesson Summary for any of Odyssey's 397 lessons.
+ * Produces the complete Story-Driven Introduction (engaging story hook, clear plain-language
+ * basics, context, 3 named foundational principles, key terms, and guided step bridges)
+ * plus Story-Closing Summary for every one of Odyssey's 397 lessons.
  */
 export function buildLessonBriefing(
   lesson: Lesson,
   subject?: SubjectMeta
 ): LessonBriefing {
+  const narrative = getLessonNarrative(lesson);
+  const stepGuides = buildStepNarrativeGuides(lesson, narrative);
   const keyTerms = extractLessonKeyTerms(lesson, 6);
-  const paragraphs = buildIntroductionParagraphs(lesson, subject);
+  const subtopicMatch = findSubtopicForLesson(lesson.id)?.subtopic;
+  const unitMatch = subject?.units.find((u) => u.id === lesson.unitId);
+  const subtopicTitle = subtopicMatch?.title ?? unitMatch?.title;
+  const subtopicSummary = subtopicMatch?.summary ?? unitMatch?.summary;
 
-  const importantConcepts: LessonConceptPillar[] = lesson.learningObjectives
-    .slice(0, 4)
-    .map((obj, idx) => formatObjectiveAsConcept(obj, idx));
+  const storyHook = normalizeMathTypography(ensureTerminalPunctuation(narrative.storyHook));
+  const basicsPlainLanguage = normalizeMathTypography(
+    ensureTerminalPunctuation(narrative.basicsPlainLanguage)
+  );
+  const contextWhyItMatters = normalizeMathTypography(
+    ensureTerminalPunctuation(narrative.contextWhyItMatters)
+  );
+  const howWeExploreBridge = buildHowWeExploreBridge(lesson, subtopicTitle, subject);
 
-  if (importantConcepts.length < 3) {
-    const formulaStep = lesson.steps.find((s) => Boolean(s.formulaReveal));
-    const workedStep = lesson.steps.find((s) => Boolean(s.workedExample));
-    const profStep = lesson.steps.find((s) => Boolean(s.professorNote));
-    const candidates: { heading: string; description: string }[] = [];
-
-    if (formulaStep?.formulaReveal?.caption) {
-      candidates.push({
-        heading: 'Core Relationship',
-        description: ensureTerminalPunctuation(formulaStep.formulaReveal.caption),
-      });
-    }
-    if (lesson.interactionSummary) {
-      candidates.push({
-        heading: 'Hands-On Investigation',
-        description: ensureTerminalPunctuation(lesson.interactionSummary),
-      });
-    }
-    if (workedStep?.workedExample) {
-      candidates.push({
-        heading: workedStep.workedExample.title,
-        description: ensureTerminalPunctuation(workedStep.workedExample.takeaway),
-      });
-    }
-    if (profStep?.professorNote?.title && profStep.professorNote.dimensionalOrEngineeringNote) {
-      candidates.push({
-        heading: profStep.professorNote.title,
-        description: ensureTerminalPunctuation(profStep.professorNote.dimensionalOrEngineeringNote),
-      });
-    }
-
-    for (const cand of candidates) {
-      if (importantConcepts.length >= 3) break;
-      if (
-        importantConcepts.some((c) => overlapsSignificantly(c.description, cand.description))
-      ) {
-        continue;
-      }
-      importantConcepts.push({
-        indexLabel: String(importantConcepts.length + 1).padStart(2, '0'),
-        heading: normalizeMathTypography(cand.heading),
-        description: normalizeMathTypography(cand.description),
-      });
-    }
-  }
+  const importantConcepts: LessonConceptPillar[] = narrative.foundationalPrinciples.map(
+    (fp, idx) => ({
+      indexLabel: String(idx + 1).padStart(2, '0'),
+      heading: fp.title,
+      description: fp.explanation,
+    })
+  );
 
   const gz = lesson.steps[0]?.groundZero;
   const prerequisiteSummary =
@@ -926,9 +736,16 @@ export function buildLessonBriefing(
 
   return {
     introduction: {
-      paragraphs,
+      storyTitle: narrative.storyTitle,
+      storyHook,
+      contextWhyItMatters,
+      basicsPlainLanguage,
+      howWeExploreBridge,
+      subtopicTitle,
+      paragraphs: [storyHook, basicsPlainLanguage],
       importantConcepts,
       keyTerms,
+      stepGuides,
       groundZeroDiagram: gz
         ? {
             diagramId: gz.diagramId,
@@ -937,6 +754,6 @@ export function buildLessonBriefing(
         : undefined,
       prerequisiteSummary,
     },
-    summary: buildLessonSummary(lesson, keyTerms, subject),
+    summary: buildLessonSummary(lesson, narrative, keyTerms, subtopicSummary),
   };
 }

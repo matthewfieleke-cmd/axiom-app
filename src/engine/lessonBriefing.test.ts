@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ALL_LESSONS, getLessonById } from '../data/lessons';
 import { getSubjectById } from '../data/subjects';
+import { ALL_LESSON_STORIES, hasLessonStoryEntry } from '../data/lessonStorytelling';
 import { buildLessonBriefing, extractLessonKeyTerms } from './lessonBriefing';
+import { buildLessonSlides } from './lessonSlides';
 import {
   buildLessonStages,
   computeStageProgressPercent,
@@ -28,6 +30,87 @@ test('Merged scientific glossary contains >= 170 accurate definitions with zero 
     GLOSSARY['homo-sapiens'].definition.includes('11.4 minutes'),
     'homo-sapiens glossary definition must reflect accurate 11.4 minutes before midnight'
   );
+});
+
+test('Every single one of the 397 individual lessons has bespoke storytelling, clear plain-language basics, context, 3 foundational principles, and guided step bridges', () => {
+  assert.equal(ALL_LESSONS.length, 397);
+  const allLessonIds = new Set(ALL_LESSONS.map((l) => l.id));
+  const failures: string[] = [];
+
+  for (const storyKey of Object.keys(ALL_LESSON_STORIES)) {
+    if (!allLessonIds.has(storyKey)) {
+      failures.push(`Orphaned story key not in ALL_LESSONS: "${storyKey}"`);
+    }
+  }
+
+  for (const lesson of ALL_LESSONS) {
+    if (!hasLessonStoryEntry(lesson.id)) {
+      failures.push(`${lesson.id}: missing bespoke lessonStorytelling entry`);
+      continue;
+    }
+
+    const subject = getSubjectById(lesson.subjectId);
+    const briefing = buildLessonBriefing(lesson, subject);
+    const { introduction, summary } = briefing;
+    const slides = buildLessonSlides(lesson, briefing);
+
+    if (introduction.storyTitle.trim().length < 8) {
+      failures.push(`${lesson.id}: storyTitle too short "${introduction.storyTitle}"`);
+    }
+    if (introduction.storyHook.trim().length < 85) {
+      failures.push(`${lesson.id}: storyHook too short (${introduction.storyHook.length})`);
+    }
+    if (introduction.basicsPlainLanguage.trim().length < 85) {
+      failures.push(`${lesson.id}: basicsPlainLanguage too short (${introduction.basicsPlainLanguage.length})`);
+    }
+    if (introduction.contextWhyItMatters.trim().length < 55) {
+      failures.push(`${lesson.id}: contextWhyItMatters too short (${introduction.contextWhyItMatters.length})`);
+    }
+    if (introduction.howWeExploreBridge.trim().length < 50) {
+      failures.push(`${lesson.id}: howWeExploreBridge too short (${introduction.howWeExploreBridge.length})`);
+    }
+    if (summary.storyResolution.trim().length < 45) {
+      failures.push(`${lesson.id}: storyResolution too short (${summary.storyResolution.length})`);
+    }
+    if (/\b(?:commutative monoid|semiring|banach|hilbert space|homeomorphism)\b/i.test(`${introduction.storyHook} ${introduction.basicsPlainLanguage}`)) {
+      failures.push(`${lesson.id}: graduate-level jargon leaked into storyHook or basicsPlainLanguage`);
+    }
+    if (introduction.importantConcepts.length !== 3) {
+      failures.push(`${lesson.id}: expected 3 foundationalPrinciples, got ${introduction.importantConcepts.length}`);
+    }
+    for (const fp of introduction.importantConcepts) {
+      if (!fp.heading || fp.heading.trim().length < 4) {
+        failures.push(`${lesson.id}: foundational principle missing heading`);
+      }
+      if (fp.description.trim().length < 35) {
+        failures.push(`${lesson.id}: foundational principle description too short (${fp.description.length})`);
+      }
+      if (/^(?:Compute|Calculate|Write|Answer:|Encode and decode)\b/i.test(fp.description)) {
+        failures.push(`${lesson.id}: foundational principle uses syllabus imperative "${fp.description.slice(0, 45)}"`);
+      }
+    }
+    if (introduction.stepGuides.length !== lesson.steps.length) {
+      failures.push(`${lesson.id}: stepGuides length (${introduction.stepGuides.length}) !== steps length (${lesson.steps.length})`);
+    }
+    for (const sg of introduction.stepGuides) {
+      if (!sg.eyebrow || !sg.coachBridge || !sg.principleAnchorTitle || !sg.principleAnchorBody) {
+        failures.push(`${lesson.id}: incomplete stepGuide on step "${sg.stepId}"`);
+      }
+    }
+
+    const kinds = slides.map((s) => s.kind);
+    if (kinds[0] !== 'intro-overview') {
+      failures.push(`${lesson.id}: first slide must be intro-overview, got ${kinds[0]}`);
+    }
+    if (!kinds.includes('intro-foundations') || !kinds.includes('intro-concepts') || !kinds.includes('intro-terms')) {
+      failures.push(`${lesson.id}: missing intro-foundations / intro-concepts / intro-terms slides`);
+    }
+    if (!kinds.includes('summary-big-idea') || !kinds.includes('summary-principles') || !kinds.includes('summary-curiosity')) {
+      failures.push(`${lesson.id}: missing summary slides`);
+    }
+  }
+
+  assert.deepEqual(failures, [], `397-lesson storytelling & basics failures:\n${failures.slice(0, 20).join('\n')}`);
 });
 
 test('Every one of the 397 lessons builds a complete Introduction (2 paragraphs + concepts + 3-6 key terms) and readable Curiosity-Driven Summary with zero broken links', () => {
