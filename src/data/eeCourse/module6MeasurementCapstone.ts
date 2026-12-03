@@ -777,7 +777,7 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
         targetConcept: 'Field Station Telemetry & Threshold Alerting',
         bridgeTitle: 'Handing Clean Digital Samples to Station Software',
         explanation: 'Once your analog front end and ADC deliver accurate, spike-free samples, Computer Science algorithms log, compress, and transmit alerts across the network.',
-        targetLessonId: 'cs-c-6-5',
+        targetLessonId: 'cs-c-5-9',
       },
     ],
   }),

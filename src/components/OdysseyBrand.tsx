@@ -1,17 +1,57 @@
-import React from 'react';
+import React, { useState } from 'react';
+
+const MASCOT_SRC = '/assets/aistudio/IMG_2224_4ae1ba9a.jpeg';
+
+interface OdysseyMascotProps {
+  className?: string;
+  alt?: string;
+}
+
+/**
+ * Odyssey's Arctic tern & sage-ring emblem.
+ * Uses the provided mascot artwork cropped cleanly inside its rounded parchment frame
+ * so zero outer checkerboard pixels are ever visible.
+ */
+export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
+  className = 'h-10 w-10',
+  alt = 'Odyssey mascot',
+}) => {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <span
+        aria-hidden={!alt}
+        className={`inline-flex items-center justify-center rounded-[22%] border border-[#B8A88E] bg-[#EFE3D2] text-[#16364E] ${className}`}
+      >
+        <OdysseyIcon className="h-[68%] w-[68%]" />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[22%] bg-[#EFE3D2] shadow-[0_1px_2px_rgba(22,54,78,0.12)] ring-1 ring-[#CBBCA4]/70 ${className}`}
+    >
+      <img
+        src={MASCOT_SRC}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="h-full w-full scale-[1.275] object-cover object-center select-none pointer-events-none"
+      />
+    </span>
+  );
+};
 
 interface OdysseyIconProps {
   className?: string;
-  /** Render monochrome (uses currentColor for both path and waypoint) */
   monochrome?: boolean;
-  /** Optional accessible label; omit when decorative */
   ariaLabel?: string;
 }
 
 /**
- * Odyssey compact brand mark:
- * An open curved expedition path forming the letter "O" with a single amber waypoint.
- * Designed to stay crisp and recognizable at 16px favicon scale and in monochrome.
+ * Compact geometric vector mark fallback (open sage-and-navy ring with vermilion waypoint).
  */
 export const OdysseyIcon: React.FC<OdysseyIconProps> = ({
   className = 'h-7 w-7',
@@ -27,55 +67,48 @@ export const OdysseyIcon: React.FC<OdysseyIconProps> = ({
     aria-label={ariaLabel}
     aria-hidden={ariaLabel ? undefined : true}
   >
-    {/* Primary curved expedition path forming the letter O with symmetric NE portal */}
     <path
       d="M 26.37 13.80 A 10.6 10.6 0 1 1 18.20 5.63"
       stroke="currentColor"
       strokeWidth="3.2"
       strokeLinecap="round"
     />
-    {/* Inner compass meridian arc aligned to the upper radial bearing */}
     <path
       d="M 10.95 20.55 A 6.8 6.8 0 0 1 17.41 9.35"
-      stroke={monochrome ? 'currentColor' : 'var(--odyssey-teal, #0F766E)'}
+      stroke={monochrome ? 'currentColor' : 'var(--odyssey-teal, #225D58)'}
       strokeWidth="1.65"
       strokeLinecap="round"
       strokeOpacity={monochrome ? 0.5 : 0.92}
     />
-    {/* Single waypoint centered cleanly on the -45 deg trajectory */}
     <circle
       cx="23.5"
       cy="8.5"
       r="2.9"
-      fill={monochrome ? 'currentColor' : 'var(--odyssey-amber, #D97706)'}
+      fill={monochrome ? 'currentColor' : 'var(--odyssey-amber, #D95826)'}
     />
   </svg>
 );
 
 interface OdysseyWordmarkProps {
   className?: string;
-  monochrome?: boolean;
+  showMascot?: boolean;
+  mascotClassName?: string;
 }
 
 /**
- * Odyssey editorial wordmark:
- * Replaces the capital "O" with the curved-path-and-waypoint mark,
- * paired with Fraunces editorial typography for "dyssey".
+ * Odyssey editorial lockup pairing the Arctic tern mascot emblem with Fraunces display typography.
  */
 export const OdysseyWordmark: React.FC<OdysseyWordmarkProps> = ({
-  className = '',
-  monochrome = false,
+  className = 'text-xl',
+  showMascot = true,
+  mascotClassName = 'h-9 w-9',
 }) => (
-  <span
-    className={`inline-flex items-baseline font-display font-bold tracking-[-0.02em] text-[#10253A] dark:text-[#F2EFE7] ${className}`}
-  >
-    <span className="sr-only">Odyssey</span>
-    <span aria-hidden="true" className="inline-flex items-center">
-      <OdysseyIcon
-        monochrome={monochrome}
-        className="mr-[0.02em] h-[0.96em] w-[0.96em] translate-y-[0.07em] shrink-0"
-      />
-      <span>dyssey</span>
+  <span className="inline-flex items-center gap-2.5">
+    {showMascot && <OdysseyMascot className={mascotClassName} alt="" />}
+    <span
+      className={`font-display font-bold tracking-[-0.02em] text-[#16364E] ${className}`}
+    >
+      Odyssey
     </span>
   </span>
 );

@@ -686,7 +686,7 @@ export const MODULE_6_EM_ATOMS_CAPSTONE: Lesson[] = [
         targetConcept: 'Stellar Nucleosynthesis',
         bridgeTitle: 'Stars Forge Heavy Elements Revealed by Spectra',
         explanation: 'Old stars show mostly hydrogen and helium; younger stars like our Sun carry iron and carbon forged by earlier supernovae.',
-        targetLessonId: 'bighistory-cosmic',
+        targetLessonId: 'bighistory-stars',
       },
     ],
   }),

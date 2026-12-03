@@ -85,9 +85,48 @@ export function normalizeMathTypography(text: string): string {
     .join('');
 }
 
+const FLAGSHIP_EXPLORER_CENTRAL_QUESTIONS: Record<string, string> = {
+  'math-derivative':
+    'How can a moving object have an exact speed at a single frozen instant when speed requires distance divided by time?',
+  'cs-binary-search':
+    'How can an algorithm locate one target inside a billion sorted entries in at most thirty comparisons?',
+  'ce-half-adder':
+    'How do two simple electrical switches add binary numbers without ever knowing what arithmetic is?',
+  'ee-ohms-law':
+    'Why does changing a single resistor reshape both the current flowing through a loop and the voltage dropped across every part?',
+  'physics-orbit':
+    'Why does a satellite stay in orbit around Earth without ever running out of fuel or falling straight into the ground?',
+  'chem-bonding':
+    'Why do two atoms sometimes share electrons smoothly and other times strip them away to build rigid salt crystals?',
+  'bio-code-of-life':
+    'How does a four-letter chemical ribbon inside every cell specify the thousands of three-dimensional proteins that keep you alive?',
+  'bighistory-stars':
+    'Where did the carbon in your cells, the oxygen in your lungs, and the iron in your blood come from if the early universe held almost only hydrogen and helium?',
+  'exp-math-paper-fold':
+    'Why does simply doubling thickness forty-two times reach all the way to the Moon when forty-two steps of addition barely cross a room?',
+  'exp-cs-caesar-cipher':
+    'How does shifting every letter by a fixed key scramble a message—and why can frequency patterns still break it open?',
+  'exp-ce-vault-lock':
+    'How can simple yes-or-no logic gates combine to enforce strict rules like requiring two keys at once?',
+  'exp-ee-led-circuit':
+    'Why does a tiny LED burn out instantly on a bare battery unless a resistor limits the current through the loop?',
+  'exp-physics-mars-lander':
+    'How do rocket engines balance upward thrust against Martian gravity so a lander touches down gently instead of crashing?',
+  'exp-chem-ice-floats':
+    'Why does solid water float on liquid water when almost every other substance sinks as a solid—and how does that keep aquatic life alive through winter?',
+  'exp-bio-ice-age-creature':
+    'How can tiny inherited differences between individuals transform an entire population over generations when a climate shifts?',
+  'exp-bighistory-cosmic-calendar':
+    'If the entire 13.8-billion-year history of the universe were compressed into one calendar year, when would Earth, dinosaurs, and humans appear?',
+};
+
+function stripWorkedExamplePrefix(title: string): string {
+  return title.replace(/^Worked\s+Example\s*[:·—–-]\s*/i, '').trim();
+}
+
 function normalizeWorkedExample(we: WorkedExample): WorkedExample {
   return {
-    title: normalizeMathTypography(we.title),
+    title: normalizeMathTypography(stripWorkedExamplePrefix(we.title)),
     problem: normalizeMathTypography(we.problem),
     steps: we.steps.map((st) => ({
       expression: normalizeMathTypography(st.expression),
@@ -219,6 +258,30 @@ function applyEntryToLesson(lesson: Lesson, entry: ScholarlyEntry): Lesson {
   };
 }
 
+function normalizeLessonMetadata(lesson: Lesson): Lesson {
+  return {
+    ...lesson,
+    title: normalizeMathTypography(lesson.title),
+    subtitle: normalizeMathTypography(lesson.subtitle),
+    centralQuestion: normalizeMathTypography(
+      lesson.centralQuestion ?? FLAGSHIP_EXPLORER_CENTRAL_QUESTIONS[lesson.id] ?? ''
+    ) || undefined,
+    observableOutcome: lesson.observableOutcome
+      ? normalizeMathTypography(lesson.observableOutcome)
+      : undefined,
+    interactionSummary: lesson.interactionSummary
+      ? normalizeMathTypography(lesson.interactionSummary)
+      : undefined,
+    learningObjectives: lesson.learningObjectives.map(normalizeMathTypography),
+    connections: lesson.connections.map((c) => ({
+      ...c,
+      targetConcept: normalizeMathTypography(c.targetConcept),
+      bridgeTitle: normalizeMathTypography(c.bridgeTitle),
+      explanation: normalizeMathTypography(c.explanation),
+    })),
+  };
+}
+
 /**
  * Enriches all Odyssey lessons with bespoke PhD-level formalizations, validity regimes,
  * missing worked examples / formula reveals, and clean mathematical typography.
@@ -226,14 +289,12 @@ function applyEntryToLesson(lesson: Lesson, entry: ScholarlyEntry): Lesson {
 export function applyScholarlyEnrichment(lessons: Lesson[]): Lesson[] {
   return lessons.map((lesson) => {
     const entry = ALL_SCHOLARLY_ENRICHMENTS[lesson.id];
-    if (entry) {
-      return applyEntryToLesson(lesson, entry);
-    }
-    return {
-      ...lesson,
-      title: normalizeMathTypography(lesson.title),
-      subtitle: normalizeMathTypography(lesson.subtitle),
-      steps: lesson.steps.map(normalizeStepText),
-    };
+    const enriched = entry
+      ? applyEntryToLesson(lesson, entry)
+      : {
+          ...lesson,
+          steps: lesson.steps.map(normalizeStepText),
+        };
+    return normalizeLessonMetadata(enriched);
   });
 }

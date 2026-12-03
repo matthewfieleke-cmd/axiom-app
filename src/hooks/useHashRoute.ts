@@ -5,8 +5,8 @@ import { isValidSubjectId } from '../engine/progress';
 export type AppRoute =
   | { view: 'home' }
   | { view: 'subject'; subjectId: SubjectId }
-  | { view: 'lesson'; lessonId: string }
-  | { view: 'connections' };
+  | { view: 'subtopic'; subjectId: SubjectId; subtopicId: string }
+  | { view: 'lesson'; lessonId: string };
 
 export function parseHashRoute(hash: string): AppRoute {
   const cleaned = hash.replace(/^#\/?/, '').trim();
@@ -14,13 +14,17 @@ export function parseHashRoute(hash: string): AppRoute {
 
   const parts = cleaned.split('/').filter(Boolean);
   if (parts[0] === 'subject' && parts[1] && isValidSubjectId(parts[1])) {
+    if (parts[2]) {
+      return {
+        view: 'subtopic',
+        subjectId: parts[1],
+        subtopicId: decodeURIComponent(parts[2]),
+      };
+    }
     return { view: 'subject', subjectId: parts[1] };
   }
   if (parts[0] === 'lesson' && parts[1]) {
     return { view: 'lesson', lessonId: decodeURIComponent(parts[1]) };
-  }
-  if (parts[0] === 'connections') {
-    return { view: 'connections' };
   }
   return { view: 'home' };
 }
@@ -31,10 +35,10 @@ export function routeToHash(route: AppRoute): string {
       return '#/';
     case 'subject':
       return `#/subject/${route.subjectId}`;
+    case 'subtopic':
+      return `#/subject/${route.subjectId}/${encodeURIComponent(route.subtopicId)}`;
     case 'lesson':
       return `#/lesson/${encodeURIComponent(route.lessonId)}`;
-    case 'connections':
-      return '#/connections';
   }
 }
 
@@ -46,7 +50,6 @@ export function useHashRoute() {
   useEffect(() => {
     const onHashChange = () => {
       setRoute(parseHashRoute(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);

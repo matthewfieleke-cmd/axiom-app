@@ -18,8 +18,8 @@ export const SubjectIllustration: React.FC<SubjectIllustrationProps> = ({
   className = 'h-24 w-full',
 }) => {
   const gridColor = 'currentColor';
-  const teal = 'var(--odyssey-teal, #0F766E)';
-  const amber = 'var(--odyssey-amber, #D97706)';
+  const teal = 'var(--odyssey-teal, #225D58)';
+  const amber = 'var(--odyssey-amber, #D95826)';
 
   const renderGridFrame = (scaleLabel: string) => (
     <g opacity="0.16">

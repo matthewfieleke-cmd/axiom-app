@@ -148,7 +148,7 @@ export const BH_MODULE_6_LESSONS: Lesson[] = [
         targetConcept: 'Artificial & Natural Selection',
         bridgeTitle: 'See How Selection Reshapes Traits Over Generations',
         explanation: 'Compare unconscious human harvesting selection to natural selection in Biology.',
-        targetLessonId: 'exp-bio-creature-evo',
+        targetLessonId: 'exp-bio-ice-age-creature',
       },
     ],
   }),

@@ -93,7 +93,7 @@ export const Term: React.FC<TermProps> = ({ id, children }) => {
           e.stopPropagation();
           setOpen((prev) => !prev);
         }}
-        className="inline cursor-pointer rounded-xs px-0.5 py-0.5 font-medium text-[#10253A] underline decoration-dotted decoration-[#0F766E] decoration-[1.5px] underline-offset-[4px] transition-colors hover:bg-[#EFE9DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C47A14] dark:text-[#F3EFE6] dark:decoration-[#2DD4BF] dark:hover:bg-[#182C42] dark:focus-visible:outline-[#F59E0B]"
+        className="inline cursor-pointer rounded-xs py-0.5 font-medium text-[#10253A] underline decoration-dotted decoration-[#0F766E] decoration-[1.5px] underline-offset-[4px] transition-colors hover:bg-[#EFE9DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C47A14] dark:text-[#F3EFE6] dark:decoration-[#2DD4BF] dark:hover:bg-[#182C42] dark:focus-visible:outline-[#F59E0B]"
       >
         {children ?? entry.term}
       </button>
@@ -169,7 +169,7 @@ interface RichTextProps {
  * Never called on fenced code blocks or inline `code` spans.
  */
 const SCI_TOKEN_REGEX =
-  /([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏°′)]+)_\{([^}]+)\}\^\{([^}]+)\}|(?<![A-Za-z])([A-Za-zΔΦλμρσετΩωηκχγζαβπΘΣ°′])_([A-Za-z0-9,+−\-∞°‡′]{1,6})\^\{([^}]+)\}|([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏°′)]+)_\{([^}]+)\}|([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏°′)]+)\^\{([^}]+)\}|(?<![A-Za-z])(pK|log|ord|argmin|argmax|min|max|lim|dv|di|dΦ|dV|dI|dE|dB)_([A-Za-z0-9,+−\-∞°‡′]{1,8})(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Z][a-z]{2,14})_([a-z0-9]{1,8})(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Za-zΔΦλμρσετΩωηκχγζαβπΘΣ°′])_([A-Za-z0-9,+−\-∞°‡′]{1,8})(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘ)])\^([αβγδεζηθλμνπρστφχψω*†′]|-?[0-9]+|[a-zA-Z])(?![A-Za-z0-9_])/g;
+  /([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏°′)]+)_\{([^}]+)\}\^\{([^}]+)\}|(?<![A-Za-z])([A-Za-zΔΦλμρσετΩωηκχγζαβπΘΣ°′])_([A-Za-z0-9,+−\-∞°‡′]{1,6})\^\{([^}]+)\}|([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏°′)]+)_\{([^}]+)\}|([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏°′)]+)\^\{([^}]+)\}|(?<![A-Za-z])(pK|log|ord|argmin|argmax|min|max|lim|dv|di|dΦ|dV|dI|dE|dB)_([A-Za-z0-9,+−\-∞°‡′]{1,14})(?![A-Za-z0-9_])|(?<![A-Za-z])(NM|EN|IC|MM|HR|SNR|WUE|PC|ALU)_([A-Z][a-z]{1,10}|[a-z]{1,10}|dB|CAM|C3|C4|[A-Z0-9])(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Z][a-z]{2,14})_([a-z0-9]{1,12})(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Za-zΔΦλμρσετΩωηκχγζαβπΘΣ°′])_([A-Za-z0-9,+−\-∞°‡′]{1,16})(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘ)])\^([αβγδεζηθλμνπρστφχψω*†′]|-?[0-9]+|[a-zA-Z])(?![A-Za-z0-9_])/g;
 
 export function renderScientificText(text: string, keyPrefix: string): React.ReactNode[] {
   if (!text.includes('_') && !text.includes('^')) {
@@ -226,23 +226,30 @@ export function renderScientificText(text: string, keyPrefix: string): React.Rea
       );
     } else if (match[13] !== undefined && match[14] !== undefined) {
       nodes.push(
-        <React.Fragment key={`${keyPrefix}-wsub-${i++}`}>
+        <React.Fragment key={`${keyPrefix}-abbrsub-${i++}`}>
           {match[13]}
           <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[14]}</sub>
         </React.Fragment>
       );
     } else if (match[15] !== undefined && match[16] !== undefined) {
       nodes.push(
-        <React.Fragment key={`${keyPrefix}-sub-${i++}`}>
+        <React.Fragment key={`${keyPrefix}-wsub-${i++}`}>
           {match[15]}
           <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[16]}</sub>
         </React.Fragment>
       );
     } else if (match[17] !== undefined && match[18] !== undefined) {
       nodes.push(
-        <React.Fragment key={`${keyPrefix}-sup-${i++}`}>
+        <React.Fragment key={`${keyPrefix}-sub-${i++}`}>
           {match[17]}
-          <sup className="ml-[0.03em] text-[0.74em] leading-none">{match[18]}</sup>
+          <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[18]}</sub>
+        </React.Fragment>
+      );
+    } else if (match[19] !== undefined && match[20] !== undefined) {
+      nodes.push(
+        <React.Fragment key={`${keyPrefix}-sup-${i++}`}>
+          {match[19]}
+          <sup className="ml-[0.03em] text-[0.74em] leading-none">{match[20]}</sup>
         </React.Fragment>
       );
     } else {

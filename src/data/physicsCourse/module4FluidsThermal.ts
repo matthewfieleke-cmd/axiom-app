@@ -773,7 +773,7 @@ export const MODULE_4_FLUIDS_THERMAL: Lesson[] = [
         targetConcept: 'Hydrogen Bonds & Ice Lattice',
         bridgeTitle: 'Molecular Bonds Explain Latent Heat',
         explanation: 'Breaking the open hexagonal crystal lattice of ice requires 334 kJ/kg before molecules can glide freely as liquid water.',
-        targetLessonId: 'exp-chem-ice-float',
+        targetLessonId: 'exp-chem-ice-floats',
       },
     ],
   }),

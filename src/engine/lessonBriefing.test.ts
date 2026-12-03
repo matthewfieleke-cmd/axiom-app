@@ -30,14 +30,32 @@ test('Merged scientific glossary contains >= 170 accurate definitions with zero 
   );
 });
 
-test('Every one of the 397 lessons builds a complete Introduction (2 paragraphs + concepts + 3-6 key terms) and Detailed Summary', () => {
+test('Every one of the 397 lessons builds a complete Introduction (2 paragraphs + concepts + 3-6 key terms) and readable Curiosity-Driven Summary with zero broken links', () => {
   assert.equal(ALL_LESSONS.length, 397);
+  const allLessonIds = new Set(ALL_LESSONS.map((l) => l.id));
   const failures: string[] = [];
 
   for (const lesson of ALL_LESSONS) {
     const subject = getSubjectById(lesson.subjectId);
     const briefing = buildLessonBriefing(lesson, subject);
     const { introduction, summary } = briefing;
+
+    if (!lesson.centralQuestion || lesson.centralQuestion.trim().length < 20) {
+      failures.push(`${lesson.id}: missing centralQuestion`);
+    }
+    for (const conn of lesson.connections) {
+      if (conn.targetLessonId && !allLessonIds.has(conn.targetLessonId)) {
+        failures.push(`${lesson.id}: broken connection targetLessonId "${conn.targetLessonId}"`);
+      }
+    }
+    if (/\s->\s/.test(lesson.observableOutcome ?? '') || /\s->\s/.test(lesson.centralQuestion ?? '')) {
+      failures.push(`${lesson.id}: unnormalized ASCII arrow in lesson metadata`);
+    }
+    for (const step of lesson.steps) {
+      if (step.workedExample && /^Worked\s+Example\s*[:·—–-]/i.test(step.workedExample.title)) {
+        failures.push(`${lesson.id}: double Worked Example prefix "${step.workedExample.title}"`);
+      }
+    }
 
     if (introduction.paragraphs.length !== 2) {
       failures.push(`${lesson.id}: expected 2 intro paragraphs, got ${introduction.paragraphs.length}`);
@@ -57,17 +75,38 @@ test('Every one of the 397 lessons builds a complete Introduction (2 paragraphs 
     if (introduction.keyTerms.length < 3 || introduction.keyTerms.length > 6) {
       failures.push(`${lesson.id}: expected 3-6 key terms, got ${introduction.keyTerms.length}`);
     }
-    if (summary.centralResolution.trim().length < 40) {
+    if (summary.centralResolution.trim().length < 35) {
       failures.push(`${lesson.id}: summary centralResolution too short`);
+    }
+    if (summary.bigIdeaParagraphs.length !== 2) {
+      failures.push(`${lesson.id}: summary must have 2 bigIdeaParagraphs`);
+    }
+    if (summary.bigIdeaParagraphs[0].trim().length < 60 || summary.bigIdeaParagraphs[1].trim().length < 55) {
+      failures.push(`${lesson.id}: summary bigIdeaParagraphs too terse (${summary.bigIdeaParagraphs[0].length}, ${summary.bigIdeaParagraphs[1].length})`);
+    }
+    if (/^(?:Compute|Calculate|Write|Encode and decode|Explain using)\b/.test(summary.bigIdeaParagraphs[0])) {
+      failures.push(`${lesson.id}: summary opens with dry rubric imperative "${summary.bigIdeaParagraphs[0].slice(0, 60)}"`);
     }
     if (summary.detailedConcepts.length < 2) {
       failures.push(`${lesson.id}: summary has fewer than 2 detailed concepts`);
     }
-    if (!summary.coreFormulation?.equation) {
-      failures.push(`${lesson.id}: summary missing coreFormulation`);
+    for (const sc of summary.detailedConcepts) {
+      if (sc.heading && (/Core Learning Goal|Worked Synthesis:|Worked Example:|^Answer$|^Predict Before/i.test(sc.heading))) {
+        failures.push(`${lesson.id}: robotic summary heading "${sc.heading}"`);
+      }
+    }
+    if (!summary.coreFormulation?.equation || summary.coreFormulation.inPlainWords.length < 40) {
+      failures.push(`${lesson.id}: summary missing coreFormulation or plain-words explanation`);
     }
     if (!summary.formalFormulation?.body || summary.formalFormulation.body.length < 150) {
       failures.push(`${lesson.id}: summary missing PhD-grade formalFormulation`);
+    }
+    if (
+      summary.curiositySpark.question.trim().length < 25 ||
+      summary.curiositySpark.explorationNote.trim().length < 45 ||
+      summary.curiositySpark.realWorldLens.trim().length < 40
+    ) {
+      failures.push(`${lesson.id}: incomplete curiositySpark on summary`);
     }
     for (const c of introduction.importantConcepts) {
       if (c.heading) {

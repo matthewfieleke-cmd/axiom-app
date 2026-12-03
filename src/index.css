@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Fraunces", ui-serif, Georgia, Cambria, serif;
@@ -8,37 +7,36 @@
 }
 
 :root {
-  --odyssey-paper: #F6F2E9;
-  --odyssey-surface: #FCFBF7;
-  --odyssey-surface-subtle: #EFE9DC;
-  --odyssey-ink: #10253A;
-  --odyssey-ink-muted: #455A6E;
-  --odyssey-border: #DCD5C5;
-  --odyssey-border-subtle: #E7E1D3;
-  --odyssey-teal: #0F766E;
-  --odyssey-teal-soft: #E6F4F1;
-  --odyssey-amber: #C47A14;
-  --odyssey-amber-soft: #FDF3E1;
-}
-
-.dark {
-  --odyssey-paper: #0B1623;
-  --odyssey-surface: #122234;
-  --odyssey-surface-subtle: #182C42;
-  --odyssey-ink: #F2EFE7;
-  --odyssey-ink-muted: #A9BCCF;
-  --odyssey-border: #233A52;
-  --odyssey-border-subtle: #1C3045;
-  --odyssey-teal: #2DD4BF;
-  --odyssey-teal-soft: rgba(45, 212, 191, 0.14);
-  --odyssey-amber: #F59E0B;
-  --odyssey-amber-soft: rgba(245, 158, 11, 0.16);
+  /* Palette derived directly from the Odyssey Arctic tern & sage ring mascot */
+  --odyssey-paper: #F4ECE0;
+  --odyssey-surface: #FBF7F0;
+  --odyssey-surface-subtle: #EAE0CE;
+  --odyssey-ink: #16364E;
+  --odyssey-ink-muted: #476072;
+  --odyssey-border: #CBBCA4;
+  --odyssey-border-subtle: #E1D6C3;
+  --odyssey-teal: #225D58;
+  --odyssey-teal-hover: #194A46;
+  --odyssey-teal-soft: #E4EFEA;
+  --odyssey-sage: #8CA591;
+  --odyssey-sage-soft: #E5EEE7;
+  --odyssey-amber: #D95826;
+  --odyssey-amber-text: #B84316;
+  --odyssey-amber-soft: #FBECE5;
 }
 
 @layer base {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   html {
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     background-color: var(--odyssey-paper);
     color: var(--odyssey-ink);
   }
@@ -47,10 +45,6 @@
     font-family: var(--font-display);
     text-wrap: balance;
     font-variation-settings: "SOFT" 25, "WONK" 0;
-  }
-
-  .dark body {
-    letter-spacing: 0.01em;
   }
 
   button:not(:disabled),
@@ -63,7 +57,7 @@
   :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2.5px solid var(--odyssey-teal);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
 }
 
@@ -87,7 +81,7 @@ input[type="range"].axiom-slider::-webkit-slider-thumb {
   border-radius: 9999px;
   background: var(--slider-accent, var(--odyssey-teal));
   border: 2px solid var(--odyssey-surface);
-  box-shadow: 0 1px 4px rgba(16, 37, 58, 0.25);
+  box-shadow: 0 1px 4px rgba(22, 54, 78, 0.25);
   transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -103,101 +97,23 @@ input[type="range"].axiom-slider::-moz-range-thumb {
   border-radius: 9999px;
   background: var(--slider-accent, var(--odyssey-teal));
   border: 2px solid var(--odyssey-surface);
-  box-shadow: 0 1px 4px rgba(16, 37, 58, 0.25);
+  box-shadow: 0 1px 4px rgba(22, 54, 78, 0.25);
 }
 
-/* Cohesive deep-ink-blue dark-mode palette for virtual workbench widgets */
-.dark [data-testid^="ce-"] {
-  background-color: #122234;
-  border-color: #233A52;
-  color: #E6EDF3;
-}
-.dark [data-testid^="ce-"] .bg-white {
-  background-color: #16293E;
-}
-.dark [data-testid^="ce-"] .bg-slate-50 {
-  background-color: #0B1623;
-}
-.dark [data-testid^="ce-"] .bg-slate-100 {
-  background-color: #1B3047;
-}
-.dark [data-testid^="ce-"] .bg-slate-200 {
-  background-color: #233A52;
-}
-.dark [data-testid^="ce-"] .hover\:bg-slate-100:hover,
-.dark [data-testid^="ce-"] .hover\:bg-slate-200:hover {
-  background-color: #27415D;
-}
-.dark [data-testid^="ce-"] .border-slate-100,
-.dark [data-testid^="ce-"] .border-slate-200,
-.dark [data-testid^="ce-"] .border-slate-300 {
-  border-color: #253D56;
-}
-.dark [data-testid^="ce-"] .text-slate-900,
-.dark [data-testid^="ce-"] .text-slate-800,
-.dark [data-testid^="ce-"] .text-slate-700 {
-  color: #F2EFE7;
-}
-.dark [data-testid^="ce-"] .text-slate-600,
-.dark [data-testid^="ce-"] .text-slate-500 {
-  color: #A9BCCF;
-}
-.dark [data-testid^="ce-"] .bg-indigo-50,
-.dark [data-testid^="ce-"] .bg-indigo-50\/70 {
-  background-color: rgba(99, 102, 241, 0.16);
-}
-.dark [data-testid^="ce-"] .border-indigo-200,
-.dark [data-testid^="ce-"] .border-indigo-300 {
-  border-color: rgba(129, 140, 248, 0.35);
-}
-.dark [data-testid^="ce-"] .text-indigo-700,
-.dark [data-testid^="ce-"] .text-indigo-900,
-.dark [data-testid^="ce-"] .text-indigo-950 {
-  color: #C7D2FE;
-}
-.dark [data-testid^="ce-"] .bg-emerald-50,
-.dark [data-testid^="ce-"] .bg-emerald-50\/70 {
-  background-color: rgba(16, 185, 129, 0.14);
-}
-.dark [data-testid^="ce-"] .border-emerald-200,
-.dark [data-testid^="ce-"] .border-emerald-300 {
-  border-color: rgba(52, 211, 153, 0.35);
-}
-.dark [data-testid^="ce-"] .text-emerald-700,
-.dark [data-testid^="ce-"] .text-emerald-800,
-.dark [data-testid^="ce-"] .text-emerald-950 {
-  color: #A7F3D0;
-}
-.dark [data-testid^="ce-"] .bg-amber-50,
-.dark [data-testid^="ce-"] .bg-amber-50\/70 {
-  background-color: rgba(245, 158, 11, 0.14);
-}
-.dark [data-testid^="ce-"] .border-amber-200,
-.dark [data-testid^="ce-"] .border-amber-300 {
-  border-color: rgba(251, 191, 36, 0.35);
-}
-.dark [data-testid^="ce-"] .text-amber-800,
-.dark [data-testid^="ce-"] .text-amber-950 {
-  color: #FDE68A;
-}
-.dark [data-testid^="ce-"] .bg-rose-50 {
-  background-color: rgba(244, 63, 94, 0.15);
-}
-.dark [data-testid^="ce-"] .border-rose-200,
-.dark [data-testid^="ce-"] .border-rose-300 {
-  border-color: rgba(251, 113, 133, 0.38);
-}
-.dark [data-testid^="ce-"] .text-rose-700,
-.dark [data-testid^="ce-"] .text-rose-800,
-.dark [data-testid^="ce-"] .text-rose-900 {
-  color: #FECDD3;
+/* Safe-area helpers for standalone iOS/Android PWA home screen mode */
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
 }
 
-/* Crisp compositor-only Brilliant-style stage transitions */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Crisp compositor-only slide transitions */
 @keyframes odysseyStageForward {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(14px, 0, 0);
   }
   to {
     opacity: 1;
@@ -208,7 +124,7 @@ input[type="range"].axiom-slider::-moz-range-thumb {
 @keyframes odysseyStageBackward {
   from {
     opacity: 0;
-    transform: translate3d(-12px, 0, 0);
+    transform: translate3d(-14px, 0, 0);
   }
   to {
     opacity: 1;
@@ -217,11 +133,11 @@ input[type="range"].axiom-slider::-moz-range-thumb {
 }
 
 .odyssey-stage-forward {
-  animation: odysseyStageForward 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: odysseyStageForward 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .odyssey-stage-backward {
-  animation: odysseyStageBackward 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: odysseyStageBackward 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
