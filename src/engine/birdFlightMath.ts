@@ -1,11 +1,14 @@
 /**
- * Pure 3D geometry, soft studio gradient shading, and C2-continuous 4-act
- * choreography math for Odyssey's app-icon Arctic tern flight and
- * POV swirling ribbon vortex.
+ * Pure 3D geometry, soft studio gradient shading, and C2-continuous 5-phase
+ * first-person POV portal morph math for Odyssey's app-icon Arctic tern flight.
  *
- * Every act chains seamlessly from the exact end state of the previous act
- * using quintic smootherstep curves and a single unified wingbeat oscillator
- * so there are zero velocity kinks, angle snaps, or position jumps.
+ * Timeline (4.5s deeply immersive):
+ *   Phase 1 (0.00 - 0.22): Lift-off & dive toward tapped card
+ *   Phase 2 (0.22 - 0.40): Tapped card zooms open into portal as camera merges into bird's eyes
+ *   Phase 3 (0.40 - 0.68): Thrilling first-person banking dive with peripheral teal/navy wingtips
+ *                          (destination route silently swaps at t = 0.54 behind 100% opaque vortex)
+ *   Phase 4 (0.68 - 0.84): Destination screen emerges and grows out of the glowing tunnel light
+ *   Phase 5 (0.78 - 1.00): Peripheral wingtips release forward into full bird sweeping onto badge
  */
 
 export interface Vec3 {
@@ -26,7 +29,12 @@ export interface RectBox {
   height: number;
 }
 
-export type FlightPhase = 'departing' | 'portal' | 'tunnel' | 'arriving';
+export type FlightPhase =
+  | 'departing'
+  | 'portal'
+  | 'tunnel'
+  | 'emerging'
+  | 'arriving';
 
 export interface TernPose {
   /** Rotation around vertical Y axis (radians). 0 = flying into screen (+Z). */
@@ -45,38 +53,106 @@ export interface TernPose {
   tailSpread: number;
 }
 
+/** GPU-composited 3D camera transform applied directly to the live DOM viewport stage. */
+export interface StageCameraState {
+  mode: 'depart' | 'hidden' | 'emerge' | 'settled';
+  /** Transform origin in CSS px (tapped card center on departure, viewport center on emergence). */
+  originX: number;
+  originY: number;
+  /** Optical zoom scale (1.0 -> 4.65 on card portal dive; 0.22 -> 1.0 on tunnel emergence). */
+  scale: number;
+  /** Horizon bank roll in degrees. */
+  rotateDeg: number;
+  /** Translation offset in CSS px so emerging view stays anchored to the tunnel eye. */
+  translateX: number;
+  translateY: number;
+  /** Stage opacity [0..1]. */
+  opacity: number;
+}
+
+/** Foreground first-person peripheral wingtips framing the viewport edges during tunnel flight. */
+export interface PeripheralWingsState {
+  /** Visibility [0..1] of the first-person peripheral Spruce Teal (L) & Midnight Navy (R) wingtips. */
+  alpha: number;
+  /** Continuous wingbeat lift offset [-1..1]. */
+  flap: number;
+  /** First-person banking roll (radians) tilting left vs right wingtip naturally. */
+  bankRad: number;
+  /** Horizontal inward pull [0..1]: 0 = resting wide at edges, 1 = sweeping forward into 3D bird. */
+  pullForward: number;
+}
+
+/** One staggered hollow circular tunnel sleeve rushing exponentially toward and past the viewer. */
+export interface GpuWarpSleeveState {
+  rotateRad: number;
+  scale: number;
+  alpha: number;
+}
+
+/** Pure-math GPU transform parameters for the pre-rendered hollow warp tunnel layers. */
+export interface GpuVortexLayerState {
+  /** Soft circular portal bloom scale expanding from tapped card center (0.18 -> 1.05). */
+  bloomScale: number;
+  /** Warm terracotta-parchment glowing central core covering the pinhole during swap (0.13..0.43). */
+  bloomHaloAlpha: number;
+  /** Hollow outer tunnel wall rotation (radians, includes ±22° banking roll). */
+  wallRotateRad: number;
+  /** Hollow outer tunnel wall scale (tracks destination aperture from 0.18x -> 1.05x -> >6x past corners). */
+  wallScale: number;
+  /** Three staggered hollow warp sleeves continuously rocketing exponentially past the viewer. */
+  sleeves: [GpuWarpSleeveState, GpuWarpSleeveState, GpuWarpSleeveState];
+}
+
 export interface FlightFrameState {
   t: number;
   phase: FlightPhase;
-  /** Screen-space center of the flying Arctic tern (CSS pixels). */
+  /** Synchronized live DOM stage camera transform. */
+  stage: StageCameraState;
+  /** Screen-space center of the third-person flying Arctic tern (CSS pixels). */
   birdPos: Point2D;
-  /** Pixel scale of the projected tern. */
+  /** Pixel scale of the projected third-person tern. */
   birdScale: number;
-  /** Opacity of the flying Arctic tern [0..1]. */
+  /** Opacity of the third-person tern [0..1] (0 during pure first-person tunnel flight). */
   birdOpacity: number;
   /** Articulated 3D pose & continuous wing kinematics. */
   pose: TernPose;
-  /** Soft ground shadow cast over UI during lift-off and landing [0..0.3]. */
+  /** First-person swept-back lower shoulder wings framing our peripheral vision. */
+  fpWings: PeripheralWingsState;
+  /** Soft ground shadow cast over UI during lift-off and landing [0..0.22]. */
   shadowAlpha: number;
   /** Vertical offset in px of the cast shadow below the bird. */
   shadowOffsetY: number;
   /** Shadow blur spread multiplier based on altitude above UI cards. */
   shadowSpread: number;
-  /** Overall opacity of the full-screen swirling ribbon vortex [0..1]. */
+  /** Opacity of the pre-rendered GPU vortex layers [0..1] (strictly 0 by t=0.74). */
   vortexAlpha: number;
-  /** Normalized radial portal clip radius [0..1.5] expanding from portalOrigin during Act 2. */
-  portalExpand: number;
-  /** Normalized exit reveal [0..1] dissolving the vortex open during Act 4. */
-  exitReveal: number;
-  /** Opacity of delicate wingtip slipstream ribbons during tunnel flight [0..1]. */
+  /** Pure warm sunlit parchment mist bridging ribbon fade-out and destination card emergence [0..1]. */
+  sunlitMistAlpha: number;
+  /** Pre-rendered multi-layer GPU vortex transforms (zero per-frame ribbon rasterization). */
+  vortexLayers: GpuVortexLayerState;
+  /** Screen-space card portal bloom reference rect. */
+  portalRect: RectBox;
+  /** Corner radius (px) of the card portal reference rect. */
+  portalCornerRadius: number;
+  /** Always false: clip-free soft radial portal bloom replaces heavy rounded-rect stencil clips. */
+  portalClipActive: boolean;
+  /** Luminous soft portal bloom halo intensity [0..1] during Phase 2 entry. */
+  portalRimAlpha: number;
+  /** Normalized radial opening [0..1] of the sunlit tunnel eye during prolonged emergence. */
+  exitHoleProgress: number;
+  /** Fluid first-person banking horizon roll of the vortex (radians, ~±22 deg). */
+  vortexBankRad: number;
+  /** Intensity of radial speed-streak needles [0..1] during tunnel glide. */
+  speedStreakAlpha: number;
+  /** Opacity of delicate edge slipstream ribbons [0..1]. */
   slipstreamAlpha: number;
-  /** Screen-space origin of the Act 2 portal bloom (tapped card center). */
+  /** Screen-space center of the tapped card portal origin. */
   portalOrigin: Point2D;
-  /** Screen-space vanishing point of the swirling ribbon vortex. */
+  /** Screen-space curving vanishing point of the volumetric vortex. */
   vanishingPoint: Point2D;
   /** Accumulated spiral swirl rotation angle (radians). */
   vortexSpin: number;
-  /** Accumulated forward travel phase for velocity motes and ribbon pulsation. */
+  /** Accumulated forward travel phase for rings, streaks, and motes. */
   vortexTravel: number;
   /** True once the vortex is 100% opaque and safe to swap the underlying React route. */
   shouldCommitRoute: boolean;
@@ -84,7 +160,7 @@ export interface FlightFrameState {
   sourcePerchEmpty: boolean;
   /** True while the destination mascot perch should render as an empty recessed frame. */
   destPerchEmpty: boolean;
-  /** Progress [0..1] for destination screen card stagger entrance during Act 4. */
+  /** Progress [0..1] for destination screen arrival settle. */
   destRevealProgress: number;
 }
 
@@ -151,15 +227,26 @@ export interface VortexMoteSpec {
   orbitTwist: number;
 }
 
-/** Slower, more graceful cinematic duration (~2.85 seconds). */
-export const FLIGHT_DURATION_MS = 2850;
+export interface SpeedStreakSpec {
+  id: number;
+  angle: number;
+  phaseOffset: number;
+  speed: number;
+  lengthFactor: number;
+  width: number;
+  color: string;
+}
 
-/** Normalized timeline act boundaries. */
-export const ACT1_END = 0.29; // 0.00s - 0.83s: Unhurried lift-off & swooping dive into tapped card
-export const ACT2_END = 0.43; // 0.83s - 1.23s: Silky radial portal bloom & camera chase-POV morph
-export const ROUTE_SWAP_T = 0.50; // 1.42s: Swap underlying view behind 100% opaque vortex
-export const ACT3_END = 0.72; // 1.23s - 2.05s: Hypnotic swirling POV ribbon glide
-export const LAND_HANDOFF_T = 0.94; // 2.68s: Whisper-soft crossfade into perched mascot emblem
+/** Prolonged, deeply immersive cinematic flight duration (5.4 seconds). */
+export const FLIGHT_DURATION_MS = 5400;
+
+/** Normalized 5-phase timeline boundaries across the 5.4-second warp journey. */
+export const ACT1_END = 0.20; // 0.00s - 1.08s: Unhurried lift-off & banked dive toward tapped card
+export const ACT2_END = 0.30; // 1.08s - 1.62s: Gentle card zoom + soft glowing portal bloom & eye merge
+export const ROUTE_SWAP_T = 0.31; // 1.67s: Silent route swap behind 100% opaque glowing portal core
+export const ACT3_END = 0.64; // 1.62s - 3.46s: Warp tunnel flight toward glowing miniature destination cards
+export const ACT4_END = 0.84; // 3.46s - 4.54s: Tunnel mouth sweeps past edges as 3D VR cards rush to 1.0x
+export const LAND_HANDOFF_T = 0.95; // 5.13s: Whisper-soft crossfade into perched top-right mascot badge
 
 export function clamp01(v: number): number {
   if (v <= 0) return 0;
@@ -192,6 +279,11 @@ export function easeOutQuart(t: number): number {
   return 1 - u * u * u * u;
 }
 
+export function easeInCubic(t: number): number {
+  const x = clamp01(t);
+  return x * x * x;
+}
+
 export function cubicBezier2D(
   p0: Point2D,
   p1: Point2D,
@@ -218,37 +310,8 @@ export function rectCenter(r: RectBox): Point2D {
 }
 
 /**
- * Evaluates tunnel flight drift & pose for normalized tunnel progress u in [0..1].
- * Shared by Act 2 (end target), Act 3 (live glide), and Act 4 (exact start anchor)
- * so all act boundaries are mathematically continuous with zero snaps.
- */
-function sampleTunnelState(
-  u: number,
-  vw: number,
-  tunnelSeat: Point2D,
-  tunnelScale: number
-) {
-  const x = clamp01(u);
-  // Smooth S-curve banking glide: starts centered & calm, sweeps gently right then left
-  const env = Math.sin(x * Math.PI);
-  const bankWave = Math.sin(x * Math.PI * 1.55 - 0.18);
-  const driftX = bankWave * Math.min(vw * 0.075, 34) * (0.35 + 0.65 * env);
-  const bobY = Math.sin(x * Math.PI * 2.0) * 8 - x * 6;
-
-  return {
-    pos: {
-      x: tunnelSeat.x + driftX,
-      y: tunnelSeat.y + bobY,
-    },
-    scale: tunnelScale * (1 + Math.sin(x * Math.PI) * 0.07),
-    yaw: bankWave * 0.13 * (0.4 + 0.6 * env),
-    pitch: -0.54 + Math.cos(x * Math.PI * 2.0) * 0.045,
-    roll: bankWave * 0.34 * (0.45 + 0.55 * env),
-  };
-}
-
-/**
- * Computes the complete C2-continuous visual & kinematic state for any normalized time t in [0..1].
+ * Computes the complete C2-continuous visual, GPU-light DOM-camera, portal, sunlit mist,
+ * and anatomy-true swept-back shoulder wing state for any normalized time t in [0..1].
  */
 export function sampleFlightFrame(
   rawT: number,
@@ -274,214 +337,368 @@ export function sampleFlightFrame(
   const destSize = Math.max(28, (toPerch ?? fallbackToPerch).width);
   const fromSize = Math.max(28, fromPerch.width);
 
-  const tunnelSeat: Point2D = {
-    x: vw * 0.5,
-    y: vh * 0.52,
-  };
-  const tunnelScale = Math.min(minDim * 0.255, 126);
-
-  // Exact shared boundary states for guaranteed C0/C1 continuity
   const dxCard = cardCenter.x - fromCenter.x;
   const bankSign = dxCard >= 0 ? 1 : -1;
   const headingYaw =
-    Math.atan2(dxCard, Math.max(90, cardCenter.y - fromCenter.y)) * 0.38;
+    Math.atan2(dxCard, Math.max(90, cardCenter.y - fromCenter.y)) * 0.36;
 
-  const act1EndPos = cardCenter;
-  const act1EndScale = tunnelScale * 0.88;
-  const act1EndYaw = headingYaw * 0.35;
-  const act1EndPitch = -0.82;
-  const act1EndRoll = 0.16 * bankSign;
-
-  const tunnelStart = sampleTunnelState(0, vw, tunnelSeat, tunnelScale);
-  const tunnelEnd = sampleTunnelState(1, vw, tunnelSeat, tunnelScale);
-
-  // Determine current act
+  // Determine active narrative phase
   let phase: FlightPhase = 'departing';
-  if (t >= ACT3_END) {
+  if (t >= ACT4_END) {
     phase = 'arriving';
+  } else if (t >= ACT3_END) {
+    phase = 'emerging';
   } else if (t >= ACT2_END) {
     phase = 'tunnel';
   } else if (t >= ACT1_END) {
     phase = 'portal';
   }
 
+  // ── 1. Unified continuous wingbeat oscillator across all 5.4 seconds ──
+  // (~8.6 serene, deliberate wingbeats across takeoff, fluid tunnel glide, and landing flare)
+  const wingPhase = t * Math.PI * 17.2;
+  const takeoffAmp = 0.58 * (1 - smoothstep(0.16, 0.36, t));
+  const glideAmp =
+    0.25 * smoothstep(0.24, 0.42, t) * (1 - smoothstep(0.72, 0.94, t));
+  const flareAmp =
+    0.36 * smoothstep(0.79, 0.87, t) * (1 - smoothstep(0.91, 0.985, t));
+  const totalFlapAmp = takeoffAmp + glideAmp + flareAmp;
+  const wingDihedral = 0.08 * (1 - smoothstep(0.89, 0.985, t));
+
+  const flapAngle = Math.sin(wingPhase) * totalFlapAmp + wingDihedral;
+  const midAngle = Math.sin(wingPhase - 0.48) * totalFlapAmp * 0.46;
+  const tipAngle = Math.sin(wingPhase - 0.96) * totalFlapAmp * 0.38;
+
+  // ── 2. Fluid wide banking S-curve (~±22 deg = ±0.385 rad) & curving vanishing point ──
+  const tunnelBankEnv =
+    smoothstep(0.24, 0.40, t) * (1 - smoothstep(0.62, 0.78, t));
+  const bankS = Math.sin(((t - 0.28) / 0.44) * Math.PI * 1.75);
+  const vortexBankRad = bankS * 0.385 * tunnelBankEnv * bankSign;
+
+  const vpSteerEnv = smoothstep(0.22, 0.38, t) * (1 - smoothstep(0.60, 0.76, t));
+  const vpX =
+    lerp(cardCenter.x, vw * 0.5, smoothstep(0.2, 0.36, t)) +
+    Math.sin(((t - 0.30) / 0.42) * Math.PI * 1.75) *
+      Math.min(vw * 0.14, 58) *
+      vpSteerEnv *
+      bankSign;
+  const vpY =
+    lerp(cardCenter.y, vh * 0.47, smoothstep(0.2, 0.36, t)) +
+    Math.cos(((t - 0.32) / 0.40) * Math.PI * 1.6) *
+      Math.min(vh * 0.05, 38) *
+      vpSteerEnv;
+  const vanishingPoint: Point2D = { x: vpX, y: vpY };
+
+  // ── 3. Subtle Short Card Departure -> Continuous Warp Approach Toward New Cards! ──
+  // Departing screen gently leans in (<=1.24x) and fades by t=0.27; destination screen mounts
+  // behind the opaque central glow at t=0.31 and warps continuously from 0.14x -> 1.0x right
+  // at the end of the hollow tunnel so the new cards ARE the light at the end of the tunnel!
+  let stage: StageCameraState;
+  let destApproachScale = 0.14;
+  if (t < 0.27) {
+    const leanIn = smootherstep(clamp01(t / 0.14));
+    const zoomP = smootherstep(clamp01((t - 0.10) / 0.16));
+    const departScale = (1 + leanIn * 0.04) * (1 + 0.192 * zoomP); // Subtle peak ~1.24x
+    const departRotate = -bankSign * 3.2 * zoomP;
+    const departOpacity = 1 - smootherstep(clamp01((t - 0.16) / 0.105));
+    stage = {
+      mode: 'depart',
+      originX: cardCenter.x,
+      originY: cardCenter.y,
+      scale: departScale,
+      rotateDeg: departRotate,
+      translateX: 0,
+      translateY: 0,
+      opacity: departOpacity,
+    };
+  } else if (t < 0.325) {
+    stage = {
+      mode: 'hidden',
+      originX: vw * 0.5,
+      originY: vh * 0.5,
+      scale: 0.14,
+      rotateDeg: 0,
+      translateX: 0,
+      translateY: 0,
+      opacity: 0,
+    };
+  } else if (t < 0.845) {
+    // True perspective warp approach (t=0.325..0.845): miniature destination cards glow deep
+    // inside the hollow tunnel aperture (0.14x) and rush exponentially closer to 1.0x!
+    const warpRaw = clamp01((t - 0.325) / 0.52);
+    const warpP = smootherstep(Math.pow(warpRaw, 1.38));
+    const emergeScale = 0.14 * Math.pow(1 / 0.14, warpP);
+    destApproachScale = emergeScale;
+    const levelOut = 1 - smootherstep(clamp01((t - 0.66) / 0.185));
+    const emergeRotate = ((vortexBankRad * 180) / Math.PI) * 0.58 * levelOut;
+    const emergeTx = (vpX - vw * 0.5) * (1 - warpP);
+    const emergeTy = (vpY - vh * 0.5) * (1 - warpP);
+    const emergeOpacity = smootherstep(clamp01((t - 0.325) / 0.085));
+    stage = {
+      mode: 'emerge',
+      originX: vw * 0.5,
+      originY: vh * 0.5,
+      scale: emergeScale,
+      rotateDeg: emergeRotate,
+      translateX: emergeTx,
+      translateY: emergeTy,
+      opacity: emergeOpacity,
+    };
+  } else {
+    destApproachScale = 1;
+    stage = {
+      mode: 'settled',
+      originX: vw * 0.5,
+      originY: vh * 0.5,
+      scale: 1,
+      rotateDeg: 0,
+      translateX: 0,
+      translateY: 0,
+      opacity: 1,
+    };
+  }
+
+  // ── 4. Clip-Free Soft Glowing Portal Bloom & Hollow Warp Aperture ──
+  // Zero Canvas2D ctx.clip()! Central warm portal core blooms from the card center (0.13..0.29),
+  // shields the silent t=0.31 route swap, then parts gently (0.33..0.43) to reveal the glowing
+  // miniature destination cards waiting at the end of the hollow tunnel!
+  const portalBloomP = smootherstep(clamp01((t - 0.14) / 0.145));
+  const bloomScale = lerp(0.18, 1.05, portalBloomP);
+  const portalRect: RectBox = {
+    left: cardCenter.x - targetCard.width * 0.5 * (1 + portalBloomP * 4.5),
+    top: cardCenter.y - targetCard.height * 0.5 * (1 + portalBloomP * 4.5),
+    width: targetCard.width * (1 + portalBloomP * 4.5),
+    height: targetCard.height * (1 + portalBloomP * 4.5),
+  };
+  const portalCornerRadius = 16 + portalBloomP * 60;
+  const portalClipActive = false;
+  const portalRimAlpha =
+    smootherstep(clamp01((t - 0.125) / 0.09)) *
+    (1 - smootherstep(clamp01((t - 0.33) / 0.105)));
+
+  // ── 5. Hollow Pre-Baked GPU Warp Tunnel vs Soft Rim Atmosphere (Zero-Flash Guarantee!) ──
+  // Tunnel walls stay 100% crisp through the warp approach, sweep wide past all 4 corners
+  // around the growing cards, and fade cleanly to 0 by t=0.77 (strictly BEFORE settle at 0.845!).
+  const vortexAlpha =
+    t < 0.14
+      ? 0
+      : t < 0.24
+        ? smootherstep((t - 0.14) / 0.10)
+        : t < 0.68
+          ? 1
+          : t < 0.77
+            ? 1 - smootherstep((t - 0.68) / 0.09)
+            : 0;
+
+  // Delicate hollow-center sunlit rim atmosphere softens the final tunnel exit (0.62 -> 0.81)
+  // without ever blocking the approaching destination cards, clearing strictly before t=0.845!
+  const mistRise = smoothstep(0.61, 0.70, t);
+  const mistFade = 1 - smoothstep(0.72, 0.81, t);
+  const sunlitMistAlpha = mistRise * mistFade;
+
+  const exitHoleProgress =
+    t < 0.325 ? 0 : smootherstep(clamp01((t - 0.325) / 0.45));
+
+  const speedStreakAlpha =
+    smoothstep(0.28, 0.39, t) * (1 - smoothstep(0.66, 0.76, t));
+
+  const slipstreamAlpha =
+    smoothstep(0.36, 0.45, t) * (1 - smoothstep(0.65, 0.74, t));
+
+  // Forward warp velocity & continuous multi-sleeve exponential tunnel rush!
+  const speedBoost =
+    smoothstep(0.24, 0.44, t) * (1 - smoothstep(0.64, 0.78, t));
+  const vortexSpin = t * 3.8 + Math.sin(t * Math.PI * 1.4) * 0.26;
+  const vortexTravel = t * 6.4 + speedBoost * 2.6;
+
+  // Hollow tunnel wall expands in exact lockstep with the approaching destination screen so the
+  // central transparent mouth hugs the glowing distant cards (0.14x) and then sweeps wide past
+  // all 4 viewport corners (>5.8x) as you arrive!
+  const apertureMultiplier =
+    t < 0.325 ? 1.0 : Math.max(1.0, (destApproachScale / 0.14) * 0.98);
+  const wallScale = bloomScale * apertureMultiplier;
+
+  // Three staggered hollow circular tunnel sleeves continuously rocketing exponentially past us!
+  const sleeveFadeOut = 1 - smootherstep(clamp01((t - 0.67) / 0.095));
+  const makeSleeve = (idx: number): GpuWarpSleeveState => {
+    const u = (vortexTravel * 0.36 + idx / 3) % 1;
+    // Exponential perspective scale: spawns tightly around the distant destination cards (u=0)
+    // and accelerates dramatically past the outer viewport edges (u=1) like true 3D warp flight!
+    const baseSpawn = Math.max(0.26, Math.min(1.6, apertureMultiplier * 0.26));
+    const scale = bloomScale * baseSpawn * Math.pow(9.6, Math.pow(u, 1.15));
+    const envIn = smootherstep(clamp01(u / 0.22));
+    const envOut = 1 - smootherstep(clamp01((u - 0.74) / 0.26));
+    return {
+      rotateRad:
+        vortexSpin * (0.44 + idx * 0.13) +
+        vortexBankRad * (1.02 + idx * 0.05) +
+        idx * 2.0944,
+      scale,
+      alpha: envIn * envOut * (0.42 + speedStreakAlpha * 0.56) * sleeveFadeOut,
+    };
+  };
+
+  const vortexLayers: GpuVortexLayerState = {
+    bloomScale,
+    bloomHaloAlpha: portalRimAlpha,
+    wallRotateRad: vortexSpin * 0.52 + vortexBankRad,
+    wallScale,
+    sleeves: [makeSleeve(0), makeSleeve(1), makeSleeve(2)],
+  };
+
+  // ── 6. Third-Person App-Icon Bird & Anatomy-True Outward Shoulder Wings ──
+  const act1EndPos: Point2D = {
+    x: lerp(cardCenter.x, vw * 0.5, 0.14),
+    y: cardCenter.y - 10,
+  };
+  const act1EndScale = Math.min(minDim * 0.26, 122);
+  const act1EndYaw = headingYaw * 0.32;
+  const act1EndPitch = -0.76;
+  const act1EndRoll = 0.16 * bankSign;
+
+  // POV-release launch point ahead of our eyes at t=0.80 (well after shoulder wings clear!)
+  const releaseStartPos: Point2D = {
+    x: vw * 0.44,
+    y: vh * 0.63,
+  };
+  const releaseStartScale = Math.min(minDim * 0.33, 148);
+
   let birdPos: Point2D;
   let birdScale: number;
   let birdOpacity = 1;
   let yaw = 0;
-  let pitch = 0;
+  let pitch = -0.55;
   let roll = 0;
   let shadowAlpha = 0;
   let shadowOffsetY = 14;
   let shadowSpread = 1;
   let tailSpread = 0;
 
-  // Single unified continuous wingbeat oscillator across the entire 2.85s flight
-  // (~5.4 graceful full strokes total: energetic takeoff -> serene glide -> gentle landing flare)
-  const wingPhase = t * Math.PI * 10.6;
-  const takeoffAmp = 0.62 * (1 - smoothstep(0.18, 0.42, t));
-  const glideAmp = 0.27 * smoothstep(0.24, 0.44, t) * (1 - smoothstep(0.76, 0.96, t));
-  const flareAmp = 0.36 * smoothstep(0.7, 0.82, t) * (1 - smoothstep(0.86, 0.97, t));
-  const totalFlapAmp = takeoffAmp + glideAmp + flareAmp;
-  const wingDihedral = 0.09 * (1 - smoothstep(0.86, 0.98, t));
-
-  const flapAngle = Math.sin(wingPhase) * totalFlapAmp + wingDihedral;
-  const midAngle = Math.sin(wingPhase - 0.48) * totalFlapAmp * 0.46;
-  const tipAngle = Math.sin(wingPhase - 0.96) * totalFlapAmp * 0.38;
-
   if (t < ACT1_END) {
-    // ── ACT 1: Graceful unhurried lift-off & swooping dive into tapped card ──
+    // PHASE 1: Unhurried lift-off & swooping banked dive toward the tapped card
     const p = t / ACT1_END;
     const pathT = smootherstep(p);
 
     const c1: Point2D = {
-      x: fromCenter.x - bankSign * Math.min(vw * 0.14, 66),
-      y: fromCenter.y + Math.min(vh * 0.08, 54),
+      x: fromCenter.x - bankSign * Math.min(vw * 0.15, 68),
+      y: fromCenter.y + Math.min(vh * 0.08, 56),
     };
     const c2: Point2D = {
-      x: cardCenter.x + bankSign * Math.min(vw * 0.09, 44),
-      y: lerp(fromCenter.y, cardCenter.y, 0.72) - 22,
+      x: act1EndPos.x + bankSign * Math.min(vw * 0.08, 40),
+      y: lerp(fromCenter.y, act1EndPos.y, 0.7) - 24,
     };
     birdPos = cubicBezier2D(fromCenter, c1, c2, act1EndPos, pathT);
 
     const popArc = Math.sin(p * Math.PI);
-    const startScale = fromSize * 0.43;
-    const peakBoost = Math.min(minDim * 0.18, 84) * 0.28;
+    const startScale = fromSize * 0.44;
+    const peakBoost = Math.min(minDim * 0.16, 72) * 0.24;
     birdScale = lerp(startScale, act1EndScale, easeInOutSine(p)) + popArc * peakBoost;
-
-    birdOpacity = smoothstep(0.0, 0.07, p);
+    birdOpacity = smoothstep(0.0, 0.08, p);
 
     yaw = lerp(-0.46 * bankSign, act1EndYaw, smootherstep(p));
-    pitch = lerp(-0.44, act1EndPitch, smootherstep(p));
+    pitch = lerp(-0.46, act1EndPitch, smootherstep(p));
     roll =
       lerp(0, act1EndRoll, smootherstep(p)) +
-      Math.sin(p * Math.PI) * 0.42 * bankSign;
+      Math.sin(p * Math.PI) * 0.38 * bankSign;
 
-    const altitude = Math.sin(Math.min(1, p * 1.05) * Math.PI * 0.92);
+    const altitude = Math.sin(Math.min(1, p * 1.04) * Math.PI * 0.92);
     shadowAlpha = 0.21 * altitude;
-    shadowOffsetY = lerp(6, 32, popArc);
-    shadowSpread = lerp(1.0, 1.24, popArc);
+    shadowOffsetY = lerp(6, 28, popArc);
+    shadowSpread = lerp(1.0, 1.18, popArc);
   } else if (t < ACT2_END) {
-    // ── ACT 2: Silky radial portal bloom & seamless C2 morph into chase-POV ──
+    // PHASE 2: Camera surges cleanly INTO the back of the bird, morphing into bird's eyes
     const p = (t - ACT1_END) / (ACT2_END - ACT1_END);
     const e = smootherstep(p);
+    const surge = Math.pow(e, 1.3);
 
-    // Gentle arched bridge from cardCenter into tunnelStart
-    const midControl: Point2D = {
-      x: lerp(act1EndPos.x, tunnelStart.pos.x, 0.5) - bankSign * 16,
-      y: lerp(act1EndPos.y, tunnelStart.pos.y, 0.5) + 12,
-    };
-    const u = 1 - e;
     birdPos = {
-      x: u * u * act1EndPos.x + 2 * u * e * midControl.x + e * e * tunnelStart.pos.x,
-      y: u * u * act1EndPos.y + 2 * u * e * midControl.y + e * e * tunnelStart.pos.y,
+      x: lerp(act1EndPos.x, vw * 0.5, e),
+      y: lerp(act1EndPos.y, vh * 0.56, e),
     };
+    birdScale = act1EndScale * Math.pow(2.9, surge);
 
-    birdScale = lerp(act1EndScale, tunnelStart.scale, e);
-    yaw = lerp(act1EndYaw, tunnelStart.yaw, e);
-    pitch = lerp(act1EndPitch, tunnelStart.pitch, e);
-    roll = lerp(act1EndRoll, tunnelStart.roll, e);
+    yaw = lerp(act1EndYaw, 0, e);
+    pitch = lerp(act1EndPitch, -0.44, e);
+    roll = lerp(act1EndRoll, vortexBankRad * 0.65, e);
 
-    shadowAlpha = lerp(0.11, 0, smoothstep(0, 0.45, p));
-    shadowOffsetY = lerp(24, 10, e);
-    shadowSpread = 1.15;
-  } else if (t < ACT3_END) {
-    // ── ACT 3: Hypnotic full-screen chase-POV glide through swirling ribbon tunnel ──
-    const p = (t - ACT2_END) / (ACT3_END - ACT2_END);
-    const ts = sampleTunnelState(p, vw, tunnelSeat, tunnelScale);
+    // Dissolves smoothly as it passes our eyes (t=0.22..0.295) strictly BEFORE route swap & wings!
+    birdOpacity = 1 - smoothstep(0.22, 0.92, p);
 
-    birdPos = ts.pos;
-    birdScale = ts.scale;
-    yaw = ts.yaw;
-    pitch = ts.pitch;
-    roll = ts.roll;
-
+    shadowAlpha = lerp(0.1, 0, smoothstep(0, 0.28, p));
+    shadowOffsetY = lerp(22, 8, e);
+    shadowSpread = 1.12;
+  } else if (t < 0.80) {
+    // PHASE 3 & PHASE 4 emergence: Pure First-Person Bird Eyes (we ARE the bird!)
+    birdPos = { x: releaseStartPos.x, y: releaseStartPos.y };
+    birdScale = releaseStartScale;
+    birdOpacity = 0;
+    yaw = -0.18;
+    pitch = -0.5;
+    roll = vortexBankRad * 0.5;
     shadowAlpha = 0;
     shadowOffsetY = 0;
     shadowSpread = 1;
   } else {
-    // ── ACT 4: Graceful emergence, upper-right bank & whisper-soft perch touchdown ──
-    const p = (t - ACT3_END) / (1 - ACT3_END);
+    // PHASE 5 (0.80 - 1.00): Bird sweeps forward OUT of our POV across the arrived screen onto top-right badge
+    const p = (t - 0.80) / 0.20;
     const flightP = easeOutQuart(clamp01(p / 0.94));
 
     const c1: Point2D = {
-      x: lerp(tunnelEnd.pos.x, destCenter.x, 0.46) + Math.min(vw * 0.12, 54),
-      y: lerp(tunnelEnd.pos.y, destCenter.y, 0.34),
+      x: lerp(releaseStartPos.x, destCenter.x, 0.36) + Math.min(vw * 0.14, 60),
+      y: lerp(releaseStartPos.y, destCenter.y, 0.4),
     };
     const c2: Point2D = {
-      x: destCenter.x - Math.min(vw * 0.15, 62),
-      y: destCenter.y + Math.min(vh * 0.095, 56),
+      x: destCenter.x - Math.min(vw * 0.16, 66),
+      y: destCenter.y + Math.min(vh * 0.1, 58),
     };
-    birdPos = cubicBezier2D(tunnelEnd.pos, c1, c2, destCenter, flightP);
+    birdPos = cubicBezier2D(releaseStartPos, c1, c2, destCenter, flightP);
 
     const endScale = destSize * 0.44;
-    birdScale = lerp(tunnelEnd.scale, endScale, smootherstep(clamp01(p / 0.94)));
+    birdScale =
+      releaseStartScale *
+      Math.pow(endScale / releaseStartScale, smootherstep(clamp01(p / 0.94)));
 
     const poseE = smootherstep(p);
-    yaw = lerp(tunnelEnd.yaw, -0.44, poseE);
-    pitch = lerp(tunnelEnd.pitch, -0.66, poseE);
-    roll =
-      lerp(tunnelEnd.roll, -0.16, poseE) * (1 - smoothstep(0.76, 0.97, p));
+    yaw = lerp(-0.18, -0.44, poseE);
+    pitch = lerp(-0.5, -0.66, poseE);
+    roll = lerp(0.26, -0.14, poseE) * (1 - smoothstep(0.76, 0.97, p));
 
-    // Gentle tail fan as the bird flares to settle on its perch
-    tailSpread = Math.sin(clamp01(p / 0.92) * Math.PI) * 0.42;
+    tailSpread = Math.sin(clamp01(p / 0.92) * Math.PI) * 0.44;
 
-    // Whisper-soft crossfade into the crisp perched Odyssey mascot emblem
-    birdOpacity = 1 - smoothstep(0.84, 0.99, p);
+    const fadeIn = smoothstep(0.0, 0.18, p);
+    const fadeOut = 1 - smoothstep(0.78, 0.985, p);
+    birdOpacity = fadeIn * fadeOut;
 
     const landShadowWindow =
-      smoothstep(0.16, 0.42, p) * (1 - smoothstep(0.82, 0.98, p));
+      smoothstep(0.14, 0.36, p) * (1 - smoothstep(0.8, 0.97, p));
     shadowAlpha = 0.2 * landShadowWindow;
-    shadowOffsetY = lerp(26, 4, flightP);
-    shadowSpread = lerp(1.22, 1.0, flightP);
+    shadowOffsetY = lerp(24, 4, flightP);
+    shadowSpread = lerp(1.18, 1.0, flightP);
   }
 
-  // Vortex bloom, glide, and iris dissolve curves
-  const portalExpand =
-    t < ACT1_END
-      ? 0
-      : t < ACT2_END
-        ? easeOutQuart((t - ACT1_END) / (ACT2_END - ACT1_END)) * 1.4
-        : 1.4;
-
-  const exitReveal =
-    t < ACT3_END
-      ? 0
-      : smootherstep((t - ACT3_END) / 0.15);
-
-  const vortexAlpha =
-    t < ACT1_END
-      ? 0
-      : t < ACT2_END
-        ? smootherstep((t - ACT1_END) / 0.055)
-        : t < ACT3_END
-          ? 1
-          : 1 - exitReveal;
-
-  const slipstreamAlpha =
-    smoothstep(ACT1_END + 0.05, ACT2_END + 0.03, t) *
-    (1 - smoothstep(ACT3_END - 0.02, ACT3_END + 0.08, t));
-
-  // Vanishing point sways organically opposite to the bird's banking roll
-  const vpOffsetX = -roll * Math.min(vw * 0.15, 62);
-  const vpOffsetY = Math.sin(t * Math.PI * 2.0) * 14 - vh * 0.03;
-  const vanishingPoint: Point2D = {
-    x: vw * 0.5 + vpOffsetX,
-    y: vh * 0.47 + vpOffsetY,
+  // Anatomy-true swept-back lower peripheral shoulder wings (Spruce Teal L / Midnight Navy R):
+  // Glide effortlessly UP from below the bottom corners with quintic C2 easing (0.34..0.46)
+  // AFTER portal clip, DOM zoom, and 3D bird dissolve have 100% finished — zero hitch or pop!
+  const fpFadeIn = smootherstep(clamp01((t - 0.34) / 0.115));
+  const fpFadeOut = 1 - smootherstep(clamp01((t - 0.675) / 0.095));
+  const fpEntryTuck = 1 - smootherstep(clamp01((t - 0.34) / 0.135));
+  const fpExitTuck = smootherstep(clamp01((t - 0.67) / 0.10));
+  const fpWings: PeripheralWingsState = {
+    alpha: fpFadeIn * fpFadeOut,
+    flap: (Math.sin(wingPhase) * 0.52 + Math.sin(wingPhase * 0.5) * 0.14) * fpFadeIn,
+    bankRad: vortexBankRad,
+    pullForward: clamp01(fpEntryTuck + fpExitTuck),
   };
-
-  // Smooth continuous spiral rotation & forward speed through the ribbon tunnel
-  const vortexSpin = t * 3.15 + Math.sin(t * Math.PI * 1.4) * 0.22;
-  const vortexTravel = t * 5.8;
 
   const shouldCommitRoute = t >= ROUTE_SWAP_T;
   const sourcePerchEmpty = !shouldCommitRoute;
   const destPerchEmpty = t < LAND_HANDOFF_T;
-  const destRevealProgress = smoothstep(ACT3_END + 0.01, 0.9, t);
+  const destRevealProgress = smoothstep(0.65, 0.845, t);
 
   return {
     t,
     phase,
+    stage,
     birdPos,
     birdScale,
     birdOpacity,
@@ -494,12 +711,20 @@ export function sampleFlightFrame(
       tipAngle,
       tailSpread,
     },
+    fpWings,
     shadowAlpha,
     shadowOffsetY,
     shadowSpread,
     vortexAlpha,
-    portalExpand,
-    exitReveal,
+    sunlitMistAlpha,
+    vortexLayers,
+    portalRect,
+    portalCornerRadius,
+    portalClipActive,
+    portalRimAlpha,
+    exitHoleProgress,
+    vortexBankRad,
+    speedStreakAlpha,
     slipstreamAlpha,
     portalOrigin: cardCenter,
     vanishingPoint,
@@ -1069,3 +1294,26 @@ export const VORTEX_MOTES: readonly VortexMoteSpec[] = (() => {
   }
   return list;
 })();
+
+/**
+ * Deterministic 28-streak radial wind-needle catalog rushing past our peripheral vision
+ * during the thrilling first-person banking dive through the portal.
+ */
+export const VORTEX_STREAKS: readonly SpeedStreakSpec[] = (() => {
+  const colors = ['#FFFBF2', '#E5D8C1', '#9EC1BA', '#E8A586'];
+  const count = 28;
+  const list: SpeedStreakSpec[] = [];
+  for (let i = 0; i < count; i++) {
+    list.push({
+      id: i,
+      angle: ((i + 0.35) / count) * Math.PI * 2 + (i % 3) * 0.04,
+      phaseOffset: (i * 0.293) % 1,
+      speed: 1.05 + ((i * 11) % 7) * 0.14,
+      lengthFactor: 0.14 + (i % 5) * 0.032,
+      width: 1.1 + (i % 3) * 0.65,
+      color: colors[i % colors.length],
+    });
+  }
+  return list;
+})();
+

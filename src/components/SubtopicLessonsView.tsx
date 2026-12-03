@@ -9,6 +9,7 @@ import {
 import type { SubjectMeta, UserProgress } from '../types/curriculum';
 import { paginateItems, type SubtopicMeta } from '../data/subjectCatalog';
 import { FlightSoundToggle, OdysseyMascot } from './OdysseyBrand';
+import { SpatialCanopy, getSpatialCardVars } from './SpatialCanopy';
 
 interface SubtopicLessonsViewProps {
   subject: SubjectMeta;
@@ -18,7 +19,6 @@ interface SubtopicLessonsViewProps {
   onGoHome: () => void;
   onOpenLesson: (lessonId: string) => void;
   perchEmpty?: boolean;
-  arriveViaFlight?: boolean;
   soundMuted: boolean;
   onToggleSound: () => void;
 }
@@ -27,8 +27,8 @@ const LESSONS_PER_PAGE = 5;
 
 /**
  * Level 3 Zero-Scroll Subtopic Lesson List:
- * Displays lessons in clean, generous touch rows paginated 5 per screen
- * with ergonomic bottom-thumb Previous/Next pagination controls.
+ * Displays lessons in clean, generous floating VR-inspired spatial cards paginated
+ * 5 per screen with ergonomic bottom-thumb Previous/Next pagination controls.
  */
 export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
   subject,
@@ -38,7 +38,6 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
   onGoHome,
   onOpenLesson,
   perchEmpty = false,
-  arriveViaFlight = false,
   soundMuted,
   onToggleSound,
 }) => {
@@ -78,11 +77,12 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
   );
 
   const nextLesson = subtopic.lessons[nextLessonIdx] ?? subtopic.lessons[0];
+  const visibleCount = pagination.items.length;
 
   return (
     <div
       data-testid={`subtopic-lessons-${subtopic.id}`}
-      className="flex h-dvh w-full flex-col overflow-hidden bg-[#F4ECE0] text-[#16364E]"
+      className="odyssey-spatial-room flex h-dvh w-full flex-col overflow-hidden bg-[#F4ECE0] text-[#16364E]"
     >
       {/* Compact Top Navigation Bar with Perched Top-Right Mascot Tile */}
       <header className="shrink-0 border-b border-[#DFD4C2] bg-[#F4ECE0] pt-safe">
@@ -140,104 +140,109 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
         </p>
       </div>
 
-      {/* Paged Lesson List (5 Generous Touch Rows, Zero Scroll) */}
+      {/* Curved 3D Spatial Paged Lesson Arc (5 Generous Touch Rows, Zero Scroll) */}
       <main
         id="main-content"
         aria-label={`${subtopic.title} lessons`}
-        className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col justify-start gap-2 px-3 py-2 sm:gap-2.5 sm:px-6 sm:py-3"
+        className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col px-3.5 pt-3 pb-3 sm:px-6 sm:py-3.5"
       >
-        {pagination.items.map((lesson, idx) => {
-          const globalIdx = pagination.startIndex + idx;
-          const rec = progress.lessons[lesson.id];
-          const isDone = Boolean(rec?.completed);
-          const inProgress = !isDone && (rec?.highestStepIndex ?? 0) > 0;
-          const isNext = lesson.id === nextLesson?.id && !isDone;
+        <SpatialCanopy className="flex h-full min-h-0 w-full flex-col justify-start gap-2.5 sm:gap-3">
+          {pagination.items.map((lesson, idx) => {
+            const globalIdx = pagination.startIndex + idx;
+            const rec = progress.lessons[lesson.id];
+            const isDone = Boolean(rec?.completed);
+            const inProgress = !isDone && (rec?.highestStepIndex ?? 0) > 0;
+            const isNext = lesson.id === nextLesson?.id && !isDone;
+            const rowNorm =
+              visibleCount > 1 ? (idx / (visibleCount - 1)) * 2 - 1 : 0;
+            const spatialVars = getSpatialCardVars(0, rowNorm, idx);
 
-          return (
-            <button
-              key={lesson.id}
-              type="button"
-              data-testid={`lesson-row-${lesson.id}`}
-              onClick={() => onOpenLesson(lesson.id)}
-              style={
-                arriveViaFlight
-                  ? { animationDelay: `${560 + idx * 45}ms` }
-                  : undefined
-              }
-              className={`group flex min-h-[58px] max-h-[104px] w-full flex-1 items-center gap-3 rounded-2xl border bg-[#FBF7F0] px-3.5 py-2 text-left transition-all duration-150 active:scale-[0.99] sm:gap-4 sm:px-5 ${
-                arriveViaFlight ? 'odyssey-card-arrive' : ''
-              } ${
-                isNext || inProgress
-                  ? 'border-[#D95826]/75 shadow-[0_1px_3px_rgba(217,88,38,0.1)]'
-                  : 'border-[#D4C6B0] hover:border-[#225D58] hover:bg-[#FDFBF7]'
-              }`}
-            >
-              {/* Status / Order Circle */}
-              <span
-                aria-hidden="true"
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold sm:h-9 sm:w-9 ${
-                  isDone
-                    ? 'bg-[#225D58] text-white'
-                    : isNext || inProgress
-                      ? 'border-2 border-[#D95826] bg-[#FBECE5] text-[#B84316]'
-                      : 'border border-[#CBBCA4] bg-[#F4ECE0] text-[#476072]'
-                }`}
+            return (
+              <button
+                key={lesson.id}
+                type="button"
+                data-testid={`lesson-row-${lesson.id}`}
+                style={spatialVars}
+                onClick={() => onOpenLesson(lesson.id)}
+                className="odyssey-vr-hit group flex min-h-[58px] max-h-[104px] w-full flex-1 rounded-2xl text-left"
               >
-                {isDone ? (
-                  <Check className="h-4 w-4" />
-                ) : (
-                  globalIdx + 1
-                )}
-              </span>
+                <div className="odyssey-vr-float-layer flex h-full w-full">
+                  <div
+                    className={`odyssey-vr-card flex h-full w-full items-center gap-3 rounded-2xl border bg-[#FBF7F0] px-3.5 py-2 sm:gap-4 sm:px-5 ${
+                      isNext || inProgress
+                        ? 'odyssey-vr-card-active border-[#D95826]/80'
+                        : 'border-[#D4C6B0] group-hover:border-[#225D58]'
+                    }`}
+                  >
+                    {/* Status / Order Circle */}
+                    <span
+                      aria-hidden="true"
+                      className={`odyssey-vr-card-depth flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold sm:h-9 sm:w-9 ${
+                        isDone
+                          ? 'bg-[#225D58] text-white'
+                          : isNext || inProgress
+                            ? 'border-2 border-[#D95826] bg-[#FBECE5] text-[#B84316]'
+                            : 'border border-[#CBBCA4] bg-[#F4ECE0] text-[#476072]'
+                      }`}
+                    >
+                      {isDone ? (
+                        <Check className="h-4 w-4" />
+                      ) : (
+                        globalIdx + 1
+                      )}
+                    </span>
 
-              {/* Lesson Metadata, Title & Central Question */}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums text-[#476072]">
-                  <span className="font-semibold text-[#225D58]">
-                    {lesson.courseCode ?? `Lesson ${globalIdx + 1}`}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>{lesson.durationMinutes} min</span>
-                  {isDone ? (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-sans font-semibold text-[#225D58]">
-                        Done
-                      </span>
-                    </>
-                  ) : inProgress ? (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-sans font-semibold text-[#B84316]">
-                        In progress
-                      </span>
-                    </>
-                  ) : isNext ? (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-sans font-semibold text-[#B84316]">
-                        Next up
-                      </span>
-                    </>
-                  ) : null}
+                    {/* Lesson Metadata, Title & Central Question */}
+                    <div className="odyssey-vr-card-depth min-w-0 flex-1 overflow-hidden">
+                      <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums text-[#476072]">
+                        <span className="font-semibold text-[#225D58]">
+                          {lesson.courseCode ?? `Lesson ${globalIdx + 1}`}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{lesson.durationMinutes} min</span>
+                        {isDone ? (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-sans font-semibold text-[#225D58]">
+                              Done
+                            </span>
+                          </>
+                        ) : inProgress ? (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-sans font-semibold text-[#B84316]">
+                              In progress
+                            </span>
+                          </>
+                        ) : isNext ? (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-sans font-semibold text-[#B84316]">
+                              Next up
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
+
+                      <div className="mt-0.5 line-clamp-2 font-display text-[14.5px] font-bold leading-snug text-[#16364E] transition-colors group-hover:text-[#225D58] sm:line-clamp-1 sm:text-base">
+                        {lesson.title}
+                      </div>
+
+                      <div className="hidden truncate text-xs text-[#476072] sm:block">
+                        {lesson.centralQuestion ?? lesson.subtitle}
+                      </div>
+                    </div>
+
+                    <ChevronRight
+                      className="odyssey-vr-card-depth h-4 w-4 shrink-0 text-[#8A7B66] transition-transform group-hover:translate-x-0.5 group-hover:text-[#225D58]"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
-
-                <div className="mt-0.5 line-clamp-2 font-display text-[14.5px] font-bold leading-snug text-[#16364E] transition-colors group-hover:text-[#225D58] sm:line-clamp-1 sm:text-base">
-                  {lesson.title}
-                </div>
-
-                <div className="hidden truncate text-xs text-[#476072] sm:block">
-                  {lesson.centralQuestion ?? lesson.subtitle}
-                </div>
-              </div>
-
-              <ChevronRight
-                className="h-4 w-4 shrink-0 text-[#8A7B66] transition-transform group-hover:translate-x-0.5 group-hover:text-[#225D58]"
-                aria-hidden="true"
-              />
-            </button>
-          );
-        })}
+              </button>
+            );
+          })}
+        </SpatialCanopy>
       </main>
 
       {/* Ergonomic Bottom Pagination / Primary Action Dock */}

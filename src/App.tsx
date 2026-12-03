@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { getSubjectById } from './data/subjects';
 import { ALL_LESSONS, getLessonById } from './data/lessons';
 import {
@@ -63,13 +63,23 @@ export default function App() {
   );
 
   // Bird-flight POV navigation controller
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const flightCounterRef = useRef(0);
   const expectedHashRef = useRef<string | null>(null);
   const [flightState, setFlightState] = useState<PendingFlightState | null>(null);
   const flightStateRef = useRef<PendingFlightState | null>(null);
   flightStateRef.current = flightState;
   const [perchEmpty, setPerchEmpty] = useState(false);
-  const [arrivedViaFlight, setArrivedViaFlight] = useState(false);
+
+  const resetStageStyles = useCallback(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    el.style.visibility = '';
+    el.style.transform = '';
+    el.style.transformOrigin = '';
+    el.style.opacity = '';
+    el.style.willChange = '';
+  }, []);
 
   useEffect(() => {
     saveProgressToStorage(progress);
@@ -91,13 +101,13 @@ export default function App() {
         expectedHashRef.current = null;
         return;
       }
+      resetStageStyles();
       setFlightState(null);
       setPerchEmpty(false);
-      setArrivedViaFlight(false);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [resetStageStyles]);
 
   // Synchronize document.title with active Odyssey screen
   useEffect(() => {
@@ -146,15 +156,15 @@ export default function App() {
   const navigateDirect = useCallback(
     (next: AppRoute) => {
       expectedHashRef.current = null;
+      resetStageStyles();
       setFlightState(null);
       setPerchEmpty(false);
-      setArrivedViaFlight(false);
       navigate(next);
     },
-    [navigate]
+    [navigate, resetStageStyles]
   );
 
-  // Trigger 2-second 3D origami tern flight into a Subject (Home -> Subtopics)
+  // Trigger 4.5-second first-person POV portal morph flight into a Subject (Home -> Subtopics)
   const handleOpenSubject = useCallback(
     (subjectId: SubjectId, cardRect?: RectBox) => {
       if (flightState) return; // Guard against rapid double taps mid-flight
@@ -175,7 +185,6 @@ export default function App() {
       const id = ++flightCounterRef.current;
 
       setPerchEmpty(true);
-      setArrivedViaFlight(false);
       setFlightState({
         request: { id, fromPerch, targetCard, soundMuted },
         pendingRoute: { view: 'subject', subjectId },
@@ -206,7 +215,6 @@ export default function App() {
       const id = ++flightCounterRef.current;
 
       setPerchEmpty(true);
-      setArrivedViaFlight(false);
       setFlightState({
         request: { id, fromPerch, targetCard, soundMuted },
         pendingRoute: { view: 'subtopic', subjectId, subtopicId },
@@ -221,7 +229,6 @@ export default function App() {
       const curr = flightStateRef.current;
       if (!curr || curr.request.id !== flightId) return;
       expectedHashRef.current = routeToHash(curr.pendingRoute);
-      setArrivedViaFlight(true);
       setPerchEmpty(true);
       navigate(curr.pendingRoute);
     },
@@ -274,6 +281,7 @@ export default function App() {
   const overlay = (
     <BirdFlightOverlay
       flight={flightState?.request ?? null}
+      stageRef={stageRef}
       onCommitRoute={handleCommitFlightRoute}
       onPerchHandover={handlePerchHandover}
       onComplete={handleFlightComplete}
@@ -281,79 +289,60 @@ export default function App() {
     />
   );
 
+  let screen: ReactNode;
   if (route.view === 'lesson') {
     const lesson = getLessonById(route.lessonId) ?? ALL_LESSONS[0];
-    return (
-      <>
-        <LessonPlayer
-          lesson={lesson}
-          savedProgress={progress.lessons[lesson.id]}
-          teacherMode={false}
-          onExit={(subjectId) => handleExitLesson(lesson.id, subjectId)}
-          onNavigateLesson={handleOpenLesson}
-          onStepReached={handleStepReached}
-          onLessonComplete={handleLessonComplete}
-        />
-        {overlay}
-        <OfflineIndicator />
-      </>
+    screen = (
+      <LessonPlayer
+        lesson={lesson}
+        savedProgress={progress.lessons[lesson.id]}
+        teacherMode={false}
+        onExit={(subjectId) => handleExitLesson(lesson.id, subjectId)}
+        onNavigateLesson={handleOpenLesson}
+        onStepReached={handleStepReached}
+        onLessonComplete={handleLessonComplete}
+      />
     );
-  }
-
-  if (route.view === 'subtopic') {
+  } else if (route.view === 'subtopic') {
     const subject = getSubjectById(route.subjectId) ?? getSubjectById('math')!;
     const subtopic =
       getSubtopicById(subject.id, route.subtopicId) ??
       getSubjectSubtopics(subject.id)[0];
 
-    return (
-      <>
-        <SubtopicLessonsView
-          subject={subject}
-          subtopic={subtopic}
-          progress={progress}
-          onBackToSubject={() =>
-            navigateDirect({ view: 'subject', subjectId: subject.id })
-          }
-          onGoHome={() => navigateDirect({ view: 'home' })}
-          onOpenLesson={handleOpenLesson}
-          perchEmpty={perchEmpty}
-          arriveViaFlight={arrivedViaFlight}
-          soundMuted={soundMuted}
-          onToggleSound={handleToggleSound}
-        />
-        {overlay}
-        <OfflineIndicator />
-      </>
+    screen = (
+      <SubtopicLessonsView
+        subject={subject}
+        subtopic={subtopic}
+        progress={progress}
+        onBackToSubject={() =>
+          navigateDirect({ view: 'subject', subjectId: subject.id })
+        }
+        onGoHome={() => navigateDirect({ view: 'home' })}
+        onOpenLesson={handleOpenLesson}
+        perchEmpty={perchEmpty}
+        soundMuted={soundMuted}
+        onToggleSound={handleToggleSound}
+      />
     );
-  }
-
-  if (route.view === 'subject') {
+  } else if (route.view === 'subject') {
     const subject = getSubjectById(route.subjectId) ?? getSubjectById('math')!;
-    return (
-      <>
-        <SubtopicGridView
-          subject={subject}
-          progress={progress}
-          onBack={() => navigateDirect({ view: 'home' })}
-          onGoHome={() => navigateDirect({ view: 'home' })}
-          onOpenSubtopic={(subtopicId, cardRect) =>
-            handleOpenSubtopic(subject.id, subtopicId, cardRect)
-          }
-          perchEmpty={perchEmpty}
-          launchingSubtopicId={flightState?.launchingSubtopicId ?? null}
-          arriveViaFlight={arrivedViaFlight}
-          soundMuted={soundMuted}
-          onToggleSound={handleToggleSound}
-        />
-        {overlay}
-        <OfflineIndicator />
-      </>
+    screen = (
+      <SubtopicGridView
+        subject={subject}
+        progress={progress}
+        onBack={() => navigateDirect({ view: 'home' })}
+        onGoHome={() => navigateDirect({ view: 'home' })}
+        onOpenSubtopic={(subtopicId, cardRect) =>
+          handleOpenSubtopic(subject.id, subtopicId, cardRect)
+        }
+        perchEmpty={perchEmpty}
+        launchingSubtopicId={flightState?.launchingSubtopicId ?? null}
+        soundMuted={soundMuted}
+        onToggleSound={handleToggleSound}
+      />
     );
-  }
-
-  return (
-    <>
+  } else {
+    screen = (
       <HomeView
         progress={progress}
         onOpenSubject={handleOpenSubject}
@@ -362,8 +351,20 @@ export default function App() {
         soundMuted={soundMuted}
         onToggleSound={handleToggleSound}
       />
+    );
+  }
+
+  return (
+    <div className="h-dvh w-full overflow-hidden bg-[#F4ECE0]">
+      <div
+        ref={stageRef}
+        data-testid="odyssey-camera-stage"
+        className="h-dvh w-full overflow-hidden"
+      >
+        {screen}
+      </div>
       {overlay}
       <OfflineIndicator />
-    </>
+    </div>
   );
 }
