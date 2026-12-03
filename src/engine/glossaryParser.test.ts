@@ -11,9 +11,9 @@ import {
   FLAGSHIP_LESSONS,
 } from '../data/lessons';
 
-test('Glossary contains 72 plain-English terms (9 per subject across all 8 subjects)', () => {
+test('Glossary contains comprehensive plain-English terms across all 8 subjects (>= 18 per subject)', () => {
   const entries = Object.values(GLOSSARY);
-  assert.equal(entries.length, 72);
+  assert.ok(entries.length >= 170, `Expected >= 170 glossary terms, got ${entries.length}`);
 
   const bySubject: Record<string, number> = {};
   for (const entry of entries) {
@@ -23,7 +23,7 @@ test('Glossary contains 72 plain-English terms (9 per subject across all 8 subje
   }
   assert.equal(Object.keys(bySubject).length, 8);
   for (const [subject, count] of Object.entries(bySubject)) {
-    assert.equal(count, 9, `Expected 9 glossary terms for ${subject}, got ${count}`);
+    assert.ok(count >= 18, `Expected >= 18 glossary terms for ${subject}, got ${count}`);
   }
 });
 

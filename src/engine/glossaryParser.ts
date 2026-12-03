@@ -1,4 +1,5 @@
 import glossaryRaw from '../data/glossary.json';
+import { DOMAIN_GLOSSARY_ENTRIES } from '../data/domainGlossary';
 import type { SubjectId } from '../types/curriculum';
 
 export interface GlossaryEntry {
@@ -7,12 +8,22 @@ export interface GlossaryEntry {
   term: string;
   definition: string;
   analogy?: string;
+  aliases?: string[];
 }
 
-export const GLOSSARY: Record<string, GlossaryEntry> = glossaryRaw as Record<
+const baseGlossary: Record<string, GlossaryEntry> = glossaryRaw as Record<
   string,
   GlossaryEntry
 >;
+
+const extendedMap: Record<string, GlossaryEntry> = Object.fromEntries(
+  DOMAIN_GLOSSARY_ENTRIES.map((entry) => [entry.id, entry])
+);
+
+export const GLOSSARY: Record<string, GlossaryEntry> = {
+  ...extendedMap,
+  ...baseGlossary,
+};
 
 export function getGlossaryEntry(id: string): GlossaryEntry | undefined {
   return GLOSSARY[id];
