@@ -724,7 +724,7 @@ export const CE_MODULE_2_LESSONS: Lesson[] = [
           id: 'c',
           label: 'NOR(A, B)',
           isCorrect: false,
-          feedback: 'NOR is only 1 on (0,0).',
+          feedback: 'NOR is only 1 on (0,0) and outputs 0 on (0,1) and (1,0), whereas this expression must be 1 when inputs differ.',
         },
       ],
     },

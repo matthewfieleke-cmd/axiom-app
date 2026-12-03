@@ -92,11 +92,37 @@ export const expCeVaultLockLesson: Lesson = {
         equation: 'Vault Open = (A AND B) AND (NOT C)',
         caption: 'Hardware engineers write {{term:boolean-logic|Boolean logic}} equations first, then wire physical transistors to match.',
       },
+      workedExample: {
+        title: 'Worked Example: Evaluating the Upgraded Override Rule F = ((A·B) + D) · C′',
+        problem: 'Test whether the museum vault unlocks when Keycard A = 0, Fingerprint B = 0, Laser C = 0, and Night Override D = 1.',
+        steps: [
+          {
+            expression: 'Inner AND: A · B = 0 · 0 = 0',
+            explanation: 'Neither keycard nor fingerprint is active, so the primary pair outputs LOW (0).',
+          },
+          {
+            expression: 'OR stage: (A · B) + D = 0 + 1 = 1',
+            explanation: 'The Night Override D = 1 drives the OR gate HIGH (1), bypassing the primary pair.',
+          },
+          {
+            expression: 'Inverter + Final AND: C′ = NOT(0) = 1  ⇒  F = 1 · 1 = 1 (OPEN)',
+            explanation: 'Because the laser safety interlock C = 0, the final AND gate evaluates to 1 and unlocks the vault.',
+          },
+        ],
+        takeaway: 'Every combinational security controller maps directly to a deterministic truth-table minterm sum.',
+      },
       bigHistoryBadge: {
         title: 'Big History Connection · Sand to Thinking Silicon',
         targetSubjectId: 'bighistory',
         summary:
           'Silicon atoms forged inside dying stars are carved into microscopic logic gates today—powering Threshold 8’s global computing revolution.',
+      },
+      professorNote: {
+        title: 'Canonical Minterms, De Morgan Duality & Static CMOS Realization',
+        formula: 'F(A,B,C) = A · B · C′ = m₆   |   (A · B · C′)′ = A′ + B′ + C',
+        body: 'In formal switching theory, F = A·B·C′ is a single canonical minterm (m₆, binary 110) out of 2³ = 8 input states. By De Morgan’s law, its complement A′ + B′ + C is directly realized as a 3-input CMOS NOR gate whose inputs are inverted—requiring just 6 pull-up/pull-down MOSFETs plus inverters and drawing near-zero static current when inputs are steady.',
+        dimensionalOrEngineeringNote:
+          'Hardware caveat: Real combinational gates have unequal propagation delays across paths (e.g., through the NOT gate on C), which can create brief nanosecond voltage "glitches" (static hazards) during simultaneous switch transitions unless inputs are synchronized to a clock register.',
       },
     },
     {

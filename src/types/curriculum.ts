@@ -34,7 +34,13 @@ export type StepPhase =
   | 'Build & Discover'
   | 'Why It Works'
   | 'Your Turn'
-  | 'Apply It';
+  | 'Apply It'
+  | 'Investigate First'
+  | 'Inspect First'
+  | 'Request Evidence'
+  | 'Evidence & Scale'
+  | 'Capstone Workbench'
+  | 'Final Reflection';
 
 export interface GroundZeroData {
   realWorldAnchor: string;
@@ -84,7 +90,17 @@ export type WidgetType =
   | 'ce-adder-overflow'
   | 'ce-memory-clock'
   | 'ce-cpu-stepper'
-  | 'ce-field-station-hw';
+  | 'ce-field-station-hw'
+  | 'bh-stone-step-lab'
+  | 'bh-zoom-timeline'
+  | 'bh-evidence-lab'
+  | 'bh-notice-specimen'
+  | 'bh-object-capstone'
+  | 'bio-wooden-spoon-lab'
+  | 'bio-specimen-lab'
+  | 'bio-trial-experiment'
+  | 'bio-evolution-lab'
+  | 'bio-field-notebook-capstone';
 
 export interface CoordinateGraphConfig {
   type: 'coordinate-graph';
@@ -755,7 +771,289 @@ export type WidgetConfig =
   | EeAcFilterConfig
   | EeDevicesEnergyConfig
   | EeMeasurementAdcConfig
-  | EeLakeReadoutCapstoneConfig;
+  | EeLakeReadoutCapstoneConfig
+  | BhStoneStepLabConfig
+  | BhZoomTimelineConfig
+  | BhEvidenceLabConfig
+  | BhNoticeSpecimenConfig
+  | BhObjectCapstoneConfig
+  | BioWoodenSpoonLabConfig
+  | BioSpecimenLabConfig
+  | BioTrialExperimentConfig
+  | BioEvolutionLabConfig
+  | BioFieldNotebookCapstoneConfig;
+
+export type EvidenceDataKind =
+  | 'direct-measurement'
+  | 'archival-record'
+  | 'reconstruction'
+  | 'scientific-reconstruction'
+  | 'simulated-data'
+  | 'simulated-model';
+
+export interface BhHotspot {
+  id: string;
+  label: string;
+  xPct: number;
+  yPct: number;
+  observation: string;
+  historyHint: string;
+}
+
+export interface BhStoneStepLabConfig {
+  type: 'bh-stone-step-lab';
+  mode: 'inspect-and-propose' | 'request-and-reconstruct';
+  promptHint?: string;
+}
+
+export type BhTimelineBandId =
+  | 'cosmic'
+  | 'planetary'
+  | 'complex-life'
+  | 'human-deep'
+  | 'holocene-history'
+  | 'human-lifetime';
+
+export interface BhZoomTimelineConfig {
+  type: 'bh-zoom-timeline';
+  initialBand: BhTimelineBandId;
+  challengeEventId?: string;
+  highlightEventIds?: string[];
+  promptHint?: string;
+}
+
+export interface BhEvidenceHypothesis {
+  id: string;
+  label: string;
+  summary: string;
+}
+
+export interface BhEvidenceRecord {
+  id: string;
+  label: string;
+  sourceType: EvidenceDataKind;
+  summary: string;
+  finding: string;
+  discriminates: boolean;
+  supportsHypothesisId?: string;
+  refutesHypothesisId?: string;
+  datingMethod?: string;
+}
+
+export type BhSpecimenVisualKind =
+  | 'night-sky-photo'
+  | 'redshift-spectrum'
+  | 'cmb-blackbody'
+  | 'stellar-spectrum'
+  | 'zircon-isochron'
+  | 'plate-stripes'
+  | 'bif-photo'
+  | 'kt-iridium'
+  | 'migration-sea-level'
+  | 'rachis-seeds'
+  | 'sourdough-photo'
+  | 'cuneiform-photo'
+  | 'city-plans'
+  | 'shipwreck-cargo'
+  | 'keeling-ice-core'
+  | 'climate-fingerprints';
+
+export interface BhEvidenceLabConfig {
+  type: 'bh-evidence-lab';
+  specimenKind: BhSpecimenVisualKind;
+  specimenLabel: string;
+  dataKind: EvidenceDataKind;
+  visualCaption: string;
+  initialObservation: string;
+  hypotheses: BhEvidenceHypothesis[];
+  evidenceRecords: BhEvidenceRecord[];
+  decisiveRecordId: string;
+  hotspots?: BhHotspot[];
+  promptHint?: string;
+}
+
+export interface BhNoticeClue {
+  id: string;
+  label: string;
+  xPct: number;
+  yPct: number;
+  timescale: string;
+  detail: string;
+  evidenceToLookFor: string;
+}
+
+export interface BhNoticeSpecimenConfig {
+  type: 'bh-notice-specimen';
+  specimenKind:
+    | 'night-sky-photo'
+    | 'steel-spoon-gold-ring'
+    | 'granite-vs-curbstone'
+    | 'rusty-nail-and-leaf'
+    | 'kitchen-knife-words'
+    | 'sourdough-photo'
+    | 'tomato-pepper-coin'
+    | 'limestone-step-photo';
+  objectTitle: string;
+  dataKind: EvidenceDataKind;
+  specimenCaption: string;
+  atHomePrompt: string;
+  clues: BhNoticeClue[];
+  promptHint?: string;
+}
+
+export interface BhObjectCapstoneConfig {
+  type: 'bh-object-capstone';
+  defaultObjectId?: 'sourdough-bread' | 'limestone-step' | 'tap-water-mug' | 'smartphone-copper';
+  promptHint?: string;
+}
+
+export type BioVisualKind =
+  | 'wooden-spoon-photo'
+  | 'tree-fence-photo'
+  | 'bean-dark-photo'
+  | 'bracket-fungus-photo'
+  | 'plant-cell-micrograph'
+  | 'robins-lawn-photo'
+  | 'cell-comparison-svg'
+  | 'membrane-osmosis-svg'
+  | 'sa-volume-svg'
+  | 'enzyme-atp-svg'
+  | 'leaf-stomata-svg'
+  | 'xylem-phloem-svg'
+  | 'gene-switch-svg'
+  | 'punnett-variation-svg'
+  | 'morphogen-tropism-svg'
+  | 'feedback-loop-svg'
+  | 'neuron-synapse-svg'
+  | 'homologous-limbs-svg'
+  | 'antibiotic-plate-svg'
+  | 'trophic-cascade-svg';
+
+export interface BioWoodenSpoonLabConfig {
+  type: 'bio-wooden-spoon-lab';
+  mode: 'zoom-and-mass' | 'isotope-trace' | 'decomposer-return';
+  promptHint?: string;
+}
+
+export interface BioSpecimenHotspot {
+  id: string;
+  label: string;
+  xPct: number;
+  yPct: number;
+  scaleNote: string;
+  observation: string;
+  biologicalRole: string;
+}
+
+export interface BioCompetingExplanation {
+  id: string;
+  label: string;
+  summary: string;
+  consistentWithInitialData: boolean;
+}
+
+export interface BioFollowUpObservation {
+  id: string;
+  label: string;
+  whatItMeasures: string;
+  observedOutcome: string;
+  distinguishes: boolean;
+  interpretation: string;
+}
+
+export interface BioSpecimenLabConfig {
+  type: 'bio-specimen-lab';
+  visualKind: BioVisualKind;
+  specimenTitle: string;
+  dataKind: EvidenceDataKind;
+  scaleLabel: string;
+  caption: string;
+  hotspots: BioSpecimenHotspot[];
+  /** Optional multi-explanation puzzle (including cases where >1 explanation fits initial data) */
+  mysteryPrompt?: string;
+  explanations?: BioCompetingExplanation[];
+  followUpObservations?: BioFollowUpObservation[];
+  /** Optional at-home observation guide (for Unit X.5 Daily-Life lessons) */
+  dailyLifePrompt?: string;
+  analogyLimit?: string;
+  promptHint?: string;
+}
+
+export interface BioTrialTreatment {
+  id: string;
+  label: string;
+  isControl?: boolean;
+  setupSummary: string;
+  /** Individual replicate readings showing authentic biological variation */
+  replicates: number[];
+  unit: string;
+  modelPrediction: number;
+  interpretation: string;
+}
+
+export interface BioTrialExperimentConfig {
+  type: 'bio-trial-experiment';
+  visualKind: BioVisualKind;
+  experimentTitle: string;
+  dataKind: EvidenceDataKind;
+  dataSourceNote: string;
+  question: string;
+  predictionOptions: {
+    id: string;
+    label: string;
+    isSupported: boolean;
+    feedback: string;
+  }[];
+  metricLabel: string;
+  unit: string;
+  treatments: BioTrialTreatment[];
+  revisionPrompt: string;
+  analogyLimit?: string;
+  promptHint?: string;
+}
+
+export interface BioEvolutionLabConfig {
+  type: 'bio-evolution-lab';
+  scenarioId: 'finch-beak' | 'moth-camouflage' | 'bacteria-antibiotic';
+  title: string;
+  traitName: string;
+  traitUnit: string;
+  initialHeritability: number;
+  initialSelectionStrength: number;
+  initialPopulationSize: number;
+  fieldReferenceLabel: string;
+  fieldReferenceSummary: string;
+  promptHint?: string;
+}
+
+export interface BioFieldNotebookCapstoneConfig {
+  type: 'bio-field-notebook-capstone';
+  defaultOrganismId?: 'sugar-maple' | 'common-bean' | 'american-robin' | 'bracket-fungus';
+  promptHint?: string;
+}
+
+export interface HowWeKnowSource {
+  citation: string;
+  institutionOrJournal: string;
+  url: string;
+}
+
+export interface CompetingInterpretation {
+  claim: string;
+  supportLevel: 'Strong consensus' | 'Substantial evidence' | 'Active debate' | 'Minority / disputed';
+  evidenceSummary: string;
+}
+
+export interface HowWeKnowPanel {
+  dataKind: EvidenceDataKind;
+  dataLabel: string;
+  whatItEstablishes: string;
+  datingMethod?: string;
+  whatRemainsUncertain: string;
+  analogyLimit?: string;
+  competingInterpretations?: CompetingInterpretation[];
+  sources: HowWeKnowSource[];
+}
 
 export interface QuizOption {
   id: string;
@@ -840,6 +1138,7 @@ export interface LessonStep {
   quiz?: QuizQuestion;
   mathInput?: MathInputQuestion;
   professorNote?: ProfessorNote;
+  howWeKnow?: HowWeKnowPanel;
 }
 
 export interface CrossConnection {
@@ -870,6 +1169,7 @@ export interface Lesson {
   standardsTag: string;
   steps: LessonStep[];
   connections: CrossConnection[];
+  howWeKnow?: HowWeKnowPanel;
 }
 
 export interface CurriculumUnit {

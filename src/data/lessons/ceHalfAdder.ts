@@ -125,8 +125,34 @@ export const ceHalfAdderLesson: Lesson = {
         equation: 'Sum = A ⊕ B     |     Carry = A · B',
         caption: 'Binary arithmetic emerges purely from two Boolean operations.',
       },
+      workedExample: {
+        title: 'Worked Example: Synthesizing a Half-Adder from Only 2-Input NAND Gates',
+        problem: 'Since CMOS fabricates inverting NAND gates most efficiently (4 transistors each), construct both Sum = A ⊕ B and Carry = A · B using exclusively NAND gates.',
+        steps: [
+          {
+            expression: 'N₁ = NAND(A, B) = (A · B)′',
+            explanation: 'One shared NAND gate computes the complement of Carry immediately.',
+          },
+          {
+            expression: 'Carry = NAND(N₁, N₁) = A · B',
+            explanation: 'Tying both inputs of a second NAND gate together inverts N₁ back to A · B (2 gates total for Carry).',
+          },
+          {
+            expression: 'N₂ = NAND(A, N₁),  N₃ = NAND(B, N₁)  ⇒  Sum = NAND(N₂, N₃) = A ⊕ B',
+            explanation: 'By De Morgan’s law, (A·(AB)′)′ · (B·(AB)′)′ complemented equals AB′ + A′B—yielding a complete Half-Adder in just 5 NAND gates (20 transistors).',
+          },
+        ],
+        takeaway: 'Because {NAND} is functionally complete (Post’s lattice theorem), an entire CPU ALU can be built by tiling one physical transistor topology.',
+      },
       insightCallout:
         'Why is it called a "Half"-Adder? Because it can only add two bits (A and B). Once you move to the twos column or fours column, you might also have a Carry-In coming from the column to your right!',
+      professorNote: {
+        title: 'Boolean Algebra to Carry-Lookahead & Parallel-Prefix Trees',
+        formula: 'G_i = A_i · B_i,   P_i = A_i ⊕ B_i   ⇒   C_{i+1} = G_i + P_i · C_i',
+        body: 'In a naive 64-bit ripple-carry adder, critical-path delay scales linearly as O(n) while waiting for carries to traverse 64 full-adders. Expressing carries via Generate (G_i) and Propagate (P_i) signals turns carry computation into an associative prefix operator—allowing Kogge–Stone or Brent–Kung parallel-prefix adders to sum 64 bits in just log₂(64) = 6 logic levels.',
+        dimensionalOrEngineeringNote:
+          'Physical reality: Real CMOS gates do not switch instantaneously—dynamic switching energy scales as E_dyn = α C_L V_DD² and delay as t_pd ∝ C_L V_DD / I_on, creating the fundamental power-delay-area trade-off of VLSI design.',
+      },
     },
     {
       id: 'ce-s5',

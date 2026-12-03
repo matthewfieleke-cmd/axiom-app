@@ -110,7 +110,7 @@ export const physicsOrbitLesson: Lesson = {
         formula: 'mv² / r = GMm / r²  ⇒  v_circ = √(GM / r)  |  v_esc = √(2GM / r) = √2 · v_circ',
         body: 'Notice that the satellite’s mass m cancels cleanly on both sides! A feather and a 420-ton space station need the exact same orbital speed at the same altitude. Setting total mechanical energy E = ½mv² − GMm/r = 0 yields escape velocity—always exactly √2 (≈ 1.414×) times circular speed.',
         dimensionalOrEngineeringNote:
-          'At 400 km altitude (r = 6,771 km), v_circ = √(398,600 / 6,771) ≈ 7.67 km/s (~17,150 mph), completing one orbit every 92.6 minutes.',
+          'At 400 km above Earth’s mean radius (r = 6,371 + 400 = 6,771 km, μ = GM = 398,600.4 km³/s²), v_circ = √(μ/r) ≈ 7.673 km/s (~17,160 mph), giving a Keplerian period T = 2πr / v_circ ≈ 92.4 minutes (using equatorial R_eq = 6,378 km shifts T to ~92.6 min).',
       },
     },
     {
@@ -123,8 +123,34 @@ export const physicsOrbitLesson: Lesson = {
         equation: 'v_orbit = √(G · M / r)',
         caption: 'Orbital speed depends only on the central body’s mass M and orbital radius r—never on the satellite’s mass.',
       },
+      workedExample: {
+        title: 'Worked Example: Computing ISS Speed, Period & Elliptical Perigee Speed',
+        problem: 'Using Earth’s gravitational parameter μ = GM = 3.986 × 10⁵ km³/s² and mean radius R_E = 6,371 km, find (a) circular speed and period at h = 400 km, and (b) speed at perigee if apogee is raised to 1,200 km.',
+        steps: [
+          {
+            expression: 'r = 6,371 + 400 = 6,771 km  ⇒  v_circ = √(398,600 / 6,771) = 7.673 km/s',
+            explanation: 'Balancing v²/r = μ/r² eliminates satellite mass m immediately.',
+          },
+          {
+            expression: 'T = 2πr / v_circ = 2π(6,771) / 7.673 = 5,545 s = 92.4 min',
+            explanation: 'Equivalently, Kepler’s Third Law T = 2π√(a³/μ) yields the exact same 92.4-minute orbit.',
+          },
+          {
+            expression: 'a = (6,771 + 7,571) / 2 = 7,171 km  ⇒  v_p = √(μ(2/r_p − 1/a)) = 7.884 km/s',
+            explanation: 'By the vis-viva equation, a +211 m/s prograde burn at 400 km lifts the opposite side of the orbit by 800 km!',
+          },
+        ],
+        takeaway: 'Specific orbital energy ε = −μ / (2a) depends solely on the semi-major axis a, linking circular, elliptical, and escape trajectories into one equation.',
+      },
       insightCallout:
         'Notice the counterintuitive result in the denominator: higher orbits (larger r) actually travel SLOWER! The ISS whips around Earth at 7.7 km/s, whereas the distant Moon glides along at just 1.0 km/s.',
+      professorNote: {
+        title: 'The Vis-Viva Equation & Perturbation Regimes',
+        formula: 'v² = GM ( 2/r − 1/a )   |   ε = ½v² − GM/r = −GM / (2a)',
+        body: 'The vis-viva equation is energy conservation for any conic-section two-body orbit: bound ellipses have a > 0 (ε < 0), parabolic escape has a → ∞ (ε = 0), and hyperbolic flybys have a < 0 (ε > 0). The negative heat-capacity-like sign of ε explains the orbital paradox: atmospheric drag removes energy, shrinking a and making the satellite speed UP as it spirals inward.',
+        dimensionalOrEngineeringNote:
+          'Model boundaries: Exact closed Keplerian ellipses require a spherical central body (ignoring Earth’s J₂ equatorial bulge, which precesses orbital planes by ~5°/day in LEO), negligible satellite mass (m ≪ M), zero atmospheric drag, and v ≪ c (ignoring General Relativistic apsidal precession).',
+      },
     },
     {
       id: 'phys-s5',
@@ -193,9 +219,9 @@ export const physicsOrbitLesson: Lesson = {
     {
       targetSubjectId: 'cs',
       targetConcept: 'Numerical Integration Algorithms',
-      bridgeTitle: 'Runge-Kutta Simulates Real Spacecraft',
+      bridgeTitle: 'Runge-Kutta & Symplectic Integrators Simulate Spacecraft',
       explanation:
-        'The live orbit simulator you just used runs a 4th-order Runge-Kutta (RK4) algorithm—the same family of numerical methods used by mission control.',
+        'The live orbit simulator runs 4th-order Runge-Kutta (RK4) for short-horizon accuracy; over million-year solar-system integrations, astrophysicists switch to symplectic integrators (Störmer–Verlet / Wisdom–Holman) to preserve phase-space volume and prevent secular energy drift.',
       targetLessonId: 'cs-binary-search',
     },
   ],

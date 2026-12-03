@@ -92,11 +92,33 @@ export const expBioIceAgeCreatureLesson: Lesson = {
         equation: 'Variation + Selection Pressure + Inheritance = Adaptation',
         caption: 'Over many generations, {{term:natural-selection|natural selection}} shifts a population toward whichever {{term:adaptation|adaptations}} fit the real habitat.',
       },
+      workedExample: {
+        title: 'Worked Example: Why Larger Arctic Mammals Retain Heat Better (Bergmann’s Rule)',
+        problem: 'Compare heat-generating volume (V ∝ L³) against heat-losing skin surface area (A ∝ L²) when an animal’s linear body size L doubles from 1 unit to 2 units.',
+        steps: [
+          {
+            expression: 'Small body (L = 1):  A/V = 6 / 1 = 6.0  (high surface-to-volume ratio)',
+            explanation: 'A compact desert fox sheds excess heat rapidly through large skin and ear surface area per gram of tissue.',
+          },
+          {
+            expression: 'Doubled body (L = 2):  A = 24,  V = 8  ⇒  A/V = 24 / 8 = 3.0  (halved!)',
+            explanation: 'Doubling linear scale multiplies metabolic volume 8× while skin area rises only 4×, cutting relative heat loss in half.',
+          },
+        ],
+        takeaway: 'Pure geometry (A/V ∝ L⁻¹) explains why polar bears and woolly mammoths evolved massive, compact frames while desert mammals stayed slender.',
+      },
       bigHistoryBadge: {
         title: 'Big History Connection · Life Adapting Across Deep Time',
         targetSubjectId: 'bighistory',
         summary:
           'Over 3.8 billion years, shifting Ice Ages and asteroid impacts drove {{term:natural-selection|natural selection}} to craft millions of unique species on Earth.',
+      },
+      professorNote: {
+        title: 'Price’s Equation, Heritability & Phenotypic Plasticity',
+        formula: 'Δz̄ = Cov(w, z) / w̄  =  h² · S   (Breeder’s Equation)',
+        body: 'In quantitative genetics, the evolutionary shift in a population’s mean trait Δz̄ per generation equals the covariance between relative fitness w/w̄ and trait value z (Price’s equation), simplified in the Breeder’s equation to narrow-sense heritability h² times selection differential S. Crucially, real Arctic foxes also exhibit seasonal phenotypic plasticity—regulated by photoperiod hormones—shedding brown summer coats for white winter coats within a single lifetime without altering their DNA sequence; evolution acted on the genetic regulatory switch itself.',
+        dimensionalOrEngineeringNote:
+          'Evolutionary caveat: Natural selection is not the only driver of allele frequency change—in small populations, random genetic drift, founder effects, gene flow, and pleiotropic trade-offs can shift traits even when selection is weak.',
       },
     },
     {
@@ -144,6 +166,14 @@ export const expBioIceAgeCreatureLesson: Lesson = {
       targetLessonId: 'bio-code-of-life',
     },
     {
+      targetSubjectId: 'biology',
+      targetConcept: 'Heritability & Multi-Generation Evolution',
+      bridgeTitle: 'Simulate Real Finch Beaks & Drift in Biology Unit 7',
+      explanation:
+        'Step up from visual Ice Age survival filtering to quantitative heritability (h²), selection differentials, and genetic drift across 10 generations in Lesson B7.2.',
+      targetLessonId: 'bio-c-7-2',
+    },
+    {
       targetSubjectId: 'bighistory',
       targetConcept: 'Evolution on the Cosmic Calendar',
       bridgeTitle: 'See How Late Complex Animals Appeared in History',
@@ -152,4 +182,21 @@ export const expBioIceAgeCreatureLesson: Lesson = {
       targetLessonId: 'exp-bighistory-cosmic-calendar',
     },
   ],
+  howWeKnow: {
+    dataKind: 'simulated-model',
+    dataLabel: 'Conceptual Natural Selection Model + Arctic Fox & Mammalian Coat Studies',
+    whatItEstablishes:
+      'Field studies of Arctic foxes, snowshoe hares, and deer mice (Agouti/Mc1r pigmentation genetics) establish that heritable coat-color and insulation variation responds rapidly to visual predation and climate shifts.',
+    whatRemainsUncertain:
+      'Whether wild winter-white mammals can evolve seasonal molting shifts fast enough to keep pace with rapidly shortening snow-cover seasons is actively monitored by conservation geneticists.',
+    analogyLimit:
+      'Real natural selection never operates in a single instantaneous round—allele frequencies shift gradually over generations according to standing heritability and population size.',
+    sources: [
+      {
+        citation: 'Mills, L. S. et al. (2018). Winter color polymorphisms identify global hot spots for evolutionary rescue from climate change.',
+        institutionOrJournal: 'Science (AAAS)',
+        url: 'https://www.science.org/doi/10.1126/science.aan8097',
+      },
+    ],
+  },
 };

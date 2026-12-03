@@ -126,8 +126,34 @@ export const csBinarySearchLesson: Lesson = {
         equation: 'k ≤ ⌊log₂(n)⌋ + 1   →   O(log n)',
         caption: 'Because 2³⁰ ≈ 1.07 billion, just 30 halvings ({{term:logarithm|log₂}}) conquer a billion sorted items.',
       },
+      workedExample: {
+        title: 'Worked Example: Proving Correctness & Worst-Case Bound for n = 15',
+        problem: 'Trace the loop invariant I(low, high): "If target exists in A, its index lies in [low, high]" while searching for 50 (absent) in a 15-element sorted array.',
+        steps: [
+          {
+            expression: '[0, 14] → mid = 7 (A[7] = 63 > 50)  ⇒  high = 6  (window = 7)',
+            explanation: 'Because A is sorted and 50 < 63, no index ≥ 7 can equal 50; invariant holds on [0, 6].',
+          },
+          {
+            expression: '[0, 6] → mid = 3 (22 < 50) ⇒ [4, 6] → mid = 5 (40 < 50) ⇒ [6, 6] (52 > 50)',
+            explanation: 'Each comparison strictly shrinks (high − low + 1) by at least half, guaranteeing termination.',
+          },
+          {
+            expression: 'low = 6 > high = 5  ⇒  empty interval ⇒ return −1 in 4 = ⌊log₂ 15⌋ + 1 steps',
+            explanation: 'When the invariant holds on an empty interval, non-existence is mathematically proven.',
+          },
+        ],
+        takeaway: 'Loop invariants prove correctness; the shrinking measure (high − low + 1) proves termination and the exact logarithmic bound.',
+      },
       insightCallout:
         'Trade-off alert: sorting an unsorted array first takes O(n log n). If you only search once, linear scan O(n) wins. If you search thousands of times, sorting once and using binary search is vastly faster.',
+      professorNote: {
+        title: 'Master Theorem, Decision-Tree Lower Bound & Eytzinger Memory Layouts',
+        formula: 'T(n) = T(⌊n/2⌋) + Θ(1) = Θ(log n)   |   Comparisons ≥ ⌈log₂(n + 1)⌉',
+        body: 'In the comparison-tree model, a binary decision tree distinguishing n + 1 outcomes (n indices plus "absent") must have height at least ⌈log₂(n + 1)⌉, proving binary search is information-theoretically optimal up to additive constants. On real CPUs, however, standard sorted-array midpoints jump across cache lines; storing keys in breadth-first Eytzinger order (or B-trees of cache-line width B) cuts L1/L2 cache misses and enables branchless cmov instructions.',
+        dimensionalOrEngineeringNote:
+          'Model assumption: O(log n) assumes O(1) random access (contiguous arrays). On a singly linked list, finding mid costs O(n), degrading binary search to O(n); for dynamic workloads with frequent insertions, self-balancing trees (Red–Black, B+ trees) or skip lists replace static sorted arrays.',
+      },
     },
     {
       id: 'cs-s5',

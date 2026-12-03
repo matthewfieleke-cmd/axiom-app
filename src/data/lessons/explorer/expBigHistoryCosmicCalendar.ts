@@ -59,10 +59,10 @@ export const expBigHistoryCosmicCalendarLesson: Lesson = {
           },
           {
             id: 'c',
-            label: 'On December 31 at 11:52 PM—just 8 minutes before midnight!',
+            label: 'On December 31 at ~11:49 PM—roughly 11 minutes before midnight!',
             isCorrect: true,
             feedback:
-              'Mind-blowing, right?! All 300,000 years of Homo sapiens fit into the final 8 minutes of New Year’s Eve—and all of recorded history fits in the last 14 seconds!',
+              'Mind-blowing, right?! Because 1 Cosmic Minute equals 26,256 years, all ~300,000 years of Homo sapiens fit into the final ~11.4 minutes of New Year’s Eve—and all of recorded history (~5,500 years) fits in the last ~13 seconds!',
           },
         ],
       },
@@ -90,19 +90,45 @@ export const expBigHistoryCosmicCalendarLesson: Lesson = {
         equation: '1 Cosmic Day ≈ 37.8M yrs · 1 Cosmic Second ≈ 438 yrs',
         caption: 'The entire history of science, electricity, computers, and spaceflight unfolds in the very last 1 second of the {{term:cosmic-calendar|Cosmic Calendar}}.',
       },
+      workedExample: {
+        title: 'Worked Example: Placing Homo sapiens (~300,000 yr) on December 31',
+        problem: 'Using a 13.8-billion-year universe mapped linearly onto one 365-day year (525,600 minutes; 31,536,000 seconds), calculate when Homo sapiens (~300,000 yr ago, Jebel Irhoud fossils) appears.',
+        steps: [
+          {
+            expression: '1 Cosmic Minute = 13.8 × 10⁹ yr / 525,600 min ≈ 26,256 yr/min',
+            explanation: 'Divide cosmic age by the exact number of minutes in a 365-day year.',
+          },
+          {
+            expression: 't_sapiens = 300,000 yr / 26,256 yr/min ≈ 11.43 minutes before midnight',
+            explanation: 'Subtracting 11 min 26 s from 12:00:00 AM places modern human origins at 11:48:34 PM on December 31.',
+          },
+          {
+            expression: '1 Cosmic Second = 13.8 × 10⁹ / 31,536,000 ≈ 437.6 yr/s',
+            explanation: 'All of written history (~5,500 yr) spans 5,500 / 437.6 ≈ 12.6 Cosmic Seconds!',
+          },
+        ],
+        takeaway: 'Exact unit scaling keeps deep-time analogies quantitatively faithful—older sources quoting "11:52 PM" (~8 min) used the earlier 200,000-year Omo Kibish estimate.',
+      },
       bigHistoryBadge: {
         title: 'Big History Connection · All 8 Subjects in One Story',
         targetSubjectId: 'math',
         summary:
           'Physics and Chemistry built stars and planets (Jan–Sep), Biology bloomed across oceans (Sep–Dec), and Math, CS, and Engineering exploded in the final heartbeat of Dec 31!',
       },
+      professorNote: {
+        title: 'Linear Deep-Time Projection vs. ΛCDM Chronology',
+        formula: 't_0 = 13.787 ± 0.020 Gyr (Planck 2018 ΛCDM)   |   Δt_cal = (t / t_0) · 365 d',
+        body: 'The Cosmic Calendar is an affine linear rescaling of cosmic proper time t since the Big Bang. Because it is linear, it excels at revealing the sheer duration of pre-planetary and microbial epochs (80% of Earth’s history was exclusively unicellular) while compressing human cultural acceleration into sub-second ticks—which is why Big History complements it with logarithmic timelines.',
+        dimensionalOrEngineeringNote:
+          'Cosmological note: Earth’s formation (4.54 Gyr ago → Sep 2) and the K–Pg extinction (66 Myr ago → Dec 30, 06:24 AM) are anchored by U–Pb radiometric dating of zircons and shocked quartz, whereas t_0 comes from CMB angular power-spectrum fitting.',
+      },
     },
     {
       id: 'exp-bh-s4',
       phase: 'Mini-Boss Challenge',
-      title: 'Mini-Boss: Your Entire Lifetime in Cosmic Time',
+      title: 'Mini-Boss: An Entire Lifetime in Cosmic Time',
       prompt:
-        'Remember: 1 Cosmic Second equals about 438 human years. You are around 13–14 years old right now!',
+        'Remember: 1 Cosmic Second equals about 438 human years. Compare that scale to an entire 80-year human lifespan.',
       quiz: {
         prompt: 'Roughly how long is an entire 80-year human lifetime on the Cosmic Calendar?',
         allowRetry: true,
@@ -149,5 +175,34 @@ export const expBigHistoryCosmicCalendarLesson: Lesson = {
         'Whether folding paper 42 times or compressing 13.8 billion years, math gives our brains superpowers to see huge scales clearly.',
       targetLessonId: 'exp-math-paper-fold',
     },
+    {
+      targetSubjectId: 'bighistory',
+      targetConcept: 'Zooming Across 13.8 Billion Years',
+      bridgeTitle: 'Start the 40-Lesson Big History Course (BH1.1)',
+      explanation:
+        'Use our interactive 6-band zoomable timeline from 13.8 billion years down to a 100-year human lifetime.',
+      targetLessonId: 'bh-c-1-1',
+    },
   ],
+  howWeKnow: {
+    dataKind: 'reconstruction',
+    dataLabel: 'Linear Scale Compression Anchored to Direct Radiometric & CMB Ages',
+    whatItEstablishes:
+      'Compressing 13.79 billion years onto 365 days faithfully illustrates that two-thirds of cosmic time preceded Earth and Homo sapiens (~315 ka) appeared ~11.4 minutes before New Year’s midnight.',
+    datingMethod: 'Planck 2018 CMB age (13.787 Gyr), Patterson Pb–Pb Earth age (4.54 Ga), Chicxulub Ar–Ar (66.02 Ma), and Jebel Irhoud TL (315 ka).',
+    whatRemainsUncertain:
+      'Early hominin split and exact Homo sapiens mosaic emergence dates carry ±30 kyr uncertainties, shifting our species’ Cosmic Calendar arrival by roughly ±1 minute.',
+    sources: [
+      {
+        citation: 'Planck Collaboration (2020), Planck 2018 results VI: Cosmological parameters',
+        institutionOrJournal: 'Astronomy & Astrophysics 641, A6',
+        url: 'https://doi.org/10.1051/0004-6361/201833910',
+      },
+      {
+        citation: 'Hublin, J.-J. et al. (2017), New fossils from Jebel Irhoud, Morocco and the pan-African origin of Homo sapiens',
+        institutionOrJournal: 'Nature 546, 289–292',
+        url: 'https://doi.org/10.1038/nature22336',
+      },
+    ],
+  },
 };

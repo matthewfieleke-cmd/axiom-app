@@ -80,7 +80,7 @@ export function buildCeCourseLesson(spec: CeCourseSpec): Lesson {
       phase: 'Why It Works',
       title: spec.whyItWorks.title,
       prompt: spec.whyItWorks.prompt,
-      formulaReveal: spec.whyItWorks.equation
+    formulaReveal: spec.whyItWorks.equation
         ? {
             equation: spec.whyItWorks.equation,
             caption: spec.whyItWorks.equationCaption ?? 'Core hardware law',
@@ -89,7 +89,6 @@ export function buildCeCourseLesson(spec: CeCourseSpec): Lesson {
       workedExample: spec.whyItWorks.workedExample,
       professorNote: {
         title: 'Hardware Engineer Note',
-        formula: spec.whyItWorks.equation,
         body: spec.whyItWorks.professorBody,
         dimensionalOrEngineeringNote: spec.whyItWorks.engineeringNote,
       },

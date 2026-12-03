@@ -479,7 +479,7 @@ export const CHEM_MODULE_4_LESSONS: Lesson[] = [
       options: [
         { id: 'a', label: '2 mol CO₂ form, with 2 mol O₂ left over (CH₄ is limiting)', isCorrect: true, feedback: 'Correct! 2 mol CH₄ consumes 4 mol O₂, producing 2 mol CO₂ and leaving 6 − 4 = 2 mol O₂.' },
         { id: 'b', label: '3 mol CO₂ form with no leftovers', isCorrect: false, feedback: 'There are only 2 mol of carbon (CH₄), so at most 2 mol CO₂ can form.' },
-        { id: 'c', label: '6 mol CO₂ form', isCorrect: false, feedback: 'CH₄ runs out after 2 cycles.' },
+        { id: 'c', label: '6 mol CO₂ form', isCorrect: false, feedback: 'You cannot make 6 mol CO₂ from only 2 mol CH₄—methane is the limiting reactant and runs out after 2 reaction cycles.' },
       ],
     },
   }),

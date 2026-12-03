@@ -89,7 +89,6 @@ export function buildPhysicsCourseLesson(spec: PhysicsCourseSpec): Lesson {
       workedExample: spec.whyItWorks.workedExample,
       professorNote: {
         title: 'Physicist Lab Note',
-        formula: spec.whyItWorks.equation,
         body: spec.whyItWorks.professorBody,
         dimensionalOrEngineeringNote: spec.whyItWorks.assumptionNote,
       },

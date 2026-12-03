@@ -65,6 +65,16 @@ import { EeAcFilterWidget } from './ee/EeAcFilterWidget';
 import { EeDevicesEnergyWidget } from './ee/EeDevicesEnergyWidget';
 import { EeMeasurementAdcWidget } from './ee/EeMeasurementAdcWidget';
 import { EeLakeReadoutCapstoneWidget } from './ee/EeLakeReadoutCapstoneWidget';
+import { BhStoneStepLabWidget } from './bighistory/BhStoneStepLabWidget';
+import { BhZoomTimelineWidget } from './bighistory/BhZoomTimelineWidget';
+import { BhEvidenceLabWidget } from './bighistory/BhEvidenceLabWidget';
+import { BhNoticeSpecimenWidget } from './bighistory/BhNoticeSpecimenWidget';
+import { BhObjectCapstoneWidget } from './bighistory/BhObjectCapstoneWidget';
+import { BioWoodenSpoonLabWidget } from './biology/BioWoodenSpoonLabWidget';
+import { BioSpecimenLabWidget } from './biology/BioSpecimenLabWidget';
+import { BioTrialExperimentWidget } from './biology/BioTrialExperimentWidget';
+import { BioEvolutionLabWidget } from './biology/BioEvolutionLabWidget';
+import { BioFieldNotebookCapstoneWidget } from './biology/BioFieldNotebookCapstoneWidget';
 
 interface WidgetRendererProps {
   config: WidgetConfig;
@@ -203,5 +213,25 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <EeMeasurementAdcWidget config={config} />;
     case 'ee-lake-readout-capstone':
       return <EeLakeReadoutCapstoneWidget config={config} />;
+    case 'bh-stone-step-lab':
+      return <BhStoneStepLabWidget config={config} />;
+    case 'bh-zoom-timeline':
+      return <BhZoomTimelineWidget config={config} />;
+    case 'bh-evidence-lab':
+      return <BhEvidenceLabWidget config={config} />;
+    case 'bh-notice-specimen':
+      return <BhNoticeSpecimenWidget config={config} />;
+    case 'bh-object-capstone':
+      return <BhObjectCapstoneWidget config={config} />;
+    case 'bio-wooden-spoon-lab':
+      return <BioWoodenSpoonLabWidget config={config} />;
+    case 'bio-specimen-lab':
+      return <BioSpecimenLabWidget config={config} />;
+    case 'bio-trial-experiment':
+      return <BioTrialExperimentWidget config={config} />;
+    case 'bio-evolution-lab':
+      return <BioEvolutionLabWidget config={config} />;
+    case 'bio-field-notebook-capstone':
+      return <BioFieldNotebookCapstoneWidget config={config} />;
   }
 };

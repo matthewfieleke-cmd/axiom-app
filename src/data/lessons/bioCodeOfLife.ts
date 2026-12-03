@@ -5,7 +5,7 @@ export const bioCodeOfLifeLesson: Lesson = {
   subjectId: 'biology',
   unitId: 'bio-u1',
   title: 'The Code of Life: From DNA to Protein Folding',
-  subtitle: 'Every human cell holds 3 billion letters of DNA—yet swapping a SINGLE letter in one gene can reshape hemoglobin and bend red blood cells into sickles.',
+  subtitle: 'Each nucleated human cell holds a diploid genome of ~6.2 billion base pairs (~3.1 billion per haploid set)—yet swapping a SINGLE base pair in one gene can reshape hemoglobin and deform red blood cells into rigid sickles.',
   durationMinutes: 8,
   difficulty: 'Foundational',
   standardsTag: 'AP Biology 6.4 · Gene Expression & Mutations',
@@ -41,14 +41,16 @@ export const bioCodeOfLifeLesson: Lesson = {
         'Wait: why not 2 letters? With 2 bases per codon, you only get 4² = 16 combinations—too few to encode 20 amino acids!',
       widget: {
         type: 'bio-system',
-        initialDna: 'TACCTTTTACTG',
+        initialDna: 'TACCTCTTACTG',
         allowMutation: false,
         promptHint: 'Inspect how the 12-base DNA template transcribes into 4 mRNA codons and folds into a 4-residue peptide.',
       },
       professorNote: {
         title: "Professor's Note: George Gamow & Combinatorics in Biology",
         formula: '4¹ = 4  |  4² = 16 (< 20)  |  4³ = 64 (≥ 20 + STOP)',
-        body: 'Before the genetic code was cracked experimentally by Nirenberg and Matthaei in 1961, physicist George Gamow used pure combinatorics to predict that codons had to be at least 3 nucleotides long. The extra redundancy (64 codons for 20 amino acids) makes the code remarkably resilient to silent mutations at the 3rd ("wobble") base.',
+        body: 'Before Nirenberg, Matthaei, Khorana, and Holley cracked the genetic code in the 1960s, physicist George Gamow used combinatorics to deduce that codons required at least 3 nucleotides. The resulting 64→20 surjection is non-random: single-base transitions at the 3rd ("wobble") position are frequently synonymous, and 1st-position changes tend to preserve amino-acid hydropathy.',
+        dimensionalOrEngineeringNote:
+          'Exceptions & scope: While the standard code is nearly universal, vertebrate mitochondria reassign UGA→Trp and AUA→Met, and specialized SECIS elements recode UGA for selenocysteine (the 21st proteinogenic amino acid).',
       },
     },
     {
@@ -56,7 +58,7 @@ export const bioCodeOfLifeLesson: Lesson = {
       phase: 'Predict First',
       title: 'One Letter Swap in Hemoglobin',
       prompt:
-        'In normal human hemoglobin, codon #6 is GAA, which places a water-loving, negatively charged Glutamic Acid (Glu) on the protein’s outer surface. A single base mutation changes GAA → GUA, inserting oily, water-fearing Valine (Val) on the outside. What happens inside the watery red blood cell?',
+        'In normal human β-globin (HBB), codon #6 is GAG (DNA template CTC), placing a water-loving, negatively charged Glutamic Acid (Glu) on the outer surface. The sickle-cell mutation (c.20A>T) swaps GAG → GUG (template CTC → CAC), exposing oily, nonpolar Valine (Val) on the outside. What happens inside an oxygen-depleted red blood cell?',
       quiz: {
         prompt: 'What occurs when a charged surface amino acid (Glu) is replaced by a hydrophobic residue (Val)?',
         allowRetry: true,
@@ -73,14 +75,14 @@ export const bioCodeOfLifeLesson: Lesson = {
             label: 'The exposed hydrophobic Valine avoids water by sticking to neighboring hemoglobin molecules, causing them to clump into stiff fibers.',
             isCorrect: true,
             feedback:
-              'Spot on! To hide the nonpolar Valine from surrounding water, hemoglobin molecules polymerize into rigid rods—the exact molecular cause of sickle-cell disease.',
+              'Spot on! In deoxygenated (T-state) HbS, the exposed nonpolar β6-Valine docks into a complementary hydrophobic pocket (Phe85/Leu88) on an adjacent β-chain, nucleating rigid 14-strand fibers that deform the red blood cell into a sickle.',
           },
           {
             id: 'stops-translation',
-            label: 'The ribosome halts immediately because GUA is a STOP codon.',
+            label: 'The ribosome halts immediately because GUG is a STOP codon.',
             isCorrect: false,
             feedback:
-              'The three STOP codons are UAA, UAG, and UGA. GUA still codes for an amino acid (Valine), producing a full-length—but chemically altered—protein (a missense mutation).',
+              'The three STOP codons are UAA, UAG, and UGA. GUG still codes for an amino acid (Valine), producing a full-length—but chemically altered—protein (a missense mutation).',
           },
           {
             id: 'dissolves-dna',
@@ -100,14 +102,14 @@ export const bioCodeOfLifeLesson: Lesson = {
         'Click any {{term:dna|DNA}} base below to mutate it and watch transcription ({{term:mrna|mRNA}}), translation ({{term:amino-acid|amino acids}}), and the 3D-inspired folding state react instantly. Try two experiments: (1) Mutate base #5 (T → A) to trigger the Glu → Val {{term:hydrophobic|hydrophobic}} shift, and (2) create a premature STOP {{term:codon|codon}} (UAA / UAG / UGA).',
       widget: {
         type: 'bio-system',
-        initialDna: 'TACCTTTTACTG',
+        initialDna: 'TACCTCTTACTG',
         allowMutation: true,
         highlightMutantIndex: 4,
-        promptHint: 'Click base #5 ("T" in CTT) to cycle it to "A" (CAT → mRNA GUA → Valine), or mutate codon 3 into a STOP!',
+        promptHint: 'Click base #5 ("T" in CTC) to cycle it to "A" (CAC → mRNA GUG → Valine), or mutate base #6 ("C" → "T") to test a wobble silent mutation!',
       },
       professorNote: {
         title: 'Why the Genetic Code Is Degenerate (Error-Tolerant)',
-        body: 'Try mutating base #6 (T → C) in the CTT codon: mRNA changes from GAA to GAG—and BOTH still encode Glutamic Acid (Glu)! Because silent substitutions in the third position often preserve the same amino acid, evolution shaped the genetic code to buffer common copying errors.',
+        body: 'Try mutating base #6 (C → T) in the CTC template codon: mRNA shifts from GAG to GAA—and BOTH still encode Glutamic Acid (Glu)! Crick’s Wobble Hypothesis explains how non-Watson–Crick base pairing at the 3rd codon position allows a single tRNA anticodon to recognize multiple synonymous codons.',
       },
     },
     {
@@ -120,8 +122,34 @@ export const bioCodeOfLifeLesson: Lesson = {
         equation: 'DNA (3′→5′)  ⟶  mRNA (5′→3′)  ⟶  Polypeptide  ⟶  3D Fold',
         caption: 'Linear digital information becomes a 3D physical machine through hydrophobic collapse and electrostatic bonds.',
       },
+      workedExample: {
+        title: 'Worked Example: Tracing the Human Sickle-Cell Point Mutation (HBB c.20A>T)',
+        problem: 'Given the wild-type β-globin template DNA triplet 3′-CTC-5′, trace transcription and translation before and after the single-base substitution T → A.',
+        steps: [
+          {
+            expression: 'Wild-type: DNA 3′-CTC-5′  →  mRNA 5′-GAG-3′  →  Glu (charged, hydrophilic)',
+            explanation: 'Antiparallel RNA polymerase pairs C↔G and T→A; negatively charged Glu stays solvated on the surface of hemoglobin.',
+          },
+          {
+            expression: 'Mutant: DNA 3′-CAC-5′  →  mRNA 5′-GUG-3′  →  Val (nonpolar, hydrophobic)',
+            explanation: 'One transversion replaces an acidic carboxylate side chain with a branched aliphatic isopropyl group.',
+          },
+          {
+            expression: 'Deoxy-HbS T-state: β6-Val docks into β85-Phe / β88-Leu pocket',
+            explanation: 'Solvent water entropy increases as nonpolar patches bury each other, driving reversible fiber polymerization under low O₂.',
+          },
+        ],
+        takeaway: 'Because folding minimizes total free energy ΔG = ΔH − TΔS, a single hydrophobic surface mutation can reorganize macroscopic cell mechanics.',
+      },
       insightCallout:
         'In biology, structure IS function: enzymes, antibodies, ion channels, and muscle fibers are all just folded strings of the same 20 amino acids.',
+      professorNote: {
+        title: 'Anfinsen’s Dogma, Folding Funnels & Levinthal’s Paradox',
+        formula: 'ΔG_fold = ΔH_chain+water − TΔS_chain − TΔS_water < 0',
+        body: 'A 100-residue chain has ~3¹⁰⁰ conformational states, yet folds in milliseconds—not the age of the universe (Levinthal’s paradox)—because native contacts bias a rugged folding funnel downhill. The primary thermodynamic driver at 310 K is the hydrophobic effect: burying nonpolar side chains releases ordered clathrate-like water shells, raising solvent entropy ΔS_water.',
+        dimensionalOrEngineeringNote:
+          'Biophysical caveat: Anfinsen’s spontaneous-folding rule holds cleanly for small single-domain proteins in dilute buffer; inside crowded cells (~300 mg/mL macromolecules), ATP-dependent chaperones (Hsp70, GroEL/ES) prevent kinetic trapping and aggregation, and intrinsically disordered proteins (IDPs) function without a single fixed fold.',
+      },
     },
     {
       id: 'bio-s5',
@@ -181,10 +209,18 @@ export const bioCodeOfLifeLesson: Lesson = {
     {
       targetSubjectId: 'cs',
       targetConcept: 'Error-Tolerant Digital Encoding',
-      bridgeTitle: 'DNA Is a Base-4 Prefix-Free Code',
+      bridgeTitle: 'DNA Is a Fixed-Length Base-4 Block Code',
       explanation:
-        'Each DNA base stores log₂(4) = 2 bits of information, so a 3-base codon encodes 6 bits (64 states) with built-in redundancy against point errors.',
+        'Each DNA base carries log₂(4) = 2 bits, so a fixed-length 3-base block code (trivially prefix-free) encodes 6 bits (64 codewords) with error-tolerant mapping onto 20 amino acids.',
       targetLessonId: 'cs-binary-search',
+    },
+    {
+      targetSubjectId: 'biology',
+      targetConcept: 'Gene Regulation & Cell Identity',
+      bridgeTitle: 'Continue Into the Biology Course (Unit 4)',
+      explanation:
+        'See how identical DNA sequences turn into completely different leaf, root, and muscle cells through regulatory switches in Lesson B4.2.',
+      targetLessonId: 'bio-c-4-2',
     },
     {
       targetSubjectId: 'bighistory',
@@ -195,4 +231,26 @@ export const bioCodeOfLifeLesson: Lesson = {
       targetLessonId: 'bighistory-stars',
     },
   ],
+  howWeKnow: {
+    dataKind: 'direct-measurement',
+    dataLabel: 'Triplet Code Genetics (Crick & Brenner) & Hemoglobin Crystallography',
+    whatItEstablishes:
+      'Cell-free translation experiments (Nirenberg & Matthaei, 1961), viral frameshift genetics (Crick & Brenner, 1961), and X-ray hemoglobin crystallography (Perutz; Ingram’s Glu6Val sickle-cell discovery) directly verify the triplet genetic code and amino-acid folding impact.',
+    whatRemainsUncertain:
+      'Predicting dynamic conformational ensembles and chaperone-assisted folding pathways inside crowded living cells remains an active frontier of structural biology.',
+    analogyLimit:
+      'Comparing DNA to a computer code is useful for triplet decoding, yet unlike rigid computer code, RNA splicing, post-translational modifications, and cellular context generate multiple protein forms from a single gene.',
+    sources: [
+      {
+        citation: 'Crick, F. H. C., Barnett, L., Brenner, S., & Watts-Tobin, R. J. (1961). General nature of the genetic code for proteins.',
+        institutionOrJournal: 'Nature',
+        url: 'https://www.nature.com/articles/1921227a0',
+      },
+      {
+        citation: 'Ingram, V. M. (1957). Gene mutations in human haemoglobin: the chemical difference between normal and sickle cell haemoglobin.',
+        institutionOrJournal: 'Nature',
+        url: 'https://www.nature.com/articles/180326a0',
+      },
+    ],
+  },
 };

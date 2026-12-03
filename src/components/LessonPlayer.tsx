@@ -8,6 +8,8 @@ import {
   ChevronDown,
   ChevronUp,
   Compass,
+  ExternalLink,
+  FileText,
   GraduationCap,
   HelpCircle,
   Moon,
@@ -23,7 +25,17 @@ import { evaluateMathInput, type MathInputEvaluation } from '../engine/mathEquiv
 import { WidgetRenderer } from './widgets/WidgetRenderer';
 import { SubjectIcon } from './SubjectIcon';
 import { GroundZeroDiagram } from './GroundZeroDiagram';
-import { RichText } from './Term';
+import { MathText, RichText } from './Term';
+
+const SEMINAR_MODE_STORAGE_KEY = 'odyssey_seminar_mode_v1';
+
+function readInitialSeminarMode(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(SEMINAR_MODE_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 interface LessonPlayerProps {
   lesson: Lesson;
@@ -71,11 +83,27 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   const [solvedStepIds, setSolvedStepIds] = useState<Record<string, boolean>>({});
   const [attemptedStepIds, setAttemptedStepIds] = useState<Record<string, boolean>>({});
   const [firstTryCorrectCount, setFirstTryCorrectCount] = useState(0);
-  const [showProfessorNote, setShowProfessorNote] = useState(false);
+  const [seminarMode, setSeminarMode] = useState<boolean>(readInitialSeminarMode);
+  const [showProfessorNote, setShowProfessorNote] = useState<boolean>(readInitialSeminarMode);
+  const [showHowWeKnow, setShowHowWeKnow] = useState<boolean>(readInitialSeminarMode);
   const [completed, setCompleted] = useState(false);
   const [mathInputValue, setMathInputValue] = useState('');
   const [mathInputEval, setMathInputEval] = useState<MathInputEvaluation | null>(null);
   const [showMathHint, setShowMathHint] = useState(false);
+
+  const toggleSeminarMode = () => {
+    setSeminarMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SEMINAR_MODE_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Ignore storage errors in private browsing
+      }
+      setShowProfessorNote(next);
+      setShowHowWeKnow(next);
+      return next;
+    });
+  };
 
   const nextSequentialLesson = useMemo(
     () => getNextLessonInSequence(lesson, ALL_LESSONS),
@@ -92,7 +120,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     setSolvedStepIds({});
     setAttemptedStepIds({});
     setFirstTryCorrectCount(0);
-    setShowProfessorNote(false);
+    setShowProfessorNote(seminarMode);
+    setShowHowWeKnow(seminarMode);
     setCompleted(false);
     setMathInputValue('');
     setMathInputEval(null);
@@ -153,10 +182,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     }
   };
 
-  const resetStepInteractionState = () => {
+  const resetStepInteractionState = (nextSeminarMode = seminarMode) => {
     setSelectedOptionId(null);
     setSubmittedOptionId(null);
-    setShowProfessorNote(false);
+    setShowProfessorNote(nextSeminarMode);
     setMathInputValue('');
     setMathInputEval(null);
     setShowMathHint(false);
@@ -182,6 +211,37 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       resetStepInteractionState();
     }
   };
+
+  // Keyboard shortcuts: Alt+ArrowLeft / Alt+ArrowRight for rapid navigation
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowLeft' && !completed && stepIdx > 0) {
+        e.preventDefault();
+        setResumedBannerStep(null);
+        setStepIdx((prev) => prev - 1);
+        resetStepInteractionState();
+      } else if (e.key === 'ArrowRight' && !completed && (isStepSolved || seminarMode) && stepIdx + 1 < totalSteps) {
+        e.preventDefault();
+        setResumedBannerStep(null);
+        setStepIdx((prev) => prev + 1);
+        resetStepInteractionState();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [completed, stepIdx, isStepSolved, seminarMode, totalSteps]);
 
   return (
     <div className="min-h-screen bg-[#F6F2E9] text-[#10253A] dark:bg-[#0B1623] dark:text-[#F3EFE6]">
@@ -214,14 +274,16 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               const isDone =
                 completed || idx < stepIdx || (idx === stepIdx && isStepSolved && !isQuizStep);
               const isCurrent = !completed && idx === stepIdx;
-              const isReachable = completed || idx <= Math.max(stepIdx, savedProgress?.highestStepIndex ?? 0);
+              const isReachable =
+                seminarMode || completed || idx <= Math.max(stepIdx, savedProgress?.highestStepIndex ?? 0);
 
               return (
                 <React.Fragment key={s.id}>
                   <button
                     type="button"
                     disabled={!isReachable}
-                    aria-label={`Step ${idx + 1} of ${totalSteps}: ${s.phase}${isCurrent ? ' (current)' : isDone ? ' (completed)' : ''}`}
+                    title={`Step ${idx + 1}: ${s.phase} — ${s.title}`}
+                    aria-label={`Step ${idx + 1} of ${totalSteps}: ${s.phase}${isCurrent ? ' (current)' : isDone ? ' (completed)' : seminarMode ? ' (jump directly)' : ''}`}
                     aria-current={isCurrent ? 'step' : undefined}
                     onClick={() => {
                       if (isReachable) {
@@ -236,7 +298,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                         ? 'bg-[#C47A14] text-white ring-2 ring-[#C47A14]/30 dark:bg-[#F59E0B] dark:text-[#0B1623] dark:ring-[#F59E0B]/30'
                         : isDone
                           ? 'bg-[#0F766E] text-white hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:text-[#0B1623]'
-                          : 'border border-[#B8AE9B] bg-[#FCFBF7] text-[#42586E] disabled:opacity-60 dark:border-[#36506B] dark:bg-[#122234] dark:text-[#A5B8CB]'
+                          : seminarMode
+                            ? 'border border-[#0F766E]/55 bg-[#FCFBF7] text-[#10253A] hover:border-[#0F766E] hover:bg-[#EFE9DC] dark:border-[#2DD4BF]/50 dark:bg-[#122234] dark:text-[#F3EFE6] dark:hover:bg-[#182C42]'
+                            : 'border border-[#B8AE9B] bg-[#FCFBF7] text-[#42586E] disabled:opacity-60 dark:border-[#36506B] dark:bg-[#122234] dark:text-[#A5B8CB]'
                     }`}
                   >
                     {isDone && !isCurrent ? <Check className="h-3 w-3" aria-hidden="true" /> : idx + 1}
@@ -256,16 +320,36 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <span className="font-mono text-xs font-medium tabular-nums text-[#42586E] whitespace-nowrap dark:text-[#A5B8CB]">
               {completed ? 'Done' : `${stepIdx + 1} / ${totalSteps}`}
             </span>
+            <button
+              type="button"
+              data-testid="seminar-mode-toggle"
+              aria-pressed={seminarMode}
+              onClick={toggleSeminarMode}
+              title={
+                seminarMode
+                  ? 'Seminar Mode active: formal notes auto-open and all steps are unlocked for direct jumping'
+                  : 'Enable Seminar Mode to auto-expand formal derivations and unlock non-linear step jumping'
+              }
+              aria-label={seminarMode ? 'Disable Seminar Mode' : 'Enable Seminar Mode'}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:px-2.5 ${
+                seminarMode
+                  ? 'border-[#C47A14] bg-[#FEF7EC] text-[#9A5B0B] hover:bg-[#FDECC8] dark:border-[#F59E0B] dark:bg-[#2B1F0E] dark:text-[#FBBF24] dark:hover:bg-[#3A2912]'
+                  : 'border-[#DDD5C5] bg-[#FCFBF7] text-[#42586E] hover:bg-[#EFE9DC] hover:text-[#10253A] dark:border-[#243A52] dark:bg-[#122234] dark:text-[#A5B8CB] dark:hover:bg-[#182C42] dark:hover:text-[#F3EFE6]'
+              }`}
+            >
+              <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Seminar</span>
+            </button>
             {onToggleTheme && (
               <button
                 type="button"
                 onClick={onToggleTheme}
                 aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#DDD5C5] bg-[#FCFBF7] text-[#10253A] transition-colors hover:bg-[#EFE9DC] dark:border-[#243A52] dark:bg-[#122234] dark:text-[#F3EFE6] dark:hover:bg-[#182C42]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#DDD5C5] bg-[#FCFBF7] text-[#10253A] transition-colors hover:bg-[#EFE9DC] dark:border-[#243A52] dark:bg-[#122234] dark:text-[#F3EFE6] dark:hover:bg-[#182C42]"
               >
                 {theme === 'dark' ? (
                   <Sun className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
@@ -443,13 +527,19 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               </div>
             )}
 
-            {/* Formula Reveal Block */}
+            {/* Formula Reveal Plate */}
             {currentStep.formulaReveal && (
-              <div className="mt-4 rounded-xl border border-[#DDD5C5] bg-[#FCFBF7] px-5 py-4 text-center dark:border-[#243A52] dark:bg-[#122234]">
-                <div className="font-mono text-base font-semibold tracking-tight text-[#10253A] sm:text-lg dark:text-[#F3EFE6]">
-                  {currentStep.formulaReveal.equation}
+              <div
+                data-testid="formula-reveal-plate"
+                className="mt-4 rounded-xl border border-[#DDD5C5] bg-[#FCFBF7] px-5 py-4 text-center shadow-[0_1px_0_rgba(16,37,58,0.04)] dark:border-[#243A52] dark:bg-[#122234]"
+              >
+                <div className="font-mono text-[11px] font-semibold tracking-wide text-[#0F766E] dark:text-[#2DD4BF]">
+                  Core Relationship
                 </div>
-                <p className="mt-1.5 text-xs text-[#42586E] dark:text-[#A5B8CB]">
+                <div className="mt-1.5 overflow-x-auto font-mono text-base font-semibold tracking-tight text-[#10253A] sm:text-lg dark:text-[#F3EFE6]">
+                  <MathText text={currentStep.formulaReveal.equation} />
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#42586E] dark:text-[#A5B8CB]">
                   <RichText text={currentStep.formulaReveal.caption} />
                 </p>
               </div>
@@ -472,29 +562,37 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   Worked Example · Why Each Step Works
                 </div>
                 <h2 className="mt-1 font-display text-base font-bold text-[#10253A] dark:text-[#F3EFE6]">
-                  {currentStep.workedExample.title}
+                  <RichText text={currentStep.workedExample.title} />
                 </h2>
-                <p className="mt-1 text-sm text-[#42586E] dark:text-[#A5B8CB]">
-                  {currentStep.workedExample.problem}
+                <p className="mt-1 text-sm leading-relaxed text-[#42586E] dark:text-[#A5B8CB]">
+                  <RichText text={currentStep.workedExample.problem} />
                 </p>
 
                 <ol className="mt-3.5 space-y-2.5">
                   {currentStep.workedExample.steps.map((ws, i) => (
                     <li
                       key={i}
-                      className="rounded-xl border border-[#E5DFD2] bg-[#F6F2E9] px-4 py-3 dark:border-[#1D3045] dark:bg-[#0B1623]"
+                      className="flex items-start gap-3 rounded-xl border border-[#E5DFD2] bg-[#F6F2E9] px-4 py-3 dark:border-[#1D3045] dark:bg-[#0B1623]"
                     >
-                      <div className="font-mono text-sm font-bold text-[#10253A] dark:text-[#F3EFE6]">
-                        {i + 1}. {ws.expression}
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EFE9DC] font-mono text-[11px] font-bold text-[#0F766E] dark:bg-[#182C42] dark:text-[#2DD4BF]"
+                      >
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="overflow-x-auto font-mono text-sm font-bold text-[#10253A] dark:text-[#F3EFE6]">
+                          <MathText text={ws.expression} />
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-[#42586E] dark:text-[#A5B8CB]">
+                          <RichText text={ws.explanation} />
+                        </p>
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[#42586E] dark:text-[#A5B8CB]">
-                        <RichText text={ws.explanation} />
-                      </p>
                     </li>
                   ))}
                 </ol>
 
-                <div className="mt-3.5 rounded-lg bg-[#EFE9DC] px-3.5 py-2.5 text-xs font-medium text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]">
+                <div className="mt-3.5 rounded-lg bg-[#EFE9DC] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]">
                   <strong>Key takeaway:</strong>{' '}
                   <RichText text={currentStep.workedExample.takeaway} />
                 </div>
@@ -741,48 +839,205 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               </section>
             )}
 
-            {/* Collapsible "Go Deeper" Field Note */}
+            {/* Collapsible Seminar / "Go Deeper" Field Note */}
             {currentStep.professorNote && (
-              <div className="mt-4 rounded-xl border border-[#DDD5C5] bg-[#FCFBF7] dark:border-[#243A52] dark:bg-[#122234]">
+              <div
+                data-testid="seminar-note-card"
+                className={`mt-4 rounded-xl border bg-[#FCFBF7] dark:bg-[#122234] ${
+                  seminarMode
+                    ? 'border-[#C47A14]/50 dark:border-[#F59E0B]/45'
+                    : 'border-[#DDD5C5] dark:border-[#243A52]'
+                }`}
+              >
                 <button
                   type="button"
+                  data-testid="seminar-note-toggle"
                   aria-expanded={showProfessorNote}
                   onClick={() => setShowProfessorNote((prev) => !prev)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-[#10253A] transition-colors hover:bg-[#EFE9DC]/60 dark:text-[#F3EFE6] dark:hover:bg-[#182C42]"
+                  className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#10253A] transition-colors hover:bg-[#EFE9DC]/60 dark:text-[#F3EFE6] dark:hover:bg-[#182C42]"
                 >
                   <span className="flex items-center gap-2">
-                    <BookOpen className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" aria-hidden="true" />
-                    <span>Go Deeper: {currentStep.professorNote.title}</span>
+                    {seminarMode ? (
+                      <GraduationCap className="h-4 w-4 shrink-0 text-[#C47A14] dark:text-[#F59E0B]" aria-hidden="true" />
+                    ) : (
+                      <BookOpen className="h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" aria-hidden="true" />
+                    )}
+                    <span>
+                      <span className="font-mono text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                        {seminarMode ? 'Seminar Note · ' : 'Go Deeper · '}
+                      </span>
+                      <RichText text={currentStep.professorNote.title} />
+                    </span>
                   </span>
                   {showProfessorNote ? (
-                    <ChevronUp className="h-4 w-4 text-[#42586E] dark:text-[#A5B8CB]" aria-hidden="true" />
+                    <ChevronUp className="h-4 w-4 shrink-0 text-[#42586E] dark:text-[#A5B8CB]" aria-hidden="true" />
                   ) : (
-                    <ChevronDown className="h-4 w-4 text-[#42586E] dark:text-[#A5B8CB]" aria-hidden="true" />
+                    <ChevronDown className="h-4 w-4 shrink-0 text-[#42586E] dark:text-[#A5B8CB]" aria-hidden="true" />
                   )}
                 </button>
 
                 {showProfessorNote && (
                   <div className="border-t border-[#E5DFD2] px-4 py-4 text-sm leading-relaxed text-[#42586E] dark:border-[#1D3045] dark:text-[#CBD5E1]">
                     {currentStep.professorNote.formula && (
-                      <div className="mb-3 rounded-lg border border-[#E5DFD2] bg-[#F6F2E9] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#10253A] dark:border-[#1D3045] dark:bg-[#0B1623] dark:text-[#F3EFE6]">
-                        {currentStep.professorNote.formula}
+                      <div className="mb-3.5 rounded-lg border border-[#E5DFD2] bg-[#F6F2E9] px-3.5 py-2.5 dark:border-[#1D3045] dark:bg-[#0B1623]">
+                        <div className="font-mono text-[10px] font-semibold tracking-wide text-[#0F766E] dark:text-[#2DD4BF]">
+                          Formal Formulation
+                        </div>
+                        <div className="mt-1 overflow-x-auto font-mono text-xs font-semibold text-[#10253A] sm:text-[13px] dark:text-[#F3EFE6]">
+                          <MathText text={currentStep.professorNote.formula} />
+                        </div>
                       </div>
                     )}
-                    <div>
+                    <div className="leading-relaxed">
                       <RichText text={currentStep.professorNote.body} />
                     </div>
                     {currentStep.professorNote.dimensionalOrEngineeringNote && (
-                      <p className="mt-2.5 text-xs text-[#42586E] dark:text-[#A5B8CB]">
-                        <strong className="text-[#10253A] dark:text-[#F3EFE6]">
-                          Units &amp; Engineering Note:{' '}
+                      <div className="mt-3.5 border-t border-[#E5DFD2] pt-3 text-xs leading-relaxed text-[#42586E] dark:border-[#1D3045] dark:text-[#A5B8CB]">
+                        <strong className="font-semibold text-[#10253A] dark:text-[#F3EFE6]">
+                          Assumptions &amp; Regime of Validity:{' '}
                         </strong>
-                        {currentStep.professorNote.dimensionalOrEngineeringNote}
-                      </p>
+                        <RichText text={currentStep.professorNote.dimensionalOrEngineeringNote} />
+                      </div>
                     )}
                   </div>
                 )}
               </div>
             )}
+
+            {/* Collapsible "How we know" Scholarly Evidence & Primary Sources Drawer */}
+            {(() => {
+              const activeHowWeKnow =
+                currentStep.howWeKnow ??
+                (!currentStep.groundZero ? lesson.howWeKnow : undefined);
+              if (!activeHowWeKnow) return null;
+              return (
+                <div
+                  data-testid="how-we-know-card"
+                  className="mt-4 rounded-xl border border-[#DDD5C5] bg-[#FCFBF7] dark:border-[#243A52] dark:bg-[#122234]"
+                >
+                  <button
+                    type="button"
+                    data-testid="how-we-know-toggle"
+                    aria-expanded={showHowWeKnow}
+                    onClick={() => setShowHowWeKnow((prev) => !prev)}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#10253A] transition-colors hover:bg-[#EFE9DC]/60 dark:text-[#F3EFE6] dark:hover:bg-[#182C42]"
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <FileText className="h-4 w-4 shrink-0 text-[#C47A14] dark:text-[#F59E0B]" aria-hidden="true" />
+                      <span className="truncate">
+                        <span className="font-mono text-xs font-semibold text-[#C47A14] dark:text-[#F59E0B]">
+                          How we know ·{' '}
+                        </span>
+                        <span className="text-[#10253A] dark:text-[#F3EFE6]">
+                          {activeHowWeKnow.dataLabel}
+                        </span>
+                      </span>
+                    </span>
+                    {showHowWeKnow ? (
+                      <ChevronUp className="h-4 w-4 shrink-0 text-[#42586E] dark:text-[#A5B8CB]" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0 text-[#42586E] dark:text-[#A5B8CB]" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  {showHowWeKnow && (
+                    <div className="border-t border-[#E5DFD2] px-4 py-4 text-xs leading-relaxed text-[#42586E] space-y-3.5 dark:border-[#1D3045] dark:text-[#CBD5E1]">
+                      <div>
+                        <div className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                          What the evidence establishes
+                        </div>
+                        <p className="mt-1 text-sm text-[#10253A] dark:text-[#F3EFE6] leading-relaxed">
+                          {activeHowWeKnow.whatItEstablishes}
+                        </p>
+                      </div>
+
+                      {activeHowWeKnow.datingMethod && (
+                        <div className="border-t border-[#E5DFD2] pt-3 dark:border-[#1D3045]">
+                          <div className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#10253A] dark:text-[#F3EFE6]">
+                            How dates &amp; measurements were obtained
+                          </div>
+                          <p className="mt-1 leading-relaxed">{activeHowWeKnow.datingMethod}</p>
+                        </div>
+                      )}
+
+                      <div className="border-t border-[#E5DFD2] pt-3 dark:border-[#1D3045]">
+                        <div className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#B45309] dark:text-[#FBBF24]">
+                          What remains uncertain or open
+                        </div>
+                        <p className="mt-1 leading-relaxed">{activeHowWeKnow.whatRemainsUncertain}</p>
+                      </div>
+
+                      {activeHowWeKnow.analogyLimit && (
+                        <div
+                          data-testid="how-we-know-analogy-limit"
+                          className="border-t border-[#E5DFD2] pt-3 dark:border-[#1D3045]"
+                        >
+                          <div className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#10253A] dark:text-[#F3EFE6]">
+                            Where common analogies break down
+                          </div>
+                          <p className="mt-1 leading-relaxed">{activeHowWeKnow.analogyLimit}</p>
+                        </div>
+                      )}
+
+                      {activeHowWeKnow.competingInterpretations &&
+                        activeHowWeKnow.competingInterpretations.length > 0 && (
+                          <div className="border-t border-[#E5DFD2] pt-3 space-y-2 dark:border-[#1D3045]">
+                            <div className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#10253A] dark:text-[#F3EFE6]">
+                              Weighing interpretations proportionally
+                            </div>
+                            <div className="space-y-2">
+                              {activeHowWeKnow.competingInterpretations.map((interp, idx) => (
+                                <div
+                                  key={idx}
+                                  className="rounded-lg border border-[#E5DFD2] bg-[#F6F2E9]/70 p-2.5 dark:border-[#1D3045] dark:bg-[#0B1623]/70"
+                                >
+                                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                    <span className="font-semibold text-[#10253A] dark:text-[#F3EFE6]">
+                                      {interp.claim}
+                                    </span>
+                                    <span className="font-mono text-[10px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                                      {interp.supportLevel}
+                                    </span>
+                                  </div>
+                                  <p className="mt-1 text-[11px] leading-relaxed">
+                                    {interp.evidenceSummary}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                      <div className="border-t border-[#E5DFD2] pt-3 space-y-1.5 dark:border-[#1D3045]">
+                        <div className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#10253A] dark:text-[#F3EFE6]">
+                          Credible primary sources &amp; archives
+                        </div>
+                        <ul className="space-y-1.5">
+                          {activeHowWeKnow.sources.map((src, idx) => (
+                            <li key={idx} className="flex items-start justify-between gap-2">
+                              <div>
+                                <a
+                                  href={src.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-medium text-[#0F766E] underline-offset-2 hover:underline dark:text-[#2DD4BF] inline-flex items-center gap-1"
+                                >
+                                  <span>{src.citation}</span>
+                                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                </a>
+                                <span className="block text-[11px] text-[#42586E] dark:text-[#94A3B8]">
+                                  {src.institutionOrJournal}
+                                </span>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Step Navigation Footer */}
             <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#DDD5C5] pt-5 dark:border-[#243A52]">

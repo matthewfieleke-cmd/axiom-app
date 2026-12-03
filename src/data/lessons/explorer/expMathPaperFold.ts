@@ -14,7 +14,7 @@ export const expMathPaperFoldLesson: Lesson = {
   prerequisites: ['Multiplication', 'Powers of 2'],
   learningObjectives: [
     'Contrast steady linear growth (+1) against explosive exponential doubling (×2).',
-    'Calculate stack thickness using exponents: thickness = 0.1 mm × 2^n.',
+    'Calculate stack thickness using exponents: thickness = 0.1 mm × 2ⁿ.',
     'Explain why the final single doubling step covers half the entire distance.',
   ],
   steps: [
@@ -98,11 +98,33 @@ export const expMathPaperFoldLesson: Lesson = {
         equation: 'Height = 0.1 mm × 2ⁿ',
         caption: 'At n = 42 folds, the {{term:exponent|exponent}} produces 4,398,046,511,104 layers—over 439,000 km tall.',
       },
+      workedExample: {
+        title: 'Worked Example: Checking Mount Everest (Fold 27) vs. the Moon (Fold 42)',
+        problem: 'Using t₀ = 0.1 mm = 10⁻⁴ m, compute the exact stack height after 27 folds and after 42 folds.',
+        steps: [
+          {
+            expression: 'n = 27:  h₂₇ = 10⁻⁴ m × 2²⁷ = 10⁻⁴ × 134,217,728 m ≈ 13.42 km',
+            explanation: '2²⁷ exceeds 1.34 × 10⁸, already 1.5× taller than Mount Everest (8.85 km)!',
+          },
+          {
+            expression: 'n = 42:  h₄₂ = 10⁻⁴ m × 2⁴² = 10⁻⁴ × 4.398 × 10¹² m ≈ 439,805 km',
+            explanation: 'Because 2¹⁵ = 32,768, fifteen additional folds multiply Everest height by >32,000—passing Earth–Moon mean distance (384,400 km).',
+          },
+        ],
+        takeaway: 'In any base-2 exponential process, 2ⁿ = 1 + 2⁰ + 2¹ + … + 2ⁿ⁻¹ + 1: the single final doubling contributes half the entire cumulative total.',
+      },
       bigHistoryBadge: {
         title: 'Big History Connection · Exponential Innovation',
         targetSubjectId: 'bighistory',
         summary:
           'Human {{term:collective-learning|collective learning}} and computer chip power (Moore’s Law) follow the same doubling curve—looking slow for centuries, then transforming the planet in decades.',
+      },
+      professorNote: {
+        title: 'Britney Gallivan’s Physical Folding Theorem & Geometric Limits',
+        formula: 'L_min = (π t / 6) · (2ⁿ + 4) · (2ⁿ − 1)',
+        body: 'In reality, you cannot fold a real notebook sheet 42 times because each fold loses paper length to the rounded outer bend radius. High-school student Britney Gallivan derived the exact closed-form minimum strip length L_min needed to fold a sheet of thickness t in a single direction n times (and proved it experimentally by folding a 1.2 km roll of tissue paper 12 times in 2002).',
+        dimensionalOrEngineeringNote:
+          'Growth-law boundary: Unbounded exponential models (y = y₀ · 2ⁿ) always hit a physical conservation or resource ceiling—in real systems they transition to logistic (S-curve) saturation or hit geometric/thermodynamic limits.',
       },
     },
     {

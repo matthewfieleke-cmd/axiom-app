@@ -129,6 +129,25 @@ export const mathDerivativeLesson: Lesson = {
         equation: "f′(x) = lim (h → 0) [ f(x + h) − f(x) ] / h",
         caption: 'Instantaneous rate of change: the {{term:limit|limit}} of average rates over vanishing intervals.',
       },
+      workedExample: {
+        title: 'Worked Example: First-Principles Derivative of h(t) = 5t²',
+        problem: 'Prove algebraically that the instantaneous velocity of a rocket at altitude h(t) = 5t² is h′(t) = 10t, and evaluate it at t = 3 s.',
+        steps: [
+          {
+            expression: 'Δh / Δt = [ 5(t + Δt)² − 5t² ] / Δt',
+            explanation: 'Write the average velocity over an arbitrary nonzero time window Δt.',
+          },
+          {
+            expression: '= [ 5t² + 10t·Δt + 5(Δt)² − 5t² ] / Δt = 10t + 5Δt  (for Δt ≠ 0)',
+            explanation: 'The constant 5t² cancels, allowing clean algebraic division by Δt without ever evaluating 0/0.',
+          },
+          {
+            expression: 'h′(t) = lim (Δt → 0) (10t + 5Δt) = 10t  ⇒  h′(3) = 30 m/s',
+            explanation: 'The quadratic remainder 5Δt vanishes linearly as Δt → 0, isolating the exact tangent slope.',
+          },
+        ],
+        takeaway: 'Differentiation extracts the unique linear approximation f(x + h) = f(x) + f′(x)·h + o(h) near x.',
+      },
       insightCallout:
         'For f(x) = ½x², the tangent slope at any point x is simply f′(x) = x. At x = −2 the curve falls with slope −2; at x = 0 it bottoms out flat (slope 0); at x = 3 it rises with slope +3.',
       widget: {
@@ -141,8 +160,11 @@ export const mathDerivativeLesson: Lesson = {
         promptHint: 'Explore a wave f(x) = 2 sin(x) + 2.5! Where is the tangent slope exactly zero?',
       },
       professorNote: {
-        title: 'When Does a Derivative Fail to Exist?',
-        body: 'A function is differentiable at x only if the left-hand and right-hand secant limits exist and agree. Sharp corners (like |x| at 0), vertical tangents (like x^(1/3) at 0), and jumps break local linearity.',
+        title: 'Local Linearity, Fréchet Derivatives & Pathological Counterexamples',
+        formula: 'f(x + h) = f(x) + L(h) + o(‖h‖)   as ‖h‖ → 0',
+        body: 'In real analysis and multivariable calculus, differentiability is defined as best linear approximation: the derivative is the bounded linear map L (the Jacobian in ℝⁿ, or Fréchet derivative on Banach spaces) whose residual decays faster than ‖h‖. Continuity does NOT imply differentiability: corners (|x| at 0), vertical tangents (∛x at 0), and even the Weierstrass function—continuous everywhere yet differentiable nowhere—break local linearity.',
+        dimensionalOrEngineeringNote:
+          'Numerical caution: On finite-precision IEEE-754 floating-point hardware, shrinking h too far causes catastrophic cancellation in f(x+h) − f(x); central differences [f(x+h) − f(x−h)] / (2h) at h ≈ ε_mach¹ᐟ³ (or automatic differentiation via dual numbers) minimize total truncation + roundoff error.',
       },
     },
     {

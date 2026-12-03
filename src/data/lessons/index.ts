@@ -16,23 +16,26 @@ import { expPhysicsMarsLanderLesson } from './explorer/expPhysicsMarsLander';
 import { expChemIceFloatsLesson } from './explorer/expChemIceFloats';
 import { expBioIceAgeCreatureLesson } from './explorer/expBioIceAgeCreature';
 import { expBigHistoryCosmicCalendarLesson } from './explorer/expBigHistoryCosmicCalendar';
-import { MATH_COURSE_LESSONS } from '../mathCourse';
-import { CS_COURSE_LESSONS } from '../csCourse';
-import { CE_COURSE_LESSONS } from '../ceCourse';
-import { PHYSICS_COURSE_LESSONS } from '../physicsCourse';
-import { CHEMISTRY_COURSE_LESSONS } from '../chemistryCourse';
-import { EE_COURSE_LESSONS } from '../eeCourse';
+import { MATH_COURSE_LESSONS as RAW_MATH_COURSE_LESSONS } from '../mathCourse';
+import { CS_COURSE_LESSONS as RAW_CS_COURSE_LESSONS } from '../csCourse';
+import { CE_COURSE_LESSONS as RAW_CE_COURSE_LESSONS } from '../ceCourse';
+import { PHYSICS_COURSE_LESSONS as RAW_PHYSICS_COURSE_LESSONS } from '../physicsCourse';
+import { CHEMISTRY_COURSE_LESSONS as RAW_CHEMISTRY_COURSE_LESSONS } from '../chemistryCourse';
+import { EE_COURSE_LESSONS as RAW_EE_COURSE_LESSONS } from '../eeCourse';
+import { BIGHISTORY_COURSE_LESSONS as RAW_BIGHISTORY_COURSE_LESSONS } from '../bigHistoryCourse';
+import { BIOLOGY_COURSE_LESSONS as RAW_BIOLOGY_COURSE_LESSONS } from '../biologyCourse';
+import { applyScholarlyEnrichment } from '../scholarlyEnrichment';
 
-export {
-  MATH_COURSE_LESSONS,
-  CS_COURSE_LESSONS,
-  CE_COURSE_LESSONS,
-  PHYSICS_COURSE_LESSONS,
-  CHEMISTRY_COURSE_LESSONS,
-  EE_COURSE_LESSONS,
-};
+export const MATH_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_MATH_COURSE_LESSONS);
+export const CS_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_CS_COURSE_LESSONS);
+export const CE_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_CE_COURSE_LESSONS);
+export const PHYSICS_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_PHYSICS_COURSE_LESSONS);
+export const CHEMISTRY_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_CHEMISTRY_COURSE_LESSONS);
+export const EE_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_EE_COURSE_LESSONS);
+export const BIGHISTORY_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_BIGHISTORY_COURSE_LESSONS);
+export const BIOLOGY_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_BIOLOGY_COURSE_LESSONS);
 
-export const FLAGSHIP_LESSONS: Lesson[] = [
+export const FLAGSHIP_LESSONS: Lesson[] = applyScholarlyEnrichment([
   mathDerivativeLesson,
   csBinarySearchLesson,
   ceHalfAdderLesson,
@@ -41,9 +44,9 @@ export const FLAGSHIP_LESSONS: Lesson[] = [
   chemBondingLesson,
   bioCodeOfLifeLesson,
   bigHistoryStarsLesson,
-];
+]);
 
-export const EXPLORER_LESSONS: Lesson[] = [
+export const EXPLORER_LESSONS: Lesson[] = applyScholarlyEnrichment([
   expMathPaperFoldLesson,
   expCsCaesarCipherLesson,
   expCeVaultLockLesson,
@@ -52,7 +55,7 @@ export const EXPLORER_LESSONS: Lesson[] = [
   expChemIceFloatsLesson,
   expBioIceAgeCreatureLesson,
   expBigHistoryCosmicCalendarLesson,
-];
+]);
 
 export const CORE_DISCOVERY_LESSONS: Lesson[] = [
   ...FLAGSHIP_LESSONS,
@@ -68,6 +71,8 @@ export const ALL_LESSONS: Lesson[] = [
   ...PHYSICS_COURSE_LESSONS,
   ...CHEMISTRY_COURSE_LESSONS,
   ...EE_COURSE_LESSONS,
+  ...BIGHISTORY_COURSE_LESSONS,
+  ...BIOLOGY_COURSE_LESSONS,
 ];
 
 export const LESSONS_BY_ID: Record<string, Lesson> = Object.fromEntries(

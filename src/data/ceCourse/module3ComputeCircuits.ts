@@ -565,7 +565,7 @@ export const CE_MODULE_3_LESSONS: Lesson[] = [
           id: 'b',
           label: 'Computes 6 AND 6',
           isCorrect: false,
-          feedback: '6 AND 6 equals 6, not 0.',
+          feedback: 'Bitwise 6 AND 6 (0110 & 0110) equals 6 (0110), not 0—only subtracting B via two’s complement produces 0 when A equals B.',
         },
         {
           id: 'c',
@@ -662,7 +662,7 @@ export const CE_MODULE_3_LESSONS: Lesson[] = [
           id: 'c',
           label: '1110 (decimal 14)',
           isCorrect: false,
-          feedback: '1110 is 1101 XOR 0011.',
+          feedback: '1110 is 1101 XOR 0011 (bits that differ), whereas bitwise AND keeps only bit positions where BOTH operands are 1.',
         },
       ],
     },

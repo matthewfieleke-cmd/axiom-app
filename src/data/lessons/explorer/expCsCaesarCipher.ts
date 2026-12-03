@@ -92,11 +92,33 @@ export const expCsCaesarCipherLesson: Lesson = {
         equation: 'Plain = (Cipher − Key) mod 26',
         caption: 'The "mod 26" wrap-around loops cleanly from A back to Z using the {{term:key-shift|secret shift key}}.',
       },
+      workedExample: {
+        title: 'Worked Example: Cracking "AOL" Algebraically in ℤ/26ℤ',
+        problem: 'Given ciphertext word "AOL" (0-indexed: A=0, O=14, L=11) suspected to encode the most common English 3-letter word "THE" (T=19, H=7, E=4), solve for the shift key k.',
+        steps: [
+          {
+            expression: 'k ≡ (0 − 19) mod 26 ≡ −19 + 26 = 7',
+            explanation: 'Test whether A (0) shifted from T (19) gives a consistent forward key k = +7.',
+          },
+          {
+            expression: 'Check O: (7 + 7) = 14 (O) ✓   |   Check L: (4 + 7) = 11 (L) ✓',
+            explanation: 'All three letters satisfy the exact same modular offset k = 7, confirming the key uniquely.',
+          },
+        ],
+        takeaway: 'Because a Caesar shift is a translation in the cyclic group (ℤ/26ℤ, +), knowing a single plaintext–ciphertext letter pair breaks the entire message.',
+      },
       bigHistoryBadge: {
         title: 'Big History Connection · Written Code & Trust',
         targetSubjectId: 'bighistory',
         summary:
           'From ancient Roman generals to modern banking, {{term:encryption|encryption}} lets human {{term:collective-learning|collective learning}} share ideas safely across global networks.',
+      },
+      professorNote: {
+        title: 'Shannon Unicity Distance, Entropy & Quantum Brute-Force Limits',
+        formula: 'H(K) = log₂(25) ≈ 4.64 bits   |   U ≈ H(K) / D_English ≈ 1.5 chars',
+        body: 'In Claude Shannon’s information-theoretic cryptanalysis, a cipher’s unicity distance U is the minimum ciphertext length after which only one meaningful plaintext survives. With key entropy just 4.64 bits and English redundancy D ≈ 3.2 bits/char, a Caesar cipher breaks uniquely after ~2 characters (or automatically via χ² goodness-of-fit against English frequencies). Modern AES-256 obeys Kerckhoffs’s principle—security rests solely in a 256-bit key—so even Grover’s quantum search (O(2ⁿᐟ²)) leaves 2¹²⁸ operations, far beyond thermodynamic bounds.',
+        dimensionalOrEngineeringNote:
+          'Security assumption: Only a truly random, single-use One-Time Pad (H(K) ≥ H(M)) achieves information-theoretic perfect secrecy; practical symmetric ciphers like AES rely on computational hardness and proper authenticated modes (GCM) rather than raw block permutation alone.',
       },
     },
     {

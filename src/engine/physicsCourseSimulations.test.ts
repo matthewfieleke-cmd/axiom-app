@@ -256,7 +256,7 @@ test('Physics Curriculum DAG integrity: 48 lessons across 6 modules, acyclic pre
   assert.equal(PHYSICS_COURSE_MODULES.length, 6);
   assert.equal(PHYSICS_COURSE_LESSONS.length, 48);
   assert.equal(CORE_DISCOVERY_LESSONS.length, 16);
-  assert.equal(ALL_LESSONS.length, 317);
+  assert.equal(ALL_LESSONS.length, 397);
 
   const seenIds = new Set<string>();
   const indexById = new Map<string, number>();

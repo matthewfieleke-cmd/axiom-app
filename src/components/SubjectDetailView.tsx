@@ -18,6 +18,8 @@ import { CeCourseMapView } from './CeCourseMapView';
 import { PhysicsCourseMapView } from './PhysicsCourseMapView';
 import { ChemistryCourseMapView } from './ChemistryCourseMapView';
 import { EeCourseMapView } from './EeCourseMapView';
+import { BigHistoryCourseMapView } from './BigHistoryCourseMapView';
+import { BiologyCourseMapView } from './BiologyCourseMapView';
 
 interface SubjectDetailViewProps {
   subject: SubjectMeta;
@@ -104,6 +106,32 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({
   if (subject.id === 'ee') {
     return (
       <EeCourseMapView
+        subject={subject}
+        progress={progress}
+        teacherMode={teacherMode}
+        onToggleTeacherMode={onToggleTeacherMode}
+        onBack={onBack}
+        onOpenLesson={onOpenLesson}
+      />
+    );
+  }
+
+  if (subject.id === 'bighistory') {
+    return (
+      <BigHistoryCourseMapView
+        subject={subject}
+        progress={progress}
+        teacherMode={teacherMode}
+        onToggleTeacherMode={onToggleTeacherMode}
+        onBack={onBack}
+        onOpenLesson={onOpenLesson}
+      />
+    );
+  }
+
+  if (subject.id === 'biology') {
+    return (
+      <BiologyCourseMapView
         subject={subject}
         progress={progress}
         teacherMode={teacherMode}

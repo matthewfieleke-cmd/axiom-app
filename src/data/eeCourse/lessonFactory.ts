@@ -90,7 +90,6 @@ export function buildEeCourseLesson(spec: EeCourseSpec): Lesson {
       workedExample: spec.whyItWorks.workedExample,
       professorNote: {
         title: 'Engineer’s Model & Bench Check',
-        formula: spec.whyItWorks.equation,
         body: spec.whyItWorks.professorBody,
         dimensionalOrEngineeringNote: spec.whyItWorks.engineeringNote,
       },

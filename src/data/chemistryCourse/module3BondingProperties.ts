@@ -300,7 +300,7 @@ export const CHEM_MODULE_3_LESSONS: Lesson[] = [
       options: [
         { id: 'a', label: 'Strongly polar covalent with F as δ− and H as δ+', isCorrect: true, feedback: 'Correct! Fluorine pulls the shared pair strongly toward itself.' },
         { id: 'b', label: 'Purely nonpolar covalent', isCorrect: false, feedback: 'Nonpolar bonds require nearly equal electronegativity (like F–F).' },
-        { id: 'c', label: 'Metallic bond', isCorrect: false, feedback: 'Both H and F are nonmetals.' },
+        { id: 'c', label: 'Metallic bond', isCorrect: false, feedback: 'Both H and F are nonmetals with high ionization energies—they localize valence electrons in a polar covalent bond rather than a delocalized metallic sea.' },
       ],
     },
   }),

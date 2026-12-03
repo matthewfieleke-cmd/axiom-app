@@ -57,7 +57,7 @@ export function generateBinarySearchTrace(
   let foundIndex = -1;
 
   while (low <= high) {
-    const mid = Math.floor((low + high) / 2);
+    const mid = low + Math.floor((high - low) / 2);
     const midValue = sortedArray[mid];
     const remainingBefore = high - low + 1;
 

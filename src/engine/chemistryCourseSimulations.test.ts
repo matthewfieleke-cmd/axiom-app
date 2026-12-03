@@ -189,7 +189,7 @@ test('Course Capstone C6.8: NaCl linear calibration recovers 0.065 M lake sample
   assert.ok(CACL2_MOLAR_CONDUCTIVITY > NACL_MOLAR_CONDUCTIVITY * 2);
 });
 
-test('Chemistry 48-lesson curriculum integrity: 6 modules, valid prerequisites, unique IDs, no raw backticks in titles, and 317 total Odyssey lessons', () => {
+test('Chemistry 48-lesson curriculum integrity: 6 modules, valid prerequisites, unique IDs, no raw backticks in titles, and 397 total Odyssey lessons', () => {
   assert.equal(CHEMISTRY_COURSE_MODULES.length, 6);
   assert.equal(CHEMISTRY_COURSE_LESSONS.length, 48);
 
@@ -209,8 +209,8 @@ test('Chemistry 48-lesson curriculum integrity: 6 modules, valid prerequisites, 
   assert.equal(CHEMISTRY_COURSE_BY_ID['chem-c-6-4'].steps[0].widget?.type, 'chem-crystal-equilibrium');
   assert.equal(CHEMISTRY_COURSE_BY_ID['chem-c-6-8'].steps[0].widget?.type, 'chem-lake-calibration');
 
-  // All existing Flagships (8), Explorers (8), Math (68), CS (45), CE (44), Physics (48), Chemistry (48), EE (48) = 317
+  // All existing Flagships (8), Explorers (8), Math (68), CS (45), CE (44), Physics (48), Chemistry (48), EE (48), Big History (40), Biology (40) = 397
   assert.equal(FLAGSHIP_LESSONS.length, 8);
   assert.equal(EXPLORER_LESSONS.length, 8);
-  assert.equal(ALL_LESSONS.length, 317);
+  assert.equal(ALL_LESSONS.length, 397);
 });

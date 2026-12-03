@@ -90,11 +90,33 @@ export const expChemIceFloatsLesson: Lesson = {
         equation: 'Density = Mass ÷ Volume (0.917 < 1.000 g/cm³)',
         caption: 'Because {{term:hydrogen-bond|hydrogen bonds}} create hollow microscopic rings, ice expands—and even cracks full glass bottles left in a freezer!',
       },
+      workedExample: {
+        title: 'Worked Example: Why 92% of an Iceberg Hides Underwater',
+        problem: 'Pure ice I_h at 0 °C has density ρ_ice = 0.9167 g/cm³, while cold freshwater has ρ_water = 0.9998 g/cm³ (and seawater ~1.025 g/cm³). Find the submerged volume fraction and freezing volume expansion.',
+        steps: [
+          {
+            expression: 'Expansion: V_ice / V_water = ρ_water / ρ_ice = 0.9998 / 0.9167 = 1.0907 (+9.1%)',
+            explanation: 'Mass is strictly conserved during freezing, so an 8.3% drop in density forces a 9.1% jump in volume.',
+          },
+          {
+            expression: 'Buoyancy balance: ρ_water V_sub g = ρ_ice V_total g  ⇒  V_sub / V_total = 0.9167 / 0.9998 = 91.7%',
+            explanation: 'In freshwater, 91.7% of an ice block sits below the waterline (and ~89.4% in denser salty ocean water).',
+          },
+        ],
+        takeaway: 'Archimedes’ principle translates microscopic hydrogen-bond geometry directly into the submerged fraction of a polar iceberg.',
+      },
       bigHistoryBadge: {
         title: 'Big History Connection · Goldilocks Chemistry for Life',
         targetSubjectId: 'bighistory',
         summary:
           'During ancient "Snowball Earth" freezes, floating sea ice insulated the deep oceans beneath—preserving early life on our planet!',
+      },
+      professorNote: {
+        title: 'Tetrahedral Ice I_h, Negative Clapeyron Slope & Pauling Residual Entropy',
+        formula: 'dP/dT = ΔH_fus / (T ΔV_fus) < 0   |   S₀ = R ln(3/2) ≈ 3.37 J·mol⁻¹·K⁻¹',
+        body: 'Water reaches maximum liquid density at 3.98 °C (0.99997 g/cm³) before expanding slightly toward 0 °C (0.99984 g/cm³) as transient tetrahedral H-bond clusters proliferate. Because freezing expands volume (ΔV_fus > 0 on freezing, ΔV_fus < 0 on melting), the Clausius–Clapeyron slope dP/dT of water’s solid–liquid boundary is negative—meaning high pressure depresses ice’s melting point! Even at T → 0 K, hexagonal ice I_h retains Pauling’s residual entropy S₀ = R ln(3/2) from disordered proton orientations obeying the Bernal–Fowler ice rules.',
+        dimensionalOrEngineeringNote:
+          'Phase-diagram scope: Floating holds for ambient-pressure hexagonal ice I_h (<200 MPa); at gigapascal pressures (such as inside icy moons like Ganymede), water collapses into denser polymorphs (ice III, V, VI, VII) that sink in liquid water.',
       },
     },
     {

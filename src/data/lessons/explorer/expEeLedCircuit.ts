@@ -92,11 +92,37 @@ export const expEeLedCircuitLesson: Lesson = {
         equation: 'I = (V_battery − V_LED) / R_total',
         caption: 'Using {{term:ohms-law|Ohm’s Law}}, 7V ÷ 470 Ω = 14.9 mA—right in the middle of the safe LED window.',
       },
+      workedExample: {
+        title: 'Worked Example: Sizing Both Resistance and Wattage for a 9 V Red LED',
+        problem: 'Drive a red LED (V_f = 2.0 V, target I = 15 mA) from a 9.0 V battery. Find the nearest standard E12 resistor and check whether a ¼ W (250 mW) resistor stays thermally safe.',
+        steps: [
+          {
+            expression: 'V_R = V_battery − V_LED = 9.0 V − 2.0 V = 7.0 V',
+            explanation: 'By Kirchhoff’s Voltage Law around the single loop, the resistor must absorb the remaining 7.0 V.',
+          },
+          {
+            expression: 'R = 7.0 V / 0.015 A = 466.7 Ω  ⇒  pick standard 470 Ω (I = 14.9 mA)',
+            explanation: 'Rounding slightly up to 470 Ω keeps current safely below 15 mA.',
+          },
+          {
+            expression: 'P_R = V_R · I = 7.0 V × 0.0149 A = 0.104 W (104 mW < 250 mW)',
+            explanation: 'Power dissipation is under half the 250 mW rating, giving a comfortable >2× thermal safety margin.',
+          },
+        ],
+        takeaway: 'Every real component choice checks TWO constraints: electrical operating point (I, V) and thermal power rating (P = I²R).',
+      },
       bigHistoryBadge: {
         title: 'Big History Connection · Lighting the Modern World',
         targetSubjectId: 'bighistory',
         summary:
           'Efficient semiconductor {{term:led|LEDs}} use 85% less energy than old incandescent bulbs—helping humanity power cities with far less planetary heat.',
+      },
+      professorNote: {
+        title: 'Shockley Diode Exponential & Load-Line Stabilization',
+        formula: 'I = I_S [ exp(V_D / (n V_T)) − 1 ]   |   r_d = dV_D/dI ≈ n V_T / I',
+        body: 'An LED is a p–n junction whose forward current grows exponentially with voltage (thermal voltage V_T = k_B T / q ≈ 25.85 mV at 300 K, ideality factor n ≈ 1.5–2). Above V_f, its incremental dynamic resistance r_d collapses to just a few ohms, so tiny battery fluctuations or thermal warming (dV_f/dT ≈ −2 mV/K) cause thermal runaway unless an external series resistor (or active constant-current driver) enforces a stable load-line intersection.',
+        dimensionalOrEngineeringNote:
+          'Efficiency note: Dropping 7 V across a resistor to run a 2 V LED wastes 7/9 ≈ 78% of battery energy as heat; high-power LED lighting uses inductive buck converters (switch-mode current regulators) to achieve >90% efficiency.',
       },
     },
     {

@@ -233,7 +233,7 @@ test('M6 & Capstone E6.8: ADC quantization, Nyquist aliasing, and Odyssey Lake S
   assert.ok(qualified.samples.length > 100);
 });
 
-test('EE 48-lesson curriculum integrity: 6 modules, valid prerequisite DAG, unique IDs, no raw backticks, and 317 total Odyssey lessons', () => {
+test('EE 48-lesson curriculum integrity: 6 modules, valid prerequisite DAG, unique IDs, no raw backticks, and 397 total Odyssey lessons', () => {
   assert.equal(EE_COURSE_MODULES.length, 6);
   assert.equal(EE_COURSE_LESSONS.length, 48);
 
@@ -264,6 +264,6 @@ test('EE 48-lesson curriculum integrity: 6 modules, valid prerequisite DAG, uniq
     }
   }
 
-  // Flagships (8) + Explorers (8) + Math (68) + CS (45) + CE (44) + Physics (48) + Chemistry (48) + EE (48) = 317
-  assert.equal(ALL_LESSONS.length, 317);
+  // Flagships (8) + Explorers (8) + Math (68) + CS (45) + CE (44) + Physics (48) + Chemistry (48) + EE (48) + Big History (40) + Biology (40) = 397
+  assert.equal(ALL_LESSONS.length, 397);
 });

@@ -285,7 +285,7 @@ export const EE_MODULE_1_LESSONS: Lesson[] = [
       quizPrompt: 'Cutting average station power from 20 mW to 5 mW changes battery life on the same pack by what factor?',
       options: [
         { id: 'a', label: '4× longer runtime', isCorrect: true, feedback: 'Correct! For fixed stored energy E, runtime t = E / P scales inversely with power.' },
-        { id: 'b', label: '2× longer runtime', isCorrect: false, feedback: '20 mW / 5 mW = 4, not 2.' },
+        { id: 'b', label: '2× longer runtime', isCorrect: false, feedback: 'Check the ratio: 20 mW / 5 mW = 4, not 2, so quartering average power quadruples runtime on the same battery.' },
         { id: 'c', label: 'No change unless voltage drops', isCorrect: false, feedback: 'Total energy E = P·t is fixed, so quartering power quadruples runtime.' },
       ],
     },

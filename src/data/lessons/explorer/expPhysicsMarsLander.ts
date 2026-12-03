@@ -91,11 +91,37 @@ export const expPhysicsMarsLanderLesson: Lesson = {
         equation: 'F_net = Thrust − Gravity = m × a',
         caption: 'On Mars (g = 3.72 m/s²), a 1,000 kg craft feels 3,720 N downward—so 6,200 N of thrust gives +2,480 N of upward braking force.',
       },
+      workedExample: {
+        title: 'Worked Example: Computing Exact Retro-Burn Altitude on Mars',
+        problem: 'A 1,000 kg Mars lander descends at v₀ = −30 m/s (downward). With constant upward thrust T = 6,200 N against Mars weight W = 3,721 N, what minimum altitude h is needed to brake to v = 0 m/s?',
+        steps: [
+          {
+            expression: 'F_net = 6,200 N − 3,721 N = +2,479 N  ⇒  a = F_net / m = +2.48 m/s²',
+            explanation: 'Positive (upward) net force opposes the negative (downward) velocity.',
+          },
+          {
+            expression: 'v² = v₀² + 2 a Δy  ⇒  0 = (−30)² + 2(2.48)(−h)',
+            explanation: 'Apply constant-acceleration work–energy kinematics over downward displacement Δy = −h.',
+          },
+          {
+            expression: 'h = 900 / 4.96 ≈ 181.5 m   (burn duration Δt = 30 / 2.48 ≈ 12.1 s)',
+            explanation: 'Igniting below 181.5 m hits Mars fast; igniting right near 182–210 m yields a controlled soft touchdown.',
+          },
+        ],
+        takeaway: 'Kinematics turns Newton’s Second Law into a predictive flight-computer trigger altitude.',
+      },
       bigHistoryBadge: {
         title: 'Big History Connection · Crossing Interplanetary Space',
         targetSubjectId: 'bighistory',
         summary:
           'Using Newton’s laws, human {{term:collective-learning|collective learning}} sent robotic explorers across 225 million km to land safely on another world.',
+      },
+      professorNote: {
+        title: 'Variable-Mass Dynamics & the Tsiolkovsky Rocket Equation',
+        formula: 'm(t) dv/dt = −v_e (dm/dt) − m(t) g   ⇒   Δv = v_e ln(m₀ / m_f) − g t_burn',
+        body: 'In a real powered descent, expelling propellant continuously reduces spacecraft mass m(t), causing upward acceleration to climb at fixed thrust and adding a gravity-loss term −g·t_burn. That is why real Mars landers (Curiosity, Perseverance) execute a late, high-thrust "suicide burn" or throttleable sky-crane to minimize gravity losses while maintaining closed-loop radar guidance.',
+        dimensionalOrEngineeringNote:
+          'Validity check: Constant-mass F = ma is accurate to within ~5% only when burned propellant mass Δm ≪ m₀ and atmospheric drag is negligible compared to thrust (Mars surface pressure is ~0.6% of Earth’s, ~610 Pa).',
       },
     },
     {

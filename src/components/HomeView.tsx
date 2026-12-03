@@ -11,6 +11,8 @@ import {
 import { SUBJECTS } from '../data/subjects';
 import {
   ALL_LESSONS,
+  BIGHISTORY_COURSE_LESSONS,
+  BIOLOGY_COURSE_LESSONS,
   CE_COURSE_LESSONS,
   CHEMISTRY_COURSE_LESSONS,
   CS_COURSE_LESSONS,
@@ -55,6 +57,10 @@ function getSubjectCourseLessons(subjectId: SubjectId): Lesson[] {
       return CHEMISTRY_COURSE_LESSONS;
     case 'ee':
       return EE_COURSE_LESSONS;
+    case 'bighistory':
+      return BIGHISTORY_COURSE_LESSONS;
+    case 'biology':
+      return BIOLOGY_COURSE_LESSONS;
     default:
       return [];
   }
@@ -74,6 +80,10 @@ function getSubjectMetaSummary(subjectId: SubjectId, unitCount: number): string 
       return `${CHEMISTRY_COURSE_LESSONS.length} labs · 6 modules`;
     case 'ee':
       return `${EE_COURSE_LESSONS.length} labs · 6 modules`;
+    case 'bighistory':
+      return `${BIGHISTORY_COURSE_LESSONS.length} lessons · 8 units`;
+    case 'biology':
+      return `${BIOLOGY_COURSE_LESSONS.length} lessons · 8 units`;
     default:
       return `${unitCount} units · 2 labs`;
   }
@@ -377,7 +387,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {(
               [
                 { id: 'all', label: 'All 8 Subjects' },
-                { id: 'courses', label: 'Full Courses (6)' },
+                { id: 'courses', label: 'Full Courses (8)' },
                 { id: 'explorer', label: 'Explorer Missions (8)' },
               ] as const
             ).map((tab) => (

@@ -49,8 +49,10 @@ export const eeOhmsLawLesson: Lesson = {
       },
       professorNote: {
         title: "Professor's Note: The Poynting Vector & Energy Flow",
-        formula: 'v_d = I / (n · q · A) ≈ 0.009 mm/s at 120 mA (18 AWG Cu)',
-        body: 'In a typical copper wire carrying 120 mA, individual electrons drift at less than 0.01 mm/s—taking hours to cross a single room! Electrical energy actually travels at ~60–75% the speed of light in the electromagnetic field (Poynting vector S = E × H) surrounding the wire, guided by surface charges.',
+        formula: 'v_d = I / (n · e · A) ≈ 0.011 mm/s at 120 mA (18 AWG Cu, A = 0.823 mm²)',
+        body: 'In 18 AWG copper (n = 8.49 × 10²⁸ m⁻³) carrying 120 mA, individual electrons drift at just 0.0107 mm/s (~0.011 mm/s)—taking over 25 hours to travel a single meter! Electrical energy actually propagates at ~60–75% of c in the electromagnetic field (Poynting vector S = E × H) outside the conductor, guided by picocoulomb surface-charge gradients along the wire.',
+        dimensionalOrEngineeringNote:
+          'Microscopic regime: Free electrons zip randomly at the quantum Fermi velocity v_F ≈ 1.57 × 10⁶ m/s; the tiny 0.011 mm/s drift is a 10⁻¹¹ fractional bias superimposed on thermal/Fermi motion, keeping the Drude-Sommerfeld linear Ohm regime strictly valid.',
       },
     },
     {
@@ -127,8 +129,34 @@ export const eeOhmsLawLesson: Lesson = {
         equation: 'I = V / R     |     P = V · I = V² / R',
         caption: '{{term:ohms-law|Ohm’s Law}} links {{term:voltage|voltage}} (V), {{term:current|current}} (A), and {{term:resistance|resistance}} (Ω).',
       },
+      workedExample: {
+        title: 'Worked Example: Designing a 12 V → 4.0 V Divider & Checking Drift Speed',
+        problem: 'Step a 12 V supply down to 4.0 V using R₁ = 200 Ω and R₂ = 100 Ω, then find total loop current, power in R₁, and electron drift speed in an 18 AWG copper lead (A = 0.823 mm²).',
+        steps: [
+          {
+            expression: 'I = V / (R₁ + R₂) = 12 V / 300 Ω = 0.040 A (40 mA)',
+            explanation: 'Series resistors share the exact same current; total resistance sums linearly.',
+          },
+          {
+            expression: 'V_out = I · R₂ = 0.040 A × 100 Ω = 4.0 V  |  P₁ = I²R₁ = 0.32 W',
+            explanation: 'Notice 0.32 W exceeds a standard ¼ W (0.25 W) resistor rating—so real engineers pick a ½ W part or scale resistors up to 20 kΩ / 10 kΩ.',
+          },
+          {
+            expression: 'v_d = 0.040 / (8.49×10²⁸ · 1.602×10⁻¹⁹ · 8.23×10⁻⁷) ≈ 0.0036 mm/s',
+            explanation: 'Even at 40 mA, individual electrons crawl at 3.6 micrometers per second while the field settles across the board in picoseconds.',
+          },
+        ],
+        takeaway: 'Checking both voltage ratio AND resistor power dissipation (P = I²R) bridges textbook Ohm’s Law to reliable hardware design.',
+      },
       insightCallout:
         'Because electrons drift slowly while the electric field propagates near light speed, alternating current (AC) powers homes even though the electrons inside your walls merely jiggle back and forth by micrometers!',
+      professorNote: {
+        title: 'Local Continuum Form: Microscopic Ohm’s Law & Poynting’s Theorem',
+        formula: 'J = σ E   |   −∇ · (E × H) = J · E + ∂u_em/∂t',
+        body: 'Lumped Ohm’s Law V = IR is the geometric integral of the local constitutive relation J = σE over a uniform conductor of length L and area A (giving R = L / σA). Poynting’s theorem proves that the electromagnetic field carries energy radially INWARD into the resistor’s surface, where J·E converts field energy into lattice phonons (Joule heat).',
+        dimensionalOrEngineeringNote:
+          'Validity boundary: Ohm’s Law is an empirical constitutive model, not a universal law—it fails in semiconductors (diodes/transistors), plasmas, incandescent filaments with large ΔT, and high-frequency waveguides where skin depth δ = √(2 / ωμσ) crowds current to the surface.',
+      },
     },
     {
       id: 'ee-s5',

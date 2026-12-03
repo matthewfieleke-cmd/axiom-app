@@ -89,7 +89,6 @@ export function buildChemistryCourseLesson(spec: ChemistryCourseSpec): Lesson {
       workedExample: spec.whyItWorks.workedExample,
       professorNote: {
         title: 'Chemist’s Three-View Bridge',
-        formula: spec.whyItWorks.equation,
         body: spec.whyItWorks.professorBody,
         dimensionalOrEngineeringNote: spec.whyItWorks.threeViewNote,
       },
