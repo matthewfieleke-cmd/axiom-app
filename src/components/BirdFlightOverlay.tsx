@@ -1,23 +1,36 @@
 import React, { useEffect, useRef } from 'react';
 import {
   FLIGHT_DURATION_MS,
+  SCOUT_DURATION_MS,
+  SWOOP_DURATION_MS,
   VORTEX_MOTES,
   VORTEX_RIBBONS,
   VORTEX_STREAKS,
-  projectMascotTern,
   sampleFlightFrame,
+  sampleScoutFlightFrame,
+  sampleSwoopFlightFrame,
   type FlightFrameState,
+  type FlightMode,
   type FlightPhase,
   type Point2D,
   type RectBox,
   type StageCameraState,
 } from '../engine/birdFlightMath';
-import { playFlightAudioSequence } from '../engine/flightAudio';
+import {
+  playFlightAudioSequence,
+  playScoutAudioSequence,
+  playSwoopAudioSequence,
+} from '../engine/flightAudio';
+import type { PerchRingSpot } from '../engine/odieCuriosity';
+import { renderNaturalisticTern } from '../engine/odieTernRig';
 
 export interface ActiveFlightRequest {
   id: number;
+  mode: FlightMode;
   fromPerch: RectBox;
+  fromSpot?: PerchRingSpot;
   targetCard: RectBox;
+  fallbackDestSide?: 'center' | 'right';
   soundMuted: boolean;
 }
 
@@ -554,52 +567,8 @@ function drawWingtipSlipstreams(
 }
 
 /**
- * Traces a silky C1-continuous closed quadratic-midpoint Bezier path while keeping
- * designated vertices (wingtips, beak tip, swallowtail prongs) razor-sharp.
- */
-function traceSmoothClosedPath(
-  ctx: CanvasRenderingContext2D,
-  points: readonly Point2D[],
-  sharpIndices: readonly number[]
-) {
-  const n = points.length;
-  if (n < 3) return;
-
-  const sharp = new Set(sharpIndices);
-  const last = points[n - 1];
-  const first = points[0];
-  const startX = sharp.has(0) ? first.x : (last.x + first.x) * 0.5;
-  const startY = sharp.has(0) ? first.y : (last.y + first.y) * 0.5;
-
-  ctx.moveTo(startX, startY);
-
-  for (let i = 0; i < n; i++) {
-    const curr = points[i];
-    const nextIdx = (i + 1) % n;
-    const next = points[nextIdx];
-    const midX = (curr.x + next.x) * 0.5;
-    const midY = (curr.y + next.y) * 0.5;
-
-    if (sharp.has(i)) {
-      if (sharp.has(nextIdx)) {
-        ctx.lineTo(next.x, next.y);
-      } else {
-        ctx.lineTo(midX, midY);
-      }
-    } else if (sharp.has(nextIdx)) {
-      ctx.quadraticCurveTo(curr.x, curr.y, next.x, next.y);
-    } else {
-      ctx.quadraticCurveTo(curr.x, curr.y, midX, midY);
-    }
-  }
-
-  ctx.closePath();
-}
-
-/**
- * Renders Odyssey's smooth curved app-icon Arctic tern using a compact pre-allocated
- * offscreen bounding-box buffer whenever translucent (zero X-ray part overlap AND
- * zero full-viewport bitmap copies!).
+ * Delegates third-person flight rendering to the unified naturalistic 3D Arctic tern rig
+ * shared with OdysseyMascot so takeoff, flight, and wing-folded touchdown are pixel-seamless.
  */
 function drawMascotTern(
   ctx: CanvasRenderingContext2D,
@@ -608,143 +577,20 @@ function drawMascotTern(
   birdBufferCtx: CanvasRenderingContext2D | null,
   dpr: number
 ): { leftWingTip: Point2D; rightWingTip: Point2D } | null {
-  if (frame.birdOpacity <= 0.005) return null;
-
-  const { parts, leftWingTip, rightWingTip, eyeAccent } = projectMascotTern(frame);
-
-  // 1. Tight velvety 5-pass feathered silhouette drop shadow (zero ctx.filter)
-  if (frame.shadowAlpha > 0.004) {
-    const spreadBias = (frame.shadowSpread - 1) * 0.22;
-    const layers = [
-      { dx: 3, dy: frame.shadowOffsetY, scale: 0.98 + spreadBias, weight: 0.3 },
-      { dx: 4, dy: frame.shadowOffsetY + 2, scale: 1.01 + spreadBias, weight: 0.24 },
-      { dx: 5, dy: frame.shadowOffsetY + 4, scale: 1.04 + spreadBias, weight: 0.17 },
-      { dx: 6, dy: frame.shadowOffsetY + 6, scale: 1.07 + spreadBias, weight: 0.1 },
-      { dx: 7, dy: frame.shadowOffsetY + 8, scale: 1.1 + spreadBias, weight: 0.05 },
-    ];
-    for (const layer of layers) {
-      ctx.save();
-      ctx.globalAlpha = frame.shadowAlpha * frame.birdOpacity * layer.weight;
-      ctx.translate(frame.birdPos.x + layer.dx, frame.birdPos.y + layer.dy);
-      ctx.scale(layer.scale, layer.scale);
-      ctx.translate(-frame.birdPos.x, -frame.birdPos.y);
-      ctx.fillStyle = '#18334A';
-      ctx.beginPath();
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i];
-        if (!part.castsShadow) continue;
-        traceSmoothClosedPath(ctx, part.points, part.sharpIndices);
-      }
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  const paintSolidAnatomy = (
-    target: CanvasRenderingContext2D,
-    offsetX: number,
-    offsetY: number
-  ) => {
-    target.save();
-    target.translate(offsetX, offsetY);
-    target.globalAlpha = 1;
-    target.lineJoin = 'round';
-    target.lineCap = 'round';
-
-    for (let i = 0; i < parts.length; i++) {
-      const part = parts[i];
-      target.beginPath();
-      traceSmoothClosedPath(target, part.points, part.sharpIndices);
-
-      const dx = part.gradEnd.x - part.gradStart.x;
-      const dy = part.gradEnd.y - part.gradStart.y;
-      if (Math.hypot(dx, dy) > 1.5) {
-        const grad = target.createLinearGradient(
-          part.gradStart.x,
-          part.gradStart.y,
-          part.gradEnd.x,
-          part.gradEnd.y
-        );
-        grad.addColorStop(0, part.colorStart);
-        grad.addColorStop(0.55, part.colorMid);
-        grad.addColorStop(1, part.colorEnd);
-        target.fillStyle = grad;
-      } else {
-        target.fillStyle = part.colorMid;
-      }
-      target.fill();
-
-      if (part.strokeStyle && part.strokeWidth > 0) {
-        target.strokeStyle = part.strokeStyle;
-        target.lineWidth = part.strokeWidth;
-        target.stroke();
-      }
-    }
-
-    if (eyeAccent) {
-      target.save();
-      target.globalAlpha = eyeAccent.alpha;
-      target.fillStyle = '#FAF4E8';
-      target.beginPath();
-      target.arc(eyeAccent.x, eyeAccent.y, eyeAccent.r, 0, Math.PI * 2);
-      target.fill();
-      target.restore();
-    }
-
-    target.restore();
-  };
-
-  // 2. When translucent, composite through compact pre-allocated 512x512 bounding box
-  if (frame.birdOpacity < 0.99 && birdBufferCtx) {
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (let i = 0; i < parts.length; i++) {
-      const pts = parts[i].points;
-      for (let j = 0; j < pts.length; j++) {
-        const pt = pts[j];
-        if (pt.x < minX) minX = pt.x;
-        if (pt.y < minY) minY = pt.y;
-        if (pt.x > maxX) maxX = pt.x;
-        if (pt.y > maxY) maxY = pt.y;
-      }
-    }
-    const pad = 12;
-    const boxX = Math.floor(minX - pad);
-    const boxY = Math.floor(minY - pad);
-    const boxW = Math.max(32, Math.ceil(maxX - minX + pad * 2));
-    const boxH = Math.max(32, Math.ceil(maxY - minY + pad * 2));
-
-    const maxPx = birdBuffer.width;
-    const bufScale = Math.min(dpr, maxPx / Math.max(boxW, boxH));
-    const drawW = Math.max(1, Math.round(boxW * bufScale));
-    const drawH = Math.max(1, Math.round(boxH * bufScale));
-
-    birdBufferCtx.setTransform(1, 0, 0, 1, 0, 0);
-    birdBufferCtx.clearRect(0, 0, drawW + 2, drawH + 2);
-    birdBufferCtx.setTransform(bufScale, 0, 0, bufScale, 0, 0);
-    paintSolidAnatomy(birdBufferCtx, -boxX, -boxY);
-
-    ctx.save();
-    ctx.globalAlpha = frame.birdOpacity;
-    ctx.drawImage(
-      birdBuffer,
-      0,
-      0,
-      drawW,
-      drawH,
-      boxX,
-      boxY,
-      boxW,
-      boxH
-    );
-    ctx.restore();
-    return { leftWingTip, rightWingTip };
-  }
-
-  paintSolidAnatomy(ctx, 0, 0);
-  return { leftWingTip, rightWingTip };
+  return renderNaturalisticTern(ctx, {
+    birdPos: frame.birdPos,
+    birdScale: frame.birdScale,
+    pose: frame.pose,
+    opacity: frame.birdOpacity,
+    vortexAlpha: frame.vortexAlpha,
+    shadowAlpha: frame.shadowAlpha,
+    shadowOffsetX: 5,
+    shadowOffsetY: frame.shadowOffsetY,
+    shadowSpread: frame.shadowSpread,
+    offscreenBuffer: birdBuffer,
+    offscreenCtx: birdBufferCtx,
+    dpr,
+  });
 }
 
 /**
@@ -825,6 +671,7 @@ export const BirdFlightOverlay: React.FC<BirdFlightOverlayProps> = ({
     const resetOverlayHidden = () => {
       if (overlayEl) {
         delete overlayEl.dataset.flightPhase;
+        delete overlayEl.dataset.flightMode;
         overlayEl.style.visibility = 'hidden';
         overlayEl.style.opacity = '0';
       }
@@ -852,8 +699,17 @@ export const BirdFlightOverlay: React.FC<BirdFlightOverlayProps> = ({
       return;
     }
 
-    // Ensure pre-baked textures exist immediately if user tapped within first 90ms
-    if (!bakedRef.current) {
+    const isSwoop = flight.mode === 'swoop';
+    const isScout = flight.mode === 'scout';
+    const isPortal = flight.mode === 'portal';
+    const durationMs = isScout
+      ? SCOUT_DURATION_MS
+      : isSwoop
+        ? SWOOP_DURATION_MS
+        : FLIGHT_DURATION_MS;
+
+    // Ensure pre-baked textures exist immediately for portal flights if user tapped within first 90ms
+    if (isPortal && !bakedRef.current) {
       bakeHollowWarpTunnelCanvases(
         wallCanvasRef.current,
         sleeveARef.current,
@@ -894,10 +750,9 @@ export const BirdFlightOverlay: React.FC<BirdFlightOverlayProps> = ({
     let lastRafTimestamp: number | null = null;
     let elapsedMs = 0;
 
-    // One-way vortex shutdown latch: once GPU warp layers clear at t=0.77,
-    // they can NEVER re-appear or flash on the newly arrived screen!
+    // One-way vortex shutdown latch (immediately shut off for tunnel-free swoops & scouting loops)
     let hasEnteredVortex = false;
-    let vortexExited = false;
+    let vortexExited = !isPortal;
     let fgDirty = true;
     const lastStageModeRef: { current: StageCameraState['mode'] | null } = {
       current: null,
@@ -911,8 +766,9 @@ export const BirdFlightOverlay: React.FC<BirdFlightOverlayProps> = ({
     overlayEl.style.visibility = 'visible';
     overlayEl.style.opacity = '1';
     overlayEl.dataset.flightPhase = 'departing';
+    overlayEl.dataset.flightMode = flight.mode;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let lastVw = 0;
     let lastVh = 0;
     let displayDiameter = 1200;
@@ -932,8 +788,6 @@ export const BirdFlightOverlay: React.FC<BirdFlightOverlayProps> = ({
           fgCanvas.height = targetH;
         }
 
-        // Size circular GPU textures so the hollow inner mouth frames the 0.14x destination cards
-        // cleanly while the outer opaque wall covers all 4 corners even during ±22° S-curve banking!
         const diag = Math.hypot(vw, vh);
         displayDiameter = Math.ceil(diag * 1.72);
         haloDiameter = Math.ceil(diag * 0.62);
@@ -958,18 +812,32 @@ export const BirdFlightOverlay: React.FC<BirdFlightOverlayProps> = ({
 
       if (routeCommitted && !cachedDestPerch) {
         framesSinceCommit += 1;
-        if (framesSinceCommit >= 2 && rawT >= 0.85) {
+        const readyToMeasure = isSwoop ? rawT >= 0.40 : rawT >= 0.85;
+        if (framesSinceCommit >= 2 && readyToMeasure) {
           cachedDestPerch = callbacksRef.current.measureDestPerch();
         }
       }
 
-      const frame = sampleFlightFrame(
-        rawT,
-        viewport,
-        flight.fromPerch,
-        flight.targetCard,
-        cachedDestPerch
-      );
+      const fromSpot = flight.fromSpot ?? 'upper';
+      const frame = isScout
+        ? sampleScoutFlightFrame(rawT, viewport, flight.fromPerch, fromSpot)
+        : isSwoop
+          ? sampleSwoopFlightFrame(
+              rawT,
+              viewport,
+              flight.fromPerch,
+              cachedDestPerch,
+              flight.fallbackDestSide ?? 'center',
+              fromSpot
+            )
+          : sampleFlightFrame(
+              rawT,
+              viewport,
+              flight.fromPerch,
+              flight.targetCard,
+              cachedDestPerch,
+              fromSpot
+            );
 
       // One-way warp tunnel shutdown latch
       if (frame.vortexAlpha > 0.5) {
@@ -1135,10 +1003,11 @@ export const BirdFlightOverlay: React.FC<BirdFlightOverlayProps> = ({
       }
     };
 
-    const cancelAudio = playFlightAudioSequence(
-      FLIGHT_DURATION_MS,
-      flight.soundMuted
-    );
+    const cancelAudio = isScout
+      ? playScoutAudioSequence(durationMs, flight.soundMuted)
+      : isSwoop
+        ? playSwoopAudioSequence(durationMs, flight.soundMuted)
+        : playFlightAudioSequence(durationMs, flight.soundMuted);
 
     drawAtProgress(0);
 
@@ -1147,11 +1016,11 @@ export const BirdFlightOverlay: React.FC<BirdFlightOverlayProps> = ({
       if (lastRafTimestamp === null) {
         lastRafTimestamp = now;
       } else {
-        const dt = Math.min(40, Math.max(0, now - lastRafTimestamp));
+        const dt = Math.min(64, Math.max(0, now - lastRafTimestamp));
         lastRafTimestamp = now;
         elapsedMs += dt;
       }
-      const rawT = Math.min(1, elapsedMs / FLIGHT_DURATION_MS);
+      const rawT = Math.min(1, elapsedMs / durationMs);
 
       drawAtProgress(rawT);
 

@@ -13,8 +13,10 @@ import {
   saveProgressToStorage,
 } from './engine/progress';
 import type { RectBox } from './engine/birdFlightMath';
+import type { PerchRingSpot } from './engine/odieCuriosity';
 import {
   loadFlightSoundMuted,
+  playOdieChirp,
   saveFlightSoundMuted,
   unlockFlightAudio,
 } from './engine/flightAudio';
@@ -50,6 +52,11 @@ function measureActivePerchRect(fallbackSide: 'center' | 'right'): RectBox {
   return fallbackSide === 'center'
     ? { left: vw * 0.5 - 64, top: 10, width: 38, height: 38 }
     : { left: vw - 52, top: 10, width: 38, height: 38 };
+}
+
+function readActivePerchSpot(): PerchRingSpot {
+  const el = document.querySelector<HTMLElement>('[data-odyssey-perch="active"]');
+  return el?.dataset.perchSpot === 'lower' ? 'lower' : 'upper';
 }
 
 export default function App() {
@@ -101,6 +108,7 @@ export default function App() {
         expectedHashRef.current = null;
         return;
       }
+      flightStateRef.current = null;
       resetStageStyles();
       setFlightState(null);
       setPerchEmpty(false);
@@ -152,7 +160,7 @@ export default function App() {
     []
   );
 
-  // Direct navigation (Back taps, Home button, or Lesson launch)
+  // Direct navigation (used for reduced-motion fallback & in-lesson next-lesson jumps)
   const navigateDirect = useCallback(
     (next: AppRoute) => {
       expectedHashRef.current = null;
@@ -164,7 +172,85 @@ export default function App() {
     [navigate, resetStageStyles]
   );
 
-  // Trigger 4.5-second first-person POV portal morph flight into a Subject (Home -> Subtopics)
+  // Quick ~1.08s graceful direct swoop (no warp tunnel) for Back, Return Home, and Lesson entry/exit
+  const navigateWithSwoop = useCallback(
+    (next: AppRoute) => {
+      if (flightStateRef.current) return;
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        navigateDirect(next);
+        return;
+      }
+
+      if (!soundMuted) {
+        unlockFlightAudio();
+      }
+
+      const fromSide = route.view === 'home' ? 'center' : 'right';
+      const fallbackDestSide = next.view === 'home' ? 'center' : 'right';
+      const fromPerch = measureActivePerchRect(fromSide);
+      const fromSpot = readActivePerchSpot();
+      const id = ++flightCounterRef.current;
+
+      setPerchEmpty(true);
+      setFlightState({
+        request: {
+          id,
+          mode: 'swoop',
+          fromPerch,
+          fromSpot,
+          targetCard: fromPerch,
+          fallbackDestSide,
+          soundMuted,
+        },
+        pendingRoute: next,
+      });
+    },
+    [navigateDirect, route.view, soundMuted]
+  );
+
+  // Trigger Odie's serene 5.8s Home Screen scouting loop over the subject cards & back onto the sage ring
+  const handleScoutHome = useCallback(() => {
+    if (flightStateRef.current) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      if (!soundMuted) {
+        unlockFlightAudio();
+        playOdieChirp(false);
+      }
+      return;
+    }
+
+    if (!soundMuted) {
+      unlockFlightAudio();
+    }
+
+    const fromPerch = measureActivePerchRect('center');
+    const fromSpot = readActivePerchSpot();
+    const id = ++flightCounterRef.current;
+
+    setPerchEmpty(true);
+    setFlightState({
+      request: {
+        id,
+        mode: 'scout',
+        fromPerch,
+        fromSpot,
+        targetCard: fromPerch,
+        fallbackDestSide: 'center',
+        soundMuted,
+      },
+      pendingRoute: { view: 'home' },
+    });
+  }, [soundMuted]);
+
+  // Trigger 5.4-second first-person POV portal morph flight into a Subject (Home -> Subtopics)
   const handleOpenSubject = useCallback(
     (subjectId: SubjectId, cardRect?: RectBox) => {
       if (flightState) return; // Guard against rapid double taps mid-flight
@@ -176,6 +262,7 @@ export default function App() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const fromPerch = measureActivePerchRect('center');
+      const fromSpot = readActivePerchSpot();
       const targetCard: RectBox = cardRect ?? {
         left: vw * 0.5 - 90,
         top: vh * 0.5 - 70,
@@ -186,7 +273,15 @@ export default function App() {
 
       setPerchEmpty(true);
       setFlightState({
-        request: { id, fromPerch, targetCard, soundMuted },
+        request: {
+          id,
+          mode: 'portal',
+          fromPerch,
+          fromSpot,
+          targetCard,
+          fallbackDestSide: 'right',
+          soundMuted,
+        },
         pendingRoute: { view: 'subject', subjectId },
         launchingSubjectId: subjectId,
       });
@@ -194,7 +289,7 @@ export default function App() {
     [flightState, soundMuted]
   );
 
-  // Trigger 2-second 3D origami tern flight into a Subtopic (Subtopics -> Lessons)
+  // Trigger 5.4-second first-person POV portal morph flight into a Subtopic (Subtopics -> Lessons)
   const handleOpenSubtopic = useCallback(
     (subjectId: SubjectId, subtopicId: string, cardRect?: RectBox) => {
       if (flightState) return;
@@ -206,6 +301,7 @@ export default function App() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const fromPerch = measureActivePerchRect('right');
+      const fromSpot = readActivePerchSpot();
       const targetCard: RectBox = cardRect ?? {
         left: vw * 0.5 - 90,
         top: vh * 0.5 - 70,
@@ -216,7 +312,15 @@ export default function App() {
 
       setPerchEmpty(true);
       setFlightState({
-        request: { id, fromPerch, targetCard, soundMuted },
+        request: {
+          id,
+          mode: 'portal',
+          fromPerch,
+          fromSpot,
+          targetCard,
+          fallbackDestSide: 'right',
+          soundMuted,
+        },
         pendingRoute: { view: 'subtopic', subjectId, subtopicId },
         launchingSubtopicId: subtopicId,
       });
@@ -258,6 +362,11 @@ export default function App() {
   }, []);
 
   const handleOpenLesson = useCallback(
+    (lessonId: string) => navigateWithSwoop({ view: 'lesson', lessonId }),
+    [navigateWithSwoop]
+  );
+
+  const handleNavigateNextLesson = useCallback(
     (lessonId: string) => navigateDirect({ view: 'lesson', lessonId }),
     [navigateDirect]
   );
@@ -266,16 +375,21 @@ export default function App() {
     (lessonId: string, subjectId: SubjectId) => {
       const loc = findSubtopicForLesson(lessonId);
       if (loc) {
-        navigateDirect({
+        navigateWithSwoop({
           view: 'subtopic',
           subjectId: loc.subjectId,
           subtopicId: loc.subtopic.id,
         });
       } else {
-        navigateDirect({ view: 'subject', subjectId });
+        navigateWithSwoop({ view: 'subject', subjectId });
       }
     },
-    [navigateDirect]
+    [navigateWithSwoop]
+  );
+
+  const handleGoHome = useCallback(
+    () => navigateWithSwoop({ view: 'home' }),
+    [navigateWithSwoop]
   );
 
   const overlay = (
@@ -298,7 +412,9 @@ export default function App() {
         savedProgress={progress.lessons[lesson.id]}
         teacherMode={false}
         onExit={(subjectId) => handleExitLesson(lesson.id, subjectId)}
-        onNavigateLesson={handleOpenLesson}
+        onGoHome={handleGoHome}
+        perchEmpty={perchEmpty}
+        onNavigateLesson={handleNavigateNextLesson}
         onStepReached={handleStepReached}
         onLessonComplete={handleLessonComplete}
       />
@@ -315,9 +431,9 @@ export default function App() {
         subtopic={subtopic}
         progress={progress}
         onBackToSubject={() =>
-          navigateDirect({ view: 'subject', subjectId: subject.id })
+          navigateWithSwoop({ view: 'subject', subjectId: subject.id })
         }
-        onGoHome={() => navigateDirect({ view: 'home' })}
+        onGoHome={handleGoHome}
         onOpenLesson={handleOpenLesson}
         perchEmpty={perchEmpty}
         soundMuted={soundMuted}
@@ -330,8 +446,8 @@ export default function App() {
       <SubtopicGridView
         subject={subject}
         progress={progress}
-        onBack={() => navigateDirect({ view: 'home' })}
-        onGoHome={() => navigateDirect({ view: 'home' })}
+        onBack={handleGoHome}
+        onGoHome={handleGoHome}
         onOpenSubtopic={(subtopicId, cardRect) =>
           handleOpenSubtopic(subject.id, subtopicId, cardRect)
         }
@@ -346,6 +462,7 @@ export default function App() {
       <HomeView
         progress={progress}
         onOpenSubject={handleOpenSubject}
+        onScoutFlight={handleScoutHome}
         perchEmpty={perchEmpty}
         launchingSubjectId={flightState?.launchingSubjectId ?? null}
         soundMuted={soundMuted}

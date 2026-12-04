@@ -79,7 +79,7 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
       className="odyssey-spatial-room flex h-dvh w-full flex-col overflow-hidden bg-[#F4ECE0] text-[#16364E]"
     >
       {/* Compact Top Navigation Bar with Perched Top-Right Mascot Tile */}
-      <header className="shrink-0 border-b border-[#DFD4C2] bg-[#F4ECE0] pt-safe">
+      <header className="relative z-20 shrink-0 overflow-visible border-b border-[#DFD4C2] bg-[#F4ECE0] pt-safe">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-6">
           <button
             type="button"
@@ -101,9 +101,10 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
             <FlightSoundToggle muted={soundMuted} onToggle={onToggleSound} />
             <button
               type="button"
+              data-testid="subtopics-odie-perch"
               onClick={onGoHome}
-              aria-label="Odyssey home"
-              className="flex h-11 w-11 items-center justify-center rounded-xl transition-transform active:scale-95"
+              aria-label="Fly Home with Odie"
+              className="flex h-11 w-11 items-center justify-center overflow-visible rounded-xl transition-transform duration-150 hover:scale-[1.05] active:scale-95"
             >
               <OdysseyMascot
                 className="h-9 w-9 sm:h-10 sm:w-10"

@@ -207,10 +207,36 @@ export function playFlightAudioSequence(
     activeNodes.push(bloomOsc);
   }
 
-  // 3. Phase 5 (0.90 & 0.95): Delicate crystalline two-note landing chime as tern settles on badge
+  // 2.5. Phase 5 (0.855 & 0.90): Two soft forward-cupped aerodynamic braking beats before touchdown
+  [0.855, 0.90].forEach((frac, idx) => {
+    const start = now + durSec * frac;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 2.0;
+    filter.frequency.setValueAtTime(760 - idx * 90, start);
+    filter.frequency.exponentialRampToValueAtTime(280, start + 0.18);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(0.068 - idx * 0.014, start + 0.025);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
+
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(master);
+
+    src.start(start, 0.4 + idx * 0.2, 0.21);
+    src.stop(start + 0.21);
+    activeNodes.push(src);
+  });
+
+  // 3. Phase 5 (0.91 & 0.955): Delicate crystalline two-note landing chime as Odie settles on perch
   const chimeNotes = [
-    { offset: durSec * 0.90, freq: 880.0, gain: 0.05 }, // A5
-    { offset: durSec * 0.95, freq: 1318.51, gain: 0.062 }, // E6
+    { offset: durSec * 0.91, freq: 880.0, gain: 0.048 }, // A5
+    { offset: durSec * 0.955, freq: 1318.51, gain: 0.06 }, // E6
   ];
   chimeNotes.forEach(({ offset, freq, gain }) => {
     const start = now + offset;
@@ -269,3 +295,310 @@ export function playFlightAudioSequence(
     }
   };
 }
+
+/**
+ * Schedules a light, graceful ~1.05s procedural swoop audio sequence for Back, Home,
+ * and Lesson transitions (push-off flutter, soft gliding breeze, braking beats, gentle perch note).
+ */
+export function playSwoopAudioSequence(
+  durationMs: number,
+  muted: boolean
+): () => void {
+  if (muted) return () => {};
+  const ctx = getAudioContext();
+  if (!ctx) return () => {};
+
+  if (ctx.state === 'suspended') {
+    void ctx.resume().catch(() => {});
+  }
+
+  const now = ctx.currentTime + 0.008;
+  const durSec = durationMs / 1000;
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.92, now);
+  master.connect(ctx.destination);
+
+  const activeNodes: AudioScheduledSourceNode[] = [];
+  const noiseBuf = getNoiseBuffer(ctx);
+
+  // 1. Push-off wingbeat & two rapid braking beats before touchdown
+  [
+    { frac: 0.05, freqStart: 920, freqEnd: 340, peak: 0.095, len: 0.2 },
+    { frac: 0.68, freqStart: 780, freqEnd: 290, peak: 0.072, len: 0.16 },
+    { frac: 0.79, freqStart: 690, freqEnd: 250, peak: 0.056, len: 0.14 },
+  ].forEach((beat, idx) => {
+    const start = now + durSec * beat.frac;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.9;
+    filter.frequency.setValueAtTime(beat.freqStart, start);
+    filter.frequency.exponentialRampToValueAtTime(beat.freqEnd, start + beat.len);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(beat.peak, start + 0.025);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + beat.len);
+
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(master);
+
+    src.start(start, idx * 0.28, beat.len + 0.02);
+    src.stop(start + beat.len + 0.02);
+    activeNodes.push(src);
+  });
+
+  // 2. Soft airy glide breeze across mid-swoop
+  {
+    const start = now + durSec * 0.12;
+    const mid = now + durSec * 0.44;
+    const end = now + durSec * 0.8;
+
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.3;
+    filter.frequency.setValueAtTime(320, start);
+    filter.frequency.exponentialRampToValueAtTime(640, mid);
+    filter.frequency.exponentialRampToValueAtTime(260, end);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(0.055, mid);
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(master);
+
+    src.start(start, 0.15, end - start + 0.04);
+    src.stop(end + 0.04);
+    activeNodes.push(src);
+  }
+
+  // 3. Delicate perch settle bell note
+  {
+    const start = now + durSec * 0.88;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1046.5, start); // C6
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(0.042, start + 0.012);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + 0.36);
+
+    osc.connect(env);
+    env.connect(master);
+    osc.start(start);
+    osc.stop(start + 0.4);
+    activeNodes.push(osc);
+  }
+
+  return () => {
+    try {
+      const cancelAt = ctx.currentTime;
+      master.gain.cancelScheduledValues(cancelAt);
+      master.gain.setValueAtTime(master.gain.value, cancelAt);
+      master.gain.linearRampToValueAtTime(0.0001, cancelAt + 0.05);
+      window.setTimeout(() => {
+        activeNodes.forEach((node) => {
+          try {
+            node.stop();
+          } catch {
+            // Already stopped
+          }
+        });
+        try {
+          master.disconnect();
+        } catch {
+          // Ignore
+        }
+      }, 70);
+    } catch {
+      // Ignore cleanup errors
+    }
+  };
+}
+
+/**
+ * Plays a warm, playful two-note tern greeting chirp when Odie flutters on the Home perch.
+ */
+export function playOdieChirp(muted: boolean): void {
+  if (muted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  if (ctx.state === 'suspended') {
+    void ctx.resume().catch(() => {});
+  }
+
+  const now = ctx.currentTime + 0.005;
+  const notes = [
+    { offset: 0, f0: 1320, f1: 1640, dur: 0.085, peak: 0.038 },
+    { offset: 0.095, f0: 1560, f1: 1980, dur: 0.11, peak: 0.042 },
+  ];
+
+  notes.forEach(({ offset, f0, f1, dur, peak }) => {
+    const start = now + offset;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f0, start);
+    osc.frequency.exponentialRampToValueAtTime(f1, start + dur * 0.72);
+    osc.frequency.exponentialRampToValueAtTime(f1 * 0.94, start + dur);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(peak, start + 0.015);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+    osc.connect(env);
+    env.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+  });
+}
+
+/**
+ * Schedules a serene, airy ~5.8s procedural audio arc for Odie's Home scouting flight:
+ * bright greeting chirp on liftoff, 3 broad unhurried wingbeats, quiet open-wing glide breeze,
+ * one soft forward-cupped braking beat, and a gentle perch-settle note.
+ */
+export function playScoutAudioSequence(
+  durationMs: number,
+  muted: boolean
+): () => void {
+  if (muted) return () => {};
+  const ctx = getAudioContext();
+  if (!ctx) return () => {};
+
+  if (ctx.state === 'suspended') {
+    void ctx.resume().catch(() => {});
+  }
+
+  const now = ctx.currentTime + 0.01;
+  const durSec = durationMs / 1000;
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.9, now);
+  master.connect(ctx.destination);
+
+  const activeNodes: AudioScheduledSourceNode[] = [];
+  const noiseBuf = getNoiseBuffer(ctx);
+
+  // Cheerful soft liftoff trill
+  playOdieChirp(false);
+
+  // Broad, unhurried sculptural wingbeats + final soft braking beat
+  [
+    { frac: 0.04, freqStart: 880, freqEnd: 310, peak: 0.085, len: 0.26 },
+    { frac: 0.15, freqStart: 820, freqEnd: 290, peak: 0.08, len: 0.25 },
+    { frac: 0.27, freqStart: 760, freqEnd: 270, peak: 0.068, len: 0.24 },
+    { frac: 0.59, freqStart: 780, freqEnd: 290, peak: 0.065, len: 0.22 },
+    { frac: 0.78, freqStart: 720, freqEnd: 250, peak: 0.072, len: 0.2 },
+  ].forEach((beat, idx) => {
+    const start = now + durSec * beat.frac;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.85;
+    filter.frequency.setValueAtTime(beat.freqStart, start);
+    filter.frequency.exponentialRampToValueAtTime(beat.freqEnd, start + beat.len);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(beat.peak, start + 0.035);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + beat.len);
+
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(master);
+
+    src.start(start, (idx * 0.22) % 1.4, beat.len + 0.03);
+    src.stop(start + beat.len + 0.03);
+    activeNodes.push(src);
+  });
+
+  // Airy gliding breeze during the sweeping open-wing turn
+  {
+    const start = now + durSec * 0.22;
+    const mid = now + durSec * 0.48;
+    const end = now + durSec * 0.80;
+
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.25;
+    filter.frequency.setValueAtTime(280, start);
+    filter.frequency.exponentialRampToValueAtTime(520, mid);
+    filter.frequency.exponentialRampToValueAtTime(240, end);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(0.044, mid);
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(master);
+
+    src.start(start, 0.12);
+    src.stop(end + 0.05);
+    activeNodes.push(src);
+  }
+
+  // Gentle crystalline perch touchdown note as wings fold
+  {
+    const start = now + durSec * 0.87;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1174.66, start); // D6
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(0.036, start + 0.015);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+
+    osc.connect(env);
+    env.connect(master);
+    osc.start(start);
+    osc.stop(start + 0.46);
+    activeNodes.push(osc);
+  }
+
+  return () => {
+    try {
+      const cancelAt = ctx.currentTime;
+      master.gain.cancelScheduledValues(cancelAt);
+      master.gain.setValueAtTime(master.gain.value, cancelAt);
+      master.gain.linearRampToValueAtTime(0.0001, cancelAt + 0.06);
+      window.setTimeout(() => {
+        activeNodes.forEach((node) => {
+          try {
+            node.stop();
+          } catch {
+            // Already stopped
+          }
+        });
+        try {
+          master.disconnect();
+        } catch {
+          // Ignore
+        }
+      }, 80);
+    } catch {
+      // Ignore cleanup errors
+    }
+  };
+}
+
+

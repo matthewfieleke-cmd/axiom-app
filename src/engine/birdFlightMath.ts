@@ -11,6 +11,12 @@
  *   Phase 5 (0.78 - 1.00): Peripheral wingtips release forward into full bird sweeping onto badge
  */
 
+import {
+  PERCH_RING_ANCHORS,
+  type PerchRingSpot,
+} from './odieCuriosity';
+import { getPerchedFootOffsetY } from './odieTernRig';
+
 export interface Vec3 {
   x: number;
   y: number;
@@ -51,6 +57,20 @@ export interface TernPose {
   tipAngle: number;
   /** Tail fan spread factor [0..1] (widens gently during braking flare). */
   tailSpread: number;
+  /** Continuous wing fold [0 = full wingspan, 1 = sleek folded perched profile]. */
+  wingFold?: number;
+  /** Coral perch legs extension [0 = tucked for flight, 1 = standing on sage ring]. */
+  legExtension?: number;
+  /** Independent curious head yaw relative to body (radians). */
+  headYaw?: number;
+  /** Independent curious head pitch relative to body (radians). */
+  headPitch?: number;
+  /** Independent curious head tilt/roll relative to body (radians). */
+  headRoll?: number;
+  /** Eyelid blink closure [0 = open, 1 = closed]. */
+  blink?: number;
+  /** Subtle chest breathing offset [-1..1]. */
+  breathe?: number;
 }
 
 /** GPU-composited 3D camera transform applied directly to the live DOM viewport stage. */
@@ -237,16 +257,31 @@ export interface SpeedStreakSpec {
   color: string;
 }
 
-/** Prolonged, deeply immersive cinematic flight duration (5.4 seconds). */
+export type FlightMode = 'portal' | 'swoop' | 'scout';
+
+/** Prolonged, deeply immersive cinematic warp flight duration (5.4 seconds). */
 export const FLIGHT_DURATION_MS = 5400;
 
+/** Quick, graceful direct swoop duration for Back, Home, and Lesson transitions (~1.22s). */
+export const SWOOP_DURATION_MS = 1220;
+
+/** Serene, unhurried Home Screen free-roaming scouting loop duration (~5.8s, matching video). */
+export const SCOUT_DURATION_MS = 5800;
+
 /** Normalized 5-phase timeline boundaries across the 5.4-second warp journey. */
-export const ACT1_END = 0.20; // 0.00s - 1.08s: Unhurried lift-off & banked dive toward tapped card
+export const ACT1_END = 0.20; // 0.00s - 1.08s: Push-off crouch, seamless wing-unfold & banked dive toward card
 export const ACT2_END = 0.30; // 1.08s - 1.62s: Gentle card zoom + soft glowing portal bloom & eye merge
 export const ROUTE_SWAP_T = 0.31; // 1.67s: Silent route swap behind 100% opaque glowing portal core
 export const ACT3_END = 0.64; // 1.62s - 3.46s: Warp tunnel flight toward glowing miniature destination cards
 export const ACT4_END = 0.84; // 3.46s - 4.54s: Tunnel mouth sweeps past edges as 3D VR cards rush to 1.0x
-export const LAND_HANDOFF_T = 0.95; // 5.13s: Whisper-soft crossfade into perched top-right mascot badge
+export const LAND_HANDOFF_T = 0.985; // 5.32s: Zero-seam wing-folded handover onto live perch canvas
+
+/** Normalized boundaries for the quick tunnel-free swoop mode. */
+export const SWOOP_ROUTE_SWAP_T = 0.36;
+export const SWOOP_LAND_HANDOFF_T = 0.96;
+
+/** Normalized handover boundary for the Home scouting loop (after wings finish folding). */
+export const SCOUT_LAND_HANDOFF_T = 0.988;
 
 export function clamp01(v: number): number {
   if (v <= 0) return 0;
@@ -277,6 +312,12 @@ export function easeInOutSine(t: number): number {
 export function easeOutQuart(t: number): number {
   const u = 1 - clamp01(t);
   return 1 - u * u * u * u;
+}
+
+/** Steep aerodynamic deceleration curve: brisk approach cruise tapering into soft perch hover. */
+export function easeOutQuint(t: number): number {
+  const u = 1 - clamp01(t);
+  return 1 - u * u * u * u * u;
 }
 
 export function easeInCubic(t: number): number {
@@ -310,6 +351,100 @@ export function rectCenter(r: RectBox): Point2D {
 }
 
 /**
+ * Exact pixel-aligned perched standing anchor for Odie on a badge's tilted sage ring.
+ * Shared between OdysseyMascot (live perch canvas) and BirdFlightOverlay so takeoff
+ * and landing have zero position or scale jump!
+ */
+export function perchAnchorPoint(
+  perchRect: RectBox,
+  spot: PerchRingSpot = 'upper'
+): {
+  foot: Point2D;
+  bodyCenter: Point2D;
+  perchScale: number;
+  defaultYaw: number;
+} {
+  const anchor = PERCH_RING_ANCHORS[spot];
+  const perchScale = Math.max(13, perchRect.width * 0.44);
+  const foot: Point2D = {
+    x: perchRect.left + perchRect.width * anchor.nx,
+    y: perchRect.top + perchRect.height * anchor.ny,
+  };
+  const bodyCenter: Point2D = {
+    x: foot.x,
+    y: foot.y - getPerchedFootOffsetY(perchScale, 1.0),
+  };
+  return {
+    foot,
+    bodyCenter,
+    perchScale,
+    defaultYaw: anchor.defaultFacing > 0 ? 1.32 : -1.32,
+  };
+}
+
+/**
+ * Evaluates a C1-smooth open Catmull-Rom spline with analytical velocity and acceleration
+ * so Odie's body yaw, pitch, and banking roll track his flight trajectory naturally.
+ */
+export function evalCatmullRom2D(
+  pts: readonly Point2D[],
+  uRaw: number
+): { pos: Point2D; vel: Point2D; accel: Point2D } {
+  const n = pts.length;
+  if (n === 0) {
+    return { pos: { x: 0, y: 0 }, vel: { x: 1, y: 0 }, accel: { x: 0, y: 0 } };
+  }
+  if (n === 1) {
+    return { pos: pts[0], vel: { x: 1, y: 0 }, accel: { x: 0, y: 0 } };
+  }
+
+  const u = clamp01(uRaw);
+  const segCount = n - 1;
+  const scaled = u * segCount;
+  const seg = Math.min(segCount - 1, Math.floor(scaled));
+  const t = scaled - seg;
+
+  const p0 = pts[Math.max(0, seg - 1)];
+  const p1 = pts[seg];
+  const p2 = pts[Math.min(n - 1, seg + 1)];
+  const p3 = pts[Math.min(n - 1, seg + 2)];
+
+  const t2 = t * t;
+  const t3 = t2 * t;
+
+  const evalAxis = (a: number, b: number, c: number, d: number) => {
+    const pos =
+      0.5 *
+      (2 * b +
+        (-a + c) * t +
+        (2 * a - 5 * b + 4 * c - d) * t2 +
+        (-a + 3 * b - 3 * c + d) * t3);
+    const vel =
+      0.5 *
+      ((-a + c) +
+        2 * (2 * a - 5 * b + 4 * c - d) * t +
+        3 * (-a + 3 * b - 3 * c + d) * t2) *
+      segCount;
+    const accel =
+      0.5 *
+      (2 * (2 * a - 5 * b + 4 * c - d) +
+        6 * (-a + 3 * b - 3 * c + d) * t) *
+      segCount *
+      segCount;
+    return { pos, vel, accel };
+  };
+
+  const rx = evalAxis(p0.x, p1.x, p2.x, p3.x);
+  const ry = evalAxis(p0.y, p1.y, p2.y, p3.y);
+
+  return {
+    pos: { x: rx.pos, y: ry.pos },
+    vel: { x: rx.vel, y: ry.vel },
+    accel: { x: rx.accel, y: ry.accel },
+  };
+}
+
+/**
  * Computes the complete C2-continuous visual, GPU-light DOM-camera, portal, sunlit mist,
  * and anatomy-true swept-back shoulder wing state for any normalized time t in [0..1].
  */
@@ -318,14 +453,16 @@ export function sampleFlightFrame(
   viewport: { width: number; height: number },
   fromPerch: RectBox,
   targetCard: RectBox,
-  toPerch: RectBox | null
+  toPerch: RectBox | null,
+  fromSpot: PerchRingSpot = 'upper'
 ): FlightFrameState {
   const t = clamp01(rawT);
   const vw = Math.max(320, viewport.width);
   const vh = Math.max(480, viewport.height);
   const minDim = Math.min(vw, vh);
 
-  const fromCenter = rectCenter(fromPerch);
+  const fromAnchor = perchAnchorPoint(fromPerch, fromSpot);
+  const fromCenter = fromAnchor.bodyCenter;
   const cardCenter = rectCenter(targetCard);
   const fallbackToPerch: RectBox = {
     left: vw - 56,
@@ -333,8 +470,10 @@ export function sampleFlightFrame(
     width: 40,
     height: 40,
   };
-  const destCenter = rectCenter(toPerch ?? fallbackToPerch);
-  const destSize = Math.max(28, (toPerch ?? fallbackToPerch).width);
+  const destRect = toPerch ?? fallbackToPerch;
+  const destAnchor = perchAnchorPoint(destRect, 'upper');
+  const destCenter = destAnchor.bodyCenter;
+  const destSize = Math.max(28, destRect.width);
   const fromSize = Math.max(28, fromPerch.width);
 
   const dxCard = cardCenter.x - fromCenter.x;
@@ -355,19 +494,28 @@ export function sampleFlightFrame(
   }
 
   // ── 1. Unified continuous wingbeat oscillator across all 5.4 seconds ──
-  // (~8.6 serene, deliberate wingbeats across takeoff, fluid tunnel glide, and landing flare)
+  // Includes brief takeoff wing-cock, deliberate cruise beats, and brisk cupped braking beats right before perch!
   const wingPhase = t * Math.PI * 17.2;
-  const takeoffAmp = 0.58 * (1 - smoothstep(0.16, 0.36, t));
+  const takeoffAmp = 0.62 * (1 - smoothstep(0.16, 0.36, t));
   const glideAmp =
     0.25 * smoothstep(0.24, 0.42, t) * (1 - smoothstep(0.72, 0.94, t));
-  const flareAmp =
-    0.36 * smoothstep(0.79, 0.87, t) * (1 - smoothstep(0.91, 0.985, t));
+  const flareWindow =
+    smoothstep(0.84, 0.895, t) * (1 - smoothstep(0.93, 0.985, t));
+  const flareAmp = 0.44 * flareWindow;
+  // Brief anticipation wing-cock on the perch before the first explosive push-off downstroke
+  const crouchCock =
+    Math.sin(clamp01(t / 0.022) * Math.PI) * 0.34 * (1 - smoothstep(0.018, 0.032, t));
+  // Rapid forward-cupped braking wingbeats right as Odie stalls in front of the perch
+  const brakeBeats = Math.sin((t - 0.84) * Math.PI * 44) * 0.32 * flareWindow;
   const totalFlapAmp = takeoffAmp + glideAmp + flareAmp;
   const wingDihedral = 0.08 * (1 - smoothstep(0.89, 0.985, t));
 
-  const flapAngle = Math.sin(wingPhase) * totalFlapAmp + wingDihedral;
-  const midAngle = Math.sin(wingPhase - 0.48) * totalFlapAmp * 0.46;
-  const tipAngle = Math.sin(wingPhase - 0.96) * totalFlapAmp * 0.38;
+  const flapAngle =
+    Math.sin(wingPhase) * totalFlapAmp + wingDihedral + crouchCock + brakeBeats;
+  const midAngle =
+    Math.sin(wingPhase - 0.48) * totalFlapAmp * 0.46 + brakeBeats * 0.55;
+  const tipAngle =
+    Math.sin(wingPhase - 0.96) * totalFlapAmp * 0.38 + brakeBeats * 0.4;
 
   // ── 2. Fluid wide banking S-curve (~±22 deg = ±0.385 rad) & curving vanishing point ──
   const tunnelBankEnv =
@@ -567,43 +715,67 @@ export function sampleFlightFrame(
   let birdScale: number;
   let birdOpacity = 1;
   let yaw = 0;
-  let pitch = -0.55;
+  let pitch = -0.35;
   let roll = 0;
   let shadowAlpha = 0;
   let shadowOffsetY = 14;
   let shadowSpread = 1;
   let tailSpread = 0;
+  let wingFold = 0;
+  let legExtension = 0;
+  let headYaw = 0;
+  let headPitch = 0;
+  let headRoll = 0;
 
   if (t < ACT1_END) {
-    // PHASE 1: Unhurried lift-off & swooping banked dive toward the tapped card
+    // PHASE 1: Standing perched profile -> push-off crouch -> seamless wing-unfold -> banked dive
     const p = t / ACT1_END;
-    const pathT = smootherstep(p);
+    const crouchEnv = Math.sin(clamp01(p / 0.12) * Math.PI) * (1 - smoothstep(0.09, 0.17, p));
+    const springHopEnv = Math.sin(clamp01((p - 0.08) / 0.24) * Math.PI) * smoothstep(0.06, 0.13, p);
+    const launchProgress = clamp01((p - 0.06) / 0.94);
+    const pathT = smootherstep(launchProgress);
 
     const c1: Point2D = {
       x: fromCenter.x - bankSign * Math.min(vw * 0.15, 68),
-      y: fromCenter.y + Math.min(vh * 0.08, 56),
+      y: fromCenter.y + Math.min(vh * 0.07, 48),
     };
     const c2: Point2D = {
       x: act1EndPos.x + bankSign * Math.min(vw * 0.08, 40),
       y: lerp(fromCenter.y, act1EndPos.y, 0.7) - 24,
     };
-    birdPos = cubicBezier2D(fromCenter, c1, c2, act1EndPos, pathT);
+    const basePos = cubicBezier2D(fromCenter, c1, c2, act1EndPos, pathT);
+    birdPos = {
+      x: basePos.x,
+      y: basePos.y + crouchEnv * 3.6 - springHopEnv * 11,
+    };
 
     const popArc = Math.sin(p * Math.PI);
-    const startScale = fromSize * 0.44;
+    const startScale = fromAnchor.perchScale;
     const peakBoost = Math.min(minDim * 0.16, 72) * 0.24;
-    birdScale = lerp(startScale, act1EndScale, easeInOutSine(p)) + popArc * peakBoost;
-    birdOpacity = smoothstep(0.0, 0.08, p);
+    const crouchScaleFactor = 1 - crouchEnv * 0.05;
+    birdScale =
+      (lerp(startScale, act1EndScale, easeInOutSine(launchProgress)) +
+        popArc * peakBoost) *
+      crouchScaleFactor;
+    // Zero opacity pop on takeoff: Odie unfolds directly out of the perched silhouette at 100% opacity!
+    birdOpacity = 1;
 
-    yaw = lerp(-0.46 * bankSign, act1EndYaw, smootherstep(p));
-    pitch = lerp(-0.46, act1EndPitch, smootherstep(p));
+    // Continuous wing unfold & leg tuck as Odie springs off the tilted sage ring
+    wingFold = 1 - smootherstep(clamp01((p - 0.02) / 0.24));
+    legExtension = 1 - smoothstep(0.04, 0.18, p);
+
+    yaw = lerp(fromAnchor.defaultYaw, act1EndYaw, smootherstep(clamp01((p - 0.04) / 0.65)));
+    pitch = lerp(-0.07, act1EndPitch, smootherstep(p)) + crouchEnv * 0.16 - springHopEnv * 0.18;
     roll =
       lerp(0, act1EndRoll, smootherstep(p)) +
       Math.sin(p * Math.PI) * 0.38 * bankSign;
+    tailSpread = 0.08 + springHopEnv * 0.28;
+    headYaw = (1 - smoothstep(0.0, 0.25, p)) * 0.12 * bankSign;
+    headPitch = crouchEnv * 0.18;
 
     const altitude = Math.sin(Math.min(1, p * 1.04) * Math.PI * 0.92);
     shadowAlpha = 0.21 * altitude;
-    shadowOffsetY = lerp(6, 28, popArc);
+    shadowOffsetY = lerp(5, 28, popArc);
     shadowSpread = lerp(1.0, 1.18, popArc);
   } else if (t < ACT2_END) {
     // PHASE 2: Camera surges cleanly INTO the back of the bird, morphing into bird's eyes
@@ -639,46 +811,73 @@ export function sampleFlightFrame(
     shadowOffsetY = 0;
     shadowSpread = 1;
   } else {
-    // PHASE 5 (0.80 - 1.00): Bird sweeps forward OUT of our POV across the arrived screen onto top-right badge
+    // PHASE 5 (0.80 - 1.00): Realistic upward deceleration flare, leg extension & continuous wing-fold!
     const p = (t - 0.80) / 0.20;
-    const flightP = easeOutQuart(clamp01(p / 0.94));
+    // Arrives at exact perch anchor by p=0.78 (t=0.956), then smoothly folds wings (p=0.72..0.95)
+    const approachU = clamp01(p / 0.78);
+    const flightP = easeOutQuint(approachU);
 
+    // Upward swoop from below-left to bleed off speed against gravity
     const c1: Point2D = {
-      x: lerp(releaseStartPos.x, destCenter.x, 0.36) + Math.min(vw * 0.14, 60),
-      y: lerp(releaseStartPos.y, destCenter.y, 0.4),
+      x: lerp(releaseStartPos.x, destCenter.x, 0.42) + Math.min(vw * 0.1, 46),
+      y: lerp(releaseStartPos.y, destCenter.y, 0.58) + Math.min(vh * 0.05, 32),
     };
     const c2: Point2D = {
-      x: destCenter.x - Math.min(vw * 0.16, 66),
-      y: destCenter.y + Math.min(vh * 0.1, 58),
+      x: destCenter.x - Math.min(vw * 0.12, 54),
+      y: destCenter.y + Math.min(vh * 0.13, 82),
     };
-    birdPos = cubicBezier2D(releaseStartPos, c1, c2, destCenter, flightP);
+    const basePos = cubicBezier2D(releaseStartPos, c1, c2, destCenter, flightP);
+    // Tiny cushioned knee-flex settle right after feet touch the sage ring
+    const kneeFlex =
+      Math.sin(clamp01((p - 0.74) / 0.16) * Math.PI) *
+      smoothstep(0.72, 0.78, p) *
+      (1 - smoothstep(0.86, 0.94, p));
+    birdPos = {
+      x: basePos.x,
+      y: basePos.y + kneeFlex * 2.4,
+    };
 
-    const endScale = destSize * 0.44;
+    const endScale = destAnchor.perchScale;
     birdScale =
       releaseStartScale *
-      Math.pow(endScale / releaseStartScale, smootherstep(clamp01(p / 0.94)));
+      Math.pow(endScale / releaseStartScale, easeOutQuart(approachU));
 
-    const poseE = smootherstep(p);
-    yaw = lerp(-0.18, -0.44, poseE);
-    pitch = lerp(-0.5, -0.66, poseE);
-    roll = lerp(0.26, -0.14, poseE) * (1 - smoothstep(0.76, 0.97, p));
+    // Aerodynamic braking flare peaks during approach (p=0.30..0.72), then settles into standing posture
+    const flarePeak =
+      smoothstep(0.24, 0.52, p) * (1 - smoothstep(0.68, 0.86, p));
+    const settleP = smootherstep(clamp01((p - 0.56) / 0.34));
 
-    tailSpread = Math.sin(clamp01(p / 0.92) * Math.PI) * 0.44;
+    yaw = lerp(-0.18, destAnchor.defaultYaw, settleP);
+    // Upright braking flare (-pitch raises chest/head & drops fanned tail as airbrake), settling to -0.07 rad
+    pitch = lerp(-0.24, -0.07, settleP) - flarePeak * 0.52;
+    roll = lerp(0.24, 0, smootherstep(clamp01((p - 0.35) / 0.45)));
 
-    const fadeIn = smoothstep(0.0, 0.18, p);
-    const fadeOut = 1 - smoothstep(0.78, 0.985, p);
-    birdOpacity = fadeIn * fadeOut;
+    // Forked swallowtail fans wide as an aerodynamic airbrake, then narrows on perch
+    tailSpread = flarePeak * 0.86 + (1 - settleP) * 0.12 + settleP * 0.08;
+
+    // Legs extend right before touchdown; wings fold smoothly along back onto the sage ring!
+    legExtension = smootherstep(clamp01((p - 0.54) / 0.24));
+    wingFold = smootherstep(clamp01((p - 0.68) / 0.25));
+
+    // Tiny curious head perk as he settles on the destination perch
+    const settleLook = smootherstep(clamp01((p - 0.84) / 0.14));
+    headYaw = settleLook * 0.14;
+    headPitch = -settleLook * 0.05;
+    headRoll = settleLook * 0.08;
+
+    // Fade in smoothly when releasing ahead of our POV eyes, hold 100% solid through wing-fold,
+    // and hand off cleanly at LAND_HANDOFF_T with zero double-image ghost!
+    const fadeIn = smoothstep(0.0, 0.14, p);
+    birdOpacity = t >= LAND_HANDOFF_T ? 0 : fadeIn;
 
     const landShadowWindow =
-      smoothstep(0.14, 0.36, p) * (1 - smoothstep(0.8, 0.97, p));
+      smoothstep(0.12, 0.32, p) * (1 - smoothstep(0.74, 0.90, p));
     shadowAlpha = 0.2 * landShadowWindow;
-    shadowOffsetY = lerp(24, 4, flightP);
-    shadowSpread = lerp(1.18, 1.0, flightP);
+    shadowOffsetY = lerp(24, 3, flightP);
+    shadowSpread = lerp(1.18, 0.98, flightP);
   }
 
   // Anatomy-true swept-back lower peripheral shoulder wings (Spruce Teal L / Midnight Navy R):
-  // Glide effortlessly UP from below the bottom corners with quintic C2 easing (0.34..0.46)
-  // AFTER portal clip, DOM zoom, and 3D bird dissolve have 100% finished — zero hitch or pop!
   const fpFadeIn = smootherstep(clamp01((t - 0.34) / 0.115));
   const fpFadeOut = 1 - smootherstep(clamp01((t - 0.675) / 0.095));
   const fpEntryTuck = 1 - smootherstep(clamp01((t - 0.34) / 0.135));
@@ -710,6 +909,13 @@ export function sampleFlightFrame(
       midAngle,
       tipAngle,
       tailSpread,
+      wingFold,
+      legExtension,
+      headYaw,
+      headPitch,
+      headRoll,
+      blink: 0,
+      breathe: 0,
     },
     fpWings,
     shadowAlpha,
@@ -734,6 +940,487 @@ export function sampleFlightFrame(
     sourcePerchEmpty,
     destPerchEmpty,
     destRevealProgress,
+  };
+}
+
+/**
+ * Computes a quick, graceful direct swoop (~1.22s, ZERO vortex/tunnel) for returning Home,
+ * navigating Back, or swooping smoothly into/out of a Lesson:
+ *   • Seamless wing-unfold & push-off right off Odie's current sage-ring spot
+ *   • Smooth velocity-tangent banked S-arc across cleanly crossfading screens
+ *   • Steep upward deceleration flare, leg extension, and continuous wing-fold onto upper ring
+ */
+export function sampleSwoopFlightFrame(
+  rawT: number,
+  viewport: { width: number; height: number },
+  fromPerch: RectBox,
+  toPerch: RectBox | null,
+  fallbackDestSide: 'center' | 'right' = 'center',
+  fromSpot: PerchRingSpot = 'upper'
+): FlightFrameState {
+  const t = clamp01(rawT);
+  const vw = Math.max(320, viewport.width);
+  const vh = Math.max(480, viewport.height);
+  const minDim = Math.min(vw, vh);
+
+  const fromAnchor = perchAnchorPoint(fromPerch, fromSpot);
+  const fromCenter = fromAnchor.bodyCenter;
+  const fallbackToPerch: RectBox =
+    fallbackDestSide === 'center'
+      ? { left: vw * 0.5 - 64, top: 10, width: 38, height: 38 }
+      : { left: vw - 52, top: 10, width: 38, height: 38 };
+  const destRect = toPerch ?? fallbackToPerch;
+  const destAnchor = perchAnchorPoint(destRect, 'upper');
+  const destCenter = destAnchor.bodyCenter;
+
+  const dx = destCenter.x - fromCenter.x;
+  const travelSign = dx >= 0 ? 1 : -1;
+
+  const phase: FlightPhase =
+    t < 0.24 ? 'departing' : t < 0.62 ? 'emerging' : 'arriving';
+
+  // ── 1. Underlying screen crossfade (subtle breath, zero tunnel) ──
+  let stage: StageCameraState;
+  if (t < 0.345) {
+    const fadeOut = smootherstep(clamp01((t - 0.16) / 0.18));
+    stage = {
+      mode: 'depart',
+      originX: vw * 0.5,
+      originY: vh * 0.48,
+      scale: lerp(1, 0.985, fadeOut),
+      rotateDeg: 0,
+      translateX: 0,
+      translateY: lerp(0, 6, fadeOut),
+      opacity: 1 - fadeOut,
+    };
+  } else if (t < 0.39) {
+    stage = {
+      mode: 'hidden',
+      originX: vw * 0.5,
+      originY: vh * 0.48,
+      scale: 0.985,
+      rotateDeg: 0,
+      translateX: 0,
+      translateY: 6,
+      opacity: 0,
+    };
+  } else if (t < 0.66) {
+    const fadeIn = smootherstep(clamp01((t - 0.39) / 0.26));
+    stage = {
+      mode: 'emerge',
+      originX: vw * 0.5,
+      originY: vh * 0.48,
+      scale: 1,
+      rotateDeg: 0,
+      translateX: 0,
+      translateY: 0,
+      opacity: fadeIn,
+    };
+  } else {
+    stage = {
+      mode: 'settled',
+      originX: vw * 0.5,
+      originY: vh * 0.48,
+      scale: 1,
+      rotateDeg: 0,
+      translateX: 0,
+      translateY: 0,
+      opacity: 1,
+    };
+  }
+
+  // ── 2. Push-off crouch -> sweeping tangent S-arc -> steep upward braking & wing fold ──
+  const crouchEnv =
+    Math.sin(clamp01(t / 0.08) * Math.PI) * (1 - smoothstep(0.06, 0.12, t));
+  const springHopEnv =
+    Math.sin(clamp01((t - 0.05) / 0.18) * Math.PI) * smoothstep(0.04, 0.10, t);
+
+  // Air travel finishes cleanly at t=0.82 so Odie smoothly folds wings onto the sage ring (0.78..0.95)
+  const airU = clamp01((t - 0.05) / 0.78);
+  const accelBlend = smoothstep(0.0, 0.40, airU);
+  const pathT = lerp(smootherstep(airU), easeOutQuint(airU), 0.68 * accelBlend);
+
+  const dipDepth = Math.min(vh * 0.26, 175);
+  const lateralSwing =
+    Math.abs(dx) < 40
+      ? Math.min(vw * 0.18, 120)
+      : Math.min(vw * 0.12, 72) * -travelSign;
+  const c1: Point2D = {
+    x: lerp(fromCenter.x, destCenter.x, 0.28) + lateralSwing,
+    y: fromCenter.y + dipDepth * 0.85,
+  };
+  const c2: Point2D = {
+    x: lerp(fromCenter.x, destCenter.x, 0.84) - lateralSwing * 0.45,
+    y: destCenter.y + Math.min(vh * 0.15, 92),
+  };
+  const basePos = cubicBezier2D(fromCenter, c1, c2, destCenter, pathT);
+  const nextPos = cubicBezier2D(fromCenter, c1, c2, destCenter, clamp01(pathT + 0.015));
+  const tangentDx = nextPos.x - basePos.x;
+
+  const kneeFlex =
+    Math.sin(clamp01((t - 0.81) / 0.12) * Math.PI) *
+    smoothstep(0.80, 0.84, t) *
+    (1 - smoothstep(0.90, 0.96, t));
+  const birdPos: Point2D = {
+    x: basePos.x,
+    y: basePos.y + crouchEnv * 3.2 - springHopEnv * 10 + kneeFlex * 2.2,
+  };
+
+  const startScale = fromAnchor.perchScale;
+  const endScale = destAnchor.perchScale;
+  const midSwell = Math.sin(airU * Math.PI) * Math.min(minDim * 0.145, 76);
+  const birdScale =
+    (lerp(startScale, endScale, easeOutQuart(airU)) + midSwell) *
+    (1 - crouchEnv * 0.05);
+
+  // ── 3. Unhurried flap-glide-flare kinematics & continuous wing fold ──
+  const flarePeak =
+    smoothstep(0.54, 0.72, t) * (1 - smoothstep(0.80, 0.92, t));
+  const wingPhase = t * Math.PI * 5.8; // Broad sculptural beats, not frantic buzz
+  const launchAmp = 0.64 * smoothstep(0.03, 0.10, t) * (1 - smoothstep(0.32, 0.52, t));
+  const glideAmp = 0.16 * smoothstep(0.28, 0.44, t) * (1 - smoothstep(0.60, 0.78, t));
+  const brakeBeat = Math.sin((t - 0.58) * Math.PI * 8.5) * 0.44 * flarePeak;
+  const totalAmp = launchAmp + glideAmp + flarePeak * 0.22;
+
+  const flapAngle =
+    Math.sin(wingPhase) * totalAmp + crouchEnv * 0.3 + brakeBeat + 0.08 * (1 - smoothstep(0.78, 0.92, t));
+  const midAngle = Math.sin(wingPhase - 0.48) * totalAmp * 0.46 + brakeBeat * 0.5;
+  const tipAngle = Math.sin(wingPhase - 0.96) * totalAmp * 0.38 + brakeBeat * 0.38;
+
+  // Continuous wing unfold on takeoff (0..0.11) and smooth wing fold on perch touchdown (0.76..0.94)
+  const takeoffFold = 1 - smootherstep(clamp01((t - 0.01) / 0.11));
+  const landFold = smootherstep(clamp01((t - 0.76) / 0.18));
+  const wingFold = clamp01(Math.max(takeoffFold, landFold));
+
+  // Coral perch legs tuck on takeoff & extend right before touchdown
+  const takeoffLeg = 1 - smoothstep(0.02, 0.11, t);
+  const landLeg = smootherstep(clamp01((t - 0.66) / 0.16));
+  const legExtension = clamp01(Math.max(takeoffLeg, landLeg));
+
+  // Tangent-aligned yaw turning smoothly into standing destination profile
+  const airYaw = tangentDx >= 0 ? 1.25 : -1.25;
+  const launchBlend = smootherstep(clamp01((t - 0.04) / 0.16));
+  const settleBlend = smootherstep(clamp01((t - 0.66) / 0.24));
+  const yaw = lerp(lerp(fromAnchor.defaultYaw, airYaw, launchBlend), destAnchor.defaultYaw, settleBlend);
+  const pitch =
+    -0.07 +
+    crouchEnv * 0.16 -
+    springHopEnv * 0.16 -
+    flarePeak * 0.52;
+  const roll =
+    Math.sin(airU * Math.PI) * 0.48 * -travelSign * (1 - smoothstep(0.64, 0.86, t));
+  const tailSpread = 0.08 + flarePeak * 0.84 + springHopEnv * 0.24;
+
+  // Zero fade seam: 100% opaque right off perch until exact wing-folded handover!
+  const birdOpacity = t >= SWOOP_LAND_HANDOFF_T ? 0 : 1;
+
+  const shadowWindow =
+    smoothstep(0.06, 0.20, t) * (1 - smoothstep(0.76, 0.90, t));
+  const shadowAlpha = 0.21 * shadowWindow;
+  const shadowOffsetY = lerp(5, 26, Math.sin(airU * Math.PI));
+  const shadowSpread = lerp(1.0, 1.2, Math.sin(airU * Math.PI));
+
+  const slipstreamAlpha =
+    smoothstep(0.16, 0.32, t) * (1 - smoothstep(0.58, 0.74, t)) * 0.34;
+
+  const zeroSleeve: GpuWarpSleeveState = { rotateRad: 0, scale: 1, alpha: 0 };
+  const emptyVortexLayers: GpuVortexLayerState = {
+    bloomScale: 0,
+    bloomHaloAlpha: 0,
+    wallRotateRad: 0,
+    wallScale: 1,
+    sleeves: [zeroSleeve, zeroSleeve, zeroSleeve],
+  };
+
+  const shouldCommitRoute = t >= SWOOP_ROUTE_SWAP_T;
+  const sourcePerchEmpty = !shouldCommitRoute;
+  const destPerchEmpty = t < SWOOP_LAND_HANDOFF_T;
+
+  return {
+    t,
+    phase,
+    stage,
+    birdPos,
+    birdScale,
+    birdOpacity,
+    pose: {
+      yaw,
+      pitch,
+      roll,
+      flapAngle,
+      midAngle,
+      tipAngle,
+      tailSpread,
+      wingFold,
+      legExtension,
+      headYaw: settleBlend * 0.12,
+      headPitch: -settleBlend * 0.04,
+      headRoll: settleBlend * 0.06,
+      blink: 0,
+      breathe: 0,
+    },
+    fpWings: {
+      alpha: 0,
+      flap: 0,
+      bankRad: 0,
+      pullForward: 0,
+    },
+    shadowAlpha,
+    shadowOffsetY,
+    shadowSpread,
+    vortexAlpha: 0,
+    sunlitMistAlpha: 0,
+    vortexLayers: emptyVortexLayers,
+    portalRect: fromPerch,
+    portalCornerRadius: 16,
+    portalClipActive: false,
+    portalRimAlpha: 0,
+    exitHoleProgress: 0,
+    vortexBankRad: 0,
+    speedStreakAlpha: 0,
+    slipstreamAlpha,
+    portalOrigin: fromCenter,
+    vanishingPoint: { x: vw * 0.5, y: vh * 0.45 },
+    vortexSpin: 0,
+    vortexTravel: 0,
+    shouldCommitRoute,
+    sourcePerchEmpty,
+    destPerchEmpty,
+    destRevealProgress: smoothstep(0.39, 0.66, t),
+  };
+}
+
+/**
+ * Computes Odie's serene 5.8-second Home Screen scouting flight loop modeled directly
+ * on the reference Arctic tern video (odyssey_arctic_tern_v3.mp4):
+ *   • 0.00–0.07: Unfurls smoothly right out of the Home badge over "Odyssey"
+ *   • 0.07–0.36: Sweeps wide right over Computer Science & Electrical Engineering with 2–3 broad wingbeats
+ *   • 0.36–0.65: Banks belly-inward into an effortless open-wing glide across Physics & Mathematics
+ *   • 0.65–0.85: Climbs smoothly from below-left back toward the Home badge, decelerates & flares
+ *   • 0.85–1.00: Steps onto the upper sage ring and smoothly folds wings into curious perched profile!
+ */
+export function sampleScoutFlightFrame(
+  rawT: number,
+  viewport: { width: number; height: number },
+  homePerch: RectBox,
+  fromSpot: PerchRingSpot = 'upper'
+): FlightFrameState {
+  const t = clamp01(rawT);
+  const vw = Math.max(320, viewport.width);
+  const vh = Math.max(480, viewport.height);
+  const minDim = Math.min(vw, vh);
+
+  const fromAnchor = perchAnchorPoint(homePerch, fromSpot);
+  const destAnchor = perchAnchorPoint(homePerch, 'upper');
+  const startPos = fromAnchor.bodyCenter;
+  const endPos = destAnchor.bodyCenter;
+
+  // Graceful wide loop across the Home cards (matches 00:01–00:05 of odyssey_arctic_tern_v3.mp4!)
+  const roamSpanX = Math.min(vw * 0.42, 460);
+  const centerX = Math.max(vw * 0.32, Math.min(vw * 0.68, vw * 0.5));
+  const waypoints: Point2D[] = [
+    startPos,
+    { x: Math.min(vw - 52, centerX + roamSpanX * 0.54), y: Math.max(startPos.y + 38, vh * 0.15) },
+    { x: Math.min(vw - 42, centerX + roamSpanX * 0.88), y: vh * 0.37 },
+    { x: centerX - roamSpanX * 0.10, y: vh * 0.56 },
+    { x: Math.max(46, centerX - roamSpanX * 0.72), y: vh * 0.28 },
+    { x: endPos.x - Math.min(vw * 0.08, 46), y: endPos.y + Math.min(vh * 0.08, 56) },
+    endPos,
+  ];
+
+  // Brief anticipation crouch (0..0.035), crisp launch into steady soaring cruise over all 4 card quadrants,
+  // and silky aerodynamic braking right before touching down on the upper sage ring at t=0.89
+  const crouchEnv =
+    Math.sin(clamp01(t / 0.04) * Math.PI) * (1 - smoothstep(0.03, 0.055, t));
+  const airU = clamp01((t - 0.02) / 0.87);
+
+  // Exact integral of C1 speed profile: ramp 0->1 on [0..0.10], steady 1.0 on [0.10..0.74], brake 1->0 on [0.74..1.0]
+  let splineU: number;
+  if (airU < 0.10) {
+    splineU = ((airU * airU) / 0.20) / 0.82;
+  } else if (airU < 0.74) {
+    splineU = (0.05 + (airU - 0.10)) / 0.82;
+  } else {
+    const d = (airU - 0.74) / 0.26;
+    splineU = (0.69 + 0.26 * (d - 0.5 * d * d)) / 0.82;
+  }
+  splineU = clamp01(splineU);
+
+  const { pos: splinePos, vel, accel } = evalCatmullRom2D(waypoints, splineU);
+
+  // Subtle cushioned knee-flex settle right after feet grip the upper sage ring
+  const kneeFlex =
+    Math.sin(clamp01((t - 0.87) / 0.075) * Math.PI) *
+    smoothstep(0.86, 0.89, t) *
+    (1 - smoothstep(0.92, 0.96, t));
+
+  const birdPos: Point2D = {
+    x: splinePos.x,
+    y: splinePos.y + crouchEnv * 2.6 + kneeFlex * 2.0,
+  };
+
+  // Naturalistic depth swell: matches video 00:02–00:04 (~125px wingspan on 390px phone!)
+  const depthEnvelope = Math.sin(clamp01(airU) * Math.PI);
+  const midCruiseBoost = Math.min(minDim * 0.056, 28);
+  const birdScale =
+    (lerp(fromAnchor.perchScale, destAnchor.perchScale, airU) +
+      depthEnvelope * midCruiseBoost) *
+    (1 - crouchEnv * 0.04);
+
+  // ── Continuous Branch-Cut-Free Clockwise 3D Heading & Gentle Aerodynamic Bank ──
+  const speed = Math.hypot(vel.x, vel.y) || 1;
+  let theta = Math.atan2(vel.y, vel.x); // (-PI, PI]
+  if (theta < -0.55) {
+    theta += Math.PI * 2;
+  } else if (airU > 0.62 && theta < Math.PI) {
+    theta += Math.PI * 2;
+  }
+  const continuousYaw = Math.PI * 0.5 + theta;
+  const targetEndYaw =
+    destAnchor.defaultYaw + (continuousYaw > Math.PI * 1.5 ? Math.PI * 2 : 0);
+
+  const takeoffBlend = smootherstep(clamp01((t - 0.025) / 0.11));
+  const settleBlend = smootherstep(clamp01((t - 0.82) / 0.13));
+  const flarePeak =
+    smoothstep(0.75, 0.84, t) * (1 - smoothstep(0.87, 0.94, t));
+
+  const startYawAligned =
+    fromSpot === 'lower' ? fromAnchor.defaultYaw + Math.PI * 2 : fromAnchor.defaultYaw;
+  const flightYaw = lerp(startYawAligned, continuousYaw, takeoffBlend);
+  const yaw = lerp(flightYaw, targetEndYaw, settleBlend);
+
+  // Calm nose pitch along vertical climb/descent, flaring upright (-pitch) before stepping onto ring
+  const rawSlopePitch = Math.max(-0.34, Math.min(0.26, (vel.y / speed) * 0.34));
+  const flightPitch = lerp(-0.07, rawSlopePitch, takeoffBlend);
+  const pitch =
+    lerp(flightPitch, -0.07, settleBlend) +
+    crouchEnv * 0.14 -
+    flarePeak * 0.52;
+
+  // Controlled aerodynamic banking roll (capped at ±0.42 rad so wings stay broad & sculptural, never vertical!)
+  const cross = (vel.x * accel.y - vel.y * accel.x) / (speed * speed * speed + 1e-3);
+  const tangentRoll = Math.max(-0.42, Math.min(0.42, -cross * 95));
+  const roll =
+    tangentRoll * takeoffBlend * (1 - settleBlend) +
+    Math.sin(airU * Math.PI) * 0.08 * (1 - settleBlend);
+
+  // ── Sculptural Flap-and-Glide Cadence (matches video's calm, unhurried seabird rhythm!) ──
+  const climbBeatEnv =
+    smoothstep(0.03, 0.09, t) * (1 - smoothstep(0.32, 0.40, t));
+  const midLiftEnv =
+    smoothstep(0.58, 0.64, t) * (1 - smoothstep(0.72, 0.78, t));
+  const brakeEnv =
+    smoothstep(0.77, 0.82, t) * (1 - smoothstep(0.87, 0.92, t));
+  const glideDihedral =
+    0.12 * smoothstep(0.30, 0.42, t) * (1 - smoothstep(0.82, 0.90, t));
+
+  const flapAmp = climbBeatEnv * 0.54 + midLiftEnv * 0.40 + brakeEnv * 0.38;
+  const wingPhase = t * Math.PI * 15.0; // unhurried broad seabird wingbeats
+  const flapAngle =
+    Math.sin(wingPhase) * flapAmp + glideDihedral + crouchEnv * 0.20;
+  const midAngle = Math.sin(wingPhase - 0.50) * flapAmp * 0.42;
+  const tipAngle = Math.sin(wingPhase - 0.96) * flapAmp * 0.34;
+
+  // Continuous wing unfold on takeoff (0.01..0.09) & graceful wing fold after touchdown (0.87..0.985)!
+  const unfold = 1 - smootherstep(clamp01((t - 0.01) / 0.08));
+  const foldOnPerch = smootherstep(clamp01((t - 0.87) / 0.115));
+  const wingFold = clamp01(Math.max(unfold, foldOnPerch));
+
+  // Retractable coral perch legs: tuck cleanly on takeoff, extend smoothly right before stepping on ring
+  const takeoffLeg = 1 - smoothstep(0.02, 0.08, t);
+  const landLeg = smootherstep(clamp01((t - 0.79) / 0.10));
+  const legExtension = clamp01(Math.max(takeoffLeg, landLeg));
+
+  // Forked tail fans softly during turns & wide during braking flare
+  const tailSpread =
+    0.06 +
+    Math.min(0.28, Math.abs(tangentRoll) * 0.45) * (1 - settleBlend) +
+    flarePeak * 0.76;
+
+  // Natural curious glance as Odie finishes folding his wings on the sage ring (matches 0:07-0:08!)
+  const curiousLook = smootherstep(clamp01((t - 0.91) / 0.075));
+  const headYaw = curiousLook * 0.22;
+  const headPitch = -curiousLook * 0.05;
+  const headRoll = curiousLook * 0.10;
+
+  // Soft ground shadow glides over the subject cards below Odie (matching frames 0:02–0:04!)
+  const shadowWindow =
+    smoothstep(0.05, 0.15, t) * (1 - smoothstep(0.83, 0.92, t));
+  const shadowAlpha = 0.20 * shadowWindow;
+  const shadowOffsetY = lerp(6, 26, depthEnvelope);
+  const shadowSpread = lerp(1.0, 1.22, depthEnvelope);
+
+  const birdOpacity = t >= SCOUT_LAND_HANDOFF_T ? 0 : 1;
+
+  const zeroSleeve: GpuWarpSleeveState = { rotateRad: 0, scale: 1, alpha: 0 };
+  const emptyVortexLayers: GpuVortexLayerState = {
+    bloomScale: 0,
+    bloomHaloAlpha: 0,
+    wallRotateRad: 0,
+    wallScale: 1,
+    sleeves: [zeroSleeve, zeroSleeve, zeroSleeve],
+  };
+
+  return {
+    t,
+    phase: t < 0.14 ? 'departing' : t < 0.72 ? 'emerging' : 'arriving',
+    stage: {
+      mode: 'settled',
+      originX: vw * 0.5,
+      originY: vh * 0.5,
+      scale: 1,
+      rotateDeg: 0,
+      translateX: 0,
+      translateY: 0,
+      opacity: 1,
+    },
+    birdPos,
+    birdScale,
+    birdOpacity,
+    pose: {
+      yaw,
+      pitch,
+      roll,
+      flapAngle,
+      midAngle,
+      tipAngle,
+      tailSpread,
+      wingFold,
+      legExtension,
+      headYaw,
+      headPitch,
+      headRoll,
+      blink: 0,
+      breathe: 0,
+    },
+    fpWings: {
+      alpha: 0,
+      flap: 0,
+      bankRad: 0,
+      pullForward: 0,
+    },
+    shadowAlpha,
+    shadowOffsetY,
+    shadowSpread,
+    vortexAlpha: 0,
+    sunlitMistAlpha: 0,
+    vortexLayers: emptyVortexLayers,
+    portalRect: homePerch,
+    portalCornerRadius: 16,
+    portalClipActive: false,
+    portalRimAlpha: 0,
+    exitHoleProgress: 0,
+    vortexBankRad: 0,
+    speedStreakAlpha: 0,
+    slipstreamAlpha: 0,
+    portalOrigin: startPos,
+    vanishingPoint: { x: vw * 0.5, y: vh * 0.45 },
+    vortexSpin: 0,
+    vortexTravel: 0,
+    shouldCommitRoute: false,
+    sourcePerchEmpty: t < SCOUT_LAND_HANDOFF_T,
+    destPerchEmpty: t < SCOUT_LAND_HANDOFF_T,
+    destRevealProgress: 1,
   };
 }
 

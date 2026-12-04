@@ -31,12 +31,15 @@ import { NoScrollSlideViewport } from './NoScrollSlideViewport';
 import { PagedSheetModal } from './PagedSheetModal';
 import { SubjectIcon } from './SubjectIcon';
 import { MathText, RichText } from './Term';
+import { OdysseyMascot } from './OdysseyBrand';
 
 interface LessonPlayerProps {
   lesson: Lesson;
   savedProgress?: LessonProgressRecord;
   teacherMode?: boolean;
   onExit: (subjectId: SubjectId) => void;
+  onGoHome?: () => void;
+  perchEmpty?: boolean;
   onNavigateLesson: (lessonId: string) => void;
   onStepReached: (lessonId: string, stepIndex: number) => void;
   onLessonComplete: (
@@ -55,6 +58,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   lesson,
   savedProgress,
   onExit,
+  onGoHome,
+  perchEmpty = false,
   onNavigateLesson,
   onStepReached,
   onLessonComplete,
@@ -565,7 +570,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       className="flex h-dvh w-full flex-col overflow-hidden bg-[#F4ECE0] text-[#16364E]"
     >
       {/* Slim Segmented Slide Progress Header */}
-      <header className="shrink-0 border-b border-[#DFD4C2] bg-[#F4ECE0] pt-safe">
+      <header className="relative z-20 shrink-0 overflow-visible border-b border-[#DFD4C2] bg-[#F4ECE0] pt-safe">
         <div className="mx-auto flex h-12 max-w-5xl items-center justify-between gap-2.5 px-3 sm:h-14 sm:px-6">
           <button
             type="button"
@@ -639,6 +644,23 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               <BookMarked className="h-3.5 w-3.5 text-[#225D58]" aria-hidden="true" />
               <span className="hidden sm:inline">Terms</span>
             </button>
+            {onGoHome && (
+              <button
+                type="button"
+                data-testid="lesson-odie-perch"
+                onClick={onGoHome}
+                aria-label="Fly Home with Odie"
+                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-visible rounded-xl transition-transform duration-150 hover:scale-[1.05] active:scale-95"
+              >
+                <OdysseyMascot
+                  className="h-8 w-8 sm:h-9 sm:w-9"
+                  alt=""
+                  perched={!perchEmpty}
+                  isActivePerch
+                  quiet
+                />
+              </button>
+            )}
           </div>
         </div>
       </header>

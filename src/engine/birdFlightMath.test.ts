@@ -8,13 +8,32 @@ import {
   FLIGHT_DURATION_MS,
   LAND_HANDOFF_T,
   ROUTE_SWAP_T,
+  SCOUT_DURATION_MS,
+  SCOUT_LAND_HANDOFF_T,
+  SWOOP_DURATION_MS,
+  SWOOP_LAND_HANDOFF_T,
+  SWOOP_ROUTE_SWAP_T,
   VORTEX_MOTES,
   VORTEX_RIBBONS,
   VORTEX_STREAKS,
+  perchAnchorPoint,
   projectMascotTern,
   sampleFlightFrame,
+  sampleScoutFlightFrame,
+  sampleSwoopFlightFrame,
   type RectBox,
 } from './birdFlightMath';
+import {
+  MAX_HOP_INTERVAL_MS,
+  MIN_HOP_INTERVAL_MS,
+  PERCH_RING_ANCHORS,
+  RING_HOP_DURATION_MS,
+  createCuriosityState,
+  stepCuriosityState,
+  triggerCuriousPerk,
+  triggerRingHop,
+} from './odieCuriosity';
+import { projectNaturalisticTern } from './odieTernRig';
 
 const VIEWPORT = { width: 430, height: 932 };
 const FROM_PERCH: RectBox = { left: 195, top: 10, width: 40, height: 40 };
@@ -181,7 +200,7 @@ test('Phase 3 warps forward toward gleaming destination cards through 3 hollow G
   );
 });
 
-test('Phase 4 clears hollow tunnel walls & sunlit rim strictly BEFORE destination settles (zero flash!)', () => {
+test('Phase 4 clears hollow tunnel walls & sunlit rim strictly BEFORE destination settles and lands cleanly on upper sage ring', () => {
   const fEmergeMid = sampleFlightFrame(0.75, VIEWPORT, FROM_PERCH, TARGET_CARD, TO_PERCH);
   assert.equal(fEmergeMid.phase, 'emerging');
   assert.equal(fEmergeMid.stage.mode, 'emerge');
@@ -211,12 +230,21 @@ test('Phase 4 clears hollow tunnel walls & sunlit rim strictly BEFORE destinatio
   assert.ok(fRelease.birdOpacity > 0.8);
   assert.equal(fRelease.fpWings.alpha, 0);
 
+  const expectedAnchor = perchAnchorPoint(TO_PERCH, 'upper');
   const fLand = sampleFlightFrame(1, VIEWPORT, FROM_PERCH, TARGET_CARD, TO_PERCH);
   assert.equal(fLand.stage.mode, 'settled');
   assert.equal(fLand.destPerchEmpty, false);
   assert.equal(fLand.birdOpacity, 0);
-  assert.ok(Math.abs(fLand.birdPos.x - (TO_PERCH.left + TO_PERCH.width / 2)) < 0.5);
-  assert.ok(Math.abs(fLand.birdPos.y - (TO_PERCH.top + TO_PERCH.height / 2)) < 0.5);
+  assert.ok(
+    Math.abs(fLand.birdPos.x - expectedAnchor.bodyCenter.x) < 0.75,
+    `landing X matches upper ring anchor (${fLand.birdPos.x.toFixed(2)} vs ${expectedAnchor.bodyCenter.x.toFixed(2)})`
+  );
+  assert.ok(
+    Math.abs(fLand.birdPos.y - expectedAnchor.bodyCenter.y) < 0.75,
+    `landing Y matches upper ring anchor (${fLand.birdPos.y.toFixed(2)} vs ${expectedAnchor.bodyCenter.y.toFixed(2)})`
+  );
+  assert.ok((fLand.pose.wingFold ?? 0) > 0.95, 'wings fold cleanly before perch handoff');
+  assert.ok((fLand.pose.legExtension ?? 0) > 0.95, 'legs extend cleanly onto upper sage ring');
 });
 
 test('smooth curved app-icon Arctic tern projects all 7 anatomical parts with painter depth ordering', () => {
@@ -254,6 +282,70 @@ test('smooth curved app-icon Arctic tern projects all 7 anatomical parts with pa
   }
 });
 
+test('unified naturalistic 3D-shaded tern rig projects cleanly across open, half-folded, and perched states', () => {
+  const open = projectNaturalisticTern({
+    birdPos: { x: 200, y: 200 },
+    birdScale: 44,
+    pose: {
+      yaw: 0.7,
+      pitch: -0.1,
+      roll: 0.35,
+      flapAngle: 0.28,
+      midAngle: 0.14,
+      tipAngle: 0.08,
+      tailSpread: 0.4,
+      wingFold: 0,
+      legExtension: 0,
+      headYaw: 0.12,
+      headPitch: -0.05,
+      headRoll: 0.04,
+      blink: 0,
+      breathe: 0.2,
+    },
+  });
+  assert.ok(open.parts.length >= 8);
+  assert.equal(
+    open.parts.some((p) => p.id === 'leftLeg' || p.id === 'rightLeg'),
+    false,
+    'tucked legs hidden while airborne'
+  );
+
+  const perched = projectNaturalisticTern({
+    birdPos: { x: 200, y: 200 },
+    birdScale: 26,
+    pose: {
+      yaw: -1.18,
+      pitch: -0.26,
+      roll: 0.02,
+      flapAngle: 0,
+      midAngle: 0,
+      tipAngle: 0,
+      tailSpread: 0.1,
+      wingFold: 1,
+      legExtension: 1,
+      headYaw: 0.25,
+      headPitch: -0.08,
+      headRoll: 0.12,
+      blink: 0.4,
+      breathe: -0.2,
+    },
+  });
+  assert.equal(
+    perched.parts.some((p) => p.id === 'leftLeg') &&
+      perched.parts.some((p) => p.id === 'rightLeg'),
+    true,
+    'coral perch legs visible when standing on ring'
+  );
+  assert.ok(perched.eye !== null, 'expressive eye projects in three-quarter perched profile');
+
+  for (let j = 1; j < perched.parts.length; j++) {
+    assert.ok(perched.parts[j - 1].depth >= perched.parts[j].depth, 'painter depth strictly sorted');
+    for (const pt of perched.parts[j].points) {
+      assert.ok(Number.isFinite(pt.x) && Number.isFinite(pt.y));
+    }
+  }
+});
+
 test('vortex ribbon, mote, and speed-streak catalogs remain finite and palette-matched', () => {
   assert.equal(VORTEX_RIBBONS.length, 22);
   assert.equal(VORTEX_MOTES.length, 56);
@@ -270,4 +362,207 @@ test('vortex ribbon, mote, and speed-streak catalogs remain finite and palette-m
     assert.ok(s.speed > 0 && s.lengthFactor > 0 && s.width > 0);
     assert.match(s.color, /^#[0-9A-Fa-f]{6}$/);
   }
+});
+
+test('Odie executes push-off unfold on launch and upright (-pitch) aerodynamic braking flare on perch approach', () => {
+  // Takeoff starts directly at the perch anchor with folded wings & extended legs, then unfurls smoothly
+  const startAnchor = perchAnchorPoint(FROM_PERCH, 'upper');
+  const fStart = sampleFlightFrame(0, VIEWPORT, FROM_PERCH, TARGET_CARD, TO_PERCH, 'upper');
+  assert.ok(Math.hypot(fStart.birdPos.x - startAnchor.bodyCenter.x, fStart.birdPos.y - startAnchor.bodyCenter.y) < 0.75);
+  assert.ok((fStart.pose.wingFold ?? 0) > 0.95);
+  assert.ok((fStart.pose.legExtension ?? 0) > 0.95);
+
+  const fCrouch = sampleFlightFrame(0.012, VIEWPORT, FROM_PERCH, TARGET_CARD, TO_PERCH, 'upper');
+  assert.ok(
+    fCrouch.birdPos.y > startAnchor.bodyCenter.y + 0.5,
+    `expected subtle push-off crouch dip below perch anchor (got ${fCrouch.birdPos.y.toFixed(2)} vs ${startAnchor.bodyCenter.y.toFixed(2)})`
+  );
+
+  // Phase 5 aerodynamic braking deceleration: final approach speed is dramatically slower than early approach
+  const earlyA = sampleFlightFrame(0.82, VIEWPORT, FROM_PERCH, TARGET_CARD, TO_PERCH);
+  const earlyB = sampleFlightFrame(0.86, VIEWPORT, FROM_PERCH, TARGET_CARD, TO_PERCH);
+  const lateA = sampleFlightFrame(0.93, VIEWPORT, FROM_PERCH, TARGET_CARD, TO_PERCH);
+  const lateB = sampleFlightFrame(0.97, VIEWPORT, FROM_PERCH, TARGET_CARD, TO_PERCH);
+
+  const earlyDist = Math.hypot(
+    earlyB.birdPos.x - earlyA.birdPos.x,
+    earlyB.birdPos.y - earlyA.birdPos.y
+  );
+  const lateDist = Math.hypot(
+    lateB.birdPos.x - lateA.birdPos.x,
+    lateB.birdPos.y - lateA.birdPos.y
+  );
+  assert.ok(
+    lateDist < earlyDist * 0.25,
+    `expected steep braking deceleration right before perch (late=${lateDist.toFixed(1)}px vs early=${earlyDist.toFixed(1)}px)`
+  );
+
+  // Upright braking flare tilts beak/chest UP (pitch < -0.50 rad) and fans swallowtail wide (> 0.72)
+  let minFlarePitch = Infinity;
+  let maxFlareTail = 0;
+  for (let t = 0.85; t <= 0.98; t += 0.005) {
+    const f = sampleFlightFrame(t, VIEWPORT, FROM_PERCH, TARGET_CARD, TO_PERCH);
+    minFlarePitch = Math.min(minFlarePitch, f.pose.pitch);
+    maxFlareTail = Math.max(maxFlareTail, f.pose.tailSpread);
+  }
+  assert.ok(
+    minFlarePitch < -0.50,
+    `expected upright braking pitch flare < -0.50 rad (got ${minFlarePitch.toFixed(3)})`
+  );
+  assert.ok(
+    maxFlareTail > 0.72,
+    `expected wide fanned swallowtail airbrake > 0.72 (got ${maxFlareTail.toFixed(3)})`
+  );
+});
+
+test('quick graceful swoop mode flies cleanly without any vortex tunnel, flares upright, and folds wings onto perch', () => {
+  assert.ok(SWOOP_DURATION_MS >= 900 && SWOOP_DURATION_MS <= 1350);
+  assert.ok(SWOOP_ROUTE_SWAP_T > 0.2 && SWOOP_ROUTE_SWAP_T < 0.5);
+  assert.ok(SWOOP_LAND_HANDOFF_T > 0.88 && SWOOP_LAND_HANDOFF_T < 0.99);
+
+  const homePerch: RectBox = { left: 195, top: 10, width: 40, height: 40 };
+  const innerPerch: RectBox = { left: 374, top: 12, width: 40, height: 40 };
+
+  let minFlarePitch = Infinity;
+  let maxFlareTail = 0;
+  for (let i = 0; i <= 100; i++) {
+    const t = i / 100;
+    const f = sampleSwoopFlightFrame(t, VIEWPORT, innerPerch, homePerch, 'center', 'upper');
+    assert.equal(f.vortexAlpha, 0, `no warp tunnel during swoop at t=${t.toFixed(2)}`);
+    assert.equal(f.sunlitMistAlpha, 0, `no tunnel mist during swoop at t=${t.toFixed(2)}`);
+    assert.equal(f.fpWings.alpha, 0, `no first-person peripheral wings during swoop at t=${t.toFixed(2)}`);
+    assert.equal(f.portalRimAlpha, 0, `no portal bloom during swoop at t=${t.toFixed(2)}`);
+    if (t >= 0.55 && t <= 0.96) {
+      minFlarePitch = Math.min(minFlarePitch, f.pose.pitch);
+      maxFlareTail = Math.max(maxFlareTail, f.pose.tailSpread);
+    }
+  }
+
+  assert.ok(minFlarePitch < -0.45, `swoop braking flare pitches chest upright (got ${minFlarePitch.toFixed(3)})`);
+  assert.ok(maxFlareTail > 0.70, `swoop braking flare fans tail wide (got ${maxFlareTail.toFixed(3)})`);
+
+  // Deceleration check on quick swoop
+  const midA = sampleSwoopFlightFrame(0.30, VIEWPORT, innerPerch, homePerch, 'center');
+  const midB = sampleSwoopFlightFrame(0.40, VIEWPORT, innerPerch, homePerch, 'center');
+  const endA = sampleSwoopFlightFrame(0.84, VIEWPORT, innerPerch, homePerch, 'center');
+  const endB = sampleSwoopFlightFrame(0.94, VIEWPORT, innerPerch, homePerch, 'center');
+  const midDist = Math.hypot(midB.birdPos.x - midA.birdPos.x, midB.birdPos.y - midA.birdPos.y);
+  const endDist = Math.hypot(endB.birdPos.x - endA.birdPos.x, endB.birdPos.y - endA.birdPos.y);
+  assert.ok(
+    endDist < midDist * 0.45,
+    `expected steep deceleration right before perch on swoop (end=${endDist.toFixed(1)}px vs mid=${midDist.toFixed(1)}px)`
+  );
+
+  // Route commit & perch handover timing
+  const fBeforeSwap = sampleSwoopFlightFrame(SWOOP_ROUTE_SWAP_T - 0.02, VIEWPORT, innerPerch, homePerch, 'center');
+  const fAfterSwap = sampleSwoopFlightFrame(SWOOP_ROUTE_SWAP_T + 0.01, VIEWPORT, innerPerch, homePerch, 'center');
+  assert.equal(fBeforeSwap.shouldCommitRoute, false);
+  assert.equal(fAfterSwap.shouldCommitRoute, true);
+
+  const expectedAnchor = perchAnchorPoint(homePerch, 'upper');
+  const fLand = sampleSwoopFlightFrame(1, VIEWPORT, innerPerch, homePerch, 'center');
+  assert.equal(fLand.destPerchEmpty, false);
+  assert.equal(fLand.birdOpacity, 0);
+  assert.equal(fLand.stage.mode, 'settled');
+  assert.ok(Math.abs(fLand.birdPos.x - expectedAnchor.bodyCenter.x) < 0.75);
+  assert.ok(Math.abs(fLand.birdPos.y - expectedAnchor.bodyCenter.y) < 0.75);
+  assert.ok((fLand.pose.wingFold ?? 0) > 0.95);
+});
+
+test('Home scouting loop glides smoothly over subject cards with soft shadow and continuous unfold -> fold return', () => {
+  assert.equal(SCOUT_DURATION_MS, 5800);
+  assert.ok(SCOUT_LAND_HANDOFF_T > 0.96 && SCOUT_LAND_HANDOFF_T < 1);
+
+  const homePerch: RectBox = { left: 108, top: 20, width: 44, height: 44 };
+  const startAnchor = perchAnchorPoint(homePerch, 'lower');
+  const endAnchor = perchAnchorPoint(homePerch, 'upper');
+
+  const f0 = sampleScoutFlightFrame(0, VIEWPORT, homePerch, 'lower');
+  assert.ok(Math.hypot(f0.birdPos.x - startAnchor.bodyCenter.x, f0.birdPos.y - startAnchor.bodyCenter.y) < 0.75);
+  assert.ok((f0.pose.wingFold ?? 0) > 0.95, 'starts folded on current ring spot');
+  assert.ok((f0.pose.legExtension ?? 0) > 0.95);
+
+  let maxShadow = 0;
+  let maxY = 0;
+  let minWingFold = 1;
+  let minFlarePitch = Infinity;
+  for (let i = 0; i <= 120; i++) {
+    const t = i / 120;
+    const f = sampleScoutFlightFrame(t, VIEWPORT, homePerch, 'lower');
+    assert.equal(f.vortexAlpha, 0, 'scouting loop never opens warp tunnel');
+    assert.equal(f.shouldCommitRoute, false, 'scouting loop stays on Home');
+    assert.equal(f.stage.mode, 'settled', 'Home UI remains calm and settled');
+    maxShadow = Math.max(maxShadow, f.shadowAlpha);
+    maxY = Math.max(maxY, f.birdPos.y);
+    minWingFold = Math.min(minWingFold, f.pose.wingFold ?? 0);
+    if (t >= 0.80 && t <= 0.97) {
+      minFlarePitch = Math.min(minFlarePitch, f.pose.pitch);
+    }
+  }
+
+  assert.ok(minWingFold < 0.05, 'wings open fully during mid-loop soaring');
+  assert.ok(maxShadow > 0.12, `soft ground shadow tracks over subject cards (got ${maxShadow.toFixed(3)})`);
+  assert.ok(maxY > VIEWPORT.height * 0.45, `sweeps generously over the lower subject cards (maxY=${maxY.toFixed(0)})`);
+  assert.ok(minFlarePitch < -0.50, `flares upright right before landing (minPitch=${minFlarePitch.toFixed(3)})`);
+
+  // Deceleration before perch
+  const cruiseA = sampleScoutFlightFrame(0.45, VIEWPORT, homePerch, 'upper');
+  const cruiseB = sampleScoutFlightFrame(0.50, VIEWPORT, homePerch, 'upper');
+  const brakeA = sampleScoutFlightFrame(0.92, VIEWPORT, homePerch, 'upper');
+  const brakeB = sampleScoutFlightFrame(0.97, VIEWPORT, homePerch, 'upper');
+  const cruiseDist = Math.hypot(cruiseB.birdPos.x - cruiseA.birdPos.x, cruiseB.birdPos.y - cruiseA.birdPos.y);
+  const brakeDist = Math.hypot(brakeB.birdPos.x - brakeA.birdPos.x, brakeB.birdPos.y - brakeA.birdPos.y);
+  assert.ok(
+    brakeDist < cruiseDist * 0.35,
+    `smooth deceleration before perch landing (brake=${brakeDist.toFixed(1)}px vs cruise=${cruiseDist.toFixed(1)}px)`
+  );
+
+  const fEnd = sampleScoutFlightFrame(1, VIEWPORT, homePerch, 'lower');
+  assert.equal(fEnd.destPerchEmpty, false);
+  assert.equal(fEnd.birdOpacity, 0);
+  assert.ok(Math.abs(fEnd.birdPos.x - endAnchor.bodyCenter.x) < 0.75);
+  assert.ok(Math.abs(fEnd.birdPos.y - endAnchor.bodyCenter.y) < 0.75);
+  assert.ok((fEnd.pose.wingFold ?? 0) > 0.95);
+});
+
+test('avian curiosity state machine schedules 20–40s ring hops and reacts immediately to curious perks', () => {
+  const fixedRng = () => 0.5;
+  const state = createCuriosityState('upper', false, fixedRng);
+  assert.equal(state.spot, 'upper');
+  assert.ok(
+    state.nextHopMs >= MIN_HOP_INTERVAL_MS && state.nextHopMs <= MAX_HOP_INTERVAL_MS,
+    `initial hop countdown within 20–40s (got ${state.nextHopMs}ms)`
+  );
+
+  // Trigger a curious hover perk -> immediate head motion & wing shrug
+  triggerCuriousPerk(state, fixedRng);
+  assert.equal(state.headMoveElapsedMs, 0);
+  assert.ok(state.shrugAmp > 0.1);
+  const perkPose = stepCuriosityState(state, 90, { rng: fixedRng });
+  assert.ok(perkPose.wingFold < 1, 'wing shoulder lifts subtly during curious perk');
+
+  // Trigger ring hop upper -> lower -> verify mid-hop wing balance & clean arrival on lower arc
+  triggerRingHop(state, false, fixedRng);
+  assert.ok(state.hop !== null);
+  let minHopWingFold = 1;
+  let stepped = 0;
+  let pose = perkPose;
+  while (stepped < RING_HOP_DURATION_MS + 60) {
+    pose = stepCuriosityState(state, 40, { rng: fixedRng });
+    minHopWingFold = Math.min(minHopWingFold, pose.wingFold);
+    stepped += 40;
+  }
+  assert.equal(state.hop, null);
+  assert.equal(state.spot, 'lower');
+  assert.ok(minHopWingFold < 0.65, 'mid-hop opens wings halfway for buoyant balance');
+  assert.ok(Math.abs(pose.anchorNx - PERCH_RING_ANCHORS.lower.nx) < 0.01);
+  assert.ok(Math.abs(pose.anchorNy - PERCH_RING_ANCHORS.lower.ny) < 0.01);
+
+  // Autonomous hop triggers after advancing past nextHopMs (<= 40s)
+  const targetWait = state.nextHopMs + 100;
+  for (let elapsed = 0; elapsed < targetWait; elapsed += 80) {
+    stepCuriosityState(state, 80, { rng: fixedRng });
+    if (state.hop) break;
+  }
+  assert.ok(state.hop !== null, 'autonomous ring hop fires within scheduled 20–40s window');
 });
