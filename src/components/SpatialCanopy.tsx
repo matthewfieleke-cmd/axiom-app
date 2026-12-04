@@ -26,16 +26,15 @@ export function getSpatialCardVars(
   // Subtle wrap-around Z depth (0..4px) so top cards stay cleanly inside their grid slot
   const edgeDist = Math.hypot(colNorm * 0.65, rowNorm * 0.55);
   const depthZ = Math.round(edgeDist * 4.2 * 10) / 10;
-  // Phase-staggered ambient hover float (negative delay starts mid-cycle immediately)
-  const floatDelay = -(index * 0.85);
-  const arriveDelay = Math.min(index, 7) * 42;
+  // Non-negative staggered float start so every card renders calmly at rest (0,0,0)
+  // on frame 0 and eases smoothly with zero initial velocity into gentle breathing
+  const floatDelay = index * 0.3;
 
   return {
     '--card-cant-y': `${cantY.toFixed(2)}deg`,
     '--card-cant-x': `${cantX.toFixed(2)}deg`,
     '--card-depth-z': `${depthZ.toFixed(1)}px`,
     '--card-float-delay': `${floatDelay.toFixed(2)}s`,
-    '--card-arrive-delay': `${arriveDelay}ms`,
   } as React.CSSProperties;
 }
 
