@@ -302,7 +302,44 @@ function renderInlineCodeContent(raw: string, keyPrefix: string): React.ReactNod
 }
 
 export const MathText: React.FC<{ text: string }> = ({ text }) => {
-  return <>{renderScientificText(text, 'math')}</>;
+  if (!text.includes('`')) {
+    return <>{renderScientificText(text, 'math')}</>;
+  }
+
+  const nodes: React.ReactNode[] = [];
+  const codeRegex = /`([^`]+)`/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let i = 0;
+
+  while ((match = codeRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(
+        <React.Fragment key={`mt-${i++}`}>
+          {renderScientificText(text.slice(lastIndex, match.index), `mts-${i}`)}
+        </React.Fragment>
+      );
+    }
+    nodes.push(
+      <code
+        key={`mc-${i++}`}
+        className="rounded bg-[#E9E0CF]/85 px-1 py-0.5 font-mono text-[0.94em] font-semibold text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]"
+      >
+        {renderInlineCodeContent(match[1], `mcc-${i}`)}
+      </code>
+    );
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(
+      <React.Fragment key={`me-${i++}`}>
+        {renderScientificText(text.slice(lastIndex), `mes-${i}`)}
+      </React.Fragment>
+    );
+  }
+
+  return <>{nodes}</>;
 };
 
 function renderTextWithTerms(text: string, keyPrefix: string): React.ReactNode[] {

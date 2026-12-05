@@ -377,4 +377,50 @@ test('continuous dark-vortex warp scales distant cards smoothly from tiny (~13%)
   assert.ok(prevWarp >= 0.98);
 });
 
+test('3D warp arrival handoff has zero leftward snap and continuous dollyZ across dropped frames', () => {
+  const vw = 390;
+  const vh = 844;
+  const layout = buildSpatialArcLayout(8, { viewportWidth: vw, viewportHeight: vh, variant: 'subtopics' });
+  const cam = createSpatialCameraState(layout, 0, true, true);
+
+  // Simulate ~2.9s warp tunnel flight ending slightly early at p = 0.94 (dropped frames)
+  for (let i = 0; i < 180; i++) {
+    const p = (i / 179) * 0.94;
+    stepSpatialCamera(cam, layout, 16, {
+      externalWarp: { active: true, progress: p, bankRad: 0, vpOffsetX: 0, vpOffsetY: 0 },
+    });
+  }
+
+  const preHandoffDollyZ = cam.dollyZ;
+  const preBasis = buildCameraViewBasis(cam, layout, vw, vh);
+  const preCard0 = projectWorldPoint(layout.cards[0], preBasis, 48);
+
+  // External warp turns off: camera must enter exploring directly with continuous dollyZ and ZERO yaw drift
+  for (let frame = 0; frame < 60; frame++) {
+    stepSpatialCamera(cam, layout, 16, { gazeTargetX: 0, gazeTargetY: 0 });
+    assert.equal(cam.mode, 'exploring');
+    assert.ok(
+      Math.abs(cam.presenceYaw) < 1e-6,
+      `Expected zero idle presenceYaw drift on arrival, got ${cam.presenceYaw}`
+    );
+    if (frame === 0) {
+      assert.ok(
+        Math.abs(cam.dollyZ - preHandoffDollyZ) < 20,
+        `Expected smooth dollyZ handoff without Mode 1 snap: delta=${(cam.dollyZ - preHandoffDollyZ).toFixed(1)}`
+      );
+    }
+  }
+
+  const postBasis = buildCameraViewBasis(cam, layout, vw, vh);
+  const postCard0 = projectWorldPoint(layout.cards[0], postBasis, 48);
+  assert.ok(Math.abs(cam.dollyZ - CLOSE_DOLLY_Z) < 2);
+  // After settling the remaining 6% forward dolly, card 0 only scales outward symmetrically (never snapped leftward by yaw)
+  assert.ok(
+    Math.abs(postBasis.yaw - preBasis.yaw) < 1e-5,
+    `Expected zero yaw shift after arrival, got ${(postBasis.yaw - preBasis.yaw).toFixed(5)}`
+  );
+  assert.ok(Number.isFinite(postCard0.sx) && Number.isFinite(preCard0.sx));
+});
+
+
 

@@ -19,6 +19,7 @@ import { getSubjectById } from '../data/subjects';
 import { ALL_LESSONS } from '../data/lessons';
 import { getNextLessonInSequence } from '../engine/progress';
 import { evaluateMathInput, type MathInputEvaluation } from '../engine/mathEquivalence';
+import { applyKeypadAction, type KeypadAction } from '../engine/mathKeypadModel';
 import { buildLessonBriefing } from '../engine/lessonBriefing';
 import {
   buildLessonSlides,
@@ -27,6 +28,7 @@ import {
 } from '../engine/lessonSlides';
 import { WidgetRenderer } from './widgets/WidgetRenderer';
 import { GroundZeroDiagram } from './GroundZeroDiagram';
+import { MathKeypad } from './MathKeypad';
 import { NoScrollSlideViewport } from './NoScrollSlideViewport';
 import { PagedSheetModal } from './PagedSheetModal';
 import { SubjectIcon } from './SubjectIcon';
@@ -699,27 +701,23 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         </div>
       </header>
 
-      {/* Paginated Slide Stage (Slide 1 uses full-width crisp typography without scale shrinkage) */}
+      {/* Paginated Slide Stage (Strict zero-scroll, full-width reflow across all slides) */}
       <NoScrollSlideViewport
         slideKey={activeSlide.id}
         maxWidthClass={
           activeSlide.kind === 'step-explore' ||
           activeSlide.kind === 'intro-overview'
             ? 'max-w-5xl'
-            : 'max-w-3xl'
+            : 'max-w-4xl'
         }
-        fillHeight={
-          activeSlide.kind !== 'step-explore' &&
-          activeSlide.kind !== 'intro-overview'
-        }
-        allowVerticalScroll={activeSlide.kind === 'intro-overview'}
+        fillHeight={activeSlide.kind !== 'step-explore'}
+        fillWidth={activeSlide.kind !== 'step-explore'}
         animationClass={animClass}
       >
         <main
           id="lesson-main"
           className={`w-full ${
-            activeSlide.kind !== 'step-explore' &&
-            activeSlide.kind !== 'intro-overview'
+            activeSlide.kind !== 'step-explore'
               ? 'flex flex-1 flex-col'
               : ''
           }`}
@@ -728,9 +726,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {activeSlide.kind === 'intro-overview' && (
             <article
               data-testid="lesson-intro-view"
-              className="flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] px-4 py-4 sm:rounded-3xl sm:px-8 sm:py-6"
+              className="flex flex-1 w-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] px-4 py-3.5 sm:rounded-3xl sm:px-8 sm:py-6"
             >
-              <div className="space-y-3.5 sm:space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 <div className="flex items-center justify-between gap-3 font-mono text-[13px] text-[#476072] sm:text-sm">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="shrink-0 font-semibold text-[#225D58]">
@@ -821,7 +819,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
           {/* INTRO DIAGRAM SLIDE */}
           {activeSlide.kind === 'intro-diagram' && (
-            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+            <article className="flex flex-1 flex-col justify-between rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] p-4 sm:rounded-3xl sm:p-7">
               <div>
                 <div className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
                   Visual Orientation
@@ -845,7 +843,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
           {/* INTRO BASICS SLIDE: STARTING FROM THE BASICS IN PLAIN WORDS */}
           {activeSlide.kind === 'intro-foundations' && (
-            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+            <article className="flex flex-1 flex-col justify-between rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] p-4 sm:rounded-3xl sm:p-7">
               <div className="space-y-4">
                 <div>
                   <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
@@ -889,7 +887,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
           {/* INTRO FOUNDATIONAL PRINCIPLES SLIDE */}
           {activeSlide.kind === 'intro-concepts' && (
-            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+            <article className="flex flex-1 flex-col justify-between rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] p-4 sm:rounded-3xl sm:p-7">
               <div>
                 <div className="flex items-center justify-between font-mono text-xs text-[#225D58] sm:text-sm">
                   <span className="font-semibold">Foundational Principles</span>
@@ -939,7 +937,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
           {/* INTRO KEY TERMS SLIDE (BALANCED 2-3 TERMS PER SLIDE) */}
           {activeSlide.kind === 'intro-terms' && (
-            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+            <article className="flex flex-1 flex-col justify-between rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] p-4 sm:rounded-3xl sm:p-7">
               <div>
                 <div className="flex items-center justify-between font-mono text-xs sm:text-sm">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#225D58]">
@@ -1055,7 +1053,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
           {/* STEP CONTEXT SLIDE (LONG PROMPT BEFORE CHECK) */}
           {activeSlide.kind === 'step-context' && currentStep && (
-            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
+            <article className="flex flex-1 flex-col justify-between rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] p-4 sm:rounded-3xl sm:p-7">
               <div>
                 <div className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
                   {activeStepGuide ? activeStepGuide.eyebrow : currentStep.phase}
@@ -1085,8 +1083,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {(activeSlide.kind === 'step-insight' ||
             activeSlide.kind === 'step-concept') &&
             currentStep && (
-              <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
-                <div className="space-y-4">
+              <article className="flex flex-1 flex-col justify-between rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] p-4 sm:rounded-3xl sm:p-7">
+                <div className="space-y-3 sm:space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-[#225D58] sm:text-sm">
                       {activeSlide.label}
@@ -1190,9 +1188,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             currentStep?.workedExample && (
               <article
                 data-testid="worked-example-card"
-                className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8"
+                className="flex flex-1 flex-col justify-between rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] p-4 sm:rounded-3xl sm:p-7"
               >
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   <div className="flex items-center justify-between gap-2 font-mono text-xs sm:text-sm">
                     <span className="font-semibold text-[#225D58]">
                       Worked Example
@@ -1212,25 +1210,25 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   </h2>
 
                   {activeSlide.showProblem && (
-                    <p className="text-[16px] leading-[1.64] text-[#334E63] sm:text-[17px]">
+                    <p className="text-[15.5px] leading-[1.58] text-[#334E63] sm:text-[17px]">
                       <RichText text={currentStep.workedExample.problem} />
                     </p>
                   )}
 
-                  <ol className="space-y-3">
+                  <ol className="space-y-2.5 sm:space-y-3">
                     {activeSlide.workedSteps.map((ws, i) => (
                       <li
                         key={i}
-                        className="flex items-start gap-3.5 rounded-2xl bg-[#F4ECE0] px-4 py-4"
+                        className="flex items-start gap-3 rounded-2xl bg-[#F4ECE0] px-3.5 py-3 sm:px-4 sm:py-3.5"
                       >
-                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E4EFEA] font-mono text-xs font-bold tabular-nums text-[#225D58]">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E4EFEA] font-mono text-xs font-bold tabular-nums text-[#225D58] sm:h-7 sm:w-7">
                           {activeSlide.startOrdinal + i}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="overflow-x-auto font-mono text-[15.5px] font-bold text-[#16364E] sm:text-base">
+                          <div className="overflow-x-auto font-mono text-[15px] font-bold leading-snug text-[#16364E] sm:text-base">
                             <MathText text={ws.expression} />
                           </div>
-                          <p className="mt-1.5 text-[15px] leading-[1.58] text-[#334E63]">
+                          <p className="mt-1 text-[14.5px] leading-[1.52] text-[#334E63] sm:text-[15px]">
                             <RichText text={ws.explanation} />
                           </p>
                         </div>
@@ -1240,12 +1238,12 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 </div>
 
                 {activeSlide.showTakeaway ? (
-                  <div className="mt-5 rounded-2xl bg-[#EAE0CE] px-4 py-3.5 text-[14.5px] font-medium leading-relaxed text-[#16364E] sm:text-[15px]">
+                  <div className="mt-3.5 rounded-2xl bg-[#EAE0CE] px-3.5 py-3 text-[14px] font-medium leading-relaxed text-[#16364E] sm:mt-4 sm:px-4 sm:py-3.5 sm:text-[15px]">
                     <strong>Key takeaway:</strong>{' '}
                     <RichText text={currentStep.workedExample.takeaway} />
                   </div>
                 ) : (
-                  <div className="mt-5 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
+                  <div className="mt-3.5 border-t border-[#E1D6C3] pt-2.5 font-mono text-xs text-[#476072] sm:mt-4 sm:pt-3">
                     Continue for the next step
                   </div>
                 )}
@@ -1254,8 +1252,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
           {/* STEP CHECK SLIDE (MULTIPLE CHOICE OR MATH INPUT) */}
           {activeSlide.kind === 'step-check' && currentStep && (
-            <article className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-6 sm:p-8">
-              <div className="space-y-3.5">
+            <article className="flex flex-1 flex-col justify-between rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] p-4 sm:rounded-3xl sm:p-7">
+              <div className="space-y-3 sm:space-y-3.5">
                 <div className="flex items-center justify-between gap-2 font-mono text-xs sm:text-sm">
                   <span className="font-semibold text-[#225D58]">
                     Check Your Understanding
@@ -1379,20 +1377,23 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   <section
                     aria-label="Free-response mathematical check"
                     data-testid="math-input-section"
-                    className="space-y-4"
+                    className="space-y-3"
                   >
-                    <h1 className="font-display text-[21px] font-bold leading-snug text-[#16364E] sm:text-[24px]">
+                    <h1 className="font-display text-[20px] font-bold leading-snug text-[#16364E] sm:text-[23px]">
                       <RichText text={currentStep.mathInput.prompt} />
                     </h1>
-                    <p className="text-sm text-[#476072]">
+                    <p className="text-xs text-[#476072] sm:text-sm">
                       Equivalent forms are accepted automatically.
                     </p>
-                    <form onSubmit={handleCheckMathInput} className="space-y-3">
+                    <form onSubmit={handleCheckMathInput} className="space-y-2.5">
                       <div className="flex items-center gap-2">
                         <div className="relative flex-1">
                           <input
                             type="text"
-                            inputMode="text"
+                            inputMode="none"
+                            autoComplete="off"
+                            autoCorrect="off"
+                            spellCheck={false}
                             aria-label="Your mathematical answer"
                             data-testid="math-answer-input"
                             value={mathInputValue}
@@ -1402,13 +1403,11 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                                 setMathInputEval(null);
                               }
                             }}
-                            placeholder={
-                              currentStep.mathInput.placeholder ?? 'Type your answer...'
-                            }
-                            className="w-full rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-4 py-3.5 font-mono text-base font-semibold text-[#16364E] focus:border-[#225D58]"
+                            placeholder=""
+                            className="w-full rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-4 py-3 font-mono text-lg font-bold tracking-wide text-[#16364E] tabular-nums focus:border-[#225D58] focus:outline-none focus:ring-2 focus:ring-[#225D58]/20"
                           />
                           {currentStep.mathInput.unitSuffix && (
-                            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-[#476072]">
+                            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-semibold text-[#476072]">
                               {currentStep.mathInput.unitSuffix}
                             </span>
                           )}
@@ -1418,33 +1417,28 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                           data-testid="toggle-math-hint-btn"
                           aria-expanded={showMathHint}
                           onClick={() => setShowMathHint((h) => !h)}
-                          className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 text-sm font-semibold text-[#16364E] hover:bg-[#EAE0CE]"
+                          className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 text-sm font-semibold text-[#16364E] hover:bg-[#EAE0CE]"
                         >
                           <HelpCircle className="h-4 w-4" aria-hidden="true" />
                           <span>Hint</span>
                         </button>
                       </div>
 
-                      <div className="flex flex-wrap gap-2">
-                        {(currentStep.mathInput.keypad ?? ['/', '-', '.', '%', 'x']).map(
-                          (sym) => (
-                            <button
-                              key={sym}
-                              type="button"
-                              onClick={() => setMathInputValue((v) => `${v}${sym}`)}
-                              className="min-h-[40px] min-w-[40px] rounded-lg border border-[#CBBCA4] bg-[#F4ECE0] px-3 font-mono text-sm font-semibold text-[#16364E] hover:bg-[#EAE0CE]"
-                            >
-                              {sym}
-                            </button>
-                          )
-                        )}
-                      </div>
+                      <MathKeypad
+                        customKeypad={currentStep.mathInput.keypad}
+                        onAction={(action: KeypadAction) => {
+                          setMathInputValue((prev) => applyKeypadAction(prev, action));
+                          if (mathInputEval && !mathInputEval.isCorrect) {
+                            setMathInputEval(null);
+                          }
+                        }}
+                      />
                     </form>
 
                     {showMathHint && (
                       <div
                         data-testid="math-hint-box"
-                        className="rounded-xl border border-[#225D58]/30 bg-[#E4EFEA] px-4 py-3 text-sm leading-relaxed text-[#16364E]"
+                        className="rounded-xl border border-[#225D58]/30 bg-[#E4EFEA] px-3.5 py-2.5 text-sm leading-relaxed text-[#16364E]"
                       >
                         <strong>Hint:</strong>{' '}
                         <RichText text={currentStep.mathInput.hint} />
@@ -1454,8 +1448,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 )}
               </div>
 
-              <div className="mt-4 border-t border-[#E1D6C3] pt-3 font-mono text-xs text-[#476072]">
-                Select an answer and tap Check Answer
+              <div className="mt-3 border-t border-[#E1D6C3] pt-2.5 font-mono text-xs text-[#476072]">
+                {currentStep.mathInput
+                  ? 'Enter your answer and tap Check Answer'
+                  : 'Select an answer and tap Check Answer'}
               </div>
             </article>
           )}
@@ -1464,9 +1460,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {activeSlide.kind === 'summary-big-idea' && (
             <article
               data-testid="lesson-complete-view"
-              className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8"
+              className="flex flex-1 flex-col justify-between rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] p-4 sm:rounded-3xl sm:p-7"
             >
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 <div className="border-b border-[#E1D6C3] pb-3.5">
                   <div className="flex items-center justify-between gap-2 font-mono text-xs">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-[#225D58]">

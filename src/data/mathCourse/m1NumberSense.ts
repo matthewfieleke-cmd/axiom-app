@@ -198,8 +198,7 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
       prompt:
         'A carpenter trims `2/5` of an inch off a board that is `3/4` of an inch thick. How thick is the remaining board?',
       mathInput: {
-        prompt: 'Compute 3/4 − 2/5 (enter a fraction like 7/20 or decimal):',
-        placeholder: 'e.g. 7/20',
+        prompt: 'Compute 3/4 − 2/5 (enter a fraction like a/b or decimal):',
         unitSuffix: 'in',
         acceptedAnswers: ['7/20', '0.35'],
         misconceptions: [

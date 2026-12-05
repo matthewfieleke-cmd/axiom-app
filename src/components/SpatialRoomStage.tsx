@@ -22,6 +22,7 @@ import {
   damp,
   focusSpatialCard,
   getSpatialCardDimensions,
+  lerp,
   projectWorldPoint,
   startCardDiveTransition,
   stepSpatialCamera,
@@ -414,9 +415,9 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         }
       }
 
-      // Update GPU-composited painted 3D world panorama layer with camera-locked parallax & gentle arrival settle
+      // Update GPU-composited painted 3D world panorama layer with camera-locked parallax & seamless arrival settle
       if (worldBgRef.current) {
-        const warpZoom = warpApplies ? 1.40 - worldReveal * 0.12 : 1.28;
+        const warpZoom = 1.40 - clamp(worldReveal, 0, 1) * 0.12;
         const dollyZoom = clamp(1 + basis.eye.z / 3000, 0.92, 1.12);
         const bgScale = warpZoom * dollyZoom;
         const maxPanX = vw * 0.13;
@@ -554,13 +555,19 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
           rotXDeg += inter.grabTiltX * 10 * grabAmt;
         }
 
+        // Smoothly blend room settling effects across the final 20% of warp arrival (zero 1-frame boolean snap!)
+        const settleMix = warpApplies
+          ? clamp((extWarp.progress - 0.8) / 0.2, 0, 1)
+          : cam.mode === 'emerging'
+            ? clamp((cam.emergeProgress - 0.65) / 0.35, 0, 1)
+            : 1;
+
         // Keep ALL distant cards luminous & crisp during dark-vortex approach and inside the room
         const angleDist = Math.abs(placement.arcAngle - cam.arcAngle);
-        let opacity = warpApplies
-          ? 1
-          : cam.isOverview
-            ? clamp(1.06 - angleDist * 0.14, 0.78, 1)
-            : clamp(1.14 - angleDist * 0.28, 0.66, 1);
+        const restingOpacity = cam.isOverview
+          ? clamp(1.06 - angleDist * 0.14, 0.78, 1)
+          : clamp(1.14 - angleDist * 0.28, 0.66, 1);
+        let opacity = lerp(1, restingOpacity, settleMix);
 
         if (cam.mode === 'diving' && !isDiveTarget) {
           opacity *= clamp(1 - cam.diveProgress * 2.2, 0, 1);
@@ -578,10 +585,9 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
           btn.style.opacity = opStr;
         }
 
-        // Atmospheric room-depth seating: deeper Z cards pick up subtle ambient hall mist
-        const depthVeilNum = warpApplies
-          ? 0
-          : Math.round(clamp((placement.depthTier + 1) * 0.075, 0, 0.15) * 100) / 100;
+        // Atmospheric room-depth seating: smoothly fades in across settleMix
+        const targetVeil = clamp((placement.depthTier + 1) * 0.075, 0, 0.15);
+        const depthVeilNum = Math.round(targetVeil * settleMix * 100) / 100;
         const veilStr = depthVeilNum.toFixed(2);
         if (btn.dataset.depthVeil !== veilStr) {
           btn.dataset.depthVeil = veilStr;
@@ -593,33 +599,33 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
           btn.dataset.warping = warpFlag;
         }
 
-        if (!warpApplies) {
-          const parallaxX =
-            Math.round(
-              clamp(
-                (-rotYDeg / 32) * 5.6 + inter.gazeX * 4.2 + inter.grabTiltY * 4.5 * grabAmt,
-                -9.5,
-                9.5
-              ) * 2
-            ) / 2;
-          const parallaxY =
-            Math.round(
-              clamp(
-                (rotXDeg / 18) * 4.4 + inter.gazeY * 3.4 - inter.grabTiltX * 4.0 * grabAmt,
-                -8,
-                8
-              ) * 2
-            ) / 2;
-          const pxStr = `${parallaxX}px`;
-          const pyStr = `${parallaxY}px`;
-          if (btn.dataset.px !== pxStr) {
-            btn.dataset.px = pxStr;
-            btn.style.setProperty('--parallax-x', pxStr);
-          }
-          if (btn.dataset.py !== pyStr) {
-            btn.dataset.py = pyStr;
-            btn.style.setProperty('--parallax-y', pyStr);
-          }
+        const parallaxX =
+          Math.round(
+            clamp(
+              ((-rotYDeg / 32) * 5.6 + inter.gazeX * 4.2 + inter.grabTiltY * 4.5 * grabAmt) *
+                settleMix,
+              -9.5,
+              9.5
+            ) * 2
+          ) / 2;
+        const parallaxY =
+          Math.round(
+            clamp(
+              ((rotXDeg / 18) * 4.4 + inter.gazeY * 3.4 - inter.grabTiltX * 4.0 * grabAmt) *
+                settleMix,
+              -8,
+              8
+            ) * 2
+          ) / 2;
+        const pxStr = `${parallaxX}px`;
+        const pyStr = `${parallaxY}px`;
+        if (btn.dataset.px !== pxStr) {
+          btn.dataset.px = pxStr;
+          btn.style.setProperty('--parallax-x', pxStr);
+        }
+        if (btn.dataset.py !== pyStr) {
+          btn.dataset.py = pyStr;
+          btn.style.setProperty('--parallax-y', pyStr);
         }
 
         const nextZ = String(

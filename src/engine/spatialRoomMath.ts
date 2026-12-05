@@ -95,6 +95,8 @@ export interface SpatialCameraState {
 
   /** Emergence dolly progress [0..1] after exiting Odie's warp tunnel. */
   emergeProgress: number;
+  /** True once this camera has been driven by BirdFlightOverlay's external warp tunnel. */
+  usedExternalWarp?: boolean;
 
   /** Scripted 3D Camera Portal Dive into a tapped Lesson card. */
   diveCardIndex: number | null;
@@ -528,6 +530,7 @@ export function createSpatialCameraState(
     timeSec: 0,
 
     emergeProgress: startEmerging ? 0 : 1,
+    usedExternalWarp: startFromDeepWarp,
     diveCardIndex: null,
     diveProgress: 0,
     diveOrigin: null,
@@ -654,9 +657,10 @@ export function stepSpatialCamera(
     cam.timeSec += dt;
   }
 
-  // Subtle handheld VR presence parallax (phone tilt / gaze + quiet breathing drift)
-  const breathYaw = reduced ? 0 : Math.sin(cam.timeSec * 0.55) * 0.015;
-  const breathPitch = reduced ? 0 : Math.cos(cam.timeSec * 0.42) * 0.010;
+  // Subtle handheld VR presence parallax (phone tilt / gaze; ZERO idle horizontal yaw drift
+  // so 3D floating cards never snap or slide leftward at the end of warp arrival)
+  const breathYaw = 0;
+  const breathPitch = reduced ? 0 : Math.sin(cam.timeSec * 0.42) * 0.004;
   const gx = clamp(options.gazeTargetX ?? 0, -1, 1);
   const gy = clamp(options.gazeTargetY ?? 0, -1, 1);
 
@@ -667,6 +671,7 @@ export function stepSpatialCamera(
   if (extWarp && extWarp.active && cam.mode !== 'diving') {
     const p = clamp(extWarp.progress, 0, 1);
     cam.mode = 'emerging';
+    cam.usedExternalWarp = true;
     cam.emergeProgress = p;
     const scaleRatio = Math.pow(7.4, p - 1); // 0.135 at p=0 (tiny!) -> 1.00 at p=1 (full size!)
     const distEnd = Math.max(320, layout.radius - cam.targetDollyZ);
@@ -684,11 +689,19 @@ export function stepSpatialCamera(
     };
   }
 
+  // Seamless handoff from external warp into interactive exploration:
+  // Never fall into Mode 1's lerp(-540, targetDollyZ, easeOutCubic(emergeProgress))
+  // which would snap dollyZ forward on the first post-warp frame!
+  if (cam.mode === 'emerging' && cam.usedExternalWarp) {
+    cam.mode = 'exploring';
+    cam.emergeProgress = 1;
+  }
+
   cam.presenceYaw = damp(cam.presenceYaw, gx * 0.085 + breathYaw, 6.5, dt);
   cam.presencePitch = damp(cam.presencePitch, gy * 0.06 + breathPitch, 6.5, dt);
   cam.bankRoll = damp(cam.bankRoll, 0, 9.5, dt);
 
-  // Mode 1: Smooth arrival emergence dolly (when entered directly without active warp overlay)
+  // Mode 1: Smooth arrival emergence dolly (only when entered directly without external warp overlay)
   if (cam.mode === 'emerging') {
     if (reduced) {
       cam.emergeProgress = 1;
