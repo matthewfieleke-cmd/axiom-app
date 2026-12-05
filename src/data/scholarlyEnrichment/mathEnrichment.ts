@@ -1,412 +1,492 @@
 import type { ScholarlyRegistry } from './types';
 
+/**
+ * Level-calibrated "Go Deeper" notes across all 58 course lessons in M1–M8
+ * (exp-math-paper-fold M5.1 and math-derivative M7.3 carry their own calibrated notes):
+ * - M1–M2: Accessible historical & structural depth (zero PhD abstract-algebra jargon).
+ * - M3–M5: Honors high-school connections, proofs & physical intuition.
+ * - M6–M8: Clear 1st-year university formalization, proofs & engineering validity regimes.
+ */
 export const MATH_SCHOLARLY_ENRICHMENT: ScholarlyRegistry = {
+  // ===================== M1: NUMBER SENSE, FRACTIONS & RATIOS =====================
   'math-c-1-1': {
-    seminarTitle: 'Positional Radices & Zero as the Additive Identity',
-    formalEquation: 'N = Σ_{k=0}^{m} d_k bᵏ   (0 ≤ d_k < b),   a + 0 = a',
-    seminarInsight: 'Introducing zero both as a positional placeholder (Babylonian/Mayan/Indian systems) and as an algebraic element (Brahmagupta, 628 CE) elevates arithmetic from tallying into a commutative monoid (ℕ₀, +) and ring (ℤ, +, ·). Without an additive identity, polynomial place-value algorithms cannot represent sparse powers compactly.',
-    validityNote: 'Scope: Standard positional uniqueness requires integer radix b ≥ 2 and digit set {0, …, b−1}; redundant signed-digit systems (like Avizienis balanced ternary) relax uniqueness to enable carry-free parallel addition.',
-  },
-  'math-c-1-2': {
-    seminarTitle: 'Polynomial Evaluation & Horner’s Scheme',
-    formalEquation: 'N = P(10) = (((d_m · 10 + d_{m−1}) · 10 + …) · 10 + d₀)',
-    seminarInsight: 'Every base-10 numeral is literally a polynomial in x = 10 evaluated at non-negative integer coefficients. Viewing numerals as polynomials immediately unifies multi-digit arithmetic with polynomial algebra and explains why Horner’s nested multiplication parses digits in O(m) operations.',
-    validityNote: 'Radix invariance: All structural laws of arithmetic (commutativity, associativity, distributivity) are independent of base 10; base 10 is an anatomical artifact, whereas base 2 minimizes hardware state complexity.',
-  },
-  'math-c-1-3': {
-    seminarTitle: 'Lexicographic Order & Geometric Tail Bounds',
-    formalEquation: 'Σ_{i=0}^{k−1} (b − 1) bⁱ = bᵏ − 1 < bᵏ',
-    seminarInsight: 'Why does the single most significant differing digit decide order? Because the maximal sum of all lower places forms a finite geometric series summing to bᵏ − 1, strictly less than a single unit in position k. This guarantees that the standard positional bijection onto ℕ₀ is strictly order-preserving.',
-    validityNote: 'Extension note: For infinite decimal expansions, the same geometric tail causes the famous non-uniqueness 0.999… = 1.000… because Σ_{i=1}^{∞} 9·10⁻ⁱ = 1 in ℝ.',
-  },
-  'math-c-1-4': {
-    seminarTitle: 'Rounding Error Bounds & Unbiased Tie-Breaking',
-    formalEquation: '|x − round_Δ(x)| ≤ Δ / 2   |   E[ε_round] = 0 (round-to-even)',
-    seminarInsight: 'Rounding quantizes a continuum onto a lattice of spacing Δ, introducing bounded error |ε| ≤ Δ/2. In scientific computing and IEEE-754 floating-point arithmetic, "round-half-to-even" (banker’s rounding) eliminates the systematic upward drift that naive round-half-up accumulates over millions of sums.',
-    validityNote: 'Numerical caution: Rounding errors are not independent in iterative loops; when summing thousands of terms, Kahan compensated summation cuts accumulated drift from O(n ε_mach) to O(ε_mach).',
-  },
-  'math-c-1-5': {
-    seminarTitle: 'Carry Propagation as Base-b Congruence',
-    formalEquation: 'a_k + b_k + c_k = s_k + b · c_{k+1}   (c_{k+1} ∈ {0, 1})',
-    seminarInsight: 'Column regrouping is simply Euclidean division by the radix b: the written digit is the residue mod b, and the carried 1 is the quotient. Because two digits plus an incoming carry satisfy (b−1)+(b−1)+1 = 2b−1 < 2b, the carry bit into any column never exceeds 1 in binary or decimal.',
-    validityNote: 'Algorithmic bound: Schoolbook serial carry propagation takes Θ(m) depth in worst-case chains like 9999 + 1, motivating parallel-prefix carry-lookahead circuits of depth O(log m).',
-  },
-  'math-c-1-6': {
-    seminarTitle: 'Metric Distance & Translation Invariance on ℝ',
-    formalEquation: 'd(a, b) = |b − a| = |(b + c) − (a + c)|',
-    seminarInsight: 'Viewing subtraction as directed displacement (and |b − a| as metric distance) explains the "constant difference" mental shortcut: translating both endpoints by +c leaves distance invariant. In group theory, subtraction is simply addition of the additive inverse: b − a := b + (−a).',
-    validityNote: 'Structure note: Unlike addition, subtraction is neither commutative nor associative; (a − b) − c ≠ a − (b − c) unless c = 0.',
-  },
-  'math-c-1-7': {
-    seminarTitle: 'Bilinearity, Tensor Area & Matrix Scaling',
-    formalEquation: 'Area(λw, μh) = (λμ) · Area(w, h)   |   a(b + c) = ab + ac',
-    seminarInsight: 'Seeing multiplication as 2D rectangle area makes commutativity a 90° rotation symmetry and distributivity a vertical partition of one rectangle into two. More deeply, multiplication is the prototype of a bilinear form—extending directly to dot products, Riemann integrals, and determinants of linear transformations.',
-    validityNote: 'Conceptual shift: Repeated-addition intuition breaks down for irrational or negative factors like √2 × π; continuous scaling on the real line (ordered field multiplication) is the model that survives into calculus.',
-  },
-  'math-c-1-8': {
-    seminarTitle: 'The Euclidean Division Algorithm & Quotient Rings',
-    formalEquation: '∀a ∈ ℤ, b ∈ ℕ⁺, ∃! (q, r):  a = bq + r,   0 ≤ r < b',
-    seminarInsight: 'Remainder arithmetic is not a sloppy leftover—it is the foundation of the Division Theorem in Euclidean domains and modular arithmetic ℤ/bℤ. Tracking remainders yields Euclid’s GCD algorithm in O(log b) steps and powers RSA cryptography, hash tables, and cyclic scheduling.',
-    validityNote: 'Sign convention warning: Programming languages disagree on negative dividends—Python enforces 0 ≤ r < |b| (floor division), whereas C/Java truncate toward zero (allowing negative remainders).',
-  },
-  'math-c-1-9': {
-    seminarTitle: 'Operator Precedence & Abstract Syntax Trees',
-    formalEquation: 'Expr → Term (+ | −) Term   |   Term → Factor (× | ÷) Factor',
-    seminarInsight: 'PEMDAS is not a law of nature—it is a parsing grammar that maps a flat 1D string onto a unique 2D expression tree (AST). Distributivity makes multiplication bind tighter than addition so polynomials like 3x² + 2x + 1 require minimal parentheses; reverse Polish notation (RPN) removes precedence ambiguity completely.',
-    validityNote: 'Ambiguity alert: Inline expressions like 6 ÷ 2(1 + 2) trigger disputes solely because typography conflates juxtaposition with explicit ÷; formal mathematical writing always uses horizontal fraction bars or explicit parentheses.',
-  },
-  'math-c-1-10': {
-    seminarTitle: 'Fundamental Theorem of Arithmetic & Unique Factorization',
-    formalEquation: '∀n ∈ ℕ⁺ (n > 1),  n = ∏ p_i^{e_i}   (unique up to ordering)',
-    seminarInsight: 'Primes are the multiplicative atoms of ℤ: every positive integer has a unique prime-power signature, turning GCD into componentwise min(e_i) and LCM into max(e_i) with gcd(a,b)·lcm(a,b) = a·b. Why is 1 excluded from the primes? Because allowing 1 would destroy uniqueness of factorization!',
-    validityNote: 'Algebraic boundary: Unique factorization is a special property of PIDs/UFDs like ℤ; in algebraic number rings such as ℤ[√−5], factorization fails (6 = 2·3 = (1+√−5)(1−√−5)), which historically birthed Dedekind ideal theory.',
-  },
-  'math-c-2-1': {
-    seminarTitle: 'Field of Fractions & Density of ℚ in ℝ',
-    formalEquation: 'ℚ = { a/b : a ∈ ℤ, b ∈ ℕ⁺ } / ∼   where (a,b) ∼ (c,d) ⇔ ad = bc',
-    seminarInsight: 'Constructing fractions as points on the number line builds the rational field ℚ—the smallest field containing ℤ. Between any two distinct rationals lies infinitely many others (order-density), yet ℚ is still countably infinite (Cantor’s zigzag) and riddled with irrational gaps like √2 and π.',
-    validityNote: 'Topological note: Because ℚ is dense yet incomplete (Cauchy sequences of rationals can miss ℚ), Dedekind cuts or Cauchy completions are required to construct the continuous real line ℝ.',
-  },
-  'math-c-2-2': {
-    seminarTitle: 'Unit Fractions as a Basis & Egyptian Decompositions',
-    formalEquation: 'a / b = a · (1 / b)   |   1/n = 1/(n+1) + 1/[n(n+1)]',
-    seminarInsight: 'Treating 1/b as a countable measurement unit converts a/b into simple integer counting ("a copies of size 1/b"). Remarkably, ancient Egyptian scribes represented every rational in (0, 1) as a finite sum of distinct unit fractions—guaranteed to terminate by Fibonacci’s greedy algorithm.',
-    validityNote: 'Reference-unit rule: Comparing fractions requires verifying they share the same reference whole; ½ of an elephant is not equal to ½ of a mouse unless normalized to a common unit.',
-  },
-  'math-c-2-3': {
-    seminarTitle: 'Equivalence Classes & Canonical Lowest Terms',
-    formalEquation: 'a/b = (ka)/(kb)  ∀k ≠ 0   |   Canonical form: gcd(|a|, b) = 1, b > 0',
-    seminarInsight: 'Multiplying numerator and denominator by k/k = 1 acts as the multiplicative identity on the equivalence class of a rational number, refining the grid without moving the point on ℝ. Reducing by gcd(a, b) picks the unique canonical representative of each class.',
-    validityNote: 'Algebraic trap: Adding k to top and bottom (a+k)/(b+k) moves the fraction monotonically toward 1 (mediant property), never preserving value unless a = b.',
-  },
-  'math-c-2-4': {
-    seminarTitle: 'Order Isomorphism, Cross-Multiplication & Farey Mediants',
-    formalEquation: 'a/b < c/d ⇔ ad < bc  (for b, d > 0)   |   a/b < (a+c)/(b+d) < c/d',
-    seminarInsight: 'Cross-multiplication is simply clearing positive denominators by multiplying both sides by bd > 0, preserving inequality direction. The Farey mediant (a+c)/(b+d) always sits strictly between a/b and c/d and generates the Stern–Brocot tree—containing every positive rational in lowest terms exactly once.',
-    validityNote: 'Sign caveat: If either denominator is negative, clearing denominators flips the inequality sign; always normalize b, d > 0 before cross-multiplying.',
-  },
-  'math-c-2-5': {
-    seminarTitle: 'Distributivity Over a Common Unit Scale',
-    formalEquation: 'a/d ± b/d = a·(1/d) ± b·(1/d) = (a ± b)/d',
-    seminarInsight: 'Adding like-denominator fractions is literally factoring out the common basis element 1/d via distributivity—the exact same algebraic move as combining like terms 3x + 2x = 5x or adding vectors with identical units.',
-    validityNote: 'Error check: Adding denominators (a+b)/(2d) accidentally computes the arithmetic mean of the two fractions rather than their sum!',
-  },
-  'math-c-2-6': {
-    seminarTitle: 'Least Common Multiple as Minimal Refinement Grid',
-    formalEquation: 'a/b + c/d = (a·(L/b) + c·(L/d)) / L   where L = lcm(b, d) = bd / gcd(b, d)',
-    seminarInsight: 'Finding a common denominator constructs the coarsest sub-lattice that refines both 1/b and 1/d simultaneously—minimizing intermediate integer growth via lcm(b, d). In harmonic analysis, aligning two periodic waves of periods b and d shares the exact same LCM beat-period structure.',
-    validityNote: 'Practical note: Any common multiple (like bd) yields a mathematically valid sum; using lcm(b, d) simply avoids unnecessary simplification and integer overflow.',
-  },
-  'math-c-2-7': {
-    seminarTitle: 'Composition of Scaling Operators & Unit-Square Area',
-    formalEquation: '(a/b) · (c/d) = (a·c) / (b·d)   |   T_{a/b} ∘ T_{c/d} = T_{ac/bd}',
-    seminarInsight: 'Multiplying two fractions composes two rational dilations on ℝ (or partitions a unit square into b×d congruent sub-rectangles and shades a×c of them). Notice why multiplying by a fraction in (0, 1) shrinks the result—contradicting the whole-number heuristic "multiplication makes bigger."',
-    validityNote: 'Dimensional check: In area models, multiplying two lengths (m × m) yields area (m²), whereas taking a dimensionless fraction of a quantity preserves the original unit.',
-  },
-  'math-c-2-8': {
-    seminarTitle: 'Field Inversion & Multiplicative Reciprocals',
-    formalEquation: '(a/b) ÷ (c/d) = (a/b) · (c/d)⁻¹ = (a/b) · (d/c)   (c ≠ 0)',
-    seminarInsight: '"Keep-change-flip" is not a mysterious trick—it follows immediately from the field axiom that division by x ≠ 0 is multiplication by its unique multiplicative inverse x⁻¹. Equivalently, multiplying top and bottom of the complex fraction (a/b)/(c/d) by (d/c)/(d/c) = 1 clears the denominator in one step.',
-    validityNote: 'Domain boundary: Division by zero (c = 0) is undefined in every non-trivial ring because 0·y = 0 for all y, so 0 has no multiplicative inverse.',
-  },
-  'math-c-2-9': {
-    seminarTitle: 'Ring of Decimal Rationals ℤ[1/10] & IEEE-754 Precision',
-    formalEquation: 'ℤ[1/10] = { k / 10ⁿ : k ∈ ℤ, n ∈ ℕ₀ }',
-    seminarInsight: 'Terminating decimals form the subring ℤ[1/10] of rationals whose reduced denominators divide a power of 10 (only prime factors 2 and 5). Because computers store binary fractions ℤ[1/2], even simple decimal values like 0.1 = 1/10 become infinite repeating binary fractions—explaining why 0.1 + 0.2 ≠ 0.3 in floating-point hardware.',
-    validityNote: 'Financial engineering note: Monetary and accounting ledgers use fixed-point integer cents or decimal128 arithmetic specifically to stay exact inside ℤ[1/10].',
-  },
-  'math-c-2-10': {
-    seminarTitle: 'Pigeonhole Principle & Multiplicative Order of 10 mod q',
-    formalEquation: 'Period(1/q) = ord_q(10) = min{ k ≥ 1 : 10ᵏ ≡ 1 (mod q) }  (gcd(q,10)=1)',
-    seminarInsight: 'Why must EVERY rational a/b either terminate or repeat? During long division by b, only b − 1 nonzero remainders exist; by the Pigeonhole Principle, a remainder must repeat within at most b − 1 steps, locking the quotient into a periodic cycle whose length divides Euler’s totient φ(q)!',
-    validityNote: 'Irrational criterion: A real number has an eventually periodic base-b expansion if and only if it belongs to ℚ; non-repeating expansions like √2 or π prove irrationality.',
-  },
-  'math-c-3-1': {
-    seminarTitle: 'Projective Equivalence & Scale-Invariant Ratios',
-    formalEquation: '(a : b) ∈ ℙ¹(ℚ)  ⇔  (λa : λb)  for all λ > 0',
-    seminarInsight: 'A ratio captures invariant multiplicative structure—the exact reason 2:3 and 6:9 represent the same point on the projective line ℙ¹. Distinguishing additive differences (b − a) from multiplicative ratios (b / a) is the gateway to linear maps, chemical stoichiometry, and dimensionless numbers like Reynolds or Mach.',
-    validityNote: 'Model warning: Ratios assume zero-origin proportionality (f(0) = 0); temperature in °C cannot be ratio-compared ("20°C is twice as hot as 10°C" is false—only Kelvin has a true physical zero).',
-  },
-  'math-c-3-2': {
-    seminarTitle: 'Homogeneity of Degree 1 & Linear Subspaces',
-    formalEquation: 'f(λx) = λ f(x)   ⇒   a/b = (λa)/(λb)',
-    seminarInsight: 'Scaling every ingredient in a mixture by λ moves along a 1D ray through the origin in concentration space, preserving intensive properties (taste, density, molarity) while scaling extensive quantities (mass, volume).',
-    validityNote: 'Physical breakdown: Real engineering recipes do not always scale linearly—heat transfer (area ∝ L²) lags metabolic or chemical reaction volume (∝ L³), requiring dimensionless similarity laws when scaling lab chemistry to industrial reactors.',
-  },
-  'math-c-3-3': {
-    seminarTitle: 'Normalization to Intensive Rates & Derivatives',
-    formalEquation: 'r = Δy / Δx   [units of y per 1 unit of x]',
-    seminarInsight: 'Dividing by the denominator normalizes disparate observations onto a single intensive scale (dollars/kg, meters/s, bits/Joule). When the rate varies continuously, shrinking Δx → 0 promotes the unit rate directly into the instantaneous derivative dy/dx.',
-    validityNote: 'Harmonic mean trap: Averaging two speeds over equal DISTANCES requires the harmonic mean 2v₁v₂/(v₁+v₂), not the arithmetic mean—a classic pitfall in unit-rate problems.',
-  },
-  'math-c-3-4': {
-    seminarTitle: 'Percentages as Dimensionless Base-100 Fractions',
-    formalEquation: 'p% := p / 100 = p × 10⁻²   |   100 bps = 1% = 10⁴ ppm',
-    seminarInsight: 'Percentages standardize ratios onto a common denominator of 100 for rapid cognitive comparison. Across disciplines, the exact same idea extends to basis points (10⁻⁴ in finance), parts per million (10⁻⁶ in atmospheric CO₂), and decibels (logarithmic ratios in EE/acoustics).',
-    validityNote: 'Communication pitfall: Always distinguish percentage POINTS (additive difference: 2% → 4% is +2 pp) from relative PERCENT change (+100%).',
-  },
-  'math-c-3-5': {
-    seminarTitle: 'Single Multiplicative Relation Over Three Variables',
-    formalEquation: 'Part = r · Whole   ⇔   r = Part / Whole   ⇔   Whole = Part / r',
-    seminarInsight: 'Replacing memorized "percent triangles" with one invertible equation P = rW reveals algebraic duality: solving for any of the three quantities is a single inverse operation in (ℝ⁺, ·).',
-    validityNote: 'Base-rate caution: In probability and epidemiology, P(A|B) and P(B|A) invert the "whole" (Bayes’ theorem)—confusing them produces the base-rate fallacy.',
-  },
-  'math-c-3-6': {
-    seminarTitle: 'Non-Linearity of Compound Multiplicative Factors & Log Returns',
-    formalEquation: '(1 + r)(1 − r) = 1 − r² < 1   |   ln(1 + r) + ln(1 − r) = ln(1 − r²) < 0',
-    seminarInsight: 'Percent changes compose by MULTIPLICATION of growth factors (1 + r), not addition! Going up +20% and down −20% yields (1.2)(0.8) = 0.96 (−4%), a direct manifestation of Jensen’s inequality (volatility drag: arithmetic mean exceeds geometric mean by ≈ ½σ²). Switching to log-returns ln(P_t/P₀) restores exact additivity.',
-    validityNote: 'Small-r regime: For tiny rates |r| ≪ 1, (1+r₁)(1+r₂) ≈ 1 + r₁ + r₂ holds to first order because the cross term r₁r₂ is O(r²); at 20%, the quadratic error is already 4%.',
-  },
-  'math-c-3-7': {
-    seminarTitle: 'Linear vs. Affine Maps (The y-Intercept Test)',
-    formalEquation: 'Proportional: y = kx (passes through (0,0))   vs.   Affine: y = kx + b (b ≠ 0)',
-    seminarInsight: 'True proportionality requires a strict linear map f(0) = 0 and f(ax) = af(x). Any fixed startup cost, base temperature offset, or sensor bias b ≠ 0 breaks proportionality—turning the graph into an affine line where doubling x no longer doubles y.',
-    validityNote: 'Diagnostic test: Check whether the ratio y/x stays constant across data points; if y/x drifts monotonically while Δy/Δx stays constant, the relationship is affine, not proportional.',
-  },
-  'math-c-3-8': {
-    seminarTitle: 'Dimensional Homogeneity & Buckingham Π Theorem',
-    formalEquation: 'q = v · [U],   [LHS] = [RHS]   |   Π_i = M^{a_i} L^{b_i} T^{c_i} (dimensionless)',
-    seminarInsight: 'Factor-label unit conversion multiplies by physical equivalents of 1 (e.g., 1000 m / 1 km). Elevated to physics and engineering, dimensional analysis (Buckingham’s Π theorem) constrains the functional form of unknown physical laws before solving a single differential equation— famously allowing G. I. Taylor to estimate Trinity’s blast yield from magazine photos!',
-    validityNote: 'Scope check: Dimensional consistency is a necessary but not sufficient condition for correctness—it cannot detect missing dimensionless factors like ½ or 2π.',
-  },
-  'math-c-3-9': {
-    seminarTitle: 'Linear vs. Logarithmic Time Projections',
-    formalEquation: 'x_lin(t) = L · (t / T_max)   vs.   x_log(t) = L · [1 − log₁₀(t/t_min)/log₁₀(T_max/t_min)]',
-    seminarInsight: 'Mapping 4.54 billion years onto a 1-meter strip (1 mm = 4.54 Myr) exposes deep-time proportions visually: complex animals occupy the last 12 cm, and Homo sapiens fits inside 0.066 mm (the width of a human hair). Comparing linear and logarithmic projections teaches how coordinate choices shape scientific perception.',
-    validityNote: 'Dating precision: Deep-time anchors derive from radiometric decay clocks N(t) = N₀ e⁻λᵗ (U–Pb in zircons for early Earth, ¹⁴C for recent <50 kyr archaeology).',
-  },
-  'math-c-4-1': {
-    seminarTitle: 'Grothendieck Group Completion: Constructing ℤ from ℕ₀',
-    formalEquation: 'ℤ = (ℕ₀ × ℕ₀) / ∼   where (a, b) ∼ (c, d) ⇔ a + d = b + c',
-    seminarInsight: 'Extending the number line below zero completes the additive monoid ℕ₀ into the abelian group (ℤ, +), making every equation x + a = b solvable. In abstract algebra, this exact construction generalizes to the Grothendieck group—turning any commutative monoid into a group (used in K-theory and physics).',
-    validityNote: 'Interpretation rule: A negative sign plays two distinct roles—an unary negation operator (−x) and a binary subtraction operator (a − b)—which obey identical rules once a − b := a + (−b).',
-  },
-  'math-c-4-2': {
-    seminarTitle: 'Norm Axioms & the Triangle Inequality',
-    formalEquation: '|x| ≥ 0,   |xy| = |x|·|y|,   |x + y| ≤ |x| + |y|',
-    seminarInsight: 'Absolute value |x| is the 1D Euclidean norm measuring distance from the origin. Its defining geometric property—the triangle inequality |x + y| ≤ |x| + |y|—generalizes straight to vector norms ‖v‖₂, complex moduli |z|, and metric spaces in real analysis.',
-    validityNote: 'Calculus note: |x| is continuous everywhere yet fails to be differentiable at x = 0 due to its sharp corner (left slope −1 vs right slope +1), making L¹ norms (LASSO regression) promote exact sparsity!',
-  },
-  'math-c-4-3': {
-    seminarTitle: 'Vector Translation on the 1D Oriented Line',
-    formalEquation: 'a − (−b) = a + b   |   a + (−a) = 0',
-    seminarInsight: 'Signed addition composes 1D displacement vectors along an oriented axis, while subtracting a negative reverses orientation twice—an involution (−(−b) = b). Every sign rule is uniquely forced by demanding that the associative and inverse laws continue to hold seamlessly across zero.',
-    validityNote: 'Sign hygiene: Always bind negative signs explicitly with parentheses during substitution—e.g., for x = −3, x² = (−3)² = +9 whereas −x² = −(3²) = −9.',
-  },
-  'math-c-4-4': {
-    seminarTitle: 'Ring-Axiom Proof That (−1)(−1) = +1',
-    formalEquation: '0 = (−1)·(1 + (−1)) = (−1)(1) + (−1)(−1) = −1 + (−1)(−1)  ⇒  (−1)(−1) = +1',
-    seminarInsight: 'That negative × negative = positive is NOT an arbitrary convention—it is a theorem forced by the distributive law! In any ring where distributivity and 0·x = 0 hold, (−a)(−b) MUST equal +ab; geometrically on the complex plane ℂ, multiplying by −1 rotates by 180°, so two 180° rotations complete a full 360° (+1).',
-    validityNote: 'Algebraic generality: This 3-line proof holds in every ring—integers, reals, complex numbers, polynomials, and n×n matrices alike.',
-  },
-  'math-c-4-5': {
-    seminarTitle: 'Exponential Homomorphism & Discrete Growth',
-    formalEquation: 'a^{m+n} = aᵐ · aⁿ   (homomorphism from (ℕ₀, +) to (ℝ⁺, ·))',
-    seminarInsight: 'Exponentiation maps additive steps in the exponent onto multiplicative scaling in the output—an algebraic group homomorphism! That single structural property explains why exponential curves outpace every polynomial xᵏ eventually (lim_{x→∞} xᵏ / aˣ = 0 for any a > 1).',
-    validityNote: 'Precedence warning: Exponentiation is right-associative: 2^{3²} = 2⁹ = 512, NOT (2³)² = 64.',
-  },
-  'math-c-4-6': {
-    seminarTitle: 'Extending Exponents to ℤ and ℚ via Homomorphism Permanence',
-    formalEquation: 'a⁰ = 1,   a⁻ⁿ = 1/aⁿ  (a ≠ 0),   a^{p/q} = (q√a)ᵖ  (a > 0)',
-    seminarInsight: 'Why does a⁰ = 1 and a⁻ⁿ = 1/aⁿ? Because demanding that the homomorphism law a^{m+n} = aᵐ aⁿ survive on all of ℤ forces aᵐ · a⁰ = aᵐ ⇒ a⁰ = 1 and aⁿ · a⁻ⁿ = a⁰ = 1 ⇒ a⁻ⁿ = 1/aⁿ uniquely! Extending to ℝ completes the smooth exponential function exp(x ln a).',
-    validityNote: 'Edge case 0⁰: In combinatorics and power series (Σ c_k xᵏ), 0⁰ is defined as 1; in real analysis limits, 0⁰ is an indeterminate form because lim_{x→0⁺} f(x)^{g(x)} depends on relative decay rates.',
-  },
-  'math-c-4-7': {
-    seminarTitle: 'Pythagorean Incommensurability & Irrationality of √2',
-    formalEquation: '√2 = p/q ⇒ 2q² = p²  (odd vs. even multiplicity of prime 2 — contradiction!)',
-    seminarInsight: 'By the Fundamental Theorem of Arithmetic, the prime 2 appears an EVEN number of times in p² and an ODD number of times in 2q²—proving in one line that √2 ∉ ℚ! Numerically, Heron’s / Newton–Raphson iteration x_{k+1} = ½(x_k + S/x_k) doubles accurate digits every single step (quadratic convergence).',
-    validityNote: 'Principal root convention: The radical symbol √x denotes ONLY the non-negative root (√9 = +3), whereas solving x² = 9 yields both ±√9 = ±3.',
-  },
-  'math-c-4-8': {
-    seminarTitle: 'Normalized Mantissa–Exponent Representation & Floating Point',
-    formalEquation: 'x = ± m × 10ᵉ   (1 ≤ m < 10, e ∈ ℤ)   |   IEEE-754: ± (1.f)₂ × 2ᵉ',
-    seminarInsight: 'Scientific notation decouples relative precision (significant figures in mantissa m) from dynamic range (exponent e), turning multiplication into adding exponents. Modern CPUs use the exact base-2 twin—IEEE-754 double precision (53 bits of significand, 11-bit exponent) spans 10⁻³⁰⁸ to 10⁺³⁰⁸ with ~15.9 decimal digits.',
-    validityNote: 'Precision caveat: Adding two numbers of vastly different exponents (10¹⁶ + 1) loses the small term in fixed-precision mantissas ("absorption"), a core hazard in numerical linear algebra.',
-  },
-  'math-c-4-9': {
-    seminarTitle: 'Fermi Estimation & Logarithmic Error Symmetry',
-    formalEquation: 'log₁₀(A · B) = log₁₀ A + log₁₀ B   |   Geometric mean = 10^{(log₁₀ a + log₁₀ b)/2}',
-    seminarInsight: 'Thinking in orders of magnitude works in log₁₀ space, where multiplicative guesses add and random factor-of-2 errors partially cancel as √N (central limit theorem on log-errors). Enrico Fermi famously estimated Trinity’s energy within a factor of 2 by dropping paper scraps in the shockwave.',
-    validityNote: 'Bias note: When estimating an uncertain positive parameter bracketed by [a, b], pick the geometric mean √(ab), not the arithmetic mean (a+b)/2, to minimize expected log-ratio error.',
-  },
-  'math-c-5-1': {
-    seminarTitle: 'Finite Differences & Explicit Closed-Form Sequences',
-    formalEquation: 'a_n = a₁ + (n − 1)d   ⇔   Δa_n = a_{n+1} − a_n = d (constant)',
-    seminarInsight: 'A sequence has constant first differences iff it is linear in n; constant k-th differences characterize degree-k polynomials (Newton’s forward-difference formula). Shifting from recursive rules ("add d each time") to closed forms lets us jump directly to step n = 10⁹ in O(1) operations.',
-    validityNote: 'Induction warning: Finite patterns never uniquely determine a sequence (e.g., 1, 2, 4, 8, 16 can continue with 31 via Moser’s circle regions!); valid generalization requires a generative mechanism or inductive proof.',
-  },
-  'math-c-5-2': {
-    seminarTitle: 'Quantification: Unknowns, Bound Variables & Free Parameters',
-    formalEquation: 'Solve: ∃x (2x + 3 = 11)   |   Identity: ∀x (x + x = 2x)   |   Family: y = m·x + b',
-    seminarInsight: 'Mathematicians use the exact same letter symbols in three logically distinct ways: a specific unknown to solve for, a universally quantified variable in an identity, and a tunable parameter defining an entire family of models. Recognizing which role each symbol plays eliminates most confusion in physics and calculus.',
-    validityNote: 'Domain specification: Every algebraic statement implicitly depends on its domain (ℕ, ℤ, ℝ, ℂ)—e.g., x² + 1 = 0 has zero solutions in ℝ but two (±i) in ℂ.',
-  },
-  'math-c-5-3': {
-    seminarTitle: 'Equivalence Relations & Bijective Transformations',
-    formalEquation: 'A = B  ⇒  f(A) = f(B)   (and ⇔ whenever f is injective)',
-    seminarInsight: 'The equals sign expresses a symmetric, reflexive, transitive equivalence relation—not an imperative "compute now" button (unlike `=` assignment in Python). Applying any invertible operation f to both sides preserves the exact solution set; non-injective operations like squaring can inject extraneous roots that must be checked.',
-    validityNote: 'Critical trap: Multiplying both sides by an expression containing x (or squaring both sides) is only a one-way implication (⇒); always verify candidate solutions in the original equation.',
-  },
-  'math-c-5-4': {
-    seminarTitle: 'Polynomial Ring Equivalence & Canonical Simplification',
-    formalEquation: 'p(x) ≡ q(x) in ℝ[x]  ⇔  ∀x ∈ ℝ, p(x) = q(x)',
-    seminarInsight: 'Two algebraic expressions are equivalent if they define the exact same function on their common domain—provable via the commutative ring axioms (associativity, commutativity, distributivity). Simplifying reduces an expression to canonical normal form so structural equivalence can be spotted at a glance.',
-    validityNote: 'Domain caveat: (x² − 1)/(x − 1) equals x + 1 everywhere EXCEPT x = 1, where the rational expression has a removable singularity (hole); algebraic cancellation can silently enlarge the domain.',
-  },
-  'math-c-5-5': {
-    seminarTitle: 'Ring Distributivity & Factoring as Dual Operations',
-    formalEquation: 'a(b + c) = ab + ac   |   (a + b)(c + d) = ac + ad + bc + bd',
-    seminarInsight: 'Distributivity is the single axiom that binds addition and multiplication together in a ring—turning area-partition geometry into both expansion and factoring. Factoring is the reverse move: rewriting sums as products reveals zeros immediately via the zero-product property (ab = 0 ⇒ a = 0 or b = 0).',
-    validityNote: 'Common error: Nonlinear functions do NOT distribute—(a + b)² = a² + 2ab + b² ≠ a² + b² (the "freshman’s dream" only holds in fields of characteristic 2!).',
-  },
-  'math-c-5-6': {
-    seminarTitle: 'Inverting Composite Affine Maps',
-    formalEquation: 'T(x) = ax + b  ⇒  T⁻¹(y) = (y − b) / a   (a ≠ 0)',
-    seminarInsight: 'Solving ax + b = c undoes a composition of two operations (multiply by a, then add b) in reverse "socks-and-shoes" order: (f ∘ g)⁻¹ = g⁻¹ ∘ f⁻¹. This exact inversion principle generalizes to solving matrix systems Ax = b via A⁻¹ and reversing neural-network/cryptographic layers.',
-    validityNote: 'Degenerate case: When a = 0, the map collapses all x to b—yielding either zero solutions (b ≠ c) or infinitely many solutions (b = c).',
-  },
-  'math-c-5-7': {
-    seminarTitle: 'Intersection of Two Affine Functions & Break-Even Analysis',
-    formalEquation: 'a₁x + b₁ = a₂x + b₂  ⇒  x* = (b₂ − b₁) / (a₁ − a₂)   (a₁ ≠ a₂)',
-    seminarInsight: 'Collecting x on one side finds the exact intersection point where two linear models agree—geometrically, the crossing of two lines in ℝ². The denominator (a₁ − a₂) is the relative rate of closure; if a₁ = a₂, the lines are parallel (never meet) or coincident (identical everywhere).',
-    validityNote: 'Conditioning note: When two lines have nearly equal slopes (a₁ ≈ a₂), small measurement noise in b₁ or b₂ causes huge swings in the intersection x*—an ill-conditioned 2×2 linear system.',
-  },
-  'math-c-5-8': {
-    seminarTitle: 'Ordered Field Axioms & Orientation Reversal',
-    formalEquation: 'a < b  ∧  c < 0   ⇒   ac > bc   (multiplication by −1 is order-reversing)',
-    seminarInsight: 'Why does multiplying by a negative flip an inequality? Geometrically, x ↦ −x reflects the real line across 0, reversing left-to-right orientation; algebraically, a < b means (b − a) > 0, so multiplying by c < 0 makes c(b − a) < 0, i.e., cb < ca.',
-    validityNote: 'Nonlinear caution: Applying any strictly decreasing function (like f(x) = 1/x on ℝ⁺ or f(x) = −x) flips inequalities; non-monotonic functions like x² require splitting into positive and negative cases.',
-  },
-  'math-c-5-9': {
-    seminarTitle: 'Cartesian Isomorphism Between Geometry & Algebra',
-    formalEquation: 'ℝ² = { (x, y) : x, y ∈ ℝ },   d(P₁, P₂) = √[(x₂ − x₁)² + (y₂ − y₁)²]',
-    seminarInsight: 'Descartes’ coordinate plane establishes a bijection between geometric points and algebraic ordered pairs—turning curves into equations, intersections into simultaneous systems, and rigid motions into orthogonal 2×2 matrices.',
-    validityNote: 'Coordinate freedom: Physical laws are invariant under coordinate choice; switching to polar (r, θ) or rotated axes often simplifies a messy Cartesian equation dramatically.',
-  },
-  'math-c-5-10': {
-    seminarTitle: 'Slope as Invariant Differential Ratio & Linear Tangent',
-    formalEquation: 'm = (y₂ − y₁) / (x₂ − x₁) = tan(θ) = dy/dx (constant for lines)',
-    seminarInsight: 'A straight line is uniquely characterized among smooth curves by having identical secant slope m across every pair of distinct points (zero second derivative d²y/dx² = 0). That constant ratio is the exact foundation for calculus, where curves are locally approximated by their tangent lines.',
-    validityNote: 'Vertical limit: A vertical line x = c has Δx = 0 and undefined (infinite) slope—so general implicit form Ax + By = C handles all lines uniformly without a vertical-line exception.',
-  },
-  'math-c-5-11': {
-    seminarTitle: 'Functions as Univalent Mappings Across Representations',
-    formalEquation: 'f : X → Y   such that ∀x ∈ X, ∃! y ∈ Y with y = f(x)',
-    seminarInsight: 'A table (sampled data), a formula (closed-form rule), and a graph (subset {(x, f(x))} ⊂ X × Y) are three projections of one mathematical object: a deterministic mapping assigning each input a unique output. Translating effortlessly across all three views is the core skill of scientific modeling.',
-    validityNote: 'Vertical-line scope: The vertical-line test checks single-valuedness of y = f(x) in Cartesian graphs; curves like circles x² + y² = 1 fail it yet are smooth 1D manifolds parameterized by (cos t, sin t).',
-  },
-  'math-c-6-1': {
-    seminarTitle: 'Measurement Resolution, Significant Figures & Error Propagation',
-    formalEquation: 'σ_{A+B} = √(σ_A² + σ_B²)   |   σ_{AB}/|AB| = √((σ_A/A)² + (σ_B/B)²)',
-    seminarInsight: 'Every physical instrument has finite tick resolution δ, bounding single-reading uncertainty around ±δ/2. In research labs, significant-figure rules are a rough proxy for formal Gaussian error propagation—tracking how input uncertainties combine in quadrature into derived quantities.',
-    validityNote: 'Accuracy vs precision: Tightly clustered readings with a miscalibrated zero offset have high precision (low random error) but poor accuracy (high systematic bias).',
-  },
-  'math-c-6-2': {
-    seminarTitle: 'Euclidean Parallel Postulate & Angle Sum Theorem',
-    formalEquation: 'Σ interior angles (n-gon) = (n − 2) · 180° = (n − 2)π rad',
-    seminarInsight: 'That every Euclidean triangle’s angles sum to 180° (π radians) is logically equivalent to Euclid’s Parallel Postulate! On a curved sphere (like Earth’s surface), triangle angles ALWAYS exceed 180° by an amount proportional to enclosed area (Girard’s theorem: excess = Area / R²)—revealing intrinsic Gaussian curvature.',
-    validityNote: 'Radian standard: Degrees (360°) are historical base-60 artifacts; calculus and physics standardize on radians (θ = s / r) so that d(sin θ)/dθ = cos θ without awkward π/180 prefactors.',
-  },
-  'math-c-6-3': {
-    seminarTitle: 'Convexity, Dual Symmetries & Euler’s Characteristic',
-    formalEquation: 'V − E + F = 2 (convex polyhedra)   |   Interior angle (regular n-gon) = (1 − 2/n)·180°',
-    seminarInsight: 'Classifying polygons by side-length/angle invariants moves geometry from visual recognition to deductive taxonomy (every square is a rectangle and a rhombus). As n → ∞, regular inscribed and circumscribed n-gons trap the circle—Archimedes’ method of exhaustion that anticipated integral calculus.',
-    validityNote: 'Structural rigidity: Triangles are uniquely determined by their 3 side lengths (SSS congruence), making triangulated trusses rigid, whereas 4-bar linkages flex unless braced diagonally.',
-  },
-  'math-c-6-4': {
-    seminarTitle: 'Euclidean Isometry Group E(2) & Symmetry Invariants',
-    formalEquation: 'T(x) = Qx + t   with QᵀQ = I,   det(Q) = +1 (rotation) or −1 (reflection)',
-    seminarInsight: 'Translations, rotations, and reflections are distance-preserving bijections (isometries) forming the Euclidean group E(2). Every 2D rigid motion decomposes into at most three reflections! In modern physics, continuous symmetries of physical laws correspond directly to conservation laws via Noether’s Theorem.',
-    validityNote: 'Chirality note: Reflections reverse orientation (det Q = −1), turning left-handed molecules into right-handed enantiomers that can have completely different biological activity.',
-  },
-  'math-c-6-5': {
-    seminarTitle: 'AM–GM Inequality & the Isoperimetric Theorem',
-    formalEquation: 'A = w(P/2 − w) ≤ (P/4)²   |   General curves: 4πA ≤ P² (equality iff circle)',
-    seminarInsight: 'Maximizing rectangle area for fixed perimeter P proves the AM–GM inequality √(wh) ≤ (w+h)/2 visually, peaking at the square w = h = P/4. Relaxing from rectangles to arbitrary closed curves yields the classical Isoperimetric Theorem: the circle uniquely maximizes enclosed area for a given boundary length (explaining soap bubbles!).',
-    validityNote: 'Calculus link: Setting dA/dw = P/2 − 2w = 0 recovers w = P/4 immediately with d²A/dw² = −2 < 0 confirming a strict global maximum.',
-  },
-  'math-c-6-6': {
-    seminarTitle: 'Shear Invariance (Cavalieri’s Principle) & Additive Measure',
-    formalEquation: 'Area(parallelogram) = |det[u, v]| = bh   |   Area(triangle) = ½bh',
-    seminarInsight: 'Shearing a rectangle into a parallelogram preserves every horizontal cross-section length and thus preserves area (determinant = 1)—the 2D precursor of Cavalieri’s principle and Lebesgue measure invariance. Decomposing any polygon into triangles underpins 3D computer graphics meshes and finite-element solvers.',
-    validityNote: 'Height definition: Perpendicular altitude h must be measured orthogonal to the chosen base b, never along a slanted side.',
-  },
-  'math-c-6-7': {
-    seminarTitle: 'Transcendence of π & Derivative Link Between Area and Circumference',
-    formalEquation: 'C = 2πr = d(πr²)/dr   |   A = ∫₀ʳ 2πρ dρ = πr²',
-    seminarInsight: 'Notice that circumference C = 2πr is literally the derivative of area A = πr² with respect to radius r: expanding a circle by dr adds a thin concentric ring of area (2πr)·dr! Archimedes bounded π between 223/71 and 22/7 using 96-gons; Lindemann proved in 1882 that π is transcendental (non-algebraic), settling "squaring the circle" as impossible.',
-    validityNote: 'Approximation precision: 3.14 suffices to ~0.05%, 22/7 to ~0.04%, and 355/113 to 8×10⁻⁶%; using just 39 digits of π computes the observable universe’s circumference to the width of a hydrogen atom.',
-  },
-  'math-c-6-8': {
-    seminarTitle: 'Fubini’s Volume Integral & Surface-to-Volume Coupling',
-    formalEquation: 'V = ∫ A(z) dz   |   S_sphere = dV/dr = d(⁴⁄₃πr³)/dr = 4πr²',
-    seminarInsight: 'Volume integrates cross-sectional area along height—so any right prism obeys V = B·h, and any pyramid or cone tapers quadratically to exactly ⅓ B·h (because ∫₀¹ u² du = ⅓!). Just as in 2D, the surface area of a sphere is the radial derivative of its volume.',
-    validityNote: 'Packing geometry: Identical spheres cannot fill 100% of 3D space—Kepler’s conjecture (proved by Hales) sets the maximum packing density at π/(3√2) ≈ 74.05% (FCC/HCP crystals).',
-  },
-  'math-c-6-9': {
-    seminarTitle: 'Geometric Scaling Laws & the Square–Cube Constraint',
-    formalEquation: 'L → kL   ⇒   A → k²A,   V → k³V   ⇒   A/V ∝ k⁻¹',
-    seminarInsight: 'Galileo’s Square–Cube Law is one of the most consequential theorems in biology and engineering: scaling an organism or bridge up by k multiplies mass (∝ V) by k³ while bone/beam cross-sectional strength (∝ A) grows only by k². That single exponent gap forbids 100-foot insects and forces large animals to evolve thicker limbs and lower mass-specific metabolic rates.',
-    validityNote: 'Allometric reality: Real biological systems depart from strict isometry via fractal vascular networks (Kleiber’s law: metabolic rate ∝ M^{3/4} rather than M^{2/3}).',
-  },
-  'math-c-6-10': {
-    seminarTitle: 'Inner-Product Orthogonality & Generalized Metric Spaces',
-    formalEquation: '‖u + v‖² = ‖u‖² + ‖v‖² + 2⟨u, v⟩   ⇒   ⟨u, v⟩ = 0 ⇔ a² + b² = c²',
-    seminarInsight: 'The Pythagorean theorem is the Euclidean signature of perpendicularity: when two vectors are orthogonal (⟨u, v⟩ = 0), the Law of Cosines cross-term vanishes! It scales seamlessly to n dimensions, Hilbert spaces of quantum wavefunctions (Parseval’s theorem), and—with a minus sign—Minkowski spacetime intervals ds² = −c²dt² + dx².',
-    validityNote: 'Curvature boundary: a² + b² = c² holds strictly on flat Euclidean planes; on a sphere of radius R, right triangles obey cos(c/R) = cos(a/R)·cos(b/R), recovering Pythagoras only in the small-triangle limit a, b ≪ R.',
-  },
-  'math-c-7-1': {
-    seminarTitle: 'Visual Encoding Integrity & Lie-Factor Quantification',
-    formalEquation: 'Lie Factor = (Visual Effect Size) / (Data Effect Size)   [Ideal = 1.0]',
-    seminarInsight: 'Edward Tufte formalized graphical integrity via the Lie Factor: truncating a bar chart’s zero baseline or scaling 2D icon radius linearly with value (inflating visual area by k²!) distorts perceived ratios far from true data ratios. Line charts showing small relative fluctuations may omit zero ONLY when clearly flagged with axis breaks.',
-    validityNote: 'Log-axis rule: Logarithmic axes correctly display multiplicative/exponential trends as straight lines, but forbid bar fills (since zero sits at −∞).',
-  },
-  'math-c-7-2': {
-    seminarTitle: 'Empirical Distributions, Skewness & Heavy-Tailed Phenomena',
-    formalEquation: 'γ₁ = E[((X − μ)/σ)³]   (skewness)   |   f̂(x) = empirical density',
-    seminarInsight: 'Summarizing a dataset with a single average hides multimodality, skewness, and extreme outliers (as Anscombe’s Quartet famously demonstrates: four radically different scatterplots sharing identical mean, variance, and correlation). Always visualize the full distribution before choosing a parametric model.',
-    validityNote: 'Tail warning: In wealth, earthquake, and network degree distributions (power laws), rare outliers dominate the sample mean, requiring log-scale inspection and robust statistics.',
-  },
-  'math-c-7-3': {
-    seminarTitle: 'L² vs. L¹ Loss Minimization & Breakdown Point',
-    formalEquation: 'Mean = argmin_c Σ(x_i − c)² (0% breakdown)   |   Median = argmin_c Σ|x_i − c| (50% breakdown)',
-    seminarInsight: 'Mean and median are not arbitrary recipes—they are the exact minimizers of two distinct loss functions! Minimizing squared error (L²) pulls strongly toward extreme outliers (0% breakdown point: one corrupted point can drag the mean to infinity), whereas minimizing absolute error (L¹) balances point counts left and right (50% breakdown point).',
-    validityNote: 'Decision rule: Use the mean when total/sum matters (e.g., total insurance payout or physical center of mass); use the median for typical experience under skew (e.g., household income).',
-  },
-  'math-c-7-4': {
-    seminarTitle: 'Dispersion Metrics: Variance, Standard Deviation & Robust IQR',
-    formalEquation: 's² = (1/(n−1)) Σ(x_i − x̄)²   |   IQR = Q₃ − Q₁   (≈ 1.349 σ for Normal)',
-    seminarInsight: 'Center without spread tells half the story: two manufacturing lines with identical mean diameter can differ wildly in defect rate. Sample variance divides by (n − 1) (Bessel’s correction) to make s² an unbiased estimator of population σ², while IQR resists extreme outliers with a 25% breakdown point.',
-    validityNote: 'Outlier rule: Tukey’s fence [Q₁ − 1.5·IQR, Q₃ + 1.5·IQR] flags potential outliers (~0.7% of a Gaussian) for scientific investigation—never for blind deletion without physical cause.',
-  },
-  'math-c-7-5': {
-    seminarTitle: 'Sampling Bias vs. Random Sampling Error (√n Law)',
-    formalEquation: 'SE(x̄) = σ / √n   |   MSE = Bias² + Variance',
-    seminarInsight: 'Increasing sample size n shrinks random variance as 1/n (standard error as 1/√n), yet leaves systematic selection bias completely untouched! As Xiao-Li Meng’s Big Data Paradox proves, a massive biased survey (e.g., 1936 Literary Digest’s 2.4 million non-random ballots) can be drastically LESS accurate than a tiny probability sample of 1,000.',
-    validityNote: 'Causal boundary: Observational samples—no matter how unbiased—identify correlation, not causation; causal claims require randomization or rigorous quasi-experimental identification.',
-  },
-  'math-c-7-6': {
-    seminarTitle: 'Combinatorial Counting & Finite Probability Spaces',
-    formalEquation: 'P(A) = |A| / |Ω| (uniform)   |   |A × B| = |A|·|B|,   C(n, k) = n! / [k!(n−k)!]',
-    seminarInsight: 'Every discrete probability calculation rests on enumerating an equiprobable sample space Ω without double-counting. The multiplication principle counts ordered tuples (Cartesian products), while binomial coefficients C(n, k) quotient out the k! redundant permutations when order does not matter.',
-    validityNote: 'Equiprobability trap: Listing {sum = 2, 3, …, 12} for two dice does NOT give 11 equally likely outcomes—always count at the level of ordered elementary outcomes (6 × 6 = 36 pairs).',
-  },
-  'math-c-7-7': {
-    seminarTitle: 'Law of Large Numbers & Kolmogorov Probability Axioms',
-    formalEquation: 'lim_{n→∞} (S_n / n) = p  (almost surely)   |   SD(p̂) = √[p(1−p)/n]',
-    seminarInsight: 'Observed relative frequencies wobble wildly for small n (e.g., 10 spins) before converging almost surely to theoretical probability p as n → ∞ (Strong Law of Large Numbers), with typical fluctuations narrowing as 1/√n. Crucially, the Gambler’s Fallacy forgets that convergence happens by DILUTION, not by the wheel "compensating" for past streaks.',
-    validityNote: 'Frequentist vs Bayesian: Kolmogorov’s three axioms (P ≥ 0, P(Ω) = 1, countable additivity) unify both long-run frequency interpretations and Bayesian degrees of belief.',
-  },
-  'math-c-7-8': {
-    seminarTitle: 'Conditional Probability, Independence & Bayes’ Rule',
-    formalEquation: 'P(A ∩ B) = P(A)·P(B|A)   |   Independent ⇔ P(A ∩ B) = P(A)·P(B)',
-    seminarInsight: 'Tree diagrams visually enact the Chain Rule of Probability: multiplying edge weights computes joint intersections, and summing parallel branches computes marginal probabilities (Law of Total Probability). Notice the crucial distinction: mutually exclusive nonzero events are NEVER independent (if A happens, P(B|A) = 0 ≠ P(B))!',
-    validityNote: 'Real-world warning: Falsely assuming independence across correlated risks (e.g., mortgage defaults in 2008 or redundant aircraft sensors exposed to the same storm) catastrophically underestimates tail failure probabilities.',
-  },
-  'math-c-7-9': {
-    seminarTitle: 'Expected Value, Linearity of Expectation & Utility Theory',
-    formalEquation: 'E[X] = Σ x_i P(X = x_i)   |   E[X + Y] = E[X] + E[Y] (even if dependent!)',
-    seminarInsight: 'Expected value is the probability-weighted center of mass of a random variable—and its greatest superpower is Linearity of Expectation: E[X + Y] = E[X] + E[Y] holds ALWAYS, even when X and Y are strongly dependent! When stakes are huge (e.g., St. Petersburg paradox or insurance), rational agents maximize expected concave utility E[u(W)] rather than raw expected dollars.',
-    validityNote: 'Single-shot caution: A positive expected value guarantees long-run profit over many independent trials, not safety on a single ruinous bet (ergodicity / Kelly criterion).',
+    seminarTitle: 'Why Base-2 (Binary) & Base-16 Use the Exact Same Place-Value Idea',
+    formalEquation: 'Base b expansion:   N = d_k·bᵏ + … + d₂·b² + d₁·b¹ + d₀·1   (with digits 0 ≤ d_i < b)',
+    seminarInsight:
+      'Humans chose base-10 simply because we have ten fingers! Replace bundling-by-10 with bundling-by-2 (using only 0 and 1, with slots worth 1, 2, 4, 8, 16…) and you invent binary—the native language of every microchip on Earth, where 0 and 1 correspond to a transistor switch being OFF or ON.',
+    validityNote:
+      'Historical milestone: Indian mathematician Brahmagupta (628 CE) wrote the first complete arithmetic rules treating 0 as a genuine number rather than merely an empty gap.',
+  },
+  'math-m1-2': {
+    seminarTitle: 'Euclid’s Clever Proof That Prime Numbers Never Run Out',
+    formalEquation: 'Test number:   N = (p₁ · p₂ · … · p_k) + 1   leaves remainder 1 when divided by every p_i!',
+    seminarInsight:
+      'Around 300 BCE, Euclid asked whether there could ever be a "largest" prime number. Suppose you list any finite collection of primes p₁, p₂, …, p_k and multiply them all together plus 1: dividing N by ANY prime on your list leaves remainder 1, so N’s prime factors must be brand-new primes missing from your list!',
+    validityNote:
+      'Digital security: Multiplying two 300-digit primes takes a laptop less than a millisecond, whereas factoring their 600-digit product back apart takes supercomputers millennia (RSA encryption).',
+  },
+  'math-m1-3': {
+    seminarTitle: 'Why Some Fractions Terminate as Decimals While Others Repeat Forever',
+    formalEquation: 'Reduced p / q terminates in base-10   ⇔   q = 2ᵃ · 5ᵇ   (only prime factors 2 and 5)',
+    seminarInsight:
+      'Because 10 = 2 × 5, a reduced fraction p/q turns into a clean terminating decimal if and only if its denominator q is built purely out of 2s and 5s (like 1/8 = 0.125 or 3/20 = 0.15). Any other prime factor—like 3 in 1/3 = 0.333… or 7 in 1/7 = 0.142857…—must cycle through remainders and repeat forever!',
+    validityNote:
+      'Computer binary surprise: In base-2, only powers of 2 terminate—so simple decimal 0.1 = 1/10 repeats forever in binary floating-point memory, causing 0.1 + 0.2 = 0.30000000000000004!',
+  },
+  'math-m1-4': {
+    seminarTitle: 'Clearing Complex Fractions Using Multiplicative Reciprocals',
+    formalEquation: '(a / b) / (c / d)  =  [(a / b) · (d / c)] / [(c / d) · (d / c)]  =  (a · d) / (b · c)',
+    seminarInsight:
+      'Every nonzero number x has a unique reciprocal 1/x whose product with x equals 1. Writing fraction division (a/b) ÷ (c/d) as a stacked fraction and multiplying both top and bottom by (d/c) turns the bottom cleanly into 1, proving in a single line why dividing by a fraction multiplies by its reciprocal!',
+    validityNote:
+      'Why dividing by 0 is impossible: Asking for K ÷ 0 (with K ≠ 0) asks "what number multiplied by 0 gives K?"—since 0 × anything = 0, no answer can ever exist!',
+  },
+  'math-m1-5': {
+    seminarTitle: 'Dimensional Analysis: Letting Units Guard Your Calculations',
+    formalEquation: '(90 km / 1 hr) × (1,000 m / 1 km) × (1 hr / 3,600 s) = 25 m/s',
+    seminarInsight:
+      'Chemists, physicists, and aerospace engineers convert units by multiplying by "fancy forms of 1" like (1,000 m / 1 km), treating unit labels (km, hr, s) just like factors in a fraction that cancel diagonally. If your final units come out wrong (say s/m instead of m/s), you catch a flipped ratio BEFORE building hardware!',
+    validityNote:
+      'Real mission lesson: NASA’s 1999 Mars Climate Orbiter burned up in the Martian atmosphere because one software module output pound-seconds while another expected newton-seconds!',
+  },
+  'math-m1-6': {
+    seminarTitle: 'Why "Negative × Negative = Positive" Preserves the Laws of Arithmetic',
+    formalEquation: '0 = (−3) · [4 + (−4)] = (−3)(4) + (−3)(−4) = −12 + (−3)(−4)   ⇒   (−3)(−4) = +12',
+    seminarInsight:
+      'You never have to take "(−) × (−) = (+)" on faith! Because 4 + (−4) = 0, multiplying (−3) by 0 must equal 0. Expanding (−3)[4 + (−4)] by the distributive law gives −12 + (−3)(−4) = 0—which forces (−3)(−4) to equal +12 so arithmetic stays consistent everywhere!',
+    validityNote:
+      'Direction reversal intuition: Facing backward (−3 m/s) while running the movie backward in time (−4 s ago) puts you 12 meters AHEAD (+12 m) four seconds ago!',
+  },
+  'math-m1-7': {
+    seminarTitle: 'Fermi Estimation: Back-of-the-Envelope Powers of 10',
+    formalEquation: '(a × 10ᵐ) · (b × 10ⁿ) = (a·b) × 10^{m+n}     |     (a × 10ᵐ) / (b × 10ⁿ) = (a/b) × 10^{m−n}',
+    seminarInsight:
+      'Physicist Enrico Fermi was famous for estimating almost any real-world quantity—like the number of piano tuners in Chicago or cells in a human body (~3 × 10¹³)—within one power of 10 in sixty seconds by multiplying rough 1-digit estimates and adding their exponents of 10!',
+    validityNote:
+      'Exponent sanity check: Remember 10⁰ = 1 and 10⁻³ = 1/1,000 = 0.001—a negative exponent makes a positive number tiny, NEVER negative!',
+  },
+
+  // ===================== M2: ALGEBRAIC THINKING & LINEAR SYSTEMS =====================
+  'math-m2-1': {
+    seminarTitle: 'François Viète & How Symbolic Letters Unlocked Modern Science',
+    formalEquation: 'Sum of first n odd integers:   1 + 3 + 5 + … + (2n − 1) = n²',
+    seminarInsight:
+      'For over 3,000 years, mathematicians wrote equations out in long prose sentences ("a thing plus five equals twelve"). When François Viète and René Descartes introduced compact letter variables in the late 1500s, patterns that once took pages of words compressed into single visual lines—igniting physics and calculus within one century!',
+    validityNote:
+      'Counterexample habit: Testing n = 1, 2, 3 is great for spotting an algebraic bug quickly, while proving an identity for ALL n requires general algebraic equivalence.',
+  },
+  'math-m2-2': {
+    seminarTitle: 'Mental Math Secrets Hidden Inside the Distributive Area Model',
+    formalEquation: '(a + b)(c + d) = ac + ad + bc + bd       and       (a − b)(a + b) = a² − b²',
+    seminarInsight:
+      'Mental math pros use the distributive property to multiply two-digit numbers effortlessly: 7 × 98 = 7(100 − 2) = 700 − 14 = 686, and 29 × 31 = (30 − 1)(30 + 1) = 30² − 1² = 899! The exact same 2 × 2 area rectangle expands binomials (x + 3)(x + 5) = x² + 8x + 15 in algebra.',
+    validityNote:
+      'Sign watch: When distributing a negative factor like −3(2x − 5), distribute (−3) to BOTH terms inside: (−3)(2x) + (−3)(−5) = −6x + 15!',
+  },
+  'math-m2-3': {
+    seminarTitle: 'Al-Khwarizmi’s "al-jabr" & Reversible Inverse Operations',
+    formalEquation: 'ax + b = c   ⇔   ax = c − b   ⇔   x = (c − b) / a     (for a ≠ 0)',
+    seminarInsight:
+      'The English word "algebra" comes directly from al-jabr ("restoration / balancing") in the title of Muhammad ibn Musa al-Khwarizmi’s 820 CE Baghdad handbook! Solving ax + b = c unwraps operations in reverse order—just like taking off your shoes before taking off your socks.',
+    validityNote:
+      'Built-in self-check: Algebra is the one subject where you never have to guess if your answer is right—plug your x back into the original left and right sides to verify equality!',
+  },
+  'math-m2-4': {
+    seminarTitle: 'No Solution vs. Infinitely Many Solutions (Identities)',
+    formalEquation: '0·x = k (k ≠ 0) ⇒ No Solution     |     0·x = 0 ⇒ Identity (All Real x)',
+    seminarInsight:
+      'When variables appear on both sides of an equation and cancel out completely, the remaining numbers tell a clear geometric story: landing on a contradiction like 4 = 9 means two parallel lines never meet (zero solutions), while landing on 5 = 5 means both sides were identical masks of the exact same line (all real x work)!',
+    validityNote:
+      'Literal formulas: Rearranging F = ma → a = F/m BEFORE plugging in numbers keeps physics and spreadsheet formulas reusable for every dataset.',
+  },
+  'math-m2-5': {
+    seminarTitle: 'Compound Interval Constraints & Tolerance Engineering',
+    formalEquation: '|x − x₀| ≤ ε   ⇔   −ε ≤ x − x₀ ≤ +ε   ⇔   x₀ − ε ≤ x ≤ x₀ + ε',
+    seminarInsight:
+      'Every machined bolt, bridge beam, and microchip voltage operates inside a two-sided inequality window called a tolerance band: writing |L − 50.0 mm| ≤ 0.02 mm packs both safety walls (49.98 mm ≤ L ≤ 50.02 mm) into one crisp absolute-value inequality!',
+    validityNote:
+      'Why multiplying by −1 flips "<" to ">": Reflecting the entire number line across 0 swaps left and right—since 2 < 5 lies to the left, its mirror image −2 > −5 lies to the right!',
+  },
+  'math-m2-6': {
+    seminarTitle: 'René Descartes’ Ceiling Fly & Linking Geometry to Algebra',
+    formalEquation: 'Constant Linear Slope:   (y₂ − y₁) / (x₂ − x₁) = (y₃ − y₂) / (x₃ − x₂) = m',
+    seminarInsight:
+      'Before René Descartes published La Géométrie in 1637, Euclidean geometry (shapes) and algebra (equations) lived in separate worlds. By labeling every point on a flat plane with an ordered pair (x, y), Descartes turned curves into equations—and constant rise-over-run ratios via similar right triangles became straight lines!',
+    validityNote:
+      'Zero vs. Undefined slope: Horizontal flat ground has Δy = 0 so slope m = 0/Δx = 0; a sheer vertical cliff has Δx = 0 so m = Δy/0 is undefined!',
+  },
+  'math-m2-7': {
+    seminarTitle: 'Point-Slope Form: The Cleanest Line Builder for Calculus',
+    formalEquation: 'Point-Slope Form:   y − y₁ = m(x − x₁)   ⇒   y = y₁ + m(x − x₁)',
+    seminarInsight:
+      'Slope-intercept y = mx + b is great when you know x = 0, while Point-Slope form y = y₁ + m(x − x₁) lets you anchor a line at ANY known point (x₁, y₁) immediately! Notice how clear it reads: "start at height y₁ when x = x₁, then add m times your step (x − x₁)"—the exact tangent-line formula you will use in Calculus!',
+    validityNote:
+      'Perpendicular slopes check: Rotating a rise/run triangle (Δx, Δy) by 90° turns it into (−Δy, Δx), proving why perpendicular lines have negative-reciprocal slopes m₁ · m₂ = −1!',
+  },
+  'math-m2-8': {
+    seminarTitle: 'Gaussian Elimination: How Computers Solve Million-Variable Systems',
+    formalEquation: 'Unique Intersection (m₁ ≠ m₂)   |   Parallel (m₁ = m₂, b₁ ≠ b₂)   |   Coincident (m₁ = m₂, b₁ = b₂)',
+    seminarInsight:
+      'While substitution shines on tiny 2-equation puzzles, scaling and adding rows to eliminate one variable at a time—Gaussian Elimination, already taught in ancient China’s Nine Chapters (~100 BCE)!—scales cleanly to 1,000,000 simultaneous equations in weather forecasting, structural engineering, and circuit simulators.',
+    validityNote:
+      'Forward bridge to M8.7: In Linear Algebra, a 2 × 2 system writes compactly as A·x = b, and has a unique intersection point precisely when det(A) ≠ 0!',
+  },
+
+  // ===================== M3: GEOMETRY, SIMILARITY & SPATIAL REASONING =====================
+  'math-m3-1': {
+    seminarTitle: 'Eratosthenes Measured the Entire Earth Using Alternate Interior Angles!',
+    formalEquation: 'Polygon Interior Angle Sum:   S(n) = (n − 2) · 180°     |     Exterior Angle Sum = 360°',
+    seminarInsight:
+      'Around 240 BCE, Eratosthenes knew sunlight shone straight down a deep well in Syene at noon on the solstice while casting a 7.2° shadow 800 km north in Alexandria. Treating parallel sunbeams as crossed by the Alexandria–Earth-center line, alternate interior angles gave 7.2° = 1/50 of 360°—estimating Earth’s circumference at ~40,000 km within ~2%!',
+    validityNote:
+      'Curved-surface boundary: Triangle angles sum to 180° on flat Euclidean planes; on a sphere like Earth, giant triangles sum to MORE than 180° (up to 540°)!',
+  },
+  'math-m3-2': {
+    seminarTitle: 'Shoelace Coordinate Area & Cavalieri’s Shearing Principle',
+    formalEquation: 'Triangle: A = ½ b h     |     Trapezoid: A = ½(b₁ + b₂)h     |     Shear invariance: Δb = 0, Δh = 0 ⇒ ΔA = 0',
+    seminarInsight:
+      'Picture a neat stack of playing cards: push the stack sideways into a slanted parallelogram or wavy curve without changing the width of any card or the height of the stack, and the cross-sectional area stays 100% identical! That shearing invariance explains why A = b·h depends only on perpendicular height h, never slant length.',
+    validityNote:
+      'Measurement trap: Always measure height h strictly PERPENDICULAR (90°) to your chosen base b—using a slanted side overestimates true area!',
+  },
+  'math-m3-3': {
+    seminarTitle: 'Archimedes’ 96-Sided Polygon Trap for π (3 10/71 < π < 3 1/7)',
+    formalEquation: 'Circumference C = 2πr     |     Sliced Rearranged Sectors:  A = (½ C) · r = (πr) · r = πr²',
+    seminarInsight:
+      'How did Archimedes pin down π without decimals or trig tables? He trapped a unit circle tightly between an inscribed regular polygon inside and a circumscribed polygon outside, doubling sides from 6 → 12 → 24 → 48 → 96 until the inner and outer perimeters squeezed π between 3.1408 and 3.1429!',
+    validityNote:
+      'Dimensional check: Remember 2πr has degree 1 in r (length: meters), whereas πr² has degree 2 in r (area: square meters)—dimensions prevent mixing up the two formulas!',
+  },
+  'math-m3-4': {
+    seminarTitle: 'Dido’s Isoperimetric Theorem & Why Soap Bubbles Are Spherical',
+    formalEquation: 'Isoperimetric Inequality:   4π A ≤ P²   (equality holds ONLY for a circle!)',
+    seminarInsight:
+      'Among rectangles of fixed perimeter P, algebra A(w) = (P/4)² − (w − P/4)² proves the square wins because (w − P/4)² ≥ 0. Allow curved walls too, and the circle wins among ALL closed loops (enclosing 4/π ≈ 27.3% more area than the square!)—which is why surface tension pulls raindrops and soap bubbles into spheres!',
+    validityNote:
+      'Preview of Calculus M7.6: Differentiating A(w) = ½Pw − w² gives A′(w) = ½P − 2w = 0 ⇒ w = P/4 in a single step!',
+  },
+  'math-m3-5': {
+    seminarTitle: 'Archimedes’ Tombstone Discovery: Cone + Sphere = Cylinder!',
+    formalEquation: 'Prism/Cylinder: V = B·h   |   Pyramid/Cone: V = ⅓ B·h   |   Sphere: V = (4/3)πr³,  SA = 4πr²',
+    seminarInsight:
+      'Archimedes was so proud of one 3D discovery that he asked for it to be carved onto his tombstone: place a cone, a sphere, and a cylinder of radius r and height h = 2r side by side, and their volumes stand in the exact whole-number ratio 1 : 2 : 3 [(2/3)πr³ : (4/3)πr³ : 2πr³]!',
+    validityNote:
+      'Cavalieri’s 3D Principle: Any two solids of equal height whose horizontal cross-sectional areas match at every level h enclose the exact same volume!',
+  },
+  'math-m3-6': {
+    seminarTitle: 'Galileo’s Square–Cube Law: Why Ants Lift 20× Their Weight & Elephants Need Pillar Legs',
+    formalEquation: 'Scale factor k:   Length′ = k·L     |     Area′ = k²·A     |     Volume/Mass′ = k³·V',
+    seminarInsight:
+      'Galileo pointed out in 1638 that if you scale a creature up 10× in every linear dimension without changing its proportions, its bone cross-sectional strength grows with Area (10² = 100×) while its body weight grows with Volume (10³ = 1,000×)—crushing its own legs unless bigger animals evolve disproportionately thick bones!',
+    validityNote:
+      'Biology & Thermal Design: Small cells and desert foxes have huge surface-area-to-volume ratios (k²/k³ = 1/k) for rapid diffusion and cooling, while polar bears minimize 1/k to retain heat!',
+  },
+  'math-m3-7': {
+    seminarTitle: 'Extending Pythagoras to 3D Space & High-Dimensional Data',
+    formalEquation: '2D: d = √(Δx² + Δy²)     |     3D Box Diagonal: d = √(Δx² + Δy² + Δz²)',
+    seminarInsight:
+      'Apply the Pythagorean theorem twice inside a 3D room—first across the floor diagonal √(Δx² + Δy²), then up the vertical wall Δz—and the intermediate square root squares away cleanly to give d = √(Δx² + Δy² + Δz²)! Data scientists use the exact same Euclidean distance √[∑(xᵢ − yᵢ)²] across hundreds of features.',
+    validityNote:
+      'Algebraic caution: √(a² + b²) NEVER simplifies to a + b (check a = 3, b = 4: √25 = 5 ≠ 7)!',
+  },
+
+  // ===================== M4: FUNCTIONS, QUADRATICS & POLYNOMIALS =====================
+  'math-m4-1': {
+    seminarTitle: 'One-to-One (Injective) Functions & Horizontal Line Test for Inverses',
+    formalEquation: 'f⁻¹(f(x)) = x   exists as a function   ⇔   f is one-to-one [f(x₁) = f(x₂) ⇒ x₁ = x₂]',
+    seminarInsight:
+      'Vertical lines test whether f is a function (1 output per input); HORIZONTAL lines test whether its inverse f⁻¹ is also a function (1 input per output)! Because y = x² hits height 9 twice (at x = −3 and x = +3), we restrict its domain to x ≥ 0 so f⁻¹(x) = √x returns one unambiguous answer.',
+    validityNote:
+      'Composition order matters: Putting on socks then shoes f(g(x)) is NOT the same as shoes then socks g(f(x))—and undoing (f ∘ g)⁻¹ = g⁻¹ ∘ f⁻¹ reverses the order!',
+  },
+  'math-m4-2': {
+    seminarTitle: 'Why Horizontal Shifts Inside f(x − h) Move the Opposite Way From Sign',
+    formalEquation: 'y = a · f(x − h) + k     ⇒     old origin (0, 0) relocates to new anchor (h, k)',
+    seminarInsight:
+      'Why does y = f(x − 3) shift RIGHT to x = +3 instead of left? Because x must be 3 units LARGER to feed the exact same number into f(·): to feed 0 into (x − 3), you need x = +3! Even better, this single transformation template works identically on parabolas, absolute values, square roots, exponentials, and sine waves!',
+    validityNote:
+      'Parabolic reflector property: Every ray arriving parallel to a parabola’s symmetry axis bounces straight through one single focal point—powering radio telescopes, car headlights, and solar concentrators!',
+  },
+  'math-m4-3': {
+    seminarTitle: 'Why Zero-Product Works Only for Zero—and Vieta’s Root-Coefficient Shortcut',
+    formalEquation: 'x² + bx + c = (x − r₁)(x − r₂)   ⇒   r₁ + r₂ = −b   and   r₁ · r₂ = c',
+    seminarInsight:
+      'Notice why you MUST move everything to equal 0 before factoring: if A·B = 12, A and B could be (3, 4), (2, 6), or (24, 0.5)—infinitely many pairs! Zero is the ONLY number with the Zero-Product Property (A·B = 0 ⇒ A = 0 or B = 0). Expanding (x − r₁)(x − r₂) also gives Vieta’s instant check: roots sum to −b/a and multiply to c/a!',
+    validityNote:
+      'Never divide an equation by x without checking x = 0: dividing x² = 5x by x throws away the valid root x = 0—factor x(x − 5) = 0 instead!',
+  },
+  'math-m4-4': {
+    seminarTitle: 'Al-Khwarizmi’s Geometric Square & Deriving the Quadratic Formula',
+    formalEquation: 'ax² + bx + c = 0   ⇔   (x + b/(2a))² = (b² − 4ac) / (4a²)   ⇔   x = [−b ± √(b² − 4ac)] / (2a)',
+    seminarInsight:
+      'The Quadratic Formula is NOT a separate rule from completing the square—it IS completing the square performed once and for all with letters a, b, c! Divide ax² + bx + c = 0 by a, split the bx strip into two equal (b/2a)x wings around x², add the missing corner square (b/2a)², and take the square root!',
+    validityNote:
+      'Vertex shortcut hidden inside the formula: Dropping ±√Δ/(2a) leaves x_vertex = −b/(2a)—the exact midpoint halfway between the two symmetric roots!',
+  },
+  'math-m4-5': {
+    seminarTitle: 'Completing the Square Also Reveals Circle Equations in Analytic Geometry!',
+    formalEquation: 'x² − 6x + y² + 8y = 0   ⇔   (x − 3)² + (y + 4)² = 25   (circle center (3, −4), radius 5)',
+    seminarInsight:
+      'Completing the square reaches far beyond solving 1D quadratics: completing the square in BOTH x and y turns messy expanded equations into crisp circles, ellipses, and hyperbolas, and in university calculus it unlocks trigonometric integrals like ∫ dx / √(4x − x²)!',
+    validityNote:
+      'Golden Ratio φ: Solving the self-similar proportion x² − x − 1 = 0 via the quadratic formula yields φ = (1 + √5)/2 ≈ 1.61803.',
+  },
+  'math-m4-6': {
+    seminarTitle: 'Complex Numbers as 2D Rotations & Why i² = −1 Makes Physical Sense',
+    formalEquation: 'Multiplying by i rotates (a, b) ↦ (−b, a) by +90°   ⇒   two +90° turns = +180° flip = −1!',
+    seminarInsight:
+      'Stop thinking of i = √(−1) as "fake"! On the 2D complex plane (horizontal real axis, vertical imaginary axis), multiplying by −1 flips a vector 180°. Therefore a square root of −1 is simply a 90° counterclockwise rotation—do it twice and you flip 180° to −1! That 2D rotation geometry makes complex numbers indispensable in AC circuits and quantum physics.',
+    validityNote:
+      'Real-coefficient symmetry: Whenever a polynomial has purely real coefficients, any non-real roots MUST come in mirror-image conjugate pairs p + qi and p − qi!',
+  },
+  'math-m4-7': {
+    seminarTitle: 'Gauss’s Fundamental Theorem of Algebra & Cubic Bézier Curves in Design',
+    formalEquation: 'Every degree-n polynomial (n ≥ 1) factors over ℂ into exactly n linear factors: a_n ∏_{k=1}^n (x − r_k)',
+    seminarInsight:
+      'Carl Friedrich Gauss proved in 1799 that once you include complex numbers a + bi, you NEVER have to invent another new kind of number: every polynomial of degree n has exactly n roots in ℂ (counting multiplicity)! Meanwhile, every smooth font letter on your screen is drawn with piecewise degree-3 cubic polynomials ("Bézier curves").',
+    validityNote:
+      'Odd-degree guarantee: Because odd-degree polynomials go to opposite infinities (−∞ and +∞) at their two ends, every odd-degree real polynomial MUST cross the x-axis at least once!',
+  },
+  'math-m4-8': {
+    seminarTitle: 'Removable Holes Are the Direct Algebraic Gateway to Calculus Limits',
+    formalEquation: 'For x ≠ c:  [(x − c)·P₁(x)] / [(x − c)·Q₁(x)] = P₁(x) / Q₁(x)   (if Q₁(c) ≠ 0 → hole; if Q₁(c) = 0 → VA)',
+    seminarInsight:
+      'Mastering removable 0/0 holes vs. nonzero/0 vertical asymptotes prepares you directly for University Calculus (M7.1–M7.3): every single derivative slope lim_{h→0} [f(x+h) − f(x)]/h starts life as a rational-style 0/0 expression whose factor h cancels cleanly to reveal a finite tangent slope!',
+    validityNote:
+      'Horizontal asymptote myth-buster: A graph can NEVER touch a vertical asymptote (domain forbidden), whereas a graph CAN cross its horizontal asymptote at finite x—HA describes only |x| → ∞!',
+  },
+
+  // ===================== M5: EXPONENTIALS, LOGARITHMS & SEQUENCES =====================
+  // (M5.1 is exp-math-paper-fold, carrying its own Gallivan Folding Theorem note)
+  'math-m5-2': {
+    seminarTitle: 'Why Base e ≈ 2.71828 Is the Universal Constant of Continuous Change',
+    formalEquation: 'eˣ = lim_{n→∞} (1 + x/n)ⁿ = 1 + x + x²/2! + x³/3! + x⁴/4! + …',
+    seminarInsight:
+      'Among all exponential bases bˣ, Euler’s base e ≈ 2.7182818… is the unique curve passing through (0, 1) with tangent slope 1—making its instantaneous rate of growth equal to its exact height everywhere (d/dx eˣ = eˣ)! Expanding (1 + x/n)ⁿ via the Binomial Theorem as n → ∞ also reveals its famous factorial series.',
+    validityNote:
+      'Mental finance rule: The "Rule of 70" estimates doubling time at r% annual growth as ≈ 70 / r years because 100 · ln(2) ≈ 69.31!',
+  },
+  'math-m5-3': {
+    seminarTitle: 'Memoryless First-Order Decay Across Physics, Medicine & Electronics',
+    formalEquation: 'dN / dt = −k N   ⇒   N(t) = N₀ e^{−kt}   with   T_{1/2} = ln(2) / k ≈ 0.693 / k',
+    seminarInsight:
+      'Whenever the rate at which something leaves is directly proportional to how much is currently present—atoms tunneling out of a nucleus, heat flowing out of hot tea, charge draining through a resistor, or medicine filtered by kidneys—the exact same base-e decay curve emerges automatically!',
+    validityNote:
+      'Practical engineering benchmark: After 5 half-lives, (1/2)⁵ = 1/32 ≈ 3.1% remains; after 10 half-lives, (1/2)¹⁰ = 1/1,024 < 0.1% remains ("practically cleared").',
+  },
+  'math-m5-4': {
+    seminarTitle: 'Inverse Domain-Range Swap & Logarithmic Compression of Giant Numbers',
+    formalEquation: 'Domain(bˣ) = (−∞, ∞) = Range(log_b x)     |     Range(bˣ) = (0, ∞) = Domain(log_b x)',
+    seminarInsight:
+      'Because reflecting across y = x swaps every x and y coordinate, every fact about exponentials translates instantly into a twin fact about logarithms: horizontal asymptote y = 0 becomes vertical asymptote x = 0, y-intercept (0, 1) becomes x-intercept (1, 0), and explosive vertical growth becomes ultra-calm horizontal growth!',
+    validityNote:
+      'Strict positivity rule: Before solving any equation containing log_b(expr), require expr > 0—discard any candidate algebraic solution that makes an inside argument ≤ 0!',
+  },
+  'math-m5-5': {
+    seminarTitle: 'Isomorphism Between Multiplication and Addition—From Slide Rules to AI Log-Likelihood',
+    formalEquation: 'log_b : ((0, ∞), ×)  →  ((−∞, ∞), +)     maps   A × B  ↦  log_b(A) + log_b(B)',
+    seminarInsight:
+      'Logarithms form a structure-preserving bridge converting positive multiplication into real addition! For 350 years, engineers multiplied numbers mechanically by sliding two logarithmic rulers end-to-end (adding lengths = multiplying values); today, AI language models add log-probabilities ∑ ln P(word_i) so tiny products never underflow to 0.0!',
+    validityNote:
+      'Top algebra warning: log_b(A + B) has NO simplification—logs split products log(AB) and quotients log(A/B), NEVER sums!',
+  },
+  'math-m5-6': {
+    seminarTitle: 'Straightening Exponential & Power-Law Data With Semi-Log and Log–Log Axes',
+    formalEquation: 'Semi-Log (log y vs. x): straightens y = A·bˣ     |     Log–Log (log y vs. log x): straightens y = A·xᵖ',
+    seminarInsight:
+      'Scientists love logarithmic graph paper because it turns curved mysteries into straight lines you can fit with a ruler! On a semi-log plot (log y vs. linear t), exponential growth y = y₀·e^{kt} becomes a straight line of slope k; on a log–log plot (log y vs. log x), any power law y = C·xᵖ becomes a straight line of slope p!',
+    validityNote:
+      'Sign & factor check: In decibels β = 10·log₁₀(I/I₀), +3 dB doubles intensity (10^{0.3} ≈ 2.0×) while +10 dB multiplies intensity by 10×!',
+  },
+  'math-m5-7': {
+    seminarTitle: 'Why Geometric Series Converge for |r| < 1 While the Harmonic Series Diverges!',
+    formalEquation: '∑_{k=0}^∞ a·rᵏ = lim_{n→∞} a(1 − rⁿ)/(1 − r) = a / (1 − r)   iff   |r| < 1',
+    seminarInsight:
+      'Defining an infinite sum rigorously as the limit of finite partial sums S_n resolves 2,400-year-old paradoxes like Zeno’s Dichotomy and 0.999… = 1! Crucially, terms shrinking toward zero (a_n → 0) is necessary yet NOT sufficient on its own: 1 + 1/2 + 1/3 + 1/4 + … diverges slowly to +∞, whereas |r| < 1 shrinks exponentially fast.',
+    validityNote:
+      'Power series preview: Replacing constant r with variable x turns 1/(1 − x) = 1 + x + x² + x³ + … (for |x| < 1) into your very first Taylor series in Calculus II!',
+  },
+
+  // ===================== M6: TRIGONOMETRY, PERIODIC WAVES & VECTORS =====================
+  'math-m6-1': {
+    seminarTitle: 'Scale Invariance, Cofunction Symmetry & Surveying Unreachable Distances',
+    formalEquation: 'sin(θ) = cos(90° − θ)     |     tan(θ) = sin(θ) / cos(θ) = Rise / Run = Slope m!',
+    seminarInsight:
+      'Notice the beautiful connection back to Linear Algebra (M2.6): if a line in the xy-plane makes inclination angle θ with the positive x-axis, its algebraic slope m = Rise / Run is literally tan(θ)! Trigonometry bridges Euclid’s angle world and Descartes’ coordinate slope world seamlessly.',
+    validityNote:
+      'Boundedness check: Because neither leg of a right triangle can exceed the hypotenuse, 0 ≤ sin(θ) ≤ 1 and 0 ≤ cos(θ) ≤ 1 for all acute angles, whereas tan(θ) can grow arbitrarily large as θ → 90°!',
+  },
+  'math-m6-2': {
+    seminarTitle: 'Small-Angle Approximation sin(θ) ≈ θ (in Radians!) & Pendulum Clocks',
+    formalEquation: 'For |θ| ≪ 1 rad:   sin(θ) ≈ θ − θ³/6     and     cos(θ) ≈ 1 − θ²/2',
+    seminarInsight:
+      'Only when θ is measured in dimensionless radians does sin(θ) ≈ θ hold for small angles (at θ = 0.1 rad ≈ 5.7°, sin(0.1) = 0.09983—accurate to 0.17%!). Physicists rely on sin(θ) ≈ θ to linearize pendulum motion d²θ/dt² = −(g/L)sin(θ) ≈ −(g/L)θ and optical diffraction equations.',
+    validityNote:
+      'Calculator mode check: Always verify whether an expression expects RADIANS (calculus, ωt, s = rθ) or DEGREES (compass bearings, surveying) before pressing sin/cos!',
+  },
+  'math-m6-3': {
+    seminarTitle: 'Parametric Curves & Periodic Symmetry Relations Around the Unit Circle',
+    formalEquation: 'cos(θ + π) = −cos(θ),   sin(θ + π) = −sin(θ),   cos(π/2 − θ) = sin(θ)',
+    seminarInsight:
+      'Writing x(t) = cos(t), y(t) = sin(t) introduces PARAMETRIC EQUATIONS—letting x and y both depend on an independent time/angle parameter t so curves can loop cleanly around circles and orbits without violating the vertical-line test y = f(x)!',
+    validityNote:
+      'Inverse trig principal ranges: To make arcsin(y) and arccos(x) single-valued functions, math restricts arcsin to [−π/2, π/2] and arccos to [0, π] (and uses `atan2(y, x)` in code to recover all 4 quadrants!).',
+  },
+  'math-m6-4': {
+    seminarTitle: 'Fourier Decomposition & Constructive vs. Destructive Wave Interference',
+    formalEquation: 'y(t) = A sin(ωt + φ) + D     with   ω = 2πf = 2π / T   (rad/s)',
+    seminarInsight:
+      'Noise-canceling headphones use pure phase-shift math in real time! Microphones sample outside cabin rumble A·sin(ωt) and play an inverted wave shifted by φ = π radians (180°): A·sin(ωt + π) = −A·sin(ωt), summing constructively/destructively to 0 pressure right at your eardrum!',
+    validityNote:
+      'Horizontal shift extraction: In A·sin(ωt + φ), factor out ω → A·sin[ω(t + φ/ω)] to read the true horizontal time shift t₀ = −φ / ω!',
+  },
+  'math-m6-5': {
+    seminarTitle: 'Euler’s Complex Exponential Formula Unifies Exponentials & Trigonometry',
+    formalEquation: 'e^{iθ} = cos(θ) + i·sin(θ)     ⇒     |e^{iθ}|² = cos²(θ) + sin²(θ) = 1',
+    seminarInsight:
+      'Leonhard Euler discovered in 1748 that raising e to an imaginary angle iθ traces the exact unit circle in the complex plane—producing the most celebrated equation in mathematics at θ = π: e^{iπ} + 1 = 0, linking the five fundamental constants 0, 1, e, i, and π in seven characters!',
+    validityNote:
+      'Identity vs. Equation: An identity like cos²θ + sin²θ = 1 holds for EVERY θ in the domain, whereas a conditional equation like sin(θ) = 1/2 holds only at specific angles θ = π/6 + 2πk, 5π/6 + 2πk.',
+  },
+  'math-m6-6': {
+    seminarTitle: 'Unified Area Formula A = ½ ab sin(C) & Spherical GPS Navigation',
+    formalEquation: 'Triangle Area:  A = ½ a b sin(C)     |     Extended Law of Sines:  a / sin(A) = 2R  (circumdiameter!)',
+    seminarInsight:
+      'Dropping altitude h = b·sin(C) inside any triangle also upgrades ½(base)(height) into the universal SAS area formula A = ½ab·sin(C) (which peaks at C = 90° where sin 90° = 1)! Moreover, the common Law-of-Sines ratio a / sin(A) = b / sin(B) = c / sin(C) equals 2R—the exact diameter of the unique circle passing through all three vertices!',
+    validityNote:
+      'Numerical stability tip: When solving an SSS or SAS triangle, find the LARGEST angle first via Law of Cosines (since arccos uniquely distinguishes acute < 90° from obtuse > 90° on [0, 180°]!).',
+  },
+  'math-m6-7': {
+    seminarTitle: 'Orthogonal Vector Projection & Cauchy–Schwarz in ℝⁿ',
+    formalEquation: 'proj_v(u) = [ (u · v) / (v · v) ] v       and       |u · v| ≤ ‖u‖ ‖v‖',
+    seminarInsight:
+      'Beyond finding angles, the dot product splits any vector u cleanly into a component PARALLEL to v [proj_v(u) = ((u·v)/‖v‖²)v] plus a component PERPENDICULAR to v [u − proj_v(u)]! That orthogonal decomposition powers physics inclined-plane forces, linear regression least-squares fitting, and Fourier series.',
+    validityNote:
+      'Type check: Adding two vectors u + v produces a VECTOR, whereas taking their dot product u · v produces a SCALAR number!',
+  },
+
+  // ===================== M7: CALCULUS — LIMITS, DERIVATIVES & INTEGRALS =====================
+  // (M7.3 is math-derivative, carrying its own Fréchet / IEEE-754 numerical cancellation note)
+  'math-m7-1': {
+    seminarTitle: 'Rigorous ε–δ Limit Definition & Why Oscillating Limits Can Fail to Exist',
+    formalEquation: 'lim_{x→c} f(x) = L   ⇔   ∀ ε > 0, ∃ δ > 0 :  0 < |x − c| < δ  ⇒  |f(x) − L| < ε',
+    seminarInsight:
+      'University analysis makes "approaching closely" airtight via the ε–δ challenge: an adversary names how tight the output window ε > 0 must be around L, and you prove a punctured input window 0 < |x − c| < δ traps every output inside it. Functions like sin(1/x) near x = 0 fail this test because they oscillate infinitely between −1 and +1 inside every tiny δ-window!',
+    validityNote:
+      'Limit Laws require individual limits to exist first: lim(f + g) = lim f + lim g and lim(f/g) = (lim f)/(lim g) (provided lim g ≠ 0).',
+  },
+  'math-m7-2': {
+    seminarTitle: 'Extreme Value Theorem (EVT) & Why Closed Bounded Intervals Guarantee Maxima',
+    formalEquation: 'Continuous f on closed bounded [a, b]   ⇒   f attains an absolute max M and absolute min m on [a, b]',
+    seminarInsight:
+      'Alongside the Intermediate Value Theorem (hitting every intermediate height), continuous functions on closed bounded intervals [a, b] obey Weierstrass’s Extreme Value Theorem: f is GUARANTEED to attain a true highest peak and lowest valley on [a, b]! Leave out an endpoint—like f(x) = 1/x on (0, 1]—and f can climb forever without ever hitting a maximum.',
+    validityNote:
+      'Continuity vs. Differentiability preview: Every differentiable function MUST be continuous, yet a continuous function with a sharp corner (like |x| at x = 0) is NOT differentiable at that corner!',
+  },
+  'math-m7-4': {
+    seminarTitle: 'Tangent-Line Linearization L(x) = f(a) + f′(a)(x − a)',
+    formalEquation: 'Local Linear Approximation near x = a:   f(x) ≈ f(a) + f′(a)(x − a)',
+    seminarInsight:
+      'Once you can compute f′(a) rapidly with differentiation rules, you get an instant engineering calculator for tough expressions! Want √102 without a calculator? Linearize f(x) = √x at nearby square a = 100 (where f(100) = 10 and f′(100) = 1/(2√100) = 0.05): √102 ≈ 10 + 0.05(2) = 10.10 (true value: 10.09950…—accurate to 0.005%!).',
+    validityNote:
+      'Radian requirement reminder: d/dx(sin x) = cos x holds ONLY in radians; in degrees, a conversion factor π/180 multiplies every trig derivative!',
+  },
+  'math-m7-5': {
+    seminarTitle: 'Implicit Differentiation & Related Rates in Coupled Physical Systems',
+    formalEquation: 'Circle x² + y² = r²   ⇒   d/dx:  2x + 2y · (dy/dx) = 0   ⇒   dy/dx = −x / y',
+    seminarInsight:
+      'Look what the Chain Rule unlocks immediately: you can find exact tangent slopes on curves like x² + y² = 25 WITHOUT solving for y = ±√(25 − x²)! Differentiate both sides with respect to x treating y = y(x) via the Chain Rule [d/dx(y²) = 2y · dy/dx], giving dy/dx = −x/y (confirming every circle tangent is perpendicular to radius slope y/x!).',
+    validityNote:
+      'Quotient Rule mnemonic & alternative: (f/g)′ = (f′g − fg′)/g²—or rewrite f · g⁻¹ and apply Product + Chain Rules to check signs!',
+  },
+  'math-m7-6': {
+    seminarTitle: 'Mean Value Theorem (MVT) & Convex Optimization Guarantees',
+    formalEquation: 'Mean Value Theorem:  ∃ c ∈ (a, b)  where   f′(c) = [ f(b) − f(a) ] / (b − a)',
+    seminarInsight:
+      'Lagrange’s Mean Value Theorem proves that if a car averages 110 km/h across a 2-hour toll road, its instantaneous speedometer MUST have hit 110 km/h at some instant c along the trip! Better yet, in university optimization and machine learning, if f″(x) > 0 EVERYWHERE ("strictly convex"), any critical point f′(c) = 0 is automatically the UNIQUE global minimum!',
+    validityNote:
+      'Closed-interval global optimization checklist: Always evaluate f(x) at (1) interior points where f′(x) = 0, (2) interior points where f′ is undefined, AND (3) interval endpoints x = a and x = b!',
+  },
+  'math-m7-7': {
+    seminarTitle: 'Average Value of a Continuous Function & Integrability Conditions',
+    formalEquation: 'Continuous Average Value on [a, b]:   f_avg = [ 1 / (b − a) ] ∫_a^b f(x) dx',
+    seminarInsight:
+      'How do you compute the average temperature across a continuous 24-hour curve with infinitely many instants? Replace the finite sum (1/n)∑ f(x_i) with (1/(b − a)) ∫_a^b f(x) dx! Geometrically, f_avg is the exact flat rectangle height over width (b − a) that encloses the same signed area as the curve f(x).',
+    validityNote:
+      'Orientation rule: Reversing integration bounds flips the sign of dx, so ∫_b^a f(x) dx = −∫_a^b f(x) dx!',
+  },
+  'math-m7-8': {
+    seminarTitle: 'u-Substitution (Reverse Chain Rule) & Integration by Parts (Reverse Product Rule)',
+    formalEquation: 'u-Sub:  ∫ f(g(x)) g′(x) dx = ∫ f(u) du     |     Parts:  ∫ u dv = u v − ∫ v du',
+    seminarInsight:
+      'Because FTC proves integration runs differentiation in reverse, EVERY derivative rule from M7.5 flips into a major Calculus II integration technique! Reversing the Chain Rule gives u-Substitution (turning ∫ 2x·cos(x²) dx into ∫ cos(u) du = sin(x²) + C), and reversing the Product Rule (uv)′ = u′v + uv′ gives Integration by Parts!',
+    validityNote:
+      'Indefinite vs. Definite: An indefinite integral ∫ f(x) dx = F(x) + C is a family of functions differing by +C, whereas a definite integral ∫_a^b f(x) dx = F(b) − F(a) is a single exact number!',
+  },
+
+  // ===================== M8: PROBABILITY, STATISTICS & LINEAR ALGEBRA =====================
+  'math-m8-1': {
+    seminarTitle: 'Quantiles, Simpson’s Paradox & Honest Visual Data Reporting',
+    formalEquation: 'Minimizers:   arg min_c ∑ (x_i − c)² = Mean x̄     |     arg min_c ∑ |x_i − c| = Median',
+    seminarInsight:
+      'Why do statisticians examine full distributions (histograms, boxplots, quantiles p50/p90/p99) rather than a single average? Bimodal distributions (two peaks, like morning and evening rush-hour traffic) can have a mean right in the empty valley between peaks where almost zero observations actually sit!',
+    validityNote:
+      'Truncated y-axis check: Bar charts whose vertical axis starts at 98 instead of 0 visually exaggerate a 1% nudge into a 300% tower—always check baseline zero on bar heights!',
+  },
+  'math-m8-2': {
+    seminarTitle: 'Chebyshev’s Universal Inequality & Experimental Randomization vs. Confounding',
+    formalEquation: 'Chebyshev’s Bound (ANY distribution!):   P(|X − μ| ≥ k·σ) ≤ 1 / k²   (for all k > 1)',
+    seminarInsight:
+      'Even when a dataset is wildly skewed and NOT bell-shaped, Pafnuty Chebyshev proved that for ANY distribution with finite mean μ and SD σ, at least 1 − 1/k² of all data MUST lie within ±kσ of the mean (≥ 75% within ±2σ, ≥ 89% within ±3σ)! Meanwhile, to prove causation rather than mere correlation, randomized controlled trials assign treatments randomly to balance hidden confounders.',
+    validityNote:
+      'Correlation ≠ Causation: Ice-cream sales and drowning incidents correlate strongly across months solely because a third confounding variable—summer heat—drives both!',
+  },
+  'math-m8-3': {
+    seminarTitle: 'The Birthday Paradox & Stirling’s Asymptotic Formula for n!',
+    formalEquation: 'P(all k birthdays distinct) = (365/365)(364/365)…((366−k)/365) < 0.50  at just k = 23 people!',
+    seminarInsight:
+      'How many people must be in a room before there is a >50% chance two share a birthday? Not 183—just TWENTY-THREE! Why? Because C(23, 2) = (23 × 22)/2 = 253 pairs of people can match, and by the Complement Rule 1 − P(no match) crosses 50.7% at k = 23! In computer science, this exact "Birthday Bound" (~√N) governs cryptographic hash collisions.',
+    validityNote:
+      'Why 0! = 1: There is exactly 1 way to arrange an empty set (do nothing!), and setting 0! = 1 makes C(n, n) = n! / (n! · 0!) = 1 work cleanly!',
+  },
+  'math-m8-4': {
+    seminarTitle: 'Law of Total Probability & Naive Bayes Classifiers in Machine Learning',
+    formalEquation: 'P(B) = ∑_{i=1}^m P(B | A_i) P(A_i)     ⇒     P(A_k | B) = P(B | A_k) P(A_k) / P(B)',
+    seminarInsight:
+      'Bayes’ Theorem generalizes effortlessly from 2 hypotheses (Sick vs. Healthy) to m competing hypotheses A₁, …, A_m! Partition the sample space and weight each likelihood P(Evidence | A_i) by its prior P(A_i): the denominator ∑ P(E | A_i)P(A_i) normalizes all updated beliefs so the posterior probabilities sum cleanly back to 1.000.',
+    validityNote:
+      'Independence vs. Disjointness trap: If P(A) > 0 and P(B) > 0 are mutually exclusive (disjoint, A ∩ B = ∅), they are MAXIMALLY DEPENDENT—knowing A happened forces P(B | A) = 0 ≠ P(B)!',
+  },
+  'math-m8-5': {
+    seminarTitle: 'Variance Addition for Independent Variables & Risk Diversification',
+    formalEquation: 'Independent X, Y:   Var(X + Y) = Var(X) + Var(Y)   ⇒   SD( (X₁ + … + X_n)/n ) = σ / √n',
+    seminarInsight:
+      'Look how Variance explains financial diversification AND sensor averaging in one formula! If you split $100 evenly across n independent assets each with mean return μ and variance σ², your expected return stays μ while variance drops to n·(σ²/n²) = σ²/n (cutting volatility σ by √n without sacrificing expected return!).',
+    validityNote:
+      'Watch minus signs in variance: For independent X and Y, Var(X − Y) = Var(X) + (−1)²Var(Y) = Var(X) + Var(Y)—uncertainties ADD even when you subtract two noisy measurements!',
+  },
+  'math-m8-6': {
+    seminarTitle: 'De Moivre–Laplace / Central Limit Theorem & Hypothesis p-Values',
+    formalEquation: 'CLT:  As n → ∞,   (X̄_n − μ) / (σ / √n)  →  Standard Normal N(0, 1)',
+    seminarInsight:
+      'Why is the integral ∫_{−∞}^∞ e^{−z²/2} dz = √(2π)? Because squaring the 1D integral turns it into a 2D volume ∫∫ e^{−(x²+y²)/2} dx dy whose circular symmetry integrates effortlessly in polar coordinates r dr dθ! That marriage of Geometry (π), Exponentials (e), and Calculus (∫) normalizes the bell curve powering all statistical inference.',
+    validityNote:
+      'Statistical vs. Practical Significance: With huge n = 1,000,000, even a tiny trivial effect (say 0.05 IQ points) can cross Z > 2 ("statistically significant")—always report effect size and confidence intervals alongside p-values!',
+  },
+  'math-m8-7': {
+    seminarTitle: 'Inverse Formula A⁻¹ via Determinant & Cramer’s Geometric Rule',
+    formalEquation: 'For det(A) = ad − bc ≠ 0:     [a, b ; c, d]⁻¹  =  [ 1 / (ad − bc) ] · [d, −b ; −c, a]',
+    seminarInsight:
+      'Look at the 1/(ad − bc) factor sitting right in front of the 2 × 2 matrix inverse A⁻¹! Algebraically and geometrically, dividing by det(A) = 0 is impossible for the exact reason squashing 2D space onto a 1D line destroys area and loses information. Even in n × n dimensions, A is invertible if and only if det(A) ≠ 0 (columns are linearly independent)!',
+    validityNote:
+      'Order of matrix multiplication: To apply transformation B first and transformation A second to vector v, write A(Bv) = (AB)v—matrices read right-to-left like function composition f(g(v))!',
+  },
+  'math-m8-8': {
+    seminarTitle: 'Separable Differential Equations & Eigenvalue Stability of Dynamical Systems',
+    formalEquation: 'Separable ODE:  dy / dt = g(t) h(y)   ⇒   ∫ [1 / h(y)] dy = ∫ g(t) dt',
+    seminarInsight:
+      'You can already solve dy/dt = k·y from scratch using M5 + M7! Divide by y and integrate both sides: ∫ (1/y) dy = ∫ k dt ⇒ ln|y| = kt + C ⇒ y(t) = y₀·e^{kt}! In multi-variable linear systems dx/dt = Ax, stability depends on the eigenvalues λ of A: negative real parts Re(λ) < 0 decay safely to equilibrium, while Re(λ) > 0 grows exponentially unstable!',
+    validityNote:
+      'Model humility (George Box’s maxim): "All models are approximations, yet crystal-clear mathematical models reveal precisely where approximations hold and where new physics begins."',
   },
 };

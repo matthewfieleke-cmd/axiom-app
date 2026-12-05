@@ -25,6 +25,10 @@ import { MathLinearLabWidget } from './math/MathLinearLabWidget';
 import { MathGeometryLabWidget } from './math/MathGeometryLabWidget';
 import { MathDataLabWidget } from './math/MathDataLabWidget';
 import { MathSpinnerLabWidget } from './math/MathSpinnerLabWidget';
+import { MathFunctionExplorerWidget } from './math/MathFunctionExplorerWidget';
+import { MathTrigUnitCircleWidget } from './math/MathTrigUnitCircleWidget';
+import { MathCalculusLabWidget } from './math/MathCalculusLabWidget';
+import { MathMatrixVectorLabWidget } from './math/MathMatrixVectorLabWidget';
 import { CsRobotGridWidget } from './cs/CsRobotGridWidget';
 import { CsCodeStepperWidget } from './cs/CsCodeStepperWidget';
 import { CsBinaryLogicWidget } from './cs/CsBinaryLogicWidget';
@@ -41,6 +45,7 @@ import { CeAdderOverflowWidget } from './ce/CeAdderOverflowWidget';
 import { CeMemoryClockWidget } from './ce/CeMemoryClockWidget';
 import { CeCpuStepperWidget } from './ce/CeCpuStepperWidget';
 import { CeFieldStationHwWidget } from './ce/CeFieldStationHwWidget';
+import { CeArchitectureLabWidget } from './ce/CeArchitectureLabWidget';
 import { PhysicsMotionGraphWidget } from './physics/PhysicsMotionGraphWidget';
 import { PhysicsCartReversalWidget } from './physics/PhysicsCartReversalWidget';
 import { PhysicsForceLabWidget } from './physics/PhysicsForceLabWidget';
@@ -133,6 +138,14 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <MathDataLabWidget config={config} accentColor={accentColor} />;
     case 'math-spinner-lab':
       return <MathSpinnerLabWidget config={config} accentColor={accentColor} />;
+    case 'math-function-explorer':
+      return <MathFunctionExplorerWidget config={config} accentColor={accentColor} />;
+    case 'math-trig-unit-circle':
+      return <MathTrigUnitCircleWidget config={config} accentColor={accentColor} />;
+    case 'math-calculus-lab':
+      return <MathCalculusLabWidget config={config} accentColor={accentColor} />;
+    case 'math-matrix-vector-lab':
+      return <MathMatrixVectorLabWidget config={config} accentColor={accentColor} />;
     case 'cs-robot-grid':
       return <CsRobotGridWidget config={config} accentColor={accentColor} />;
     case 'cs-code-stepper':
@@ -165,6 +178,8 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <CeCpuStepperWidget config={config} />;
     case 'ce-field-station-hw':
       return <CeFieldStationHwWidget config={config} />;
+    case 'ce-architecture-lab':
+      return <CeArchitectureLabWidget config={config} accentColor={accentColor} />;
     case 'physics-motion-graph':
       return <PhysicsMotionGraphWidget config={config} />;
     case 'physics-cart-reversal':

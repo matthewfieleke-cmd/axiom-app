@@ -75,6 +75,10 @@ export type WidgetType =
   | 'math-geometry-lab'
   | 'math-data-lab'
   | 'math-spinner-lab'
+  | 'math-function-explorer'
+  | 'math-trig-unit-circle'
+  | 'math-calculus-lab'
+  | 'math-matrix-vector-lab'
   | 'cs-robot-grid'
   | 'cs-code-stepper'
   | 'cs-binary-logic'
@@ -91,6 +95,7 @@ export type WidgetType =
   | 'ce-memory-clock'
   | 'ce-cpu-stepper'
   | 'ce-field-station-hw'
+  | 'ce-architecture-lab'
   | 'bh-stone-step-lab'
   | 'bh-zoom-timeline'
   | 'bh-evidence-lab'
@@ -341,6 +346,67 @@ export interface MathSpinnerLabConfig {
   promptHint?: string;
 }
 
+export interface MathFunctionExplorerConfig {
+  type: 'math-function-explorer';
+  mode:
+    | 'quadratic'
+    | 'polynomial'
+    | 'exp-log'
+    | 'rational'
+    | 'function-transform';
+  initialA?: number;
+  initialH?: number;
+  initialK?: number;
+  initialBase?: number;
+  initialAsymptoteX?: number;
+  initialRoots?: [number, number, number];
+  promptHint?: string;
+}
+
+export interface MathTrigUnitCircleConfig {
+  type: 'math-trig-unit-circle';
+  mode: 'unit-circle' | 'wave-lab' | 'triangle-laws';
+  initialAngleDeg?: number;
+  initialAmplitude?: number;
+  initialFrequency?: number;
+  initialPhaseDeg?: number;
+  initialSideA?: number;
+  initialSideB?: number;
+  promptHint?: string;
+}
+
+export interface MathCalculusLabConfig {
+  type: 'math-calculus-lab';
+  mode:
+    | 'limit-continuity'
+    | 'derivative-tangent'
+    | 'optimization'
+    | 'riemann-integral'
+    | 'ftc-accumulator';
+  curveFamily?: 'quadratic' | 'cubic' | 'sine' | 'exp' | 'removable-hole' | 'jump';
+  initialX?: number;
+  initialDelta?: number;
+  initialRectangles?: number;
+  initialMethod?: 'left' | 'midpoint' | 'right';
+  lowerBound?: number;
+  upperBound?: number;
+  promptHint?: string;
+}
+
+export interface MathMatrixVectorLabConfig {
+  type: 'math-matrix-vector-lab';
+  mode: 'vector-2d' | 'matrix-transform' | 'linear-system' | 'bayes-grid';
+  initialUx?: number;
+  initialUy?: number;
+  initialVx?: number;
+  initialVy?: number;
+  initialMatrix?: [number, number, number, number]; // [a, b, c, d]
+  initialBaseRatePct?: number;
+  initialSensitivityPct?: number;
+  initialFalsePositivePct?: number;
+  promptHint?: string;
+}
+
 export interface CsRobotGridConfig {
   type: 'cs-robot-grid';
   mode: 'program' | 'counterexample' | 'conditional' | 'loop';
@@ -395,9 +461,16 @@ export interface CsDataStructureConfig {
 
 export interface CsGraphTreeConfig {
   type: 'cs-graph-tree';
-  mode: 'tree-folders' | 'graph-bfs';
+  mode:
+    | 'tree-folders'
+    | 'bst-search'
+    | 'min-heap'
+    | 'graph-bfs'
+    | 'graph-dfs'
+    | 'dijkstra';
   startNode?: string;
   goalNode?: string;
+  initialTarget?: number;
   promptHint?: string;
 }
 
@@ -410,7 +483,14 @@ export interface CsBigHistorySearchConfig {
 
 export interface CsAlgorithmLabConfig {
   type: 'cs-algorithm-lab';
-  mode: 'search-compare' | 'sort-compare' | 'complexity-scale' | 'space-tradeoff';
+  mode:
+    | 'search-compare'
+    | 'sort-compare'
+    | 'complexity-scale'
+    | 'space-tradeoff'
+    | 'greedy-coins'
+    | 'dp-memo'
+    | 'fsm-trace';
   initialArray?: number[];
   initialN?: number;
   promptHint?: string;
@@ -493,6 +573,17 @@ export interface CeFieldStationHwConfig {
   initialTab?: 'assemble-trace' | 'memory-tradeoff';
   initialThresholdC?: number;
   memorySlots?: number;
+  promptHint?: string;
+}
+
+export interface CeArchitectureLabConfig {
+  type: 'ce-architecture-lab';
+  mode: 'kmap-3var' | 'timing-path' | 'pipeline-5stage' | 'cache-direct' | 'amdahl-law';
+  initialMinterms?: number[];
+  initialProgram?: 'alu-hazard' | 'load-use' | 'branch-loop';
+  initialForwarding?: boolean;
+  initialCachePreset?: 'spatial-array' | 'conflict-thrash' | 'temporal-loop';
+  initialParallelFraction?: number;
   promptHint?: string;
 }
 
@@ -732,6 +823,10 @@ export type WidgetConfig =
   | MathGeometryLabConfig
   | MathDataLabConfig
   | MathSpinnerLabConfig
+  | MathFunctionExplorerConfig
+  | MathTrigUnitCircleConfig
+  | MathCalculusLabConfig
+  | MathMatrixVectorLabConfig
   | CsRobotGridConfig
   | CsCodeStepperConfig
   | CsBinaryLogicConfig
@@ -748,6 +843,7 @@ export type WidgetConfig =
   | CeMemoryClockConfig
   | CeCpuStepperConfig
   | CeFieldStationHwConfig
+  | CeArchitectureLabConfig
   | PhysicsMotionGraphConfig
   | PhysicsCartReversalConfig
   | PhysicsForceLabConfig

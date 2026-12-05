@@ -8,14 +8,14 @@ function stripCodeBlocks(text: string): string {
   return text.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]+`/g, ' ');
 }
 
-test('Odyssey contains all 397 lessons with unique IDs and complete scholarly coverage', () => {
-  assert.equal(ALL_LESSONS.length, 397);
+test('Odyssey contains all 406 lessons with unique IDs and complete scholarly coverage', () => {
+  assert.equal(ALL_LESSONS.length, 406);
   const ids = new Set(ALL_LESSONS.map((l) => l.id));
-  assert.equal(ids.size, 397);
-  assert.equal(Object.keys(ALL_SCHOLARLY_ENRICHMENTS).length, 301);
+  assert.equal(ids.size, 406);
+  assert.equal(Object.keys(ALL_SCHOLARLY_ENRICHMENTS).length, 202);
 });
 
-test('Every one of the 397 lessons has a PhD-grade Seminar Note, validity note, worked example, and formula reveal', () => {
+test('Every one of the 406 lessons has a Deeper Seminar Note, validity note, worked example, and formula reveal', () => {
   const missingProfNote: string[] = [];
   const shortProfBody: string[] = [];
   const missingValidity: string[] = [];
@@ -73,11 +73,19 @@ test('Every one of the 397 lessons has a PhD-grade Seminar Note, validity note, 
   assert.deepEqual(duplicateFormulas, [], `Duplicate formulaReveal & professorNote.formula: ${duplicateFormulas.join(', ')}`);
 });
 
-test('All quiz feedbacks across all 397 lessons are substantive (>= 30 chars)', () => {
+test('All quiz feedbacks across all 406 lessons are substantive (>= 30 chars) and correct options are balanced across positions', () => {
   const terse: string[] = [];
+  let totalQuizzes = 0;
+  const correctCounts = [0, 0, 0, 0];
+
   for (const lesson of ALL_LESSONS) {
     for (const step of lesson.steps) {
       if (!step.quiz) continue;
+      totalQuizzes += 1;
+      const correctIdx = step.quiz.options.findIndex((o) => o.isCorrect);
+      assert.ok(correctIdx >= 0, `${lesson.id}:${step.id} has no correct option`);
+      if (correctIdx < 4) correctCounts[correctIdx] += 1;
+
       for (const opt of step.quiz.options) {
         if (opt.feedback.trim().length < 30) {
           terse.push(`${lesson.id}:${step.id}:${opt.id} (${opt.feedback.trim().length})`);
@@ -86,6 +94,34 @@ test('All quiz feedbacks across all 397 lessons are substantive (>= 30 chars)', 
     }
   }
   assert.deepEqual(terse, [], `Terse quiz feedback found: ${terse.join(', ')}`);
+  const option0Share = correctCounts[0] / totalQuizzes;
+  assert.ok(
+    option0Share < 0.4,
+    `Expected Option A correct share < 40% after deterministic balancing, got ${(option0Share * 100).toFixed(1)}%`
+  );
+  assert.ok(correctCounts[1] > 40 && correctCounts[2] > 40, `Expected healthy spread across options B and C: ${correctCounts.join(', ')}`);
+});
+
+test('Junior-high Mathematics M1–M2, Computer Science CS1–CS2 & Computer Engineering CE1–CE2 Deeper notes scale appropriately without PhD jargon', () => {
+  const jargonLeaks: string[] = [];
+  for (const lesson of ALL_LESSONS) {
+    const isBeginnerUnit =
+      lesson.unitId === 'math-m1' ||
+      lesson.unitId === 'math-m2' ||
+      lesson.unitId === 'cs-m1' ||
+      lesson.unitId === 'cs-m2' ||
+      lesson.unitId === 'ce-m1' ||
+      lesson.unitId === 'ce-m2';
+    if (!isBeginnerUnit) continue;
+    for (const step of lesson.steps) {
+      if (!step.professorNote) continue;
+      const combined = `${step.professorNote.title} ${step.professorNote.body} ${step.professorNote.dimensionalOrEngineeringNote ?? ''}`;
+      if (/\b(?:commutative monoid|semiring|PID|UFD|Dedekind|Noetherian|Banach|Hilbert space|catamorphism|homomorphism|distributive lattice|Kleene algebra)\b/i.test(combined)) {
+        jargonLeaks.push(`${lesson.id}:${step.id}`);
+      }
+    }
+  }
+  assert.deepEqual(jargonLeaks, [], `PhD jargon leaked into beginner M1–M2 / CS1–CS2 / CE1–CE2: ${jargonLeaks.join(', ')}`);
 });
 
 test('Zero broken glossary tokens and zero raw ungrouped ASCII arrows or powers outside code blocks', () => {
@@ -150,35 +186,28 @@ test('normalizeMathTypography preserves inline and fenced code while upgrading m
 });
 
 test('Key scientific accuracy fixes remain intact across flagship, explorer, and course lessons', () => {
-  // 1. Big History Stars: BBN vs Recombination + Ni-62 vs Fe-56
   const bh = JSON.stringify(getLessonById('bighistory-stars'));
   assert.ok(bh.includes('380,000'), 'Big History Stars should distinguish Recombination (~380,000 yr)');
   assert.ok(bh.includes('Nickel-62') || bh.includes('⁶²Ni'), 'Big History Stars should note Ni-62 highest binding energy per nucleon');
 
-  // 2. Bio Code of Life: canonical HBB GAG -> GUG, diploid ~6.2 billion bp
   const bio = JSON.stringify(getLessonById('bio-code-of-life'));
   assert.ok(bio.includes('GAG') && bio.includes('GUG'), 'Bio Code of Life should use canonical HBB GAG → GUG sickle-cell codon');
   assert.ok(bio.includes('6.2 billion'), 'Bio Code of Life should cite diploid ~6.2 billion bp');
 
-  // 3. EE Ohm's Law: 0.011 mm/s drift velocity (not 0.009)
   const ee = JSON.stringify(getLessonById('ee-ohms-law'));
   assert.ok(ee.includes('0.011'), 'EE Ohm’s Law should report 0.011 mm/s copper drift velocity');
   assert.ok(!ee.includes('0.009 mm/s'), 'EE Ohm’s Law should no longer contain 0.009 mm/s error');
 
-  // 4. Explorer Cosmic Calendar: ~11:49 PM / ~11.4 minutes and age-neutral
   const cc = JSON.stringify(getLessonById('exp-bighistory-cosmic-calendar'));
   assert.ok(cc.includes('11:49 PM'), 'Cosmic Calendar should place 300,000-yr Homo sapiens at ~11:49 PM');
   assert.ok(!cc.includes('13–14 years old'), 'Cosmic Calendar must be age-neutral');
 
-  // 5. Chem Bonding: Fajans / van Arkel-Ketelaar resolution of H-F vs ΔEN > 1.7
   const chem = JSON.stringify(getLessonById('chem-bonding'));
   assert.ok(chem.includes('Fajans') || chem.includes('van Arkel'), 'Chem Bonding should include Fajans / van Arkel-Ketelaar nuance');
 
-  // 6. Physics Orbit: 92.4 min mean-Earth-radius ISS period and vis-viva
   const phys = JSON.stringify(getLessonById('physics-orbit'));
   assert.ok(phys.includes('92.4') && phys.includes('vis-viva'), 'Physics Orbit should include 92.4 min ISS period and vis-viva equation');
 
-  // 7. Chemistry 4.4 (exact 2019 SI N_A) and 6.6 (K_w temperature dependence, pH 6.14 at 100°C)
   const c44 = JSON.stringify(getLessonById('chem-c-4-4'));
   assert.ok(c44.includes('6.02214076'), 'chem-c-4-4 should cite exact 2019 SI Avogadro constant');
   const c66 = JSON.stringify(getLessonById('chem-c-6-6'));

@@ -169,7 +169,7 @@ interface RichTextProps {
  * Never called on fenced code blocks or inline `code` spans.
  */
 const SCI_TOKEN_REGEX =
-  /([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏°′)]+)_\{([^}]+)\}\^\{([^}]+)\}|(?<![A-Za-z])([A-Za-zΔΦλμρσετΩωηκχγζαβπΘΣ°′])_([A-Za-z0-9,+−\-∞°‡′]{1,6})\^\{([^}]+)\}|([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏°′)]+)_\{([^}]+)\}|([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏°′)]+)\^\{([^}]+)\}|(?<![A-Za-z])(pK|log|ord|argmin|argmax|min|max|lim|dv|di|dΦ|dV|dI|dE|dB)_([A-Za-z0-9,+−\-∞°‡′]{1,14})(?![A-Za-z0-9_])|(?<![A-Za-z])(NM|EN|IC|MM|HR|SNR|WUE|PC|ALU)_([A-Z][a-z]{1,10}|[a-z]{1,10}|dB|CAM|C3|C4|[A-Z0-9])(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Z][a-z]{2,14})_([a-z0-9]{1,12})(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Za-zΔΦλμρσετΩωηκχγζαβπΘΣ°′])_([A-Za-z0-9,+−\-∞°‡′]{1,16})(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘ)])\^([αβγδεζηθλμνπρστφχψω*†′]|-?[0-9]+|[a-zA-Z])(?![A-Za-z0-9_])/g;
+  /([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏∫∮√νψφθξδΓΛΞΠΥΨ∣|°′₀₁₂₃₄₅₆₇₈₉)]+)_\{([^}]+)\}\^\{([^}]+)\}|(?<![A-Za-z])([A-Za-zΔΦλμρσετΩωηκχγζαβπΘΣ∏∫∮√νψφθξδΓΛΞΠΥΨ°′])_([A-Za-z0-9,+−\-∞°‡′₀₁₂₃₄₅₆₇₈₉]{1,6})\^\{([^}]+)\}|(?<![A-Za-z])([A-Za-zΔΦλμρσετΩωηκχγζαβπΘΣ∏∫∮√νψφθξδΓΛΞΠΥΨ°′])_([A-Za-z0-9,+−\-∞°‡′₀₁₂₃₄₅₆₇₈₉]{1,4})\^([αβγδεζηθλμνπρστφχψω*†′∞]|-?[0-9]+|[a-zA-Z])(?![A-Za-z0-9_])|([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏∫∮√νψφθξδΓΛΞΠΥΨ∣|°′₀₁₂₃₄₅₆₇₈₉)]+)_\{([^}]+)\}|([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏∫∮√νψφθξδΓΛΞΠΥΨ∣|°′₀₁₂₃₄₅₆₇₈₉)]+)\^\{([^}]+)\}|(?<![A-Za-z])(pK|log|ln|sin|cos|tan|ord|argmin|argmax|min|max|lim|dv|di|dΦ|dV|dI|dE|dB)_([A-Za-z0-9,+−\-∞°‡′]{1,14})(?![A-Za-z0-9_])|(?<![A-Za-z])(NM|EN|IC|MM|HR|SNR|WUE|PC|ALU)_([A-Z][a-z]{1,10}|[a-z]{1,10}|dB|CAM|C3|C4|[A-Z0-9])(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Z][a-z]{2,14})_([a-z0-9]{1,12})(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Za-zΔΦλμρσετΩωηκχγζαβπΘΣ∏∫∮√νψφθξδΓΛΞΠΥΨ°′])_([A-Za-z0-9,+−\-∞°‡′]{1,16})(?![A-Za-z0-9_])|(?<![A-Za-z])([A-Za-z0-9ΔΦλμρσετΩωηκχγζαβπΘΣ∏∫∮νψφθξδ∣|₀₁₂₃₄₅₆₇₈₉)])\^([αβγδεζηθλμνπρστφχψω*†′∞]|-?[0-9]+|[a-zA-Z])(?![A-Za-z0-9_])/g;
 
 export function renderScientificText(text: string, keyPrefix: string): React.ReactNode[] {
   if (!text.includes('_') && !text.includes('^')) {
@@ -203,53 +203,61 @@ export function renderScientificText(text: string, keyPrefix: string): React.Rea
           <sup className="ml-[0.03em] text-[0.74em] leading-none">{match[6]}</sup>
         </React.Fragment>
       );
-    } else if (match[7] !== undefined && match[8] !== undefined) {
+    } else if (match[7] !== undefined && match[8] !== undefined && match[9] !== undefined) {
       nodes.push(
-        <React.Fragment key={`${keyPrefix}-bsub-${i++}`}>
+        <React.Fragment key={`${keyPrefix}-sub-sup-${i++}`}>
           {match[7]}
           <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[8]}</sub>
+          <sup className="ml-[0.03em] text-[0.74em] leading-none">{match[9]}</sup>
         </React.Fragment>
       );
-    } else if (match[9] !== undefined && match[10] !== undefined) {
+    } else if (match[10] !== undefined && match[11] !== undefined) {
+      nodes.push(
+        <React.Fragment key={`${keyPrefix}-bsub-${i++}`}>
+          {match[10]}
+          <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[11]}</sub>
+        </React.Fragment>
+      );
+    } else if (match[12] !== undefined && match[13] !== undefined) {
       nodes.push(
         <React.Fragment key={`${keyPrefix}-bsup-${i++}`}>
-          {match[9]}
-          <sup className="ml-[0.03em] text-[0.74em] leading-none">{match[10]}</sup>
+          {match[12]}
+          <sup className="ml-[0.03em] text-[0.74em] leading-none">{match[13]}</sup>
         </React.Fragment>
       );
-    } else if (match[11] !== undefined && match[12] !== undefined) {
+    } else if (match[14] !== undefined && match[15] !== undefined) {
       nodes.push(
         <React.Fragment key={`${keyPrefix}-opsub-${i++}`}>
-          {match[11]}
-          <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[12]}</sub>
+          {match[14]}
+          <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[15]}</sub>
         </React.Fragment>
       );
-    } else if (match[13] !== undefined && match[14] !== undefined) {
+    } else if (match[16] !== undefined && match[17] !== undefined) {
       nodes.push(
         <React.Fragment key={`${keyPrefix}-abbrsub-${i++}`}>
-          {match[13]}
-          <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[14]}</sub>
+          {match[16]}
+          <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[17]}</sub>
         </React.Fragment>
       );
-    } else if (match[15] !== undefined && match[16] !== undefined) {
+    } else if (match[18] !== undefined && match[19] !== undefined) {
       nodes.push(
         <React.Fragment key={`${keyPrefix}-wsub-${i++}`}>
-          {match[15]}
-          <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[16]}</sub>
+          {match[18]}
+          <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[19]}</sub>
         </React.Fragment>
       );
-    } else if (match[17] !== undefined && match[18] !== undefined) {
+    } else if (match[20] !== undefined && match[21] !== undefined) {
       nodes.push(
         <React.Fragment key={`${keyPrefix}-sub-${i++}`}>
-          {match[17]}
-          <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[18]}</sub>
+          {match[20]}
+          <sub className="ml-[0.03em] text-[0.74em] leading-none">{match[21]}</sub>
         </React.Fragment>
       );
-    } else if (match[19] !== undefined && match[20] !== undefined) {
+    } else if (match[22] !== undefined && match[23] !== undefined) {
       nodes.push(
         <React.Fragment key={`${keyPrefix}-sup-${i++}`}>
-          {match[19]}
-          <sup className="ml-[0.03em] text-[0.74em] leading-none">{match[20]}</sup>
+          {match[22]}
+          <sup className="ml-[0.03em] text-[0.74em] leading-none">{match[23]}</sup>
         </React.Fragment>
       );
     } else {
@@ -267,7 +275,7 @@ export function renderScientificText(text: string, keyPrefix: string): React.Rea
 
 /**
  * Inside inline `...` spans, renders crisp scientific notation when the span uses braced
- * TeX scripts (`a_{H⁺}`, `e^{jωt}`) or scientific symbol subscripts (`K_w`, `R_th`, `pK_a`),
+ * TeX scripts (`a_{H⁺}`, `e^{jωt}`) or scientific symbol subscripts (`K_w`, `R_th`, `pK_a`, `∫_0^x`),
  * while leaving programming code snippets (`write_ptr`, `sorted()`, `arr[mid]`, `def f():`) raw.
  */
 function renderInlineCodeContent(raw: string, keyPrefix: string): React.ReactNode {
@@ -276,7 +284,7 @@ function renderInlineCodeContent(raw: string, keyPrefix: string): React.ReactNod
   }
   // Always keep programming syntax or lowercase snake_case identifiers raw
   const looksLikeProgrammingCode =
-    /\b(?:def|return|import|for|while|if|elif|else|class|None|True|False)\b|[a-z]{2,}_[a-z]|==|!=|\+=|-=|\*\*|\/\/|["']|\[\s*\w+\s*\]/.test(
+    /\b(?:def|return|import|for|while|if|elif|else|class|None|True|False)\b|[a-z]{2,}_[a-z]|==|!=|\+=|-=|\*\*|\/\/|["']|\[\s*[a-zA-Z_]\w*\s*\]/.test(
       raw
     );
   if (looksLikeProgrammingCode) {
@@ -284,7 +292,7 @@ function renderInlineCodeContent(raw: string, keyPrefix: string): React.ReactNod
   }
   const hasBracedScript = /[_^]\{[^}]+\}/.test(raw);
   const hasSciSymbolScript =
-    /(?<![A-Za-z])(?:pK|log|ord|min|max|lim|dv|di|dΦ|[A-Za-zΔΦλμρσετΩωηκχγζαβπΘ])_[A-Za-z0-9,+−\-∞°‡′]{1,8}(?![A-Za-z0-9_])/.test(
+    /(?<![A-Za-z])(?:pK|log|ln|sin|cos|tan|ord|min|max|lim|dv|di|dΦ|[A-Za-zΔΦλμρσετΩωηκχγζαβπΘΣ∏∫∮√])_[A-Za-z0-9,+−\-∞°‡′]{1,8}(?![A-Za-z0-9_])|(?<![A-Za-z])[A-Za-z0-9)]\^(?:-?[0-9]+|[a-zA-Zαβγθπ∞])(?![A-Za-z0-9_])/.test(
       raw
     );
   if (hasBracedScript || hasSciSymbolScript) {
@@ -297,6 +305,21 @@ export const MathText: React.FC<{ text: string }> = ({ text }) => {
   return <>{renderScientificText(text, 'math')}</>;
 };
 
+function renderTextWithTerms(text: string, keyPrefix: string): React.ReactNode[] {
+  const segments = parseGlossaryTokens(text);
+  return segments.map((seg, idx) =>
+    seg.type === 'text' ? (
+      <React.Fragment key={`${keyPrefix}-gt-${idx}`}>
+        {renderScientificText(seg.value, `${keyPrefix}-gts-${idx}`)}
+      </React.Fragment>
+    ) : (
+      <Term key={`${keyPrefix}-gm-${seg.id}-${idx}`} id={seg.id}>
+        {seg.label ? renderScientificText(seg.label, `${keyPrefix}-gml-${idx}`) : undefined}
+      </Term>
+    )
+  );
+}
+
 function renderInlineCodeOnly(text: string, keyPrefix: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
   const codeRegex = /`[^`]+`/g;
@@ -308,7 +331,7 @@ function renderInlineCodeOnly(text: string, keyPrefix: string): React.ReactNode[
     if (match.index > lastIndex) {
       nodes.push(
         <React.Fragment key={`${keyPrefix}-bt-${i++}`}>
-          {renderScientificText(text.slice(lastIndex, match.index), `${keyPrefix}-bts-${i}`)}
+          {renderTextWithTerms(text.slice(lastIndex, match.index), `${keyPrefix}-bts-${i}`)}
         </React.Fragment>
       );
     }
@@ -327,7 +350,7 @@ function renderInlineCodeOnly(text: string, keyPrefix: string): React.ReactNode[
   if (lastIndex < text.length) {
     nodes.push(
       <React.Fragment key={`${keyPrefix}-be-${i++}`}>
-        {renderScientificText(text.slice(lastIndex), `${keyPrefix}-bes-${i}`)}
+        {renderTextWithTerms(text.slice(lastIndex), `${keyPrefix}-bes-${i}`)}
       </React.Fragment>
     );
   }
@@ -336,7 +359,7 @@ function renderInlineCodeOnly(text: string, keyPrefix: string): React.ReactNode[
 
 function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
-  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|(?<![*A-Za-z0-9])\*[^*\s][^*\n]*?\*(?![*A-Za-z0-9]))/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let i = 0;
@@ -345,7 +368,7 @@ function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[
     if (match.index > lastIndex) {
       nodes.push(
         <React.Fragment key={`${keyPrefix}-t-${i++}`}>
-          {renderScientificText(text.slice(lastIndex, match.index), `${keyPrefix}-ts-${i}`)}
+          {renderTextWithTerms(text.slice(lastIndex, match.index), `${keyPrefix}-ts-${i}`)}
         </React.Fragment>
       );
     }
@@ -359,7 +382,7 @@ function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[
         >
           {inner.includes('`')
             ? renderInlineCodeOnly(inner, `${keyPrefix}-b-${i}`)
-            : renderScientificText(inner, `${keyPrefix}-bs-${i}`)}
+            : renderTextWithTerms(inner, `${keyPrefix}-bs-${i}`)}
         </strong>
       );
     } else if (token.startsWith('`') && token.endsWith('`')) {
@@ -371,6 +394,13 @@ function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[
           {renderInlineCodeContent(token.slice(1, -1), `${keyPrefix}-cc-${i}`)}
         </code>
       );
+    } else if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
+      const inner = token.slice(1, -1);
+      nodes.push(
+        <em key={`${keyPrefix}-i-${i++}`} className="italic">
+          {renderTextWithTerms(inner, `${keyPrefix}-is-${i}`)}
+        </em>
+      );
     }
     lastIndex = match.index + token.length;
   }
@@ -378,7 +408,7 @@ function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[
   if (lastIndex < text.length) {
     nodes.push(
       <React.Fragment key={`${keyPrefix}-e-${i++}`}>
-        {renderScientificText(text.slice(lastIndex), `${keyPrefix}-es-${i}`)}
+        {renderTextWithTerms(text.slice(lastIndex), `${keyPrefix}-es-${i}`)}
       </React.Fragment>
     );
   }
@@ -415,21 +445,6 @@ function renderFormattedBlockText(text: string, keyPrefix: string): React.ReactN
 }
 
 export const RichText: React.FC<RichTextProps> = ({ text }) => {
-  const segments = parseGlossaryTokens(text);
-  return (
-    <>
-      {segments.map((seg, idx) =>
-        seg.type === 'text' ? (
-          <React.Fragment key={idx}>
-            {renderFormattedBlockText(seg.value, `seg-${idx}`)}
-          </React.Fragment>
-        ) : (
-          <Term key={`${seg.id}-${idx}`} id={seg.id}>
-            {seg.label}
-          </Term>
-        )
-      )}
-    </>
-  );
+  return <>{renderFormattedBlockText(text, 'rt')}</>;
 };
 

@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import {
+  PERCH_RING_ANCHORS,
   createCuriosityState,
   stepCuriosityState,
   triggerCuriousPerk,
@@ -18,20 +19,23 @@ interface OdysseyMascotProps {
   perched?: boolean;
   /** Marks the currently visible screen's live perch so BirdFlightOverlay can read its exact rect. */
   isActivePerch?: boolean;
-  /** Increment to trigger an immediate curious head-cock & subtle wing-shoulder perk (e.g. hover). */
+  /** Increment to trigger an immediate curious head-cock & playful mini-flutter (e.g. hover). */
   perkNonce?: number;
-  /** Slightly calmer cadence for quiet in-lesson perches so study focus is never disturbed. */
+  /** Calmer cadence for quiet in-lesson perches so study focus is never disturbed. */
   quiet?: boolean;
+  /** 'light' warm parchment squircle (Home/Lessons) or 'dark' spatial glass ring (3D rooms). */
+  tone?: 'light' | 'dark';
 }
 
 /**
  * Living Odyssey Perch Tile:
- *   • Recessed warm parchment tile with the sculpted italic sage-green O-ring
+ *   • Warm framed parchment squircle with the fine hairline inset border and
+ *     calligraphic +24° tilted sage-green O-ring matching Odyssey's app icon
  *   • High-DPI overflow-visible canvas rendering Odie via the exact same naturalistic
- *     3D-shaded Arctic tern rig used in flight (zero visual mismatch or fade seam!)
- *   • Continuously alive on his perch: calm breathing, crisp curious head glances,
- *     organic blinks, subtle wing-shoulder settles, and scheduled 20–40s buoyant hops
- *     between the upper crest and lower inner cradle of the sage ring.
+ *     3D-shaded Arctic tern rig used in flight (zero visual mismatch or fade seam)
+ *   • Continuously alive with natural varied behaviors: calm breathing, crisp glances,
+ *     organic blinks, spontaneous wing flutters, nimble turns, free arc hops facing
+ *     either way, and brief buoyant hover-and-resettle lifts above the ring
  */
 export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
   className = 'h-10 w-10',
@@ -40,7 +44,14 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
   isActivePerch = false,
   perkNonce = 0,
   quiet = false,
+  tone = 'light',
 }) => {
+  const isDark = tone === 'dark';
+  const svgUid = useId().replace(/:/g, '');
+  const ringGradId = `odie-ring-grad-${svgUid}`;
+  const ringMaskId = `odie-ring-mask-${svgUid}`;
+  const shadowMaskId = `odie-ring-shadow-mask-${svgUid}`;
+
   const hostRef = useRef<HTMLSpanElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const curiosityRef = useRef<CuriosityBehaviorState | null>(null);
@@ -51,7 +62,7 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
     curiosityRef.current = createCuriosityState('upper', quiet);
   }
 
-  // Trigger an immediate curious head-cock whenever perkNonce increments
+  // Trigger an immediate curious head-cock & wing-shoulder perk whenever perkNonce increments
   useEffect(() => {
     if (perkNonce > lastPerkNonceRef.current && curiosityRef.current && perched) {
       triggerCuriousPerk(curiosityRef.current);
@@ -59,8 +70,8 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
     lastPerkNonceRef.current = perkNonce;
   }, [perkNonce, perched]);
 
-  // Whenever Odie returns from airborne flight, reset cleanly onto the upper crest
-  // and immediately give an observant little post-landing glance (matching video 0:08!)
+  // Whenever Odie returns from airborne flight, settle cleanly onto the upper crest
+  // and immediately give an observant little post-landing glance
   useEffect(() => {
     if (perched && !wasPerchedRef.current && curiosityRef.current) {
       curiosityRef.current = createCuriosityState('upper', quiet);
@@ -89,8 +100,8 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
     const syncCanvasSize = () => {
       const rect = host.getBoundingClientRect();
       const badgeSize = Math.max(24, Math.min(rect.width || 40, rect.height || 40));
-      // 2.6x overflow canvas gives Odie's crown, tail, and mid-hop flutter ample headroom
-      const cssCanvasSize = Math.round(badgeSize * 2.6);
+      // 3.0x overflow canvas gives Odie's crown, wing flutters & brief hover-resettles generous headroom
+      const cssCanvasSize = Math.round(badgeSize * 3.0);
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const targetPx = Math.max(1, Math.round(cssCanvasSize * dpr));
       if (canvas.width !== targetPx || canvas.height !== targetPx) {
@@ -118,16 +129,20 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
       });
 
       host.dataset.perchSpot = sampled.spot;
-      host.dataset.odieState = sampled.isHopping ? 'hopping' : 'idle';
+      host.dataset.perchNx = sampled.anchorNx.toFixed(4);
+      host.dataset.perchNy = sampled.anchorNy.toFixed(4);
+      host.dataset.perchFacing = sampled.facing > 0 ? '1' : '-1';
+      host.dataset.odieState = sampled.visualState;
 
-      // Center of the badge sits at the center of the 2.6x canvas
+      // Center of the badge sits at the center of the 3.0x overflow canvas
       const pad = (cssCanvasSize - badgeSize) * 0.5;
       const footX = pad + sampled.anchorNx * badgeSize;
       const footY = pad + sampled.anchorNy * badgeSize;
 
-      // Naturalistic standing scale (~72% of badge width, matching video 0:08-0:11)
+      // Naturalistic standing scale (~72% of badge width)
       const birdScale = badgeSize * 0.44;
       const footOffsetY = getPerchedFootOffsetY(birdScale, sampled.legExtension);
+      const alt = sampled.airAltitude;
 
       renderNaturalisticTern(ctx, {
         birdPos: {
@@ -153,10 +168,10 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
         },
         opacity: 1,
         vortexAlpha: 0,
-        shadowAlpha: sampled.isHopping ? 0.16 : 0.08,
-        shadowOffsetX: 1,
-        shadowOffsetY: sampled.isHopping ? 7 : 3,
-        shadowSpread: sampled.isHopping ? 1.12 : 1.0,
+        shadowAlpha: 0.08 + alt * 0.13,
+        shadowOffsetX: 1 + alt * 2.5,
+        shadowOffsetY: 3 + alt * 9,
+        shadowSpread: 1.0 + alt * 0.18,
       });
     };
 
@@ -204,16 +219,23 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
       data-odyssey-perch={isActivePerch ? 'active' : undefined}
       data-perched={perched ? 'true' : 'false'}
       data-perch-spot="upper"
+      data-perch-nx={PERCH_RING_ANCHORS.upper.nx.toFixed(4)}
+      data-perch-ny={PERCH_RING_ANCHORS.upper.ny.toFixed(4)}
+      data-perch-facing="1"
       data-odie-state={perched ? 'idle' : 'airborne'}
       role={alt ? 'img' : undefined}
       aria-label={alt || undefined}
       aria-hidden={alt ? undefined : 'true'}
       className={`relative inline-flex shrink-0 select-none items-center justify-center overflow-visible ${className}`}
     >
-      {/* Sculpted Recessed Parchment Tile + Italic Sage-Green O-Ring Perch */}
+      {/* Icon-Matched Parchment or Nocturnal Spatial Glass Tile + Calligraphic +24° Sage O-Ring */}
       <span
         aria-hidden="true"
-        className="pointer-events-none relative h-full w-full overflow-hidden rounded-[22%] border border-[#D8CCB7] bg-gradient-to-br from-[#FBF7EF] via-[#F2E9D9] to-[#E5D9C3] shadow-[inset_0_1.5px_3px_rgba(255,255,255,0.85),inset_0_-1.5px_3px_rgba(22,54,78,0.11),0_1.5px_3px_rgba(22,54,78,0.08)]"
+        className={`pointer-events-none relative h-full w-full overflow-hidden rounded-[26%] border ${
+          isDark
+            ? 'border-white/18 bg-[#081322]/88 shadow-[inset_0_1px_1px_rgba(255,250,238,0.16),0_8px_20px_rgba(0,0,0,0.48)]'
+            : 'border-[#D4C5AE] bg-gradient-to-br from-[#F8F1E3] via-[#F2E9D8] to-[#E9DEC9] shadow-[inset_0_1px_2px_rgba(255,253,248,0.88),0_1.5px_3px_rgba(22,54,78,0.09)]'
+        }`}
       >
         <svg
           viewBox="0 0 100 100"
@@ -221,61 +243,116 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
           aria-hidden="true"
         >
           <defs>
+            {/* Matte botanical print sage gradient matching Odyssey's app icon */}
             <linearGradient
-              id="odie-sage-ring-grad"
+              id={ringGradId}
               x1="18%"
-              y1="12%"
+              y1="14%"
               x2="86%"
-              y2="88%"
+              y2="86%"
             >
-              <stop offset="0%" stopColor="#A6BEB2" />
-              <stop offset="48%" stopColor="#86A295" />
-              <stop offset="100%" stopColor="#698679" />
+              <stop offset="0%" stopColor={isDark ? '#A7C7B2' : '#99B59F'} />
+              <stop offset="52%" stopColor={isDark ? '#8AB098' : '#84A38D'} />
+              <stop offset="100%" stopColor={isDark ? '#5F8F83' : '#6D8D77'} />
             </linearGradient>
+
+            {/* Calligraphic ring mask: bold iconic proportion with fuller right sweep & tapered crest/cradle */}
+            <mask id={ringMaskId}>
+              <rect x="0" y="0" width="100" height="100" fill="black" />
+              <ellipse
+                cx="50.5"
+                cy="50.5"
+                rx="29.0"
+                ry="37.0"
+                transform="rotate(24 50.5 50.5)"
+                fill="white"
+              />
+              <ellipse
+                cx="49.3"
+                cy="50.8"
+                rx="20.6"
+                ry="29.2"
+                transform="rotate(23.1 49.3 50.8)"
+                fill="black"
+              />
+            </mask>
+
+            <mask id={shadowMaskId}>
+              <rect x="0" y="0" width="100" height="100" fill="black" />
+              <ellipse
+                cx="51.3"
+                cy="52.3"
+                rx="29.0"
+                ry="37.0"
+                transform="rotate(24 51.3 52.3)"
+                fill="white"
+              />
+              <ellipse
+                cx="50.1"
+                cy="52.6"
+                rx="20.6"
+                ry="29.2"
+                transform="rotate(23.1 50.1 52.6)"
+                fill="black"
+              />
+            </mask>
           </defs>
-          {/* Soft ambient shadow cast by the sculpted sage ring onto the parchment tile */}
-          <ellipse
-            cx="51"
-            cy="55"
-            rx="21.5"
-            ry="29.5"
-            transform="rotate(18 51 55)"
+
+          {/* Signature fine hairline inset squircle border matching the app icon */}
+          <rect
+            x="5.0"
+            y="5.0"
+            width="90.0"
+            height="90.0"
+            rx="18.5"
             fill="none"
-            stroke="#18364A"
-            strokeOpacity="0.10"
-            strokeWidth="12.5"
+            stroke={isDark ? '#F3C979' : '#B1A087'}
+            strokeOpacity={isDark ? '0.32' : '0.74'}
+            strokeWidth="1.75"
           />
-          {/* Sculpted italic sage-green O-ring perch (matches odyssey_arctic_tern_v3.mp4) */}
-          <ellipse
-            cx="50"
-            cy="52"
-            rx="21.5"
-            ry="29.5"
-            transform="rotate(18 50 52)"
-            fill="none"
-            stroke="url(#odie-sage-ring-grad)"
-            strokeWidth="10.8"
+
+          {/* Subtle contact shadow beneath the calligraphic sage ring */}
+          <rect
+            x="0"
+            y="0"
+            width="100"
+            height="100"
+            fill={isDark ? '#000000' : '#1D384B'}
+            fillOpacity={isDark ? '0.32' : '0.075'}
+            mask={`url(#${shadowMaskId})`}
           />
-          {/* Subtle upper-left specular edge along the sage ring */}
+
+          {/* Sculpted organic +24° italic calligraphic sage-green O-ring */}
+          <rect
+            x="0"
+            y="0"
+            width="100"
+            height="100"
+            fill={`url(#${ringGradId})`}
+            mask={`url(#${ringMaskId})`}
+          />
+
+          {/* Delicate matte paper-light edge along the upper-left curve */}
           <ellipse
-            cx="49.2"
-            cy="51.2"
-            rx="21.5"
-            ry="29.5"
-            transform="rotate(18 49.2 51.2)"
+            cx="50.2"
+            cy="50.2"
+            rx="26.3"
+            ry="34.5"
+            transform="rotate(24 50.2 50.2)"
             fill="none"
-            stroke="#DFECE5"
-            strokeOpacity="0.42"
-            strokeWidth="1.8"
+            stroke="#E5F0E8"
+            strokeOpacity="0.24"
+            strokeWidth="1.25"
+            mask={`url(#${ringMaskId})`}
           />
         </svg>
       </span>
 
-      {/* Live HiDPI Naturalistic Odie Canvas (overflows tile cleanly so crown & hop breathe freely) */}
+      {/* Live HiDPI Naturalistic Odie Canvas (300% overflow gives flutters & hover-resettles full headroom) */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[260%] w-[260%] -translate-x-1/2 -translate-y-1/2"
+        className="pointer-events-none absolute left-1/2 top-1/2 z-10 h-[300%] w-[300%] -translate-x-1/2 -translate-y-1/2"
       />
     </span>
   );
@@ -345,6 +422,7 @@ interface FlightSoundToggleProps {
   muted: boolean;
   onToggle: () => void;
   className?: string;
+  tone?: 'light' | 'dark';
 }
 
 /**
@@ -354,6 +432,7 @@ export const FlightSoundToggle: React.FC<FlightSoundToggleProps> = ({
   muted,
   onToggle,
   className = '',
+  tone = 'light',
 }) => (
   <button
     type="button"
@@ -361,7 +440,11 @@ export const FlightSoundToggle: React.FC<FlightSoundToggleProps> = ({
     aria-label={muted ? 'Unmute flight sounds' : 'Mute flight sounds'}
     aria-pressed={muted}
     title={muted ? 'Unmute flight sounds' : 'Mute flight sounds'}
-    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#476072] transition-colors hover:bg-[#EAE0CE] hover:text-[#16364E] ${className}`}
+    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+      tone === 'dark'
+        ? 'border border-white/14 bg-[#091422]/80 text-[#CBD5E1] hover:border-[#2DD4BF]/50 hover:text-[#F8F4EC]'
+        : 'h-9 w-9 text-[#476072] hover:bg-[#EAE0CE] hover:text-[#16364E]'
+    } ${className}`}
   >
     {muted ? (
       <VolumeX className="h-4 w-4" aria-hidden="true" />

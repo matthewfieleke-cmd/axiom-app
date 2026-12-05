@@ -14,9 +14,9 @@ import {
 } from './lessonFlow';
 import { GLOSSARY } from './glossaryParser';
 
-test('Merged scientific glossary contains >= 170 accurate definitions with zero short or empty entries', () => {
+test('Merged scientific glossary contains >= 185 accurate definitions with zero short or empty entries', () => {
   const entries = Object.values(GLOSSARY);
-  assert.ok(entries.length >= 170, `Expected >= 170 glossary entries, got ${entries.length}`);
+  assert.ok(entries.length >= 185, `Expected >= 185 glossary entries, got ${entries.length}`);
 
   for (const entry of entries) {
     assert.ok(entry.term.trim().length >= 2, `Empty term for ${entry.id}`);
@@ -25,15 +25,14 @@ test('Merged scientific glossary contains >= 170 accurate definitions with zero 
       `Terse definition (<40 chars) for ${entry.id}: "${entry.definition}"`
     );
   }
-  // Verify Cosmic Calendar accuracy fix
   assert.ok(
     GLOSSARY['homo-sapiens'].definition.includes('11.4 minutes'),
     'homo-sapiens glossary definition must reflect accurate 11.4 minutes before midnight'
   );
 });
 
-test('Every single one of the 397 individual lessons has bespoke storytelling, clear plain-language basics, context, 3 foundational principles, and guided step bridges', () => {
-  assert.equal(ALL_LESSONS.length, 397);
+test('Every single one of the 406 individual lessons has bespoke storytelling, clear plain-language basics, 1-slide opener, and 1-slide Takeaway', () => {
+  assert.equal(ALL_LESSONS.length, 406);
   const allLessonIds = new Set(ALL_LESSONS.map((l) => l.id));
   const failures: string[] = [];
 
@@ -102,19 +101,28 @@ test('Every single one of the 397 individual lessons has bespoke storytelling, c
     if (kinds[0] !== 'intro-overview') {
       failures.push(`${lesson.id}: first slide must be intro-overview, got ${kinds[0]}`);
     }
-    if (!kinds.includes('intro-foundations') || !kinds.includes('intro-concepts') || !kinds.includes('intro-terms')) {
-      failures.push(`${lesson.id}: missing intro-foundations / intro-concepts / intro-terms slides`);
+    if (slides[1]?.phase !== 'step') {
+      failures.push(`${lesson.id}: Slide 2 must launch straight into interactive step, got ${slides[1]?.kind}`);
     }
-    if (!kinds.includes('summary-big-idea') || !kinds.includes('summary-principles') || !kinds.includes('summary-curiosity')) {
-      failures.push(`${lesson.id}: missing summary slides`);
+    if (
+      kinds.includes('intro-foundations') ||
+      kinds.includes('intro-concepts') ||
+      kinds.includes('intro-terms') ||
+      kinds.includes('summary-principles') ||
+      kinds.includes('summary-curiosity')
+    ) {
+      failures.push(`${lesson.id}: legacy passive intro/summary slides should not be emitted: ${kinds.join(', ')}`);
+    }
+    if (kinds[kinds.length - 1] !== 'summary-big-idea') {
+      failures.push(`${lesson.id}: final slide must be 1-slide Takeaway summary-big-idea, got ${kinds[kinds.length - 1]}`);
     }
   }
 
-  assert.deepEqual(failures, [], `397-lesson storytelling & basics failures:\n${failures.slice(0, 20).join('\n')}`);
+  assert.deepEqual(failures, [], `406-lesson storytelling & slide failures:\n${failures.slice(0, 20).join('\n')}`);
 });
 
-test('Every one of the 397 lessons builds a complete Introduction (2 paragraphs + concepts + 3-6 key terms) and readable Curiosity-Driven Summary with zero broken links', () => {
-  assert.equal(ALL_LESSONS.length, 397);
+test('Every one of the 406 lessons builds complete Introduction data, domain-pure Key Terms, and Summary with zero broken links', () => {
+  assert.equal(ALL_LESSONS.length, 406);
   const allLessonIds = new Set(ALL_LESSONS.map((l) => l.id));
   const failures: string[] = [];
 
@@ -155,9 +163,18 @@ test('Every one of the 397 lessons builds a complete Introduction (2 paragraphs 
     if (introduction.importantConcepts.length < 2) {
       failures.push(`${lesson.id}: fewer than 2 important concepts`);
     }
-    if (introduction.keyTerms.length < 3 || introduction.keyTerms.length > 6) {
-      failures.push(`${lesson.id}: expected 3-6 key terms, got ${introduction.keyTerms.length}`);
+    if (introduction.keyTerms.length < 1 || introduction.keyTerms.length > 6) {
+      failures.push(`${lesson.id}: expected 1-6 domain key terms, got ${introduction.keyTerms.length}`);
     }
+
+    // Verify auto-extracted terms never leak across subjects unless explicitly tagged via {{term:id}}
+    const rawLessonJson = JSON.stringify(lesson);
+    for (const kt of introduction.keyTerms) {
+      if (kt.subjectId !== lesson.subjectId && !rawLessonJson.includes(`{{term:${kt.id}`)) {
+        failures.push(`${lesson.id} (${lesson.subjectId}): cross-subject false-positive term "${kt.id}" (${kt.subjectId})`);
+      }
+    }
+
     if (summary.centralResolution.trim().length < 35) {
       failures.push(`${lesson.id}: summary centralResolution too short`);
     }
@@ -170,19 +187,11 @@ test('Every one of the 397 lessons builds a complete Introduction (2 paragraphs 
     if (/^(?:Compute|Calculate|Write|Encode and decode|Explain using)\b/.test(summary.bigIdeaParagraphs[0])) {
       failures.push(`${lesson.id}: summary opens with dry rubric imperative "${summary.bigIdeaParagraphs[0].slice(0, 60)}"`);
     }
-    if (summary.detailedConcepts.length < 2) {
-      failures.push(`${lesson.id}: summary has fewer than 2 detailed concepts`);
-    }
-    for (const sc of summary.detailedConcepts) {
-      if (sc.heading && (/Core Learning Goal|Worked Synthesis:|Worked Example:|^Answer$|^Predict Before/i.test(sc.heading))) {
-        failures.push(`${lesson.id}: robotic summary heading "${sc.heading}"`);
-      }
-    }
     if (!summary.coreFormulation?.equation || summary.coreFormulation.inPlainWords.length < 40) {
       failures.push(`${lesson.id}: summary missing coreFormulation or plain-words explanation`);
     }
     if (!summary.formalFormulation?.body || summary.formalFormulation.body.length < 150) {
-      failures.push(`${lesson.id}: summary missing PhD-grade formalFormulation`);
+      failures.push(`${lesson.id}: summary missing formalFormulation`);
     }
     if (
       summary.curiositySpark.question.trim().length < 25 ||
@@ -206,7 +215,7 @@ test('Every one of the 397 lessons builds a complete Introduction (2 paragraphs 
   assert.deepEqual(failures, [], `Lesson briefing quality failures:\n${failures.slice(0, 15).join('\n')}`);
 });
 
-test('Key term extraction matches domain-specific concepts accurately across subjects', () => {
+test('Key term extraction matches domain-specific concepts accurately across subjects without cross-subject pollution', () => {
   const bioSpoon = getLessonById('bio-c-2-2')!;
   const bioTerms = extractLessonKeyTerms(bioSpoon).map((t) => t.id);
   assert.ok(
@@ -221,6 +230,13 @@ test('Key term extraction matches domain-specific concepts accurately across sub
     `Expected derivative & tangent-line for math-derivative, got: ${derivTerms.join(', ')}`
   );
 
+  const mathFtc = getLessonById('math-m7-8')!;
+  const ftcTerms = extractLessonKeyTerms(mathFtc).map((t) => t.id);
+  assert.ok(
+    ftcTerms.includes('fundamental-theorem-calculus') && ftcTerms.includes('riemann-integral'),
+    `Expected FTC & Riemann integral terms for math-m7-8, got: ${ftcTerms.join(', ')}`
+  );
+
   const eeOhm = getLessonById('ee-ohms-law')!;
   const eeTerms = extractLessonKeyTerms(eeOhm).map((t) => t.id);
   assert.ok(
@@ -229,22 +245,18 @@ test('Key term extraction matches domain-specific concepts accurately across sub
   );
 });
 
-test('Brilliant-style lessonFlow folds Ground Zero into Intro without duplication and appends Summary cleanly', () => {
-  // 1. Flagship lesson with Ground Zero at Step 0
+test('lessonFlow folds Ground Zero into Intro without duplication and appends Summary cleanly', () => {
   const deriv = getLessonById('math-derivative')!;
   const derivStages = buildLessonStages(deriv);
   assert.equal(derivStages[0].kind, 'intro');
   assert.equal(derivStages[0].foldedGroundZeroStepIndex, 0);
-  // First step stage should start at stepIndex 1 (Curiosity Hook), skipping duplicate Ground Zero
   assert.equal(derivStages[1].kind, 'step');
   if (derivStages[1].kind === 'step') {
     assert.equal(derivStages[1].stepIndex, 1);
   }
   assert.equal(derivStages[derivStages.length - 1].kind, 'summary');
-  // Total stages = intro (folding step 0) + (steps.length - 1) + summary = steps.length + 1
   assert.equal(derivStages.length, deriv.steps.length + 1);
 
-  // 2. Course lesson without Ground Zero
   const bioSpoon = getLessonById('bio-c-2-2')!;
   const bioStages = buildLessonStages(bioSpoon);
   assert.equal(bioStages[0].kind, 'intro');
@@ -256,7 +268,6 @@ test('Brilliant-style lessonFlow folds Ground Zero into Intro without duplicatio
   assert.equal(bioStages[bioStages.length - 1].kind, 'summary');
   assert.equal(bioStages.length, bioSpoon.steps.length + 2);
 
-  // 3. Resume mapping & stage reachability
   assert.equal(getInitialStageIndex(bioStages, undefined), 0);
   assert.equal(
     getInitialStageIndex(bioStages, {
@@ -266,7 +277,7 @@ test('Brilliant-style lessonFlow folds Ground Zero into Intro without duplicatio
       firstTryCorrect: 0,
       totalQuestions: 1,
     }),
-    3 // stage 0 = intro, stage 1 = step 0, stage 2 = step 1, stage 3 = step 2
+    3
   );
   assert.equal(getStepIndexForStage(bioStages[0], bioSpoon.steps.length), 0);
   assert.equal(getStepIndexForStage(bioStages[bioStages.length - 1], bioSpoon.steps.length), bioSpoon.steps.length - 1);

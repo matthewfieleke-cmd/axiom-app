@@ -4,22 +4,30 @@ import {
   BIG_HISTORY_31_CARDS,
   applyTextEdit,
   bitsToUnsignedInt,
+  compareGreedyVsDpCoins,
   complexityEstimate,
   dequeueRequest,
   enqueueRequest,
   evaluateBooleanExpr,
   evaluateCardDiscard,
+  extractMinHeap,
   getDeterministicShuffledCards,
+  insertMinHeap,
   intToBits,
+  measureFibMemoization,
   measureInsertionSort,
   measureMergeSort,
   measureSelectionSort,
   performRedo,
   performUndo,
   runBfsShortestRoute,
+  runDfsTraversal,
+  runDijkstraShortestPath,
   simulateRobot,
   textToAsciiCodes,
   traceBinarySearchOnCards,
+  traceBstSearch,
+  traceFiniteStateMachine,
   traceStationRequest,
 } from './csSimulations';
 import { CS_COURSE_BY_ID, CS_COURSE_LESSONS, CS_COURSE_MODULES } from '../data/csCourse';
@@ -97,7 +105,77 @@ test('runBfsShortestRoute guarantees minimum-hop path', () => {
   assert.equal(res.path[res.path.length - 1], 'C');
 });
 
-test('Model Lesson CS4.2: 31 Big History cards are strictly ascending, binary search finds every card in <= 5 reveals, wrong-side discard gives directional hint, and shuffled deck breaks on step 1', () => {
+test('University CS6–CS7 simulations: BST balance, Binary Min-Heap, DFS cycles, Dijkstra weighted shortest path, Greedy vs DP, Memoization & DFA', () => {
+  // 1. Balanced BST (height 2 -> 3 checks for 70) vs Skewed BST (height 6 -> 7 checks for 70)
+  const keys = [40, 20, 60, 10, 30, 50, 70];
+  const bal = traceBstSearch(keys, 70, false);
+  const skew = traceBstSearch(keys, 70, true);
+  assert.equal(bal.found, true);
+  assert.equal(bal.steps.length, 3);
+  assert.equal(bal.height, 2);
+  assert.equal(skew.found, true);
+  assert.equal(skew.steps.length, 7);
+  assert.equal(skew.height, 6);
+
+  // 2. Binary Min-Heap insert bubble-up & extract-min sift-down
+  const inserted = insertMinHeap([2, 5, 4, 9, 8], 1);
+  assert.deepEqual(inserted.heap, [1, 5, 2, 9, 8, 4]);
+  const extracted = extractMinHeap(inserted.heap);
+  assert.equal(extracted.extracted, 1);
+  assert.equal(extracted.heap[0], 2);
+
+  // 3. DFS traversal detects cycles on graphs with loops
+  const dfsNodes = [
+    { id: 'HQ', label: 'HQ', x: 0, y: 0 },
+    { id: 'Ridge', label: 'Ridge', x: 1, y: 0 },
+    { id: 'Valley', label: 'Valley', x: 0, y: 1 },
+    { id: 'Relay', label: 'Relay', x: 1, y: 1 },
+  ];
+  const dfsEdges = [
+    { from: 'HQ', to: 'Ridge' },
+    { from: 'Ridge', to: 'Relay' },
+    { from: 'Relay', to: 'Valley' },
+    { from: 'Valley', to: 'HQ' },
+  ];
+  const dfs = runDfsTraversal(dfsNodes, dfsEdges, 'HQ');
+  assert.equal(dfs.order[0], 'HQ');
+  assert.equal(dfs.order.length, 4);
+  assert.equal(dfs.hasCycle, true);
+
+  // 4. Dijkstra weighted shortest path beats fewer-hop high-weight trap
+  const wEdges = [
+    { from: 'HQ', to: 'Relay', weight: 15 },
+    { from: 'HQ', to: 'Ridge', weight: 4 },
+    { from: 'Ridge', to: 'Valley', weight: 3 },
+    { from: 'Valley', to: 'Relay', weight: 2 },
+  ];
+  const dijkstra = runDijkstraShortestPath(dfsNodes, wEdges, 'HQ', 'Relay');
+  assert.equal(dijkstra.totalCost, 9);
+  assert.deepEqual(dijkstra.path, ['HQ', 'Ridge', 'Valley', 'Relay']);
+
+  // 5. Greedy coin trap [1, 3, 4] at target 6 vs US canonical [1, 5, 10, 25]
+  const trap6 = compareGreedyVsDpCoins([1, 3, 4], 6);
+  assert.equal(trap6.greedyOptimal, false);
+  assert.equal(trap6.greedyCoins.length, 3);
+  assert.equal(trap6.dpCoins.length, 2);
+  const us30 = compareGreedyVsDpCoins([1, 5, 10, 25], 30);
+  assert.equal(us30.greedyOptimal, true);
+  assert.equal(us30.greedyCoins.length, 2);
+
+  // 6. Memoization tames fib(20) from 21,891 naive calls to 39 calls
+  const fib20 = measureFibMemoization(20);
+  assert.equal(fib20.value, 6765);
+  assert.equal(fib20.naiveCalls, 21891);
+  assert.equal(fib20.memoizedCalls, 39);
+
+  // 7. Finite State Machine (Even-1s Parity DFA)
+  const oddOnes = traceFiniteStateMachine('even-ones', '101001'.split(''));
+  const evenOnes = traceFiniteStateMachine('even-ones', '110110'.split(''));
+  assert.equal(oddOnes.accepted, false);
+  assert.equal(evenOnes.accepted, true);
+});
+
+test('Model Lesson CS5.2 (cs-c-4-2): 31 Big History cards are strictly ascending, binary search finds every card in <= 5 reveals, and shuffled deck breaks', () => {
   assert.equal(BIG_HISTORY_31_CARDS.length, 31);
   for (let i = 1; i < BIG_HISTORY_31_CARDS.length; i++) {
     assert.ok(
@@ -106,7 +184,6 @@ test('Model Lesson CS4.2: 31 Big History cards are strictly ascending, binary se
     );
   }
 
-  // Every single one of the 31 years must be found in <= 5 reveals
   for (let idx = 0; idx < BIG_HISTORY_31_CARDS.length; idx++) {
     const target = BIG_HISTORY_31_CARDS[idx].year;
     const trace = traceBinarySearchOnCards(BIG_HISTORY_31_CARDS, target);
@@ -114,7 +191,6 @@ test('Model Lesson CS4.2: 31 Big History cards are strictly ascending, binary se
     assert.ok(trace.steps.length <= 5, `Year ${target} took ${trace.steps.length} steps`);
   }
 
-  // Wrong-side discard asks a directional question keeping the revealed year clear
   const wrongCheck = evaluateCardDiscard(1820, 1947, 'left');
   assert.equal(wrongCheck.valid, false);
   assert.equal(wrongCheck.correctSide, 'right');
@@ -124,7 +200,6 @@ test('Model Lesson CS4.2: 31 Big History cards are strictly ascending, binary se
   const rightCheck = evaluateCardDiscard(1820, 1947, 'right');
   assert.equal(rightCheck.valid, true);
 
-  // Shuffled deck demonstrates the exact step where binary search throws away 1947
   const shuffled = getDeterministicShuffledCards();
   const broken = traceBinarySearchOnCards(shuffled, 1947);
   assert.equal(broken.foundIndex, -1);
@@ -170,9 +245,12 @@ test('traceStationRequest validates invalid inputs and computes summaries cleanl
   assert.equal(empty.stages[4].status, 'empty');
 });
 
-test('45-lesson CS curriculum has complete metadata, unique IDs, and an acyclic prerequisite DAG', () => {
-  assert.equal(CS_COURSE_MODULES.length, 5);
-  assert.equal(CS_COURSE_LESSONS.length, 45);
+test('56-lesson CS1–CS8 curriculum has 8 symmetric 7-lesson modules, unique IDs, immediate interactive widgets, and an acyclic prerequisite DAG', () => {
+  assert.equal(CS_COURSE_MODULES.length, 8);
+  assert.equal(CS_COURSE_LESSONS.length, 56);
+  for (const mod of CS_COURSE_MODULES) {
+    assert.equal(mod.lessons.length, 7, `Module ${mod.id} must have 7 lessons (6–8 room cap)`);
+  }
 
   const seenIds = new Set<string>();
   const seenCodes = new Set<string>();
@@ -182,14 +260,14 @@ test('45-lesson CS curriculum has complete metadata, unique IDs, and an acyclic 
     assert.ok(!seenIds.has(lesson.id), `Duplicate lesson id: ${lesson.id}`);
     assert.ok(lesson.courseCode && !seenCodes.has(lesson.courseCode), `Duplicate courseCode: ${lesson.courseCode}`);
     seenIds.add(lesson.id);
-    seenCodes.add(lesson.courseCode);
+    seenCodes.add(lesson.courseCode!);
     indexById.set(lesson.id, idx);
 
     assert.equal(lesson.subjectId, 'cs');
     assert.ok(lesson.centralQuestion && lesson.centralQuestion.length > 10, `${lesson.courseCode} missing centralQuestion`);
     assert.ok(lesson.interactionSummary && lesson.interactionSummary.length > 10, `${lesson.courseCode} missing interactionSummary`);
     assert.ok(lesson.observableOutcome && lesson.observableOutcome.length > 10, `${lesson.courseCode} missing observableOutcome`);
-    assert.equal(lesson.steps.length, 5, `${lesson.courseCode} should have 5 steps`);
+    assert.ok(lesson.steps.length >= 4 && lesson.steps.length <= 5, `${lesson.courseCode} should have 4–5 steps`);
   });
 
   // Verify every prerequisite points to an earlier CS course lesson (strictly acyclic DAG)
@@ -205,14 +283,22 @@ test('45-lesson CS curriculum has complete metadata, unique IDs, and an acyclic 
     }
   }
 
-  // Model Lesson CS4.2 and Capstone CS5.9 exist with their dedicated widgets
+  // Model Lesson CS5.2 ('cs-c-4-2'), merged labs ('exp-cs-caesar-cipher', 'cs-binary-search'), and Capstone CS8.7 ('cs-c-5-9') exist with dedicated widgets
   const model = CS_COURSE_BY_ID['cs-c-4-2'];
   assert.ok(model);
-  assert.equal(model.steps[1].widget?.type, 'cs-bighistory-search');
+  assert.equal(model.steps[0].widget?.type, 'cs-bighistory-search');
+
+  const caesar = CS_COURSE_BY_ID['exp-cs-caesar-cipher'];
+  assert.ok(caesar);
+  assert.equal(caesar.steps[1].widget?.type, 'caesar-cipher');
+
+  const binSearch = CS_COURSE_BY_ID['cs-binary-search'];
+  assert.ok(binSearch);
+  assert.equal(binSearch.steps[1].widget?.type, 'algorithm-trace');
 
   const capstone = CS_COURSE_BY_ID['cs-c-5-9'];
   assert.ok(capstone);
-  assert.equal(capstone.steps[1].widget?.type, 'cs-field-station');
+  assert.equal(capstone.steps[0].widget?.type, 'cs-field-station');
 });
 
 test('all cs-code-stepper lessons parse and execute cleanly in pythonRunner', async () => {
@@ -231,6 +317,5 @@ test('all cs-code-stepper lessons parse and execute cleanly in pythonRunner', as
       }
     }
   }
-  assert.ok(checked >= 10, `Expected >= 10 code-stepper widgets, found ${checked}`);
+  assert.ok(checked >= 15, `Expected >= 15 code-stepper widgets across CS3/CS4/CS6/CS7/CS8, found ${checked}`);
 });
-

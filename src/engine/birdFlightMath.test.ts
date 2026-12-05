@@ -7,6 +7,9 @@ import {
   ACT4_END,
   FLIGHT_DURATION_MS,
   LAND_HANDOFF_T,
+  LESSON_DIVE_DURATION_MS,
+  LESSON_DIVE_HANDOFF_T,
+  LESSON_DIVE_SWAP_T,
   ROUTE_SWAP_T,
   SCOUT_DURATION_MS,
   SCOUT_LAND_HANDOFF_T,
@@ -19,19 +22,37 @@ import {
   perchAnchorPoint,
   projectMascotTern,
   sampleFlightFrame,
+  sampleLessonDiveFlightFrame,
   sampleScoutFlightFrame,
   sampleSwoopFlightFrame,
   type RectBox,
 } from './birdFlightMath';
+import { computeWorldReveal } from './subjectRoomThemes';
 import {
-  MAX_HOP_INTERVAL_MS,
-  MIN_HOP_INTERVAL_MS,
+  getSpatialWarpState,
+  isSpatialWarpActiveForVariant,
+  resetSpatialWarpState,
+  setSpatialWarpState,
+} from './spatialWarpBridge';
+import {
+  HOVER_RESETTLE_DURATION_MS,
+  ICON_RING_GEOMETRY,
+  MAX_LIVELY_ACTION_MS,
+  MAX_QUIET_ACTION_MS,
+  MIN_LIVELY_ACTION_MS,
+  MIN_QUIET_ACTION_MS,
   PERCH_RING_ANCHORS,
+  PERCH_TURN_DURATION_MS,
   RING_HOP_DURATION_MS,
+  WING_FLUTTER_DURATION_MS,
   createCuriosityState,
+  sampleRingArcPoint,
   stepCuriosityState,
   triggerCuriousPerk,
+  triggerHoverResettle,
+  triggerPerchTurn,
   triggerRingHop,
+  triggerWingFlutter,
 } from './odieCuriosity';
 import { projectNaturalisticTern } from './odieTernRig';
 
@@ -416,7 +437,7 @@ test('Odie executes push-off unfold on launch and upright (-pitch) aerodynamic b
 });
 
 test('quick graceful swoop mode flies cleanly without any vortex tunnel, flares upright, and folds wings onto perch', () => {
-  assert.ok(SWOOP_DURATION_MS >= 900 && SWOOP_DURATION_MS <= 1350);
+  assert.ok(SWOOP_DURATION_MS >= 1300 && SWOOP_DURATION_MS <= 1800);
   assert.ok(SWOOP_ROUTE_SWAP_T > 0.2 && SWOOP_ROUTE_SWAP_T < 0.5);
   assert.ok(SWOOP_LAND_HANDOFF_T > 0.88 && SWOOP_LAND_HANDOFF_T < 0.99);
 
@@ -525,44 +546,278 @@ test('Home scouting loop glides smoothly over subject cards with soft shadow and
   assert.ok((fEnd.pose.wingFold ?? 0) > 0.95);
 });
 
-test('avian curiosity state machine schedules 20–40s ring hops and reacts immediately to curious perks', () => {
+test('icon-matched tilted ring geometry samples smooth footholds across both upper and lower arcs', () => {
+  assert.equal(ICON_RING_GEOMETRY.rotationDeg, 24);
+
+  const upperLeft = sampleRingArcPoint('upper', -0.8);
+  const upperMid = sampleRingArcPoint('upper', 0);
+  const upperRight = sampleRingArcPoint('upper', 0.8);
+  const lowerLeft = sampleRingArcPoint('lower', -0.8);
+  const lowerMid = sampleRingArcPoint('lower', 0);
+  const lowerRight = sampleRingArcPoint('lower', 0.8);
+
+  // Horizontal progression left -> right along both arcs
+  assert.ok(upperLeft.nx < upperMid.nx && upperMid.nx < upperRight.nx);
+  assert.ok(lowerLeft.nx < lowerMid.nx && lowerMid.nx < lowerRight.nx);
+
+  // Upper crest sits near top-right of the +24° italic oval; lower cradle near bottom-left
+  assert.ok(upperMid.nx > 0.52 && upperMid.ny < 0.30, `upper crest tilted right (${upperMid.nx.toFixed(2)}, ${upperMid.ny.toFixed(2)})`);
+  assert.ok(lowerMid.nx < 0.49 && lowerMid.ny > 0.72, `lower cradle tilted left (${lowerMid.nx.toFixed(2)}, ${lowerMid.ny.toFixed(2)})`);
+
+  for (const pt of [upperLeft, upperMid, upperRight, lowerLeft, lowerMid, lowerRight]) {
+    assert.ok(Number.isFinite(pt.nx) && Number.isFinite(pt.ny));
+    assert.ok(pt.nx > 0.15 && pt.nx < 0.88 && pt.ny > 0.12 && pt.ny < 0.88);
+  }
+});
+
+test('lively perched repertoire supports flutter, turn, free arc hops facing either way, and hover-resettle', () => {
   const fixedRng = () => 0.5;
   const state = createCuriosityState('upper', false, fixedRng);
   assert.equal(state.spot, 'upper');
-  assert.ok(
-    state.nextHopMs >= MIN_HOP_INTERVAL_MS && state.nextHopMs <= MAX_HOP_INTERVAL_MS,
-    `initial hop countdown within 20–40s (got ${state.nextHopMs}ms)`
-  );
+  assert.equal(state.facing, 1);
 
-  // Trigger a curious hover perk -> immediate head motion & wing shrug
+  // 1. Curious hover perk gives immediate head motion & wing shrug
   triggerCuriousPerk(state, fixedRng);
   assert.equal(state.headMoveElapsedMs, 0);
   assert.ok(state.shrugAmp > 0.1);
   const perkPose = stepCuriosityState(state, 90, { rng: fixedRng });
   assert.ok(perkPose.wingFold < 1, 'wing shoulder lifts subtly during curious perk');
 
-  // Trigger ring hop upper -> lower -> verify mid-hop wing balance & clean arrival on lower arc
-  triggerRingHop(state, false, fixedRng);
-  assert.ok(state.hop !== null);
-  let minHopWingFold = 1;
-  let stepped = 0;
-  let pose = perkPose;
-  while (stepped < RING_HOP_DURATION_MS + 60) {
-    pose = stepCuriosityState(state, 40, { rng: fixedRng });
-    minHopWingFold = Math.min(minHopWingFold, pose.wingFold);
-    stepped += 40;
-  }
-  assert.equal(state.hop, null);
-  assert.equal(state.spot, 'lower');
-  assert.ok(minHopWingFold < 0.65, 'mid-hop opens wings halfway for buoyant balance');
-  assert.ok(Math.abs(pose.anchorNx - PERCH_RING_ANCHORS.lower.nx) < 0.01);
-  assert.ok(Math.abs(pose.anchorNy - PERCH_RING_ANCHORS.lower.ny) < 0.01);
+  const readActionKind = () => state.action?.kind;
 
-  // Autonomous hop triggers after advancing past nextHopMs (<= 40s)
-  const targetWait = state.nextHopMs + 100;
-  for (let elapsed = 0; elapsed < targetWait; elapsed += 80) {
-    stepCuriosityState(state, 80, { rng: fixedRng });
-    if (state.hop) break;
+  // 2. Spontaneous in-place wing flutter opens wings and resettles cleanly
+  triggerWingFlutter(state, false, fixedRng);
+  assert.equal(readActionKind(), 'flutter');
+  let minFlutterFold = 1;
+  let sawFlutterState = false;
+  for (let elapsed = 0; elapsed <= WING_FLUTTER_DURATION_MS + 160; elapsed += 40) {
+    const p = stepCuriosityState(state, 40, { rng: fixedRng });
+    if (p.visualState === 'flutter') sawFlutterState = true;
+    minFlutterFold = Math.min(minFlutterFold, p.wingFold);
   }
-  assert.ok(state.hop !== null, 'autonomous ring hop fires within scheduled 20–40s window');
+  assert.equal(sawFlutterState, true);
+  assert.ok(minFlutterFold < 0.5, `flutter opens wings noticeably (minFold=${minFlutterFold.toFixed(2)})`);
+  assert.equal(state.action, null);
+
+  // 3. Nimble in-place turn switches facing direction (+1 -> -1)
+  triggerPerchTurn(state, false, fixedRng);
+  assert.equal(readActionKind(), 'turn');
+  let sawTurningState = false;
+  for (let elapsed = 0; elapsed <= PERCH_TURN_DURATION_MS + 80; elapsed += 40) {
+    const p = stepCuriosityState(state, 40, { rng: fixedRng });
+    if (p.visualState === 'turning') sawTurningState = true;
+  }
+  assert.equal(sawTurningState, true);
+  assert.equal(state.action, null);
+  assert.equal(state.facing, -1, 'perch turn flips facing direction cleanly');
+
+  // 4. Ring hop supports arbitrary arc positions & facing (e.g. lower right-side facing right!)
+  triggerRingHop(state, false, fixedRng, { spot: 'lower', arcU: 0.65, facing: 1 });
+  assert.equal(readActionKind(), 'hop');
+  let minHopWingFold = 1;
+  let hopEndPose = perkPose;
+  for (let elapsed = 0; elapsed <= RING_HOP_DURATION_MS + 80; elapsed += 40) {
+    hopEndPose = stepCuriosityState(state, 40, { rng: fixedRng });
+    minHopWingFold = Math.min(minHopWingFold, hopEndPose.wingFold);
+  }
+  assert.equal(state.action, null);
+  assert.equal(state.spot, 'lower');
+  assert.equal(state.facing, 1, 'can perch on lower arc facing right');
+  const expectedLowerTarget = sampleRingArcPoint('lower', 0.65);
+  assert.ok(minHopWingFold < 0.65, 'mid-hop opens wings for buoyant balance');
+  assert.ok(Math.abs(hopEndPose.anchorNx - expectedLowerTarget.nx) < 0.01);
+  assert.ok(Math.abs(hopEndPose.anchorNy - expectedLowerTarget.ny) < 0.01);
+
+  // 5. Small buoyant hover-and-resettle lifts above the ring crest, opens wings, flares upright, and folds cleanly
+  triggerHoverResettle(state, false, fixedRng, { spot: 'upper', arcU: -0.55, facing: -1 });
+  assert.equal(readActionKind(), 'hoverResettle');
+  let minHoverY = 1;
+  let minHoverFold = 1;
+  let minHoverPitch = Infinity;
+  let maxHoverAlt = 0;
+  let hoverEndPose = hopEndPose;
+  for (let elapsed = 0; elapsed <= HOVER_RESETTLE_DURATION_MS + 160; elapsed += 40) {
+    hoverEndPose = stepCuriosityState(state, 40, { rng: fixedRng });
+    minHoverY = Math.min(minHoverY, hoverEndPose.anchorNy);
+    minHoverFold = Math.min(minHoverFold, hoverEndPose.wingFold);
+    minHoverPitch = Math.min(minHoverPitch, hoverEndPose.pitch);
+    maxHoverAlt = Math.max(maxHoverAlt, hoverEndPose.airAltitude);
+  }
+  assert.equal(state.action, null);
+  assert.equal(state.spot, 'upper');
+  assert.equal(state.facing, -1, 'can perch on upper arc facing left');
+  assert.ok(
+    minHoverY < PERCH_RING_ANCHORS.upper.ny - 0.15,
+    `hover-resettle lifts clearly above upper ring crest (minY=${minHoverY.toFixed(2)})`
+  );
+  assert.ok(minHoverFold < 0.15, `hover-resettle opens wings smoothly (minFold=${minHoverFold.toFixed(2)})`);
+  assert.ok(minHoverPitch < -0.45, `hover-resettle flares upright before touchdown (minPitch=${minHoverPitch.toFixed(2)})`);
+  assert.ok(maxHoverAlt > 0.85, 'hover-resettle reports full altitude for dynamic ground shadow');
+  const expectedUpperTarget = sampleRingArcPoint('upper', -0.55);
+  assert.ok(Math.abs(hoverEndPose.anchorNx - expectedUpperTarget.nx) < 0.01);
+  assert.ok(Math.abs(hoverEndPose.anchorNy - expectedUpperTarget.ny) < 0.01);
+  assert.ok(hoverEndPose.wingFold > 0.95);
+});
+
+test('autonomous cadence is lively on Home/grids and calmer inside lessons', () => {
+  const fixedRng = () => 0.5;
+  const livelyState = createCuriosityState('upper', false, fixedRng);
+  const quietState = createCuriosityState('upper', true, fixedRng);
+
+  assert.ok(livelyState.nextActionMs < MAX_LIVELY_ACTION_MS);
+  assert.ok(
+    quietState.nextActionMs >= MIN_QUIET_ACTION_MS && quietState.nextActionMs <= MAX_QUIET_ACTION_MS,
+    `quiet lesson cadence stays calm (${quietState.nextActionMs}ms)`
+  );
+
+  // Lively state fires an autonomous action well within MAX_LIVELY_ACTION_MS
+  let livelyTriggered = false;
+  for (let elapsed = 0; elapsed < MAX_LIVELY_ACTION_MS; elapsed += 80) {
+    stepCuriosityState(livelyState, 80, { quiet: false, rng: fixedRng });
+    if (livelyState.action) {
+      livelyTriggered = true;
+      break;
+    }
+  }
+  assert.equal(livelyTriggered, true, 'lively state triggers spontaneous action within home window');
+  assert.ok(
+    livelyState.nextActionMs >= MIN_LIVELY_ACTION_MS && livelyState.nextActionMs <= MAX_LIVELY_ACTION_MS
+  );
+
+  // Quiet state stays calmly observing for at least MIN_QUIET_ACTION_MS - 100
+  let quietTriggeredEarly = false;
+  for (let elapsed = 0; elapsed < MIN_QUIET_ACTION_MS - 200; elapsed += 80) {
+    stepCuriosityState(quietState, 80, { quiet: true, rng: fixedRng });
+    if (quietState.action) {
+      quietTriggeredEarly = true;
+      break;
+    }
+  }
+  assert.equal(quietTriggeredEarly, false, 'quiet lesson perch remains calm without premature movement');
+});
+
+test('perchAnchorPoint and flight takeoff honor exact PerchOriginSnapshot from any arc position and facing', () => {
+  const customPt = sampleRingArcPoint('lower', 0.72);
+  const originSnapshot = {
+    spot: 'lower' as const,
+    nx: customPt.nx,
+    ny: customPt.ny,
+    facing: 1 as const,
+  };
+  const customAnchor = perchAnchorPoint(FROM_PERCH, 'lower', originSnapshot);
+  assert.ok(customAnchor.defaultYaw > 0, 'right-facing snapshot maps to positive default yaw');
+
+  const f0 = sampleScoutFlightFrame(0, VIEWPORT, FROM_PERCH, 'lower', originSnapshot);
+  assert.ok(
+    Math.hypot(f0.birdPos.x - customAnchor.bodyCenter.x, f0.birdPos.y - customAnchor.bodyCenter.y) < 0.75,
+    'scouting flight lifts off seamlessly from exact custom ring arc position'
+  );
+  assert.ok(f0.pose.yaw > 0, 'scouting flight preserves exact right-facing yaw at takeoff');
+});
+
+test('computeWorldReveal stays strictly 0 inside dark vortex tunnel and illuminates smoothly on exit', () => {
+  for (const p of [0, 0.1, 0.25, 0.40, 0.48]) {
+    assert.equal(computeWorldReveal(p, true), 0, `world stays veiled in darkness at warp progress ${p}`);
+  }
+  let prev = 0;
+  for (let p = 0.50; p <= 1.001; p += 0.05) {
+    const r = computeWorldReveal(Math.min(1, p), true);
+    assert.ok(r >= prev - 1e-9, `worldReveal rises monotonically at p=${p.toFixed(2)}`);
+    prev = r;
+  }
+  assert.equal(computeWorldReveal(1, true), 1);
+  assert.ok(computeWorldReveal(0.60, true) < 0.25, 'gradual slow illumination right after tunnel midpoint');
+});
+
+test('Subtopics -> Lessons warp seals outgoing spatial room before swap and morphs tapped card into portal', () => {
+  const fMorph = sampleFlightFrame(0.18, VIEWPORT, TO_PERCH, TARGET_CARD, TO_PERCH, 'upper', undefined, {
+    destIsSpatialRoom: true,
+    sourceIsSpatialRoom: true,
+  });
+  assert.ok(fMorph.cardMorph && fMorph.cardMorph.alpha > 0.5, 'tapped Subtopic card morph ring illuminates');
+  assert.ok(
+    fMorph.cardMorph.width > TARGET_CARD.width,
+    'tapped Subtopic card morph expands smoothly into circular portal'
+  );
+
+  const fSealed = sampleFlightFrame(0.26, VIEWPORT, TO_PERCH, TARGET_CARD, TO_PERCH, 'upper', undefined, {
+    destIsSpatialRoom: true,
+    sourceIsSpatialRoom: true,
+  });
+  assert.equal(fSealed.stage.mode, 'hidden', 'outgoing Subtopics world completely sealed before t=0.26');
+  assert.equal(fSealed.stage.opacity, 0);
+  assert.equal(fSealed.vortexAlpha, 1, 'fresh cosmic vortex fully encloses screen');
+});
+
+test('Lesson Dive-In plunges Odie into tapped card, blurs and cross-fades cleanly into 2D Lesson, and perches Odie', () => {
+  assert.ok(LESSON_DIVE_DURATION_MS >= 2200 && LESSON_DIVE_DURATION_MS <= 3100);
+  const startAnchor = perchAnchorPoint(TO_PERCH, 'upper');
+  const cardCenterX = TARGET_CARD.left + TARGET_CARD.width * 0.5;
+  const cardCenterY = TARGET_CARD.top + TARGET_CARD.height * 0.5;
+
+  const fStart = sampleLessonDiveFlightFrame(0, VIEWPORT, TO_PERCH, TARGET_CARD, TO_PERCH, 'upper');
+  assert.ok(Math.hypot(fStart.birdPos.x - startAnchor.bodyCenter.x, fStart.birdPos.y - startAnchor.bodyCenter.y) < 1);
+  assert.equal(fStart.stage.blurPx ?? 0, 0);
+  assert.equal(fStart.vortexAlpha, 0);
+
+  let minDistToCard = Infinity;
+  let maxDepartBlur = 0;
+  let minPlungePitch = Infinity;
+  let maxMist = 0;
+  for (let t = 0; t < LESSON_DIVE_SWAP_T; t += 0.02) {
+    const f = sampleLessonDiveFlightFrame(t, VIEWPORT, TO_PERCH, TARGET_CARD, TO_PERCH, 'upper');
+    assert.equal(f.vortexAlpha, 0, 'lesson dive never opens dark vortex tunnel');
+    assert.equal(f.shouldCommitRoute, false);
+    const d = Math.hypot(f.birdPos.x - cardCenterX, f.birdPos.y - cardCenterY);
+    minDistToCard = Math.min(minDistToCard, d);
+    maxDepartBlur = Math.max(maxDepartBlur, f.stage.blurPx ?? 0);
+    minPlungePitch = Math.min(minPlungePitch, f.pose.pitch);
+    maxMist = Math.max(maxMist, f.sunlitMistAlpha);
+  }
+
+  assert.ok(minDistToCard < 8, `Odie plunges straight into tapped card center (minDist=${minDistToCard.toFixed(1)}px)`);
+  assert.ok(maxDepartBlur >= 6.5, `outgoing 3D room smoothly blurs before swap (maxBlur=${maxDepartBlur.toFixed(1)}px)`);
+  assert.ok(minPlungePitch < -0.7, `Odie angles into aerodynamic dive (minPitch=${minPlungePitch.toFixed(2)})`);
+  assert.ok(maxMist > 0.75, `warm parchment mist bridges dark room to 2D lesson (maxMist=${maxMist.toFixed(2)})`);
+
+  // Route commits cleanly at LESSON_DIVE_SWAP_T and 2D lesson unblurs smoothly back to 0px
+  const fSwap = sampleLessonDiveFlightFrame(LESSON_DIVE_SWAP_T + 0.01, VIEWPORT, TO_PERCH, TARGET_CARD, TO_PERCH, 'upper');
+  assert.equal(fSwap.shouldCommitRoute, true);
+  assert.ok((fSwap.stage.blurPx ?? 0) > 2.5, 'incoming 2D lesson starts softly blurred then clears');
+
+  const fSettled = sampleLessonDiveFlightFrame(0.92, VIEWPORT, TO_PERCH, TARGET_CARD, TO_PERCH, 'upper');
+  assert.equal(fSettled.stage.mode, 'settled');
+  assert.equal(fSettled.stage.blurPx ?? 0, 0, '2D lesson completely unblurred before end');
+  assert.equal(fSettled.sunlitMistAlpha, 0);
+
+  const fEnd = sampleLessonDiveFlightFrame(1, VIEWPORT, TO_PERCH, TARGET_CARD, TO_PERCH, 'upper');
+  assert.equal(fEnd.destPerchEmpty, false);
+  assert.equal(fEnd.birdOpacity, 0);
+  assert.ok(LESSON_DIVE_HANDOFF_T > 0.9 && LESSON_DIVE_HANDOFF_T < 1);
+  assert.ok(Math.hypot(fEnd.birdPos.x - startAnchor.bodyCenter.x, fEnd.birdPos.y - startAnchor.bodyCenter.y) < 1);
+});
+
+test('spatialWarpBridge scopes tunnel approach strictly to destination variant so outgoing Subtopics cards never shrink into tunnel', () => {
+  resetSpatialWarpState();
+  assert.equal(isSpatialWarpActiveForVariant(getSpatialWarpState(), 'subtopics'), false);
+  assert.equal(isSpatialWarpActiveForVariant(getSpatialWarpState(), 'lessons'), false);
+
+  setSpatialWarpState(true, 0.05, 0, 0, 0, 'lessons');
+  assert.equal(
+    isSpatialWarpActiveForVariant(getSpatialWarpState(), 'subtopics'),
+    false,
+    'outgoing subtopics room stays full-sized & unaffected during lessons warp'
+  );
+  assert.equal(
+    isSpatialWarpActiveForVariant(getSpatialWarpState(), 'lessons'),
+    true,
+    'incoming lessons room immediately enters distant warp emergence'
+  );
+
+  setSpatialWarpState(true, 0.12, 0, 0, 0, 'subtopics');
+  assert.equal(isSpatialWarpActiveForVariant(getSpatialWarpState(), 'subtopics'), true);
+  assert.equal(isSpatialWarpActiveForVariant(getSpatialWarpState(), 'lessons'), false);
+
+  resetSpatialWarpState();
+  assert.equal(getSpatialWarpState().targetVariant, null);
 });

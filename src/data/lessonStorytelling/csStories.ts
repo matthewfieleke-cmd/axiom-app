@@ -1,1320 +1,1651 @@
 import type { LessonNarrativeRegistry } from './types';
 
 export const CS_LESSON_STORIES: LessonNarrativeRegistry = {
-  'cs-binary-search': {
-    storyTitle: 'Finding One Name in a Billion-Page Phonebook',
-    storyHook:
-      'Imagine hunting for “Rivera” inside a paper directory holding one billion alphabetized names. Flipping page 1, page 2, page 3 at one name per second would take thirty-one years—yet if you crack the spine open dead in the middle and tear away whichever half cannot hold Rivera, you find the exact line in thirty checks flat!',
-    contextWhyItMatters:
-      'Every database index, git bisect, dictionary lookup, and autocomplete bar relies on sorted structure to turn impossible needle-in-a-haystack scans into instant answers.',
-    basicsPlainLanguage:
-      'Brute-force scanning checks one item and crosses off one item. Binary search exploits a single promise—the list is SORTED—so peeking at the middle element tells you immediately whether your target must live to the left or to the right. Crossing off half of all remaining suspects on every single peek shrinks 1,000,000,000 down to 1 in log₂(n) ≈ 30 steps.',
-    foundationalPrinciples: [
-      {
-        title: 'Sorted Order Turns One Peek Into Global Knowledge',
-        explanation:
-          'When items stand in strict order, seeing 60 at the midpoint guarantees every item left of it is ≤ 60 without inspecting them.',
-      },
-      {
-        title: 'Halving Shrinks Billions in ~30 Steps',
-        explanation:
-          'Because 2¹⁰ ≈ 1,000 and 2³⁰ ≈ 1,073,741,824, doubling the entire dataset costs only ONE extra comparison.',
-      },
-      {
-        title: 'Unsorted Data Breaks the Halving Guarantee',
-        explanation:
-          'Throw away sorted order and discarding half can throw away the answer—proving structure enables speed.',
-      },
-    ],
-    storyResolution:
-      'Thirty clean halvings beat a billion sequential checks—showing how organizing data thoughtfully is often worth more than buying a million faster processors.',
-  },
-  'exp-cs-caesar-cipher': {
-    storyTitle: 'Julius Caesar’s Secret Battlefield Dispatches',
-    storyHook:
-      'Two thousand years ago, Roman couriers galloped through enemy territory carrying wax tablets that looked like pure gibberish—“KHOOR”—until Caesar’s generals slid every letter three steps backward in the alphabet to read “HELLO.” For centuries it fooled casual spies, until ninth-century scholar al-Kindi noticed a glaring flaw.',
-    contextWhyItMatters:
-      'Simple shift ciphers introduce modular wrap-around arithmetic, encryption keys, and why modern cryptography must hide statistical letter patterns.',
-    basicsPlainLanguage:
-      'Think of the 26 letters A–Z arranged around a circular decoder wheel numbered 0 to 25. Encrypting with key +k rotates every letter k clicks clockwise (wrapping Z smoothly back around to A); decrypting rotates k clicks counterclockwise. Because only 25 nonzero shifts exist—and English uses E, T, and A constantly—counting which scrambled letter appears most often cracks the wheel wide open!',
-    foundationalPrinciples: [
-      {
-        title: 'Encryption Pairings Require Reversible Keys',
-        explanation:
-          'Shifting forward by +k and backward by −k act as exact inverses so intended readers recover every character intact.',
-      },
-      {
-        title: 'Modular Wrap-Around Keeps the Alphabet Closed',
-        explanation:
-          'Taking (position + k) mod 26 loops past Z back to A cleanly, just like a 12-hour clock wrapping past 12 to 1.',
-      },
-      {
-        title: 'Fixed Substitutions Leak Language Fingerprints',
-        explanation:
-          'Because every E becomes the exact same cipher letter, natural letter frequencies shine right through a fixed shift.',
-      },
-    ],
-    storyResolution:
-      'Al-Kindi’s frequency insight ended the era of single-shift secrets and launched the centuries-long duel between code-makers and code-breakers that secures the internet today.',
-  },
+  // ===========================================================================
+  // CS1: ALGORITHMIC THINKING & EXACT INSTRUCTIONS (7 lessons)
+  // ===========================================================================
   'cs-c-1-1': {
     storyTitle: 'The Peanut-Butter Robot Disaster in the Kitchen',
     storyHook:
-      'Tell a human friend “Put peanut butter on the bread” and you get a lunch. Tell a literal-minded kitchen robot those exact words and it sets the unopened glass jar squarely on top of the plastic bread bag! Humans quietly fill in dozens of unspoken assumptions; computers have zero common sense.',
+      'Tell a human friend “Put peanut butter on the bread” and you get lunch. Tell a literal-minded kitchen robot those exact words and it sets the unopened glass jar squarely on top of the plastic bread bag! Humans quietly fill in dozens of unspoken assumptions; computers have zero common sense.',
     contextWhyItMatters:
-      'Algorithmic thinking starts by trading vague human hints for crisp, unambiguous actions whose inputs, steps, and stopping rules leave nothing to guesswork.',
+      'Every autopilot, medical pump, and search engine begins by translating vague human goals into unambiguous actions whose steps and stopping rules leave nothing to guesswork.',
     basicsPlainLanguage:
-      'An algorithm is a step-by-step recipe so specific that two independent machines following it on the same input must do the exact same thing and stop with the exact same result. Words like “season to taste” or “sort of near the edge” fail in code because they lack a measurable rule—every step must name a concrete operation on known state and guarantee termination.',
+      'An algorithm is a step-by-step recipe so specific that two independent machines following it on the same input must perform the exact same operations and halt with the exact same output. Subjective hints like “season to taste” or “near the wall” fail in software—every instruction needs a concrete operation on known state plus a guaranteed stopping rule.',
     foundationalPrinciples: [
       {
-        title: 'Every Step Must Leave Zero Room for Guesswork',
+        title: 'Unambiguous Steps Leave Zero Room for Guesswork',
         explanation:
-          'Replace subjective words like “big” or “nearby” with testable thresholds like “temperature > 30” or “1 step forward.”',
+          'Replace vague words like “big” or “close” with measurable rules such as “temperature > 30” or “advance 1 tile.”',
       },
       {
-        title: 'Computers Do What You Wrote, Never What You Meant',
+        title: 'Machines Execute What You Wrote, Never What You Meant',
         explanation:
-          'A bug is rarely the hardware misbehaving—it is almost always a literal execution of an underspecified instruction.',
+          'Most bugs are not hardware glitches—they are literal executions of instructions that forgot an unspoken human assumption.',
       },
       {
-        title: 'Finite Stopping Rules Separate Recipes From Loops',
+        title: 'Finite Termination Separates Algorithms From Endless Loops',
         explanation:
-          'Saying “lather, rinse, repeat” without saying how many times or until what condition runs forever.',
+          'Saying “lather, rinse, repeat” without specifying a count or stopping condition traps a literal machine forever.',
       },
     ],
     storyResolution:
-      'Spelling out “twist lid counterclockwise, scoop 15 grams, spread across face-up slice” turns wishful thinking into a real algorithm any machine can execute.',
+      'Spelling out “unscrew lid, scoop 15 grams, spread across face-up slice” transforms wishful thinking into a real algorithm any processor can run reliably.',
   },
-  'cs-c-1-2': {
-    storyTitle: 'Swapping Two Full Mugs Without a Third Cup',
+
+  'cs-m1-2': {
+    storyTitle: 'Swapping Two Full Mugs Without a Third Empty Cup',
     storyHook:
-      'Hold hot coffee in your left mug and orange juice in your right mug. Try pouring coffee straight into the right mug to “swap” them and you ruin both drinks! Beginner programmers make that exact mistake writing `a = b; b = a`, accidentally overwriting `a` before saving it in a third temporary cup.',
+      'Hold hot coffee in your left mug and orange juice in your right mug. Pour the coffee straight into the right mug to “swap” them and you ruin both drinks at once! Beginner programmers hit that exact disaster writing `a = b` followed by `b = a`—overwriting `a`’s original value before saving it in a temporary third cup.',
     contextWhyItMatters:
-      'Hand-tracing how variables change line by line over time is the #1 skill separating programmers who understand code from those who guess and hope.',
+      'Hand-tracing how program state changes line by line over time is the single most reliable superpower for reading, writing, and debugging code.',
     basicsPlainLanguage:
-      'Programs run sequentially from top to bottom unless told otherwise, updating a snapshot of memory called STATE at each step. Writing `x = x + 1` is NOT an algebra puzzle claiming 0 = 1—it means “read the current value in box x, add 1, and store that new result back into box x.” Drawing a tiny trace table of variable values after each line makes invisible state visible.',
+      'A running program maintains a live snapshot of memory called STATE—the current value inside every variable box plus which line executes next. Statements run top-to-bottom in sequence: `score = score + 5` reads the old number in `score`, adds `5`, and writes the new result back into `score`, which is why swapping two variables requires `temp = a; a = b; b = temp`.',
     foundationalPrinciples: [
       {
-        title: 'Order of Lines Reshapes the Final Outcome',
+        title: 'Program State Captures Memory at One Moment',
         explanation:
-          'Doubling a score and then adding 5 produces a completely different result from adding 5 and then doubling.',
+          'Knowing what every variable holds right before line k runs completely determines what line k will produce next.',
       },
       {
-        title: 'Overwrite Wipes Previous Memory Permanently',
+        title: 'Sequential Order Reshapes the Final Outcome',
         explanation:
-          'Storing a new value into a variable erases whatever lived there a microsecond earlier unless copied into `temp` first.',
+          'Doubling a value and then adding 10 produces a different state from adding 10 first and doubling afterward.',
       },
       {
-        title: 'Paper Trace Tables Beat Mental Juggling',
+        title: 'Overwriting Destroys Previous Values Permanently',
         explanation:
-          'Writing one row per executed step catches state-overwrite bugs in seconds before touching a keyboard.',
+          'Assigning a new value into a variable erases whatever lived there unless you copied it into another variable first.',
       },
     ],
     storyResolution:
-      'Grabbing an empty `temp` mug (`temp = a; a = b; b = temp`) saves the coffee cleanly—and tracing each step proves both drinks land swapped without a drop spilled.',
+      'Setting an empty third mug (`temp`) on the counter lets coffee and juice trade places cleanly—and trace tables make every hidden state transition crystal clear.',
   },
-  'cs-c-1-3': {
-    storyTitle: 'One Black Swan Sinks Ten Thousand White Ones',
+
+  'cs-m1-3': {
+    storyTitle: 'Why Mars Rovers Cannot Wait Twenty Minutes for a Joystick',
     storyHook:
-      'For centuries, Europeans used “all swans are white” as a proverb for absolute certainty—until explorers sailed up Australia’s Swan River in 1697 and spotted flocks of jet-black swans! Ten thousand matching examples cannot prove a rule always works, yet a single counterexample disproves it instantly.',
+      'Radio signals traveling at the speed of light take up to twenty-two minutes to cross from Earth to Mars. If Perseverance rolls toward a jagged crater rim, NASA engineers cannot yank a joystick in time—the rover must inspect live camera sensors itself and decide `IF cliff_ahead: brake_and_turn() ELSE: drive_forward()` on the spot!',
     contextWhyItMatters:
-      'Great software engineers think like friendly adversaries toward their own rules—actively hunting for the one weird input where a shortcut quietly breaks.',
+      'Conditional branching turns rigid scripts into adaptive software that responds intelligently to live sensor readings, user clicks, and unexpected hazards.',
     basicsPlainLanguage:
-      'Suppose someone proposes the rule: “To find the biggest number in a list, start `best = 0` and update whenever you see a bigger number.” Test `[3, 9, 4]` and it outputs `9`—looks great! Now feed it `[-8, -2, -5]`: it outputs `0`, a number not even in the list! That single all-negative input is a COUNTEREXAMPLE proving the rule’s assumption was flawed (`best` should start at `items[0]`).',
+      'Without conditionals, a program is a blindfolded march that repeats the exact same moves even if a wall moves one step closer. An `if / elif / else` branch evaluates a True-or-False question against current state and steers execution down the first matching track—checking specific urgent cases before broader fallback cases.',
     foundationalPrinciples: [
       {
-        title: 'Examples Suggest, Counterexamples Settle',
+        title: 'Live Sensing Beats Hard-Coded Blind Sequences',
         explanation:
-          'Passing three sunny-day examples only shows a rule can work; one valid input where it fails proves the rule is broken.',
+          'Checking a condition before acting lets one compact rule navigate thousands of layouts it has never seen before.',
       },
       {
-        title: 'Probe Hidden Assumptions Like Positive-Only',
+        title: 'Mutually Exclusive Chains Pick Only the First Match',
         explanation:
-          'Ties, negatives, zeros, and unsorted inputs are prime hunting grounds where naive rules crack.',
+          'In an `if / elif / else` ladder, placing `score >= 90` before `score >= 80` prevents top scores from being mislabeled.',
       },
       {
-        title: 'Repair the Logic Rather Than Patching One Number',
+        title: 'Every Decision Boundary Needs Explicit Tie Handling',
         explanation:
-          'Fixing `best = items[0]` cures every negative list at once instead of adding brittle `if items == [-8,-2,-5]` hacks.',
+          'Deciding carefully between `<` and `<=` at exact threshold values prevents silent off-by-one classification bugs.',
       },
     ],
     storyResolution:
-      'Finding that one all-negative counterexample on paper saves hours of mysterious production bugs—turning skepticism into cleaner, stronger algorithms.',
+      'Armed with sensor-driven `if / else` rules, a rover—and your code—steers safely around obstacles millions of kilometers from home.',
   },
-  'cs-c-1-4': {
-    storyTitle: 'Translating “When Was the Lake Warmest?” Into Data',
+
+  'cs-m1-4': {
+    storyTitle: 'Grace Hopper’s Midnight Loop & the Runaway Sorcerer’s Broom',
     storyHook:
-      'A biologist walks up to your desk and asks, “Was July unusually warm at the mountain lake?” A computer cannot understand “unusually warm” until you sit down together and translate that human question into exact inputs (a list of daily °C readings and historical baseline) and an exact output!',
+      'In the classic tale of the Sorcerer’s Apprentice, an enchanted broom is ordered to fetch pails of river water—yet nobody taught the apprentice the stopping spell, flooding the entire castle! Early mainframe pioneers watched million-dollar computers suffer the exact same fate whenever a loop forgot to move closer to its exit condition.',
     contextWhyItMatters:
-      'Every real software project starts before code—by framing messy human goals as a crisp contract between well-defined inputs and verifiable outputs.',
+      'Loops let ten lines of code process ten billion records, and termination variants ensure your app never freezes a user’s phone or server.',
     basicsPlainLanguage:
-      'Think of a program as a black box with a labeled mail slot on the left (INPUTS: what types, units, and constraints arrive?) and a delivery tray on the right (OUTPUT: a number? a boolean True/False? a tie-breaking timestamp?). Defining that input-output contract first—including what should happen if two days tie at 24.5°C—prevents building the right code for the wrong problem.',
+      'Copy-pasting `move()` a hundred times breaks the instant a hallway changes to 101 tiles. A loop repeats one clean block of work while a condition holds—and every safe loop pairs its repeating body with a progress step (like `remaining = remaining - 1`) that pushes a measurable quantity strictly toward the stopping boundary.',
     foundationalPrinciples: [
       {
-        title: 'Specify Input Types, Units, and Preconditions',
+        title: 'One Parametric Loop Replaces Copy-Paste Clutter',
         explanation:
-          'Knowing whether temperatures arrive in Celsius floats or text strings shapes every line of code inside.',
+          'Expressing a repeating pattern once keeps programs tiny and works identically for ten items or ten million items.',
       },
       {
-        title: 'Settle Tie-Breakers Before Writing Loops',
+        title: 'Every Safe Loop Needs Strict Progress Toward Exit',
         explanation:
-          'Deciding upfront whether “warmest day” returns the first tied date, the last, or all tied dates avoids silent surprises.',
+          'A counter or distance must shrink on every single iteration so the loop condition is guaranteed to become False.',
       },
       {
-        title: 'Separate Problem Contract From Internal Method',
+        title: 'Zero-Iteration Cases Must Skip Cleanly',
         explanation:
-          'What a function promises to compute (its specification) stays clean even when you later upgrade how fast it computes it.',
+          'Checking the loop condition before the first step ensures already-finished tasks do zero unnecessary work.',
       },
     ],
     storyResolution:
-      'Turning a fuzzy hallway question into a clear input-output contract gives both human teammates and automated tests one unmistakable target.',
+      'Pairing every repeating spell with a shrinking variant gives you the full power of automation with zero castle floods.',
   },
-  'cs-c-1-5': {
-    storyTitle: 'Dividing the Restaurant Bill Among Zero Diners',
+
+  'cs-m1-5': {
+    storyTitle: 'How Airbus & NASA Build Million-Part Craft Without Losing Their Minds',
     storyHook:
-      'An app calculates `share = total_bill / num_guests` and passes every test with 2, 4, and 8 friends at dinner. Launch day arrives, a user opens an empty table before inviting friends (`num_guests = 0`), and the entire app crashes with `ZeroDivisionError`!',
+      'No single human being on Earth knows how to smelt titanium fan blades, write flight-control laws, AND weave cockpit displays from scratch. Yet airplanes cross oceans safely every minute because engineers split overwhelming systems into self-contained black boxes—when the pilot presses the brakes, they don’t need to know hydraulic fluid chemistry!',
     contextWhyItMatters:
-      'Most real-world crashes and security bugs hide not in ordinary 10-item lists, but right at the edges: empty lists `[]`, single items `[x]`, duplicates, and exact boundaries.',
+      'Decomposition and abstraction let teams build operating systems, games, and web platforms without drowning in a million tangled lines of code.',
     basicsPlainLanguage:
-      'Think of inputs like a bridge: engineers don’t just drive one sedan across the middle—they test an empty bridge, a single heavy axle, and the exact weight limit! In code, always check four classic edge zones from day one: EMPTY (`[]` or `""`), SINGLETON (`[42]`), ALL-IDENTICAL (`[5, 5, 5]`), and BOUNDARY (`x == 0`, first index `0`, last index `n - 1`).',
+      'Decomposition breaks one giant problem into 3 to 5 smaller, single-purpose helpers (like `parse_input`, `compute_stats`, `format_report`). Abstraction hides *how* a helper works behind a clear name and input/output contract—so you can call `sort(prices)` or upgrade its engine tomorrow without rewriting the rest of your program.',
     foundationalPrinciples: [
       {
-        title: 'Empty Inputs Need Explicit Guard Clauses',
+        title: 'Divide Big Problems Into Single-Job Helpers',
         explanation:
-          'Checking `if len(items) == 0:` at the top of a function handles empty data gracefully before indexing `items[0]` or dividing.',
+          'A 10-line helper that does one clear job is dramatically easier to read, test, and reuse than a 300-line monolith.',
       },
       {
-        title: 'Single-Element Inputs Expose Loop-Skip Assumptions',
+        title: 'Abstraction Separates What From How',
         explanation:
-          'Algorithms that compare adjacent pairs `i` and `i + 1` must still behave sensibly when only 1 item is present.',
+          'Callers rely only on a helper’s inputs and promised output, ignoring the internal details hidden inside.',
       },
       {
-        title: 'Fencepost Boundaries Separate `<` From `<=`',
+        title: 'Fix Once and Improve Everywhere Automatically',
         explanation:
-          'Testing exact cutoff values (like `score == 90`) catches off-by-one boundary slips that `score == 95` never sees.',
+          'Eliminating duplicated logic into one named helper means a single bug fix or speedup upgrades every caller at once.',
       },
     ],
     storyResolution:
-      'Asking “What if the list is empty or length one?” before hitting Run turns fragile student scripts into resilient, production-grade software.',
+      'Stacking small, trustworthy building blocks lets ordinary human minds construct extraordinarily capable software systems.',
   },
-  'cs-c-1-6': {
-    storyTitle: 'Copy-Pasting Five Hundred Lines vs Writing Three',
+
+  'cs-m1-6': {
+    storyTitle: 'Crossing the International Date Line Turned an F-22 Squadron Upside-Down',
     storyHook:
-      'Suppose a weather station logs one reading every minute and you copy-paste `total = total + r1`, `total = total + r2`… twenty-four times—only to hear the scientist say, “Great, now run it on all 525,600 minutes of the year!” Copy-paste hits a brick wall; loops scale effortlessly.',
+      'In February 2007, six brand-new F-22 Raptor jets flew west from Hawaii toward Japan. The exact instant they crossed the 180th meridian—where longitude flips from `+179.9°` to `-179.9°`—every navigation computer on all six jets crashed simultaneously! Thousands of sunny-day flight hours over Nevada never tested that single boundary seam.',
     contextWhyItMatters:
-      'Spotting repeated structure and folding it into a loop lets three clean lines of code handle ten items or ten million items with zero extra typing.',
+      'Hunting deliberately for counterexamples and boundary edge cases catches catastrophic bugs in seconds before real users ever encounter them.',
     basicsPlainLanguage:
-      'Whenever you catch yourself repeating almost identical steps, separate what STAYS THE SAME (the loop body action) from what CHANGES slightly each turn (the loop variable or index). Even better, maintain a clear LOOP INVARIANT—a simple truth that holds before and after every single step, like “`running_sum` equals the sum of all items processed so far.”',
+      'Showing ten examples where your rule works never proves it is bug-free—yet finding **one single counterexample** immediately proves a flaw! Bugs hide predictably at boundaries: empty lists (`[]`), single items (`[x]`), zero, negative numbers, ties/duplicates, and fencepost endpoints (where posts from 10 to 15 inclusively equal `15 - 10 + 1 = 6`, not `5`!).',
     foundationalPrinciples: [
       {
-        title: 'Factor Repeated Actions Into One Parameterized Step',
+        title: 'One Counterexample Disproves a Universal Claim',
         explanation:
-          'One well-written loop body means fixing a bug or changing a unit conversion happens in ONE place, not fifty.',
+          'Ten thousand passing sunny-day examples cannot save an algorithm that crashes on a single valid empty input.',
       },
       {
-        title: 'Initialize State Cleanly Before Iteration Starts',
+        title: 'Bugs Cluster Around Boundaries and Extremes',
         explanation:
-          'Setting `count = 0` before the loop—never resetting it accidentally inside the loop!—lets progress accumulate across turns.',
+          'Always probe empty (`n = 0`), single (`n = 1`), negative values, duplicates, and exact `<` versus `<=` endpoints.',
       },
       {
-        title: 'Loop Invariants Keep Every Step Honest',
+        title: 'Fencepost Intervals Require Plus-One Care',
         explanation:
-          'If a statement starts true before step 1 and stays true across every step, it is guaranteed true when the loop finishes.',
+          'Counting integers from `a` through `b` inclusively spans `b - a + 1` items, just like 5 fence sections need 6 posts.',
       },
     ],
     storyResolution:
-      'Three lines of loop logic process half a million minutes in milliseconds—unlocking the real reason computers exist.',
+      'Thinking like a friendly adversary—testing `180°`, `[]`, and `-10` on purpose—turns fragile prototypes into flight-grade software.',
   },
-  'cs-c-1-7': {
-    storyTitle: 'Look Before You Step Off the Curb',
+
+  'cs-m1-7': {
+    storyTitle: 'Why a $327-Million Mars Orbiter Burned Up Over Pounds vs. Newtons',
     storyHook:
-      'Program a Mars rover to “drive forward 1 meter, then check the cliff sensor” and on step five your rover checks the cliff sensor from the bottom of a canyon! Putting the sensor check BEFORE the wheel command (`while not at_cliff: move()`) saves the mission.',
+      'In September 1999, NASA’s Mars Climate Orbiter fired its thrusters to enter orbit—and instead plunged straight into the Martian atmosphere and disintegrated. Both software teams wrote bug-free arithmetic, yet Lockheed’s module output thruster impulse in **pound-seconds** while JPL’s navigation module assumed **newton-seconds** (`4.45×` smaller)!',
     contextWhyItMatters:
-      'Autonomous rovers, thermostats, pacemakers, and games cannot rely on blind pre-counted steps when the outside world changes unpredictably.',
+      'Clear preconditions/postconditions and loop invariants let teams prove WHY code works and prevent catastrophic misunderstandings between components.',
     basicsPlainLanguage:
-      'Blind counted loops work only when the room map never changes. In dynamic environments, software uses a sense-decide-act cycle: inspect current sensor state first (`if path_ahead_clear:`), choose the safe branch (`step_forward()` else `turn_left()`), and re-check on every single tick so walls at step 0 or step 100 are handled identically.',
+      'A **specification** is a binding contract between caller and function: *Preconditions* state what must be true of inputs (units, types, non-empty), and *Postconditions* state what is guaranteed of the output. Inside a loop, a **loop invariant** is a truth that holds before the first step and after every single step—proving mathematically that when the loop stops, your answer must be right!',
     foundationalPrinciples: [
       {
-        title: 'Sense Before Acting on Uncertain Ground',
+        title: 'Contracts Define Preconditions and Postconditions',
         explanation:
-          'Checking a precondition before mutating state or moving prevents crashes even when you start nose-to-nose with an obstacle.',
+          'Explicitly stating allowed inputs, units, and promised outputs prevents silent mismatches across team boundaries.',
       },
       {
-        title: 'Mutually Exclusive Branches Avoid Double Moves',
+        title: 'Loop Invariants Explain Why Code Works',
         explanation:
-          'Using `if ... else` guarantees the rover either advances OR turns on one tick, never doing both unexpectedly.',
+          'If `best` equals the max of `items[0..i]` at start and stays true after step `i + 1`, it MUST hold the global max at `n`.',
       },
       {
-        title: 'Reactive Rules Generalize Across Any Map Size',
+        title: 'Impossible Parity Invariants Save Wasted Search',
         explanation:
-          'A sensor-driven rule navigates a 3-tile corridor and a 90-tile hallway without changing a single number in the code.',
+          'Checking what NEVER changes—like domino color parity on a mutilated chessboard—proves impossibility without brute force.',
       },
     ],
     storyResolution:
-      'Teaching the rover to sense before every wheel turn lets one tiny script navigate unknown Martian terrain safely.',
+      'Writing crisp contracts and tracking invariants upgrades programming from crossing your fingers to engineering you can prove.',
   },
-  'cs-c-1-8': {
-    storyTitle: 'Finding Which Domino Tipped the Wrong Way',
+
+  // ===========================================================================
+  // CS2: BITS, ENCODINGS, CRYPTOGRAPHY & LOGIC (7 lessons)
+  // ===========================================================================
+  'cs-m2-1': {
+    storyTitle: 'Leibniz’s 1703 Coins & Why Silicon Prefers Two States Over Ten',
     storyHook:
-      'A 15-step data script outputs `-40` instead of `+60`. Staring at all 15 lines at once or randomly changing `+` to `-` until a test turns green is exhausting—whereas checking where your expected hand-trace FIRST disagrees with the computer’s actual state catches the culprit immediately!',
+      'Early engineers tried building ten-voltage decimal computers (`0V, 1V, 2V, …, 9V`), only to watch tiny heat fluctuations blur `6V` into `7V` and scramble every sum! Gottfried Wilhelm Leibniz had already spotted the cure back in 1703: drop ten fragile levels in favor of two unmistakable states—**Switch OFF (`0`) and Switch ON (`1`)**.',
     contextWhyItMatters:
-      'Every bug has a single birth moment—the “first divergence” where actual program state departs from intended state—and finding that line turns debugging into calm detective work.',
+      'Binary place value explains how physical ON/OFF transistors store every number, photo, song, and program in modern computing.',
     basicsPlainLanguage:
-      'Even if line 15 prints the wrong answer, lines 10 through 15 might be working fine on corrupted data handed to them earlier! Walk through small concrete data and compare EXPECTED state against ACTUAL state step by step. The very first line where expected and actual diverge is the root-cause bug—everything downstream is just dominoes falling.',
+      'Base-10 uses column weights `1, 10, 100, 1000` because we have ten fingers. Binary (base-2) uses the exact same place-value idea with `2` instead of `10`: columns double moving left (`1, 2, 4, 8, 16, 32, 64, 128`). Flipping on `8 + 4 + 1` writes `13` as `1101₂`, and adding just `1` extra bit doubles how many distinct patterns (`2ⁿ`) you can represent!',
     foundationalPrinciples: [
       {
-        title: 'Final Wrong Output Rarely Lives on the Last Line',
+        title: 'Two Voltage States Maximize Physical Reliability',
         explanation:
-          'Downstream code faithfully propagates an earlier sign slip or off-by-one index; hunt upstream for the first mismatch.',
+          'Distinguishing completely OFF from completely ON tolerates electrical noise far better than ten narrow voltage steps.',
       },
       {
-        title: 'Shrink the Failing Input to the Smallest Case',
+        title: 'Each Binary Column Doubles in Positional Weight',
         explanation:
-          'If a 1,000-row file fails, trim it to a 3-row example that still fails so you can inspect every variable clearly.',
+          'Reading right to left (`1, 2, 4, 8, 16, …`), any non-negative integer is a unique sum of powers of two.',
       },
       {
-        title: 'Change One Hypothesis at a Time',
+        title: 'Every Additional Bit Doubles Capacity (`2ⁿ`)',
         explanation:
-          'Editing three lines simultaneously hides which change helped and often plants a fresh bug beside the old one.',
+          'Eight bits (1 byte) form `2⁸ = 256` distinct patterns (`0..255`), while 32 bits surpass four billion.',
       },
     ],
     storyResolution:
-      'Pinpointing the exact first divergent line transforms debugging from frustrating guesswork into a repeatable, satisfying superpower.',
+      'From Morse-like ON/OFF switches emerges a rock-solid number system capable of counting from zero to galaxies.',
   },
-  'cs-c-2-1': {
-    storyTitle: 'Counting to Thirty-One on One Hand',
+
+  'cs-m2-2': {
+    storyTitle: 'Why the Exact Same Byte Can Be the Letter “A”, the Number 65, or Deep Red',
     storyHook:
-      'Most people can only count up to 5 on the fingers of one hand. Assign binary place values to your five fingers—1, 2, 4, 8, 16 from thumb to pinky—with “finger down = 0” and “finger up = 1,” and suddenly one hand counts every whole number from 0 all the way to 31!',
+      'Peek under a microscope at computer memory holding `01000001` and ask what it “really” is. A calculator says `65`; a text editor prints capital `"A"`; a paint app lights up a dark-red subpixel; a music player moves a speaker cone! Bits carry zero inherent meaning until humans agree on a shared codebook.',
     contextWhyItMatters:
-      'Inside silicon chips, tiny switches are far more reliable when they only distinguish OFF (0) from ON (1)—so all modern computing speaks binary.',
+      'Understanding UTF-8 Unicode and RGB pixels demystifies mojibake text glitches, image file sizes, and how every medium becomes numbers.',
     basicsPlainLanguage:
-      'Base-10 columns multiply by 10 leftward (1, 10, 100); base-2 (binary) columns simply double leftward (1, 2, 4, 8, 16, 32…). To read `1101₂`, just add the column weights where a `1` appears: `8 + 4 + 0 + 1 = 13`. And every time you add one more bit wire to a register, you DOUBLE how many distinct patterns you can represent (`2ⁿ` patterns for `n` bits)!',
+      'To store text, **ASCII** assigned numbers `0–127` to English characters (`65 = "A"`, `97 = "a"`), and **UTF-8** brilliantly extended it to 150,000+ global scripts and emoji (`🚀`) using 1 byte for English and 2–4 bytes for wider symbols. To store images, screens mix **Red, Green, and Blue** light intensities (`0–255`, 1 byte each = 3 bytes per pixel) across millions of tiny dots.',
     foundationalPrinciples: [
       {
-        title: 'Binary Uses Powers-of-Two Place Columns',
+        title: 'Context Determines What Raw Bits Mean',
         explanation:
-          'Each bit position k from the right carries weight 2ᵏ (1, 2, 4, 8…), obeying the exact same positional logic as decimal.',
+          'Identical bit patterns represent integers, characters, colors, or machine instructions depending solely on file type.',
       },
       {
-        title: 'Adding One Bit Doubles Capacity',
+        title: 'UTF-8 Preserves ASCII While Spanning All Languages',
         explanation:
-          '8 bits (1 byte) represent 2⁸ = 256 distinct patterns (0 through 255); 9 bits jump immediately to 512.',
+          'Variable-width encoding keeps 7-bit English text compact at 1 byte per character while supporting every human script.',
       },
       {
-        title: 'Left Shifts Multiply by Two in Hardware',
+        title: 'Continuous Sights and Sounds Require Discretization',
         explanation:
-          'Appending a zero to `101₂` (5) produces `1010₂` (10), mirroring how appending zero in decimal multiplies by ten.',
+          'Cameras and microphones sample real-world light and air pressure onto finite grids of numbers (`pixels` and `Hz`).',
       },
     ],
     storyResolution:
-      'With just OFF and ON switches arranged in doubling columns, simple voltage wires can represent any number we ever need.',
+      'Once humanity agreed on UTF-8 and RGB standards, one universal stream of `0`s and `1`s united libraries, cinema, and global conversation.',
   },
-  'cs-c-2-2': {
-    storyTitle: 'Is `01000001` the Number 65, the Letter A, or Dark Red?',
+
+  'exp-cs-caesar-cipher': {
+    storyTitle: 'Julius Caesar’s Secret Dispatches & Al-Kindi’s Codebreaking Breakthrough',
     storyHook:
-      'Peek inside your computer’s memory and spot the 8-bit pattern `01000001`. Open it in a calculator and it means `65`; open it in a text editor and the capital letter `A` appears; feed it into the red channel of a pixel and a dim crimson glow lights up! The bits didn’t change—the agreed rulebook did.',
+      'Two thousand years ago, Roman couriers galloped past enemy scouts carrying messages that looked like nonsense—“KHOOR”—until Caesar’s generals slid every letter three places back in the alphabet to read “HELLO.” For nine centuries substitution ciphers seemed unbreakable, until ninth-century Baghdad polymath **Al-Kindi** counted letter frequencies!',
     contextWhyItMatters:
-      'Understanding how agreed encodings turn raw numbers into text (Unicode), colors (RGB), sound, and structured records demystifies every file format on Earth.',
+      'Caesar’s cipher introduces encryption keys, modular wrap-around math, brute-force keyspaces, and statistical cryptanalysis.',
     basicsPlainLanguage:
-      'Memory stores only bits. To store text, humanity agreed on lookup tables—ASCII and Unicode (UTF-8)—mapping `65 → \'A\'`, `97 → \'a\'`, and code points to every script and emoji worldwide. To store screen colors, RGB packs three bytes `(Red, Green, Blue)` from 0–255 per tiny pixel. Same bits underneath; DATA TYPE tells Python which lens to wear when interpreting them!',
+      'Arrange `A–Z` (`0–25`) around a circular wheel. Encrypting with key `+k` shifts each letter `k` steps forward, wrapping past `Z` back to `A` via `(pos + k) % 26`; decrypting shifts `k` steps backward. Why is it insecure today? First, a computer tests all `25` possible shifts in microseconds; second, because English uses `E`, `T`, and `A` constantly, the most common ciphertext letter immediately gives away the shift!',
     foundationalPrinciples: [
       {
-        title: 'Bits Gain Meaning Only Through Context and Type',
+        title: 'Symmetric Encryption Pairs Forward and Inverse Keys',
         explanation:
-          '`"65"` (two text characters) and `65` (one integer) have completely different bit patterns and behaviors in Python.',
+          'Shifting by `+k` and shifting by `−k` (mod 26) invert each other cleanly so authorized readers recover every letter.',
       },
       {
-        title: 'Standard Encodings Let Different Machines Agree',
+        title: 'Tiny Keyspaces Fall Instantly to Brute Force',
         explanation:
-          'UTF-8 ensures a message typed in Tokyo decodes to the exact same characters in London without garbled text.',
+          'With only 25 non-trivial shifts, even a human—let alone a GHz processor—can check every candidate key.',
       },
       {
-        title: 'Compound Media Combines Numbers on a Grid',
+        title: 'Fixed Substitutions Leak Statistical Fingerprints',
         explanation:
-          'Images are 2D grids of `(R, G, B)` triples and audio is a 1D stream of air-pressure samples thousands of times per second.',
+          'Mapping every `"E"` to the exact same cipher symbol lets Al-Kindi’s frequency counting crack longer messages effortlessly.',
       },
     ],
     storyResolution:
-      'Once everything—poems, photos, songs, sensor logs—maps cleanly onto numbers, one universal digital machine can process them all.',
+      'Al-Kindi’s insight launched a thousand-year arms race that led directly to exponential keyspaces and public-key cryptography.',
   },
-  'cs-c-2-3': {
-    storyTitle: 'Sticky Notes With Strings, Not Sealed Cardboard Boxes',
+
+  'cs-m2-4': {
+    storyTitle: 'Locking a Secret Inside a Glass Room Full of Eavesdroppers',
     storyHook:
-      'Write `a = 10`, then `b = a`, and then `a = 99`. Ask a beginner what `b` equals now: many guess `99`, imagining `b = a` glued the two names together forever like a spreadsheet formula! In Python, `b` stays calmly at `10`—because assignment ties `b` to the current value at that moment.',
+      'For two millennia, cryptography had an impossible catch-22: before Alice in Tokyo and your browser in New York could communicate privately, they first had to share a secret key—yet every fiber-optic router in between could listen in! In 1976–1977, Diffie, Hellman, Rivest, Shamir, and Adleman stunned the world by splitting “lock” and “unlock” into **two different keys**.',
     contextWhyItMatters:
-      'Picturing Python variables as sticky name-tags pointing to values prevents aliasing confusion and makes reading code effortless.',
+      'Every `https://` padlock, online bank login, software update signature, and encrypted chat message relies on 256-bit keyspaces and public-key trapdoors.',
     basicsPlainLanguage:
-      'Every `=` assignment statement always works in two strict beats: FIRST, fully evaluate the expression on the right-hand side to get a value object; SECOND, point the variable name on the left-hand side to that value! Rebinding `a = 99` moves `a`’s sticky tag over to `99` while leaving `b`’s sticky tag pointing peacefully at `10`.',
+      'First, modern symmetric ciphers like AES use **256-bit keys** (`2²⁵⁶ ≈ 10⁷⁷` possibilities—roughly as many keys as atoms in the observable universe!), defeating brute force forever. Second, **public-key cryptography** uses *one-way mathematical trapdoors* (like multiplying two giant primes vs. factoring their product): anyone can snap shut your **public lock**, while only your **private key** opens it!',
     foundationalPrinciples: [
       {
-        title: 'Right Side Evaluates Completely Before Left Binds',
+        title: 'Exponential Keyspaces Defeat Brute-Force Search',
         explanation:
-          'In `score = score + 5`, Python reads the old `score`, computes the sum, and only then re-attaches the name `score`.',
+          'Every extra key bit doubles attacker work, making `2¹²⁸` and `2²⁵⁶` physically unsearchable even across cosmic timescales.',
       },
       {
-        title: 'Assignment Copies References, Not Future Formulas',
+        title: 'One-Way Trapdoors Separate Locking From Unlocking',
         explanation:
-          'Writing `b = a` does NOT mean “update `b` whenever `a` changes later”; rebinding `a` leaves `b` untouched.',
+          'Computing forward is milliseconds-fast for everyone, while reversing without the private trapdoor secret is intractable.',
       },
       {
-        title: 'Descriptive Variable Names Document Intent',
+        title: 'Security Must Rest on Keys, Never Secret Code',
         explanation:
-          'Naming a value `celsius_temp` instead of `x` lets readers verify units and meaning without comments.',
+          'Kerckhoffs’s Principle states open, peer-reviewed algorithms stay secure even when attackers know every line of code.',
       },
     ],
     storyResolution:
-      'Evaluating right-then-left with sticky name tags turns every assignment sequence into a crystal-clear, predictable trace.',
+      'Combining fast public-key handshakes with 256-bit symmetric encryption lets billions of strangers transact safely across public Wi-Fi every second.',
   },
-  'cs-c-2-4': {
-    storyTitle: 'Why `0.1 + 0.2 == 0.3` Shocked the Accounting Intern',
+
+  'cs-m2-5': {
+    storyTitle: 'How 21-Year-Old Claude Shannon Wired Philosophy Into Electrical Switches',
     storyHook:
-      'Type `0.1 + 0.2 == 0.3` into Python and watch it return `False` (`0.30000000000000004`)! Nothing is broken in your laptop—just as `1/3` repeats forever in base-10 (`0.333…`), the innocent fraction `1/10` repeats forever in base-2 (`0.000110011…₂`) and must be rounded at 53 bits.',
+      'In 1854, self-taught mathematician George Boole reduced human logical reasoning (`AND`, `OR`, `NOT`) to simple `0`-and-`1` algebra—and for eighty years it sat quietly on library shelves. Then in 1937, 21-year-old MIT master’s student **Claude Shannon** realized switches in **series** ARE `AND` and switches in **parallel** ARE `OR`, igniting the digital age!',
     contextWhyItMatters:
-      'Knowing when to use exact integers (`//` and `%` or integer cents) versus floating-point tolerances (`abs(a - b) <= 1e-9`) prevents silent bugs in money, clocks, and science.',
+      'Truth tables and De Morgan’s laws prevent subtle logic bugs in `if` conditions, database filters, and hardware circuits.',
     basicsPlainLanguage:
-      'Python gives you distinct numeric tools for distinct jobs: true division `/` always yields a float (`7 / 2 → 3.5`), floor division `//` gives the whole-number quotient (`7 // 2 → 3`), and modulo `%` gives the leftover remainder (`7 % 2 → 1`). Use `//` and `%` for exact grid indices, even/odd checks, and wrapping minutes into hours—and compare floats using a tiny tolerance window instead of raw `==`!',
+      '`AND` requires **both** inputs True; `OR` requires **at least one** True; `NOT` flips True ↔ False. A **truth table** checks all `2ⁿ` input combinations so no corner case hides. And watch out when negating conditions: **De Morgan’s Law** proves `not (A and B)` is equivalent to `(not A) or (not B)`—negating flips `and` ↔ `or`!',
+    foundationalPrinciples: [
+      {
+        title: 'Truth Tables Prove Equivalence Exhaustively',
+        explanation:
+          'Two boolean expressions with identical `True`/`False` outputs across all `2ⁿ` rows are 100% interchangeable.',
+      },
+      {
+        title: 'De Morgan’s Negation Flips AND Into OR',
+        explanation:
+          'Saying “NOT (weekend AND sunny)” means “either it is NOT the weekend, OR it is NOT sunny”—never `not A and not B`.',
+      },
+      {
+        title: 'Inclusive OR Differs From Everyday Speech',
+        explanation:
+          'In programming and math, `A or B` evaluates to `True` when both `A` and `B` are `True` (unlike exclusive `XOR`).',
+      },
+    ],
+    storyResolution:
+      'Mastering truth tables and De Morgan’s flip makes tricky negations and multi-part `if` guards effortless and bug-free.',
+  },
+
+  'cs-m2-6': {
+    storyTitle: 'Why `9 Hours After 8 O’Clock` Equals `5` — Not `17`',
+    storyHook:
+      'Ask a first-grader `8 + 9` and they say `17`. Ask anyone glancing at a bedroom wall clock what time it is 9 hours after 8 o’clock and they immediately say **5 o’clock**! Without realizing it, humans perform **modulo wrap-around arithmetic** every single day—and computers use that exact pair of operations (`//` and `%`) everywhere.',
+    contextWhyItMatters:
+      'Integer division (`//`) and modulo (`%`) power circular buffers, hash table buckets, 2D game grids, time formatting, and credit-card check digits.',
+    basicsPlainLanguage:
+      'When dividing whole numbers `a` by `b`, **`a // b`** counts how many *complete groups* of `b` fit (`130 // 60 == 2` whole minutes), while **`a % b`** gives the *leftover remainder* (`130 % 60 == 10` leftover seconds). Because `i % N` always lands cleanly inside `0 .. N - 1`, `(index + 1) % N` wraps smoothly past the end of a list right back to `0`!',
     foundationalPrinciples: [
       {
         title: 'Quotient and Remainder Reconstruct Every Integer',
         explanation:
-          'Python guarantees `(a // b) * b + (a % b) == a`, making `//` and `%` exact partners for packing and clock wrap-around.',
+          'For any positive divisor `b`, `(a // b) * b + (a % b)` always equals `a` with `0 <= (a % b) < b`.',
       },
       {
-        title: 'Binary Floats Approximate Most Base-Ten Decimals',
+        title: 'Modulo Creates Seamless Circular Wrap-Around',
         explanation:
-          'Only fractions whose denominators are powers of 2 store with zero rounding error in IEEE-754 floating point.',
+          'Stepping `(i + 1) % n` cycles `0, 1, …, n - 1, 0` forever without ever crashing past the end of an array.',
       },
       {
-        title: 'Compare Floats Within Epsilon, Store Money in Cents',
+        title: 'Flat Indexes Map Cleanly Onto 2D Grids',
         explanation:
-          'Check `abs(x - y) < 1e-9` for scientific floats, and count integer cents (`1999` instead of `19.99`) for exact currency.',
-      },
-    ],
-    storyResolution:
-      'Understanding exact `int` math alongside finite-bit `float` approximation keeps your clocks, indices, and financial totals rock-solid.',
-  },
-  'cs-c-2-5': {
-    storyTitle: 'The English Trap Inside “If x Equals 5 or 6”',
-    storyHook:
-      'In everyday conversation, saying “Bring an umbrella if the forecast says rain or snow” makes total sense. Translate that habit literally into Python as `if x == 5 or 6:` and the condition ALWAYS evaluates to True—even when `x` is `999`! Why? Because Python reads `6` on its own as a nonzero “truthy” value.',
-    contextWhyItMatters:
-      'Boolean logic (`and`, `or`, `not`) and De Morgan’s laws are the decision gates controlling security permissions, database filters, and safety interlocks.',
-    basicsPlainLanguage:
-      '`and` requires BOTH complete comparisons to be True (`x == 5 and y == 6`); `or` requires AT LEAST ONE to be True (`x == 5 or x == 6`); and `not` flips True ↔ False. Better yet, Python evaluates left-to-right with SHORT-CIRCUITING: in `len(items) > 0 and items[0] > 10`, if the list is empty the left side is False, so Python stops early without crashing on `items[0]`!',
-    foundationalPrinciples: [
-      {
-        title: 'Spell Out Complete Comparisons on Both Sides',
-        explanation:
-          'Always write `x == 5 or x == 6` (or `x in (5, 6)`) so both halves evaluate to genuine booleans.',
-      },
-      {
-        title: 'Short-Circuiting Guards Risky Right-Hand Checks',
-        explanation:
-          'Placing `denom != 0` before `and (num / denom > 2)` prevents division by zero automatically.',
-      },
-      {
-        title: 'De Morgan’s Laws Flip Negated Compound Rules Cleanly',
-        explanation:
-          '“Not (warm AND sunny)” means “NOT warm OR NOT sunny”—distribute `not` and swap `and` ↔ `or`.',
+          'On a grid with `W` columns, flat tile `k` sits at `row = k // W` and `col = k % W` in `O(1)` arithmetic.',
       },
     ],
     storyResolution:
-      'Checking truth tables and De Morgan’s laws turns tangled nested conditions into crisp, bug-free one-liners.',
+      'With `//` and `%` in your toolkit, clocks, ring buffers, hash buckets, and 2D game boards snap into one unified pattern.',
   },
-  'cs-c-2-6': {
-    storyTitle: 'Why Every 98% Student Accidentally Got a D',
+
+  'cs-m2-7': {
+    storyTitle: 'When `0.1 + 0.2 != 0.3` & a Patriot Battery Missed by Half a Kilometer',
     storyHook:
-      'A teacher writes a grading script from lowest cutoff upward: `if score >= 60: return "D"` followed by `elif score >= 90: return "A"`. Feed in a 98% exam and the script proudly hands back `"D"`! Because 98 is indeed ≥ 60, the first branch fired and skipped every `elif` below it.',
+      'In February 1991, an air-defense computer ran continuously for 100 hours, counting tenths of a second (`0.1 s`) in binary. Because `1/10` in base-2 is an infinite repeating fraction (`0.0001100110011…₂`), cutting it off at 24 bits introduced a microscopic `0.000000095`-second drift per tick—which snowballed over 100 hours into a **0.34-second radar error** (`600 meters` off target)!',
     contextWhyItMatters:
-      'Understanding top-down branch ordering and `if/elif/else` vs stacked `if` blocks eliminates unreachable dead code and double-execution bugs.',
+      'Knowing how finite bits cause integer overflow and floating-point rounding drift prevents million-dollar financial, physics, and aerospace bugs.',
     basicsPlainLanguage:
-      'An `if / elif / else` ladder is a single-exit waterfall: Python tests conditions strictly from top to bottom, runs the body of the FIRST True condition it hits, and jumps past the entire rest of the ladder! Therefore, always put your MORE SPECIFIC or stricter cases (`score >= 90`) ABOVE broader catch-all thresholds (`score >= 60`), and use separate `if` statements only when multiple checks SHOULD trigger independently.',
+      'Real hardware uses fixed-width boxes (like 8, 32, or 64 bits), creating two famous traps: **(1) Integer Overflow**—just like a 3-digit odometer rolling `999 + 1 → 000`, an unsigned 8-bit integer wraps `255 + 1 → 0`! **(2) Binary Float Rounding**—just as base-10 cannot write `1/3` cleanly (`0.3333…`), base-2 cannot write `0.1` cleanly, so `0.1 + 0.2` equals `0.30000000000000004`!',
     foundationalPrinciples: [
       {
-        title: 'First Matching Branch Wins the Ladder',
+        title: 'Fixed-Width Integers Wrap Around Past Their Ceiling',
         explanation:
-          'At most one block in an `if / elif / else` chain can run; adding a final `else` guarantees exactly one runs.',
+          'When a fixed `n`-bit counter passes its maximum value, carry bits drop off the left edge like a car odometer.',
       },
       {
-        title: 'Order Narrow Conditions Above Broad Ones',
+        title: 'Only Power-of-Two Denominators Terminate in Binary',
         explanation:
-          'In FizzBuzz, test `n % 15 == 0` BEFORE `n % 3 == 0` so multiples of both 3 and 5 aren’t swallowed early.',
+          'Fractions like `0.5` (`1/2`) and `0.25` (`1/4`) are exact in IEEE-754 floats, whereas `0.1` (`1/10`) repeats infinitely.',
       },
       {
-        title: 'Stacked `if`s vs `elif`s Serve Different Goals',
+        title: 'Compare Floats by Tolerance and Store Money as Cents',
         explanation:
-          'Use separate `if`s to stack multiple independent badges, and `elif` to assign one mutually exclusive category.',
+          'Test `abs(a - b) < 1e-9` instead of `a == b` on floats, and represent currency as exact integer cents (`1099` for `$10.99`).',
       },
     ],
     storyResolution:
-      'Reordering thresholds from `>= 90` down to `>= 60` gives that 98% exam its rightful `"A"`—making branch waterfalls completely predictable.',
+      'Respecting finite-bit physics keeps rockets on trajectory, bank ledgers exact to the penny, and scientific simulations trustworthy.',
   },
-  'cs-c-2-7': {
-    storyTitle: 'One Tiny Rolling Snowball That Summarizes a Million Numbers',
+
+  // ===========================================================================
+  // CS3: PROGRAMMING FOUNDATIONS IN PYTHON (7 lessons)
+  // ===========================================================================
+  'cs-m3-1': {
+    storyTitle: 'Why `"5" + "5"` Equals `"55"` — and Why `x = x + 1` Is Not Bad Algebra',
     storyHook:
-      'How can your fitness watch compute total steps, peak heart rate, active minutes, and average pace across 86,400 seconds without keepinggiant scratchpads? It uses one universal four-line pattern—the accumulator loop—updating a rolling summary as each reading streams by.',
+      'Show a math teacher the line `x = x + 1` and they might cross it out in red ink: *“Subtract `x` from both sides—`0 = 1` is impossible!”* Show a web checkout form `"25" + "5"` without converting text to integers and it charges a horrified shopper **`$255`** instead of `$30`!',
     contextWhyItMatters:
-      'Summing, counting, finding min/max, and filtering all share the exact same accumulator skeleton—mastering one pattern unlocks dozens of everyday data tasks.',
+      'Mastering two-step assignment (`=`) versus equality (`==`) and explicit data types (`int`, `float`, `str`, `bool`) eliminates the most common beginner bugs.',
     basicsPlainLanguage:
-      'Start an accumulator variable at its neutral starting value BEFORE the loop (`total = 0` for sums, `product = 1` for products, `best = items[0]` for max, `matches = []` for filtering). Then `for x in items:` fold one item `x` into your accumulator on each pass. When the loop finishes, your accumulator holds the answer for the entire collection!',
+      'In Python, single `=` means **evaluate the right-hand side completely first, then store that result under the variable name on the left**; double `==` asks a True/False equality question without changing anything. Every value also carries a strict **type**: `5 + 5` adds integers (`10`), `"5" + "5"` glues text strings (`"55"`), and Python raises a helpful `TypeError` rather than guessing if you mix `"5" + 5`.',
     foundationalPrinciples: [
       {
-        title: 'Match Initializer to the Combining Operation',
+        title: 'Assignment Evaluates Right Side Before Updating Left',
         explanation:
-          'Sums start at additive identity `0`, products start at multiplicative identity `1`, and min/max start from `items[0]`.',
+          'In `x = x + 1`, Python reads the current value of `x`, computes `+ 1`, and binds `x` to the new value.',
       },
       {
-        title: 'Conditional Guards Inside Loops Count or Filter',
+        title: 'Single Equals Mutates Binding While Double Equals Queries',
         explanation:
-          'Wrapping `count += 1` inside `if temp > 30:` turns a universal scan into a targeted conditional counter.',
+          'Keeping `=` (command to store) distinct from `==` (boolean comparison) prevents accidental state overwrites.',
       },
       {
-        title: 'Streaming Accumulators Need Minimal Memory',
+        title: 'Data Types Govern What Operators Mean',
         explanation:
-          'Computing a sum or maximum uses O(1) memory whether the stream holds ten readings or ten billion.',
+          'Always convert raw user text explicitly via `int(...)` or `float(...)` before performing arithmetic.',
       },
     ],
     storyResolution:
-      'Once you see sums, counts, maximums, and filters as variations of one rolling accumulator, writing data loops becomes second nature.',
+      'Once you read `=` as a right-to-left arrow and treat types with care, every line of Python behaves with total predictability.',
   },
-  'cs-c-2-8': {
-    storyTitle: 'The Thermostat Loop That Forgot to Update the Sensor',
+
+  'cs-m3-2': {
+    storyTitle: 'The Bouncer Who Checks Whether Anyone Is in Line Before Asking Their Name',
     storyHook:
-      'A student writes `temp = read_sensor()` outside a loop, followed by `while temp < 20: run_heater()`—and forgets to call `temp = read_sensor()` INSIDE the loop! Even as the room roasts at 35°C, the variable `temp` stays frozen at `16`, trapping the program in an infinite loop.',
+      'Imagine asking a theater usher: “Tell me the first person in line’s ticket number!” when the lobby is completely empty—crash! Now watch how Python’s `and` acts like a smart bouncer: in `if len(queue) > 0 and queue[0] == "VIP":`, the moment `len(queue) > 0` is `False`, Python **skips evaluating `queue[0]` altogether**!',
     contextWhyItMatters:
-      '`while` loops handle problems where you don’t know in advance how many steps you’ll need—like bisecting an interval, reading until EOF, or waiting for convergence—provided you guarantee termination.',
+      'Short-circuit evaluation and early-return guard clauses prevent `IndexError` and `ZeroDivisionError` crashes across production codebases.',
     basicsPlainLanguage:
-      'Use `for` when iterating over a known collection; reach for `while condition:` when repeating UNTIL a state threshold is crossed. To prove a `while` loop will never hang forever, check two things: (1) if the condition starts False, the body safely runs 0 times; and (2) every pass through the body strictly shrinks a non-negative “distance to the exit” (a loop variant) so stopping is mathematically inescapable!',
+      'Python evaluates `A and B` strictly left-to-right: if `A` is already `False`, the whole `and` MUST be `False`, so Python **short-circuits** and never runs `B`! Similarly, in `A or B`, if `A` is already `True`, `B` is skipped. Putting safety checks FIRST (`len(xs) > 0 and xs[0] > 10`, or `d != 0 and n / d > 2`) shields dangerous operations cleanly.',
     foundationalPrinciples: [
       {
-        title: 'Body Must Mutate a Variable Checked in the Header',
+        title: 'Guard Clauses Must Precede Dangerous Operations',
         explanation:
-          'If nothing inside `while cond:` changes the ingredients of `cond`, a True condition stays True forever.',
+          'Checking `len(items) > 0` on the left of `and` protects `items[0]` on the right from ever crashing on `[]`.',
       },
       {
-        title: 'Strictly Decreasing Variants Prove Termination',
+        title: 'Short-Circuiting Skips Unnecessary Right-Hand Work',
         explanation:
-          'Shrinking `hi - lo` by at least 1 each pass on integers guarantees hitting `hi < lo` in finitely many steps.',
+          '`False and anything` stops immediately with `False`; `True or anything` stops immediately with `True`.',
       },
       {
-        title: 'Zero-Iteration Safety Handles Already-Done Inputs',
+        title: 'Early Returns Flatten Deeply Nested Arrow Code',
         explanation:
-          'Testing `cond` at the top before step 1 ensures that if the room is already 22°C, the heater runs zero times.',
+          'Handling invalid or empty cases right at the top of a function leaves the main logic clean and unindented.',
       },
     ],
     storyResolution:
-      'Refreshing state inside the loop and watching the gap toward the exit shrink every turn banishes infinite freezes for good.',
+      'Ordering guards left-to-right turns crash-prone expressions into calm, self-protecting code.',
   },
-  'cs-c-2-9': {
-    storyTitle: 'Why `print(7)` Broke the Next Calculation With `None`',
+
+  'cs-m3-3': {
+    storyTitle: 'Ten-Year-Old Gauss, 100 Slates & Python’s Lazy Billion-Number `range()`',
     storyHook:
-      'A coder writes `def to_celsius(f): print((f - 32) * 5 / 9)` and sees `20.0` appear nicely on the console! Next line, she writes `diff = to_celsius(68) - 15`—and Python crashes: `TypeError: unsupported operand type(s) for -: NoneType and int`. Displaying pixels on a screen is NOT handing a value back to the caller!',
+      'When young Carl Friedrich Gauss’s teacher asked the class to add `1 + 2 + 3 + … + 100`, classmates hunched over slates adding row by row while Gauss paired `(1 + 100) × 50 = 5,050` in seconds! In Python, `for` loops automate row-by-row **accumulators** across messy real-world lists where no neat shortcut formula exists.',
     contextWhyItMatters:
-      'Clean functions that accept parameters and `return` values—without tangled `print` or global side effects—are the LEGO bricks of composable, testable software.',
+      'The `for` loop + accumulator pattern (`total`, `count`, `best`) powers 80% of everyday data analysis, game scoring, and sensor filtering.',
     basicsPlainLanguage:
-      '`print(...)` paints ink on a terminal window for human eyes and hands nothing back to the code (so Python implicitly returns `None`). `return value` hands an actual number, string, or list back to whoever called the function—and immediately exits the function! Keep calculation functions pure (`return` answers), and let outer UI code decide when or how to `print`.',
+      'A definite `for` loop visits every item in a collection or `range(start, stop)`—where **`start` is included and `stop` is excluded** (`range(0, 5)` yields `0, 1, 2, 3, 4`, exact length `5 - 0 = 5`!). Pairing a `for` loop with an initialized accumulator (`total = 0` before the loop, `total = total + x` inside, `return total` **after** the loop finishes!) cleanly aggregates any dataset.',
     foundationalPrinciples: [
       {
-        title: 'Return Hands Data to Code, Print Talks to Screens',
+        title: 'Half-Open Ranges Keep Length Math Effortless',
         explanation:
-          'Only a `return`ed value can be stored in a variable, plugged into `2 * f(x)`, or checked in `assert f(68) == 20.0`.',
+          'In `range(a, b)`, excluding `b` means `len(range(a, b)) == b - a` and `range(0, 3)` joins seamlessly with `range(3, 7)`.',
+      },
+      {
+        title: 'Accumulators Initialize Before and Return After',
+        explanation:
+          'Accidentally indenting `return` inside a `for` loop exits on iteration #1 instead of inspecting the full list!',
+      },
+      {
+        title: 'Lazy Ranges Generate Values On Demand in O(1) RAM',
+        explanation:
+          '`range(1_000_000_000)` stores only `(start, stop, step)` instead of allocating a billion numbers in memory.',
+      },
+    ],
+    storyResolution:
+      'Mastering half-open `range()` and three-step accumulators lets you summarize millions of observations in four clean lines.',
+  },
+
+  'cs-m3-4': {
+    storyTitle: 'Folding a Newspaper to the Moon & the Unsolved `3n + 1` Mystery',
+    storyHook:
+      'How many times must you fold a `0.1 mm`-thick sheet of paper in half before the stack reaches the Moon (`384,400 km`)? You don’t know the fold count upfront—so you write `while thickness < moon_distance: thickness = thickness * 2` and watch it arrive in **42 folds**! Yet change the update rule slightly to Collatz’s `3n + 1`, and nobody on Earth can prove it always stops!',
+    contextWhyItMatters:
+      '`while` loops handle every situation—binary search, Newton’s square-root solver, network retries, and game loops—where iteration count isn’t known in advance.',
+    basicsPlainLanguage:
+      'Use `for` when iterating over a known sequence; use **`while condition:`** when repeating *until* a dynamic goal is reached. Repeatedly halving `n = n // 2` shrinks a billion to zero in ~30 steps (`log₂ n`), and using inequality guards like `while fuel > 0:` instead of brittle `while fuel != 0:` prevents overshooting into an infinite loop!',
+    foundationalPrinciples: [
+      {
+        title: 'Choose While When Iteration Count Depends on Live Progress',
+        explanation:
+          'Convergence loops, interactive prompts, and pointer searches run until their condition turns `False`.',
+      },
+      {
+        title: 'Repeated Halving Finishes in Logarithmic Steps',
+        explanation:
+          'Dividing `n // 2` on each pass reaches `0` in `⌊log₂ n⌋ + 1` iterations—turning billions into ~30 ticks.',
+      },
+      {
+        title: 'Inequality Guards Prevent Exact-Equality Overshoot',
+        explanation:
+          'Subtracting `2` from odd `9` skips right past `0` to `-1`, so `while x > 0:` terminates safely where `x != 0` loops forever!',
+      },
+    ],
+    storyResolution:
+      'Guarding `while` loops with safe inequalities and shrinking variants unlocks logarithmic halving without runaway freezes.',
+  },
+
+  'cs-m3-5': {
+    storyTitle: 'Shouting a Price Across the Bakery vs. Handing It to the Cash Register',
+    storyHook:
+      'Ask a bakery clerk the price of a croissant: if they **shout “Four dollars!” at the ceiling** (`print(4)`) and hand your cash register an empty receipt (`None`), your register crashes trying to compute `None * 3` (`TypeError`)! Confusing `print()` with `return` is the single biggest rite-of-passage bug in Python.',
+    contextWhyItMatters:
+      'Pure functions that accept parameters and `return` real values can be chained together, reused anywhere, and verified automatically by unit tests.',
+    basicsPlainLanguage:
+      '`print(x)` only displays text on a human’s screen and hands back `None` to Python; **`return x`** immediately exits the function and hands the actual value `x` back to the caller expression (so `tax(subtotal(3, 4.0))` composes just like math `f(g(x))`!). Keeping calculation functions **pure** (no `print` or global side effects inside) makes them effortless to combine and test.',
+    foundationalPrinciples: [
+      {
+        title: 'Return Hands Values to Code While Print Talks to Humans',
+        explanation:
+          'A function without an explicit `return` value always evaluates to `None`, breaking any downstream calculation.',
       },
       {
         title: 'Return Exits the Function Immediately',
         explanation:
-          'Any lines written directly beneath an unconditional `return` in the same block are unreachable dead code.',
+          'Any lines placed directly underneath an unconditional `return` in the same block are dead, unreachable code.',
       },
       {
-        title: 'Parameters Generalize Hardcoded Constants',
+        title: 'Pure Functions Compose Like Lego Bricks',
         explanation:
-          'Passing `(amount, tax_rate)` as parameters lets one 2-line function serve every state and country cleanly.',
+          'Functions whose output depends solely on their parameters can be nested, tested, and cached with zero surprises.',
       },
     ],
     storyResolution:
-      'Swapping `print(...)` for `return (f - 32) * 5 / 9` lets `to_celsius` snap cleanly into formulas, pipelines, and automated unit tests.',
+      'Returning real values from pure helpers turns isolated snippets into composable building blocks.',
   },
-  'cs-c-2-10': {
-    storyTitle: 'Why Two Rooms Can Both Have a Lamp Named `x`',
+
+  'cs-m3-6': {
+    storyTitle: 'Why Hotel Room #302 in Paris Never Opens Room #302 in Tokyo',
     storyHook:
-      'In a 5,000-line codebase written by ten teammates, five different functions all name a loop counter `i` or a temporary variable `result`. Imagine the chaos if calling a helper function secretly scrambled the `result` variable in the function that called it! Local scope builds soundproof walls around each call.',
+      'Imagine if naming a loop variable `i` inside your `draw_button()` helper silently overwrote the variable `i` inside `calculate_payroll()` ten files away—software teams of more than two people would collapse into chaos by lunchtime! Call frames give every function call its own private, soundproof hotel room.',
     contextWhyItMatters:
-      'Understanding local call frames, variable shadowing, and systematic unit testing lets large teams collaborate without stepping on each other’s variables.',
+      'Understanding local call-frame scope versus global state eliminates spooky action-at-a-distance bugs and prepares you for recursion.',
     basicsPlainLanguage:
-      'Every time a function is called, Python creates a fresh private scratchpad—a CALL FRAME—holding its parameters and local variables. Assigning `x = 10` inside `helper()` creates or updates a local `x` on `helper`’s scratchpad, leaving any outer `x = 99` completely untouched! When `helper()` returns, its private scratchpad vanishes cleanly—making each function safe to test in isolation.',
+      'Every time a function is called, Python pushes a fresh **call frame** onto the **call stack** holding that call’s parameters and local variables. A local `total` inside `helper()` lives in its own isolated box—it cannot corrupt `total` in `main()`, and the entire frame vanishes cleanly the instant `helper()` returns! Passing inputs as parameters and outputs via `return` beats mutating globals every time.',
     foundationalPrinciples: [
       {
-        title: 'Each Function Call Gets Its Own Private Frame',
+        title: 'Each Function Call Gets Its Own Isolated Call Frame',
         explanation:
-          'Local variables live only during that specific call and never collide with identically named locals elsewhere.',
+          'Local variables created inside a function exist only during that call and never collide with identically named locals elsewhere.',
       },
       {
-        title: 'Pass Inputs In and Return Outputs Out Explicitly',
+        title: 'Frames Push on Call and Pop Cleanly on Return',
         explanation:
-          'Avoiding hidden global state mutations makes a function’s behavior depend 100% on its visible arguments.',
+          'Even if a function calls another function (or itself recursively!), each active call preserves its own independent locals.',
       },
       {
-        title: 'Small `assert` Suites Lock Behavior Against Regressions',
+        title: 'Explicit Parameters Beat Hidden Global Mutation',
         explanation:
-          'Testing normal inputs, zero, negatives, and empty cases on pure functions catches future edits that break contracts.',
+          'Passing data openly through arguments and return values makes data flow visible right at the call site.',
       },
     ],
     storyResolution:
-      'Isolated call frames plus three-line `assert` checks let you refactor inside any function with complete confidence.',
+      'Local scope lets thousands of engineers write `x`, `i`, and `result` across millions of lines without ever stepping on one another’s toes.',
   },
+
+  'cs-m3-7': {
+    storyTitle: 'Margaret Hamilton’s Apollo Flight Tests That Saved the Moon Landing',
+    storyHook:
+      'Three minutes before Apollo 11 touched down on the Moon in July 1969, a radar switch flooded the tiny lunar computer with `1201 / 1202` overload alarms! Astronauts landed safely instead of aborting ONLY because software director **Margaret Hamilton** insisted on relentless automated priority & edge-case tests for “impossible” hardware switch combinations.',
+    contextWhyItMatters:
+      'Automated unit tests verify your helpers in milliseconds on every edit—catching regressions immediately before users ever see them.',
+    basicsPlainLanguage:
+      'Manual testing—typing one happy input into `print()` and eyeballing the terminal—forgets edge cases the next time you edit code. An **automated unit test** calls your pure function across a permanent checklist of `(inputs, expected_output)` pairs (normal case, empty `[]`, single item, negatives, ties) and asserts `actual == expected` in milliseconds!',
+    foundationalPrinciples: [
+      {
+        title: 'Automated Assertions Never Get Tired or Forget',
+        explanation:
+          'Running a 6-case test suite after every refactor verifies in 5 ms that fixing one feature didn’t break three others.',
+      },
+      {
+        title: 'Small Pure Helpers Make Testing Effortless',
+        explanation:
+          'Decomposing logic into `return`-based functions lets you test tricky math directly without clicking through UI menus.',
+      },
+      {
+        title: 'Every Discovered Bug Becomes a Permanent Regression Test',
+        explanation:
+          'Turning each real-world failure into a new test case ensures the exact same bug can never sneak back in twice.',
+      },
+    ],
+    storyResolution:
+      'Like Margaret Hamilton’s Apollo team, pairing modular helpers with automated edge-case tests lets you ship software with calm confidence.',
+  },
+
+  // ===========================================================================
+  // CS4: LINEAR & HASH DATA STRUCTURES (7 lessons)
+  // ===========================================================================
   'cs-c-3-1': {
-    storyTitle: 'Ground Floor Zero in European Elevators',
+    storyTitle: 'Why Street Mile-Markers Start at Mile `0` — Not Mile `1`',
     storyHook:
-      'Step into an elevator in Paris or London: the street-level entrance is button `0` (“zero offset above street”), one flight up is `1`, and the top of a 5-level building is button `4`, NOT `5`! Python lists count offsets from the front door the exact same way—which is why `items[5]` on a 5-item list triggers `IndexError`.',
+      'Stand right at the starting line of a marathon: how many miles have you run so far? **Zero!** Computer pioneer Edsger Dijkstra pointed out that an array index isn’t an ordinal rank (“1st”), it is a **memory offset**—how many element-steps away from the starting address an item sits—making `address(i) = base + i × size` instant `O(1)` math!',
     contextWhyItMatters:
-      'Ordered lists are workhorses of data science and apps; understanding zero-based offsets and O(1) index jumps vs O(n) front shifts prevents off-by-one crashes and slow loops.',
+      'Contiguous arrays and Python lists underpin every collection in computing—knowing what costs `O(1)` versus `O(n)` prevents dramatic slowdowns.',
     basicsPlainLanguage:
-      'Index `i` measures “how many steps past the start” an element sits: the first item sits `0` steps from the front (`L[0]`), and the last item of a length-`n` list sits at `L[n - 1]` (also reachable via `L[-1]`). Jumping to `L[i]` or appending at the end `L.append(x)` is instant O(1), whereas inserting/popping at index `0` slides all `n` items over in O(n) time!',
+      'A list stores elements side-by-side in contiguous memory slots numbered `0` to `n - 1` (plus convenient negative index `-1` for the last item). Jumping straight to `items[500_000]` or `.append(x)` at the back takes **`O(1)` constant time** regardless of list size—whereas inserting or popping at the front (`pop(0)`) forces all `n - 1` remaining elements to slide over in **`O(n)` time**!',
     foundationalPrinciples: [
       {
-        title: 'Indices Measure Offset From Start (`0` to `n - 1`)',
+        title: 'Zero-Based Offsets Enable Instant O(1) Random Access',
         explanation:
-          'A list of length `n` has valid non-negative indices `0, 1, ..., n - 1`, matching `range(len(L))` seamlessly.',
+          'Hardware computes `base_address + i * slot_bytes` in one arithmetic step without walking through `0 .. i - 1`.',
       },
       {
-        title: 'Half-Open Slices `L[a:b]` Have Length `b - a`',
+        title: 'Back Append Is Amortized O(1) via Geometric Doubling',
         explanation:
-          'Including `a` and stopping right before `b` means `L[0:3]` + `L[3:7]` join cleanly at `3` with zero overlap or gap.',
+          'Doubling underlying array capacity when full spreads occasional resize copies to ~2 constant operations per `.append()`.',
       },
       {
-        title: 'Random Access and End-Append Beat Front-Shifts',
+        title: 'Front/Middle Insertions Cost O(n) Element Shifts',
         explanation:
-          'Contiguous array slots compute memory addresses in one step (`O(1)`), but `pop(0)` forces every remaining item to shift left.',
+          'Inserting or deleting at index `0` shifts every subsequent element by one slot, turning loops of `pop(0)` into `O(n²)`!',
       },
     ],
     storyResolution:
-      'Thinking “offset from the front” makes `L[0]`, `L[len(L) - 1]`, and `L[a:b]` click into one unified, error-free mental model.',
+      'Seeing a list as numbered adjacent lockers explains instantly why `items[i]` and `.append()` fly while `pop(0)` drags.',
   },
-  'cs-c-3-2': {
-    storyTitle: 'Pulling Bricks Out of the Staircase While You Walk Down It',
+
+  'cs-m4-2': {
+    storyTitle: 'Pulling Out Jenga Blocks Beneath Your Own Feet: Mutating While Iterating',
     storyHook:
-      'Try removing negative numbers from `nums = [-2, -5, 4]` by writing `for x in nums: if x < 0: nums.remove(x)`—and watch `-5` sneak through untouched! Deleting `-2` at index 0 slid `-5` backward into index 0 right as the loop pointer stepped ahead to index 1, hopping right over `-5`!',
+      'Watch a programmer loop `for x in scores: if x < 0: scores.remove(x)` on `[-5, -9, 10]`: removing `-5` at index `0` slides `-9` backward into index `0` while the loop pointer advances to index `1`—**skipping right over `-9` and leaving negative garbage behind**! Pulling blocks out of the list you are currently walking across shifts the floor underneath your feet.',
     contextWhyItMatters:
-      'Mutating a list while iterating over it causes subtle, maddening skip bugs and hidden shared-reference side effects across real codebases.',
+      'Building a fresh result list (`map` / `filter` pattern) avoids skipped-element bugs and preserves the caller’s original dataset intact.',
     basicsPlainLanguage:
-      'Instead of yanking items out from under a moving loop cursor, build and return a FRESH output list! Loop cleanly over the untouched input—or write a crisp list comprehension `[f(x) for x in nums if x >= 0]`—so every single element gets inspected in order AND callers holding another reference to the original list never get their data mutated behind their backs.',
+      'Never add or remove items in-place inside a `for x in items:` loop over `items`! Instead, create a brand-new output list (`clean = []`), inspect each element cleanly, and `clean.append(...)` the transformed or surviving items. Non-destructive transformations run in clean **`O(n)`** time (whereas repeated `.remove()` inside a loop both skips neighbors AND degrades to `O(n²)`!).',
     foundationalPrinciples: [
       {
-        title: 'Never Mutate a List While Iterating Forward Over It',
+        title: 'Never Mutate a Collection’s Length While Iterating It',
         explanation:
-          'Deleting in-place shifts indices beneath the iterator, silently skipping adjacent matching elements.',
+          'Deleting at index `i` shifts index `i + 1` down into `i`, causing the advancing loop cursor to skip the next item!',
       },
       {
-        title: 'Fresh Output Lists Protect Shared References',
+        title: 'Build Fresh Output Lists Non-Destructively',
         explanation:
-          'When `backup = readings`, mutating `readings` in place also alters `backup`; returning a new list keeps `backup` safe.',
+          'Appending kept or transformed items into `out = []` runs in linear `O(n)` time and leaves input data untouched.',
       },
       {
-        title: 'Map Transforms Values, Filter Selects Survivors',
+        title: 'Slicing Creates Independent Shallow Copies',
         explanation:
-          'Comprehensions `[transform(x) for x in xs if keep(x)]` express both operations clearly in a single O(n) pass.',
+          'Expressions like `items[a:b]` allocate a new list of length `b - a` safely separated from the original slice.',
       },
     ],
     storyResolution:
-      'Building a fresh result list keeps `-5` from ever slipping through the cracks and leaves original datasets clean and reproducible.',
+      'Building a fresh output list keeps your footing rock-steady, your runtime `O(n)`, and your caller’s input data safe.',
   },
-  'cs-c-3-3': {
-    storyTitle: 'Checking VIP Wristbands at a Concert Gate',
+
+  'cs-m4-3': {
+    storyTitle: 'Two Keys to the Same Shared Fridge vs. Buying a Second Fridge',
     storyHook:
-      'Ten thousand fans walk up to a stadium gate and you need to block duplicate ticket scans. Keep scanned IDs in a `list` and every new fan forces Python to scan up to 10,000 prior IDs (~50 million checks total!). Store them in a `set`, and every single `ticket in seen` check finishes in ONE step!',
+      'Write `team_b = team_a` in Python, append `"Zara"` to `team_b`, and print `team_a`—surprise, `"Zara"` magically appeared inside `team_a` too! Even worse, create a `3 × 3` game board with `grid = [[0] * 3] * 3`, set `grid[0][0] = 9`, and watch **all three rows** turn into `[9, 0, 0]` simultaneously!',
     contextWhyItMatters:
-      'Replacing `x in my_list` inside a loop with `x in my_set` routinely speeds real-world Python scripts from ten minutes down to fifty milliseconds.',
+      'Distinguishing variable references (aliasing) from independent copies—and mutable lists/dicts from immutable ints/strings/tuples—prevents baffling state-corruption bugs.',
     basicsPlainLanguage:
-      'A `set` is like a wall of numbered cubbyholes powered by a HASH FUNCTION: feed in `"TICKET-842"` and arithmetic computes its exact cubbyhole address immediately (`O(1)` average lookup!), ignoring duplicates automatically. Sets trade away element order and duplicate counts in exchange for lightning-fast membership checks plus instant set math: intersection `&`, union `|`, and difference `-`.',
+      'Variables in Python are **sticky-note labels** attached to objects in memory, not physical boxes. Writing `b = a` sticks a second label onto the **exact same list object** (*aliasing*, checked with `a is b`, whereas `a == b` checks equal contents!). Mutating a **mutable** object (`list`, `dict`, `set`) via either label affects both; **immutable** values (`int`, `float`, `str`, `tuple`) cannot be altered in-place at all, making them safe dictionary keys!',
     foundationalPrinciples: [
       {
-        title: 'Hash Cubbyholes Give Constant-Time Membership',
+        title: 'Assignment Copies the Reference Arrow, Never the Object',
         explanation:
-          'Checking `x in seen_set` jumps straight to `x`’s hash bucket in O(1) expected time instead of walking an O(n) list.',
+          '`b = a` creates two aliases pointing to one shared list; use `a[:]` or `list(a)` when you want a separate shallow copy.',
       },
       {
-        title: 'Sets Automatically Enforce Uniqueness',
+        title: 'In-Place Mutation Differing From Rebinding',
         explanation:
-          'Adding `"A"` five times to a set keeps a single `"A"`, making deduplication effortless.',
+          '`b.append(4)` mutates the shared object seen by `a`, whereas `b = b + [4]` rebinds `b` to a brand-new list!',
       },
       {
-        title: 'Set Algebra Solves Overlap Questions Cleanly',
+        title: 'Immutability Protects Values From Silent Aliasing Bugs',
         explanation:
-          '`station_a & station_b` finds shared timestamps and `expected - observed` pinpoints missing readings in one line.',
+          'Strings, numbers, and tuples never change in-place, so sharing references to them is 100% side-effect free.',
       },
     ],
     storyResolution:
-      'Switching one container from `[]` to `set()` turns a sluggish quadratic bottleneck into a snappy O(n) concert gate.',
+      'Drawing arrows from variable names to heap objects turns Python’s spookiest aliasing puzzles into crystal-clear diagrams.',
   },
-  'cs-c-3-4': {
-    storyTitle: 'Looking Up Locker Combinations by Name Instead of Slot #417',
+
+  'cs-m4-4': {
+    storyTitle: 'Spring-Loaded Cafeteria Trays & How `Ctrl+Z` Rewinds Time',
     storyHook:
-      'Imagine storing lake station temperatures in two parallel lists (`names` and `temps`) and scanning `names` every time someone asks for `"Tahoe"`. One misaligned insert ruins every station after it! A Python `dict` pairs `"Tahoe": 14.2` directly so meaningful keys jump straight to their values.',
+      'Stack clean trays into a spring-loaded cafeteria dispenser: whichever tray went in **last** sits right on top and comes back out **first**! Type three words in a document, hit `Ctrl+Z`, and your editor pops your most recent action first—and every compiler uses that exact **Last-In, First-Out (`LIFO`)** stack to verify nested `{ [ ( ) ] }` brackets!',
     contextWhyItMatters:
-      'Dictionaries (hash maps) are the single most versatile data structure in practical programming—powering JSON APIs, frequency counters, caches, and symbol tables.',
+      'Stacks power Undo/Redo history, browser Back navigation, expression evaluators, syntax bracket checkers, and function call stacks.',
     basicsPlainLanguage:
-      'Just like a `set` hashes keys into cubbyholes, a `dict` stores a `key → value` pair inside each cubbyhole—giving `O(1)` average lookup, insertion, and update by unique immutable key! Counting frequencies across a million words takes just three lines: `counts[w] = counts.get(w, 0) + 1`, safely returning default `0` the first time any new word appears.',
+      'A **Stack** restricts access to **one end only**—the **top**: `push` (`stack.append(x)`) places an item on top in `O(1)`, and `pop` (`stack.pop()`) removes and returns the top item in `O(1)`. Why does that solve nested brackets `"([{}])"`? Because the *most recently opened* bracket (`{`) MUST be closed *first* (`}`)—a pure LIFO rule!',
     foundationalPrinciples: [
       {
-        title: 'Unique Immutable Keys Map to Arbitrary Values',
+        title: 'Last-In First-Out Reverses Nested History',
         explanation:
-          'Strings, numbers, and tuples make valid keys; assigning a second value to an existing key updates it in place.',
+          'Restricting operations to `.append()` and `.pop()` at the end of a list guarantees `O(1)` push, pop, and peek.',
       },
       {
-        title: 'Safe `.get(key, default)` Prevents `KeyError` Crashes',
+        title: 'Innermost Openers Must Match First',
         explanation:
-          'Using `d.get(k, 0)` gracefully supplies a fallback value whenever a key has not been recorded yet.',
+          'Pushing opening brackets and popping on closing brackets catches both mismatched pairs `"(]"` and unclosed leftovers `"(()"`.',
       },
       {
-        title: 'One Pass Builds O(1) Lookup Indexes and Histograms',
+        title: 'Restricting Operations Strengthens Guarantees',
         explanation:
-          'Indexing records by ID in one O(n) pass lets thousands of later queries answer instantly without rescanning.',
+          'Hiding arbitrary middle-index edits turns a general list into a disciplined, bug-resistant LIFO timeline.',
       },
     ],
     storyResolution:
-      'Pairing `"Tahoe"` directly with `14.2` inside a dictionary keeps data self-labeled, synchronized, and instant to query.',
+      'Two `O(1)` operations—`push` and `pop`—give software time-traveling Undo buttons and rock-solid syntax parsers.',
   },
-  'cs-c-3-5': {
-    storyTitle: 'Cafeteria Trays and Why Ctrl+Z Peels From the Top',
+
+  'cs-m4-5': {
+    storyTitle: 'The Bakery Ticket Line — and Why `list.pop(0)` Freezes Busy Servers',
     storyHook:
-      'Type `"Hello"`, bold it, and accidentally delete a paragraph—when you press `Ctrl+Z` (Undo), which action MUST undo first? Not `"Hello"` from ten minutes ago, but the deletion you did one second ago! Just like spring-loaded cafeteria trays, the LAST plate pushed down is the FIRST plate popped back up.',
+      'Imagine a coffee shop using a **stack** instead of a line: the person who walked in two seconds ago gets served immediately while the customer who arrived at 8:00 AM starves forever! Fairness demands a **First-In, First-Out (`FIFO`) Queue**—yet implementing a 100,000-item queue with `list.pop(0)` secretly forces 5 billion memory shifts!',
     contextWhyItMatters:
-      'Last-In, First-Out (LIFO) stacks power editor Undo/Redo, browser Back buttons, nested parenthesis checkers, and Python’s own function call stack.',
+      'FIFO queues ensure fair request scheduling, smooth out traffic bursts between fast producers and slower workers, and drive Breadth-First Search.',
     basicsPlainLanguage:
-      'A stack restricts all action to ONE end—the TOP: `stack.append(x)` pushes a new item onto the top in O(1) time, and `stack.pop()` removes and returns the most recent item in O(1) time. Try checking balanced brackets like `"{[()]}"`: push every opener onto a stack, and whenever a closer arrives, pop the top opener to verify they match!',
+      'A **Queue** adds newcomers at the **back** (`enqueue`) and serves from the **front** (`dequeue`), preserving arrival order (`FIFO`). On a plain array, `pop(0)` shifts every remaining element left (`O(n)` per pop → `O(n²)` total!). Real queues (`collections.deque` or circular ring buffers using `(head + 1) % cap`) move a `head` index without shifting elements, making both enqueue and dequeue **`O(1)`**!',
     foundationalPrinciples: [
       {
-        title: 'Last-In First-Out Reverses Arrival Order',
+        title: 'First-In First-Out Guarantees Arrival Fairness',
         explanation:
-          'Pushing A, then B, then C and popping three times yields C, B, A—naturally unwinding nested history backward.',
+          'Every enqueued task advances steadily toward the front without ever being starved by newer arrivals.',
       },
       {
-        title: 'End-of-List Operations Keep Push and Pop O(1)',
+        title: 'Naive Array Front-Pop Triggers O(n²) Shifting',
         explanation:
-          'Using `append()` and `pop()` at the right end of a Python list avoids shifting any earlier elements.',
+          'Calling `list.pop(0)` inside a loop slides `n - 1` elements on every dequeue; circular pointers (`deque`) run in `O(1)`.',
       },
       {
-        title: 'Always Check Non-Empty Before Popping, Empty at Finish',
+        title: 'Queues Absorb Bursty Producer–Consumer Spikes',
         explanation:
-          'In bracket matching, seeing `")"` on an empty stack or finishing with leftover `"("` on the stack both catch errors cleanly.',
+          'Buffering sudden traffic spikes in a bounded queue lets backend workers process tasks smoothly without dropping requests.',
       },
     ],
     storyResolution:
-      'Restricting access strictly to the top turns a humble list into the engine behind every Undo button and nested parser.',
+      'Advancing a `head` pointer instead of sliding the whole line turns a sluggish `O(n²)` bottleneck into instant `O(1)` fairness.',
   },
-  'cs-c-3-6': {
-    storyTitle: 'Why a Bakery Ticket Dispenser Beats a Pile on the Counter',
+
+  'cs-m4-6': {
+    storyTitle: 'Finding Your Coat Among 50,000 Parkas in One Step Instead of One Hour',
     storyHook:
-      'Imagine a help desk that tosses incoming support tickets onto a STACK and always answers the newest ticket on top: during a busy afternoon, the poor customer who wrote in at 9:00 AM gets buried at the bottom forever! Fair service demands a QUEUE: First-In, First-Out.',
+      'After a stadium concert, imagine an attendant tossing 50,000 black coats onto one unnumbered floor pile: checking whether Ticket `#38419` is there takes scanning thousands of coats (`O(n)`). Now number 50,000 hooks and hang each coat directly at hook `hash(ticket) % 50000`—walking straight to **one exact hook** checks membership in **`O(1)` constant time**!',
     contextWhyItMatters:
-      'Queues schedule print jobs, web server requests, keyboard buffers, and shortest-hop Breadth-First Search without starving early arrivals.',
+      'Switching `x in seen_list` (`O(n)`) to `x in seen_set` (`O(1)`) routinely accelerates sluggish 30-second scripts by 10,000× into 3-millisecond code!',
     basicsPlainLanguage:
-      'A queue adds newcomers at the BACK (`enqueue`) and serves from the FRONT (`dequeue`), preserving exact arrival order (`FIFO`). One crucial Python detail: `list.pop(0)` shifts every remaining item left in `O(n)` time, slowing big queues to a crawl—whereas `collections.deque` (`append` right, `popleft` left) serves both ends in crisp `O(1)` constant time!',
+      'A **Set (`set`)** stores **unique** items in a **hash table**: a mathematical `hash(x)` function scrambles each item into a bucket index so `add`, `remove`, and `x in s` run in **`O(1)` expected time** regardless of whether `s` holds 10 items or 10,000,000! Duplicates are ignored automatically, and set operations (`&` intersection, `|` union, `-` difference) express multi-group logic in one readable line.',
     foundationalPrinciples: [
       {
-        title: 'First-In First-Out Guarantees Fair Waiting Order',
+        title: 'Hashing Turns Linear Scans Into O(1) Bucket Jumps',
         explanation:
-          'Every item leaves in the exact sequence it arrived, preventing indefinite starvation under continuous traffic.',
+          'Computing `hash(x) % buckets` jumps straight to one tiny slot instead of comparing against every stored item.',
       },
       {
-        title: 'Use `deque.popleft()` Rather Than `list.pop(0)`',
+        title: 'Looping Membership Over a List Hides an O(n²) Trap',
         explanation:
-          'A doubly-linked/block deque updates its front pointer in O(1) without sliding thousands of elements in memory.',
+          'Checking `x in my_list` inside an `n`-step loop performs `n²` comparisons; converting to `set(my_list)` first runs in `O(n)`.',
       },
       {
-        title: 'Queues Explore Layer by Layer in Search',
+        title: 'Set Elements Must Be Immutable so Hashes Never Drift',
         explanation:
-          'Processing distance-1 neighbors before distance-2 neighbors is simply a queue doing its everyday FIFO job.',
+          'If a stored key mutated after insertion, its `hash()` would change and strand it in the wrong bucket forever!',
       },
     ],
     storyResolution:
-      'Pairing FIFO fairness with `deque` efficiency ensures the 9:00 AM customer gets helped first—even when a million requests stream through.',
+      'One five-letter upgrade—`set()`—is the highest-leverage performance superpower in practical programming.',
   },
-  'cs-c-3-7': {
-    storyTitle: 'Why Laptop Folders Never Loop Back Inside Themselves',
+
+  'cs-m4-7': {
+    storyTitle: 'Counting a Million Election Ballots in One Pass & Defeating Two-Sum',
     storyHook:
-      'Open `Documents → School → Lab1`: every folder has one parent folder above it and zero or more items inside it, tracing one unique path back up to the root drive `/`. That branching, loop-free hierarchy—upside down with its root at the top!—is what computer scientists call a TREE.',
+      'Suppose you must tally 1,000,000 write-in votes OR find two prices in a 100,000-item catalog that add up to a `$50` gift card. Nested loops compare `5,000,000,000` pairs—stalling for minutes—whereas a **Dictionary (`dict`)** remembers every price seen so far (`seen[price] = idx`) and checks whether its partner `50 - price` already walked past in **one `O(1)` pass**!',
     contextWhyItMatters:
-      'File systems, HTML/DOM web pages, organization charts, decision trees, and fast search indexes all organize data as trees.',
+      'Dictionaries (`Hash Maps`) power JSON APIs, database caches, word-frequency counters, graph adjacency lists, and memoization.',
     basicsPlainLanguage:
-      'A tree connects `V` nodes using `V − 1` parent-to-child links with ZERO cycles: one special ROOT node sits at the top, interior nodes branch downward, and LEAF nodes sit at the bottom with no children. The number of links from root to the deepest leaf is the tree’s HEIGHT—and in a balanced binary tree, each level doubles capacity so height stays tiny (`~log₂ V`)!',
+      'A **Dictionary (`dict`)** upgrades a `set` by pairing each unique `key` with an associated `value` (`scores["Maya"] = 98`) in **`O(1)` average lookup, insert, and update**. What if two different keys accidentally hash to the same bucket index (*a hash collision*)? Real hash tables store short chains or probe open slots—and automatically resize when ~2/3 full so buckets stay `O(1)` short!',
     foundationalPrinciples: [
       {
-        title: 'Unique Path From Root With Zero Cycles',
+        title: 'Key–Value Hashing Delivers O(1) Associative Lookup',
         explanation:
-          'Every non-root node has exactly one parent, guaranteeing `|edges| = |nodes| − 1` and preventing circular folder loops.',
+          'Mapping meaningful keys (`user_id`, `word`) directly to values eliminates brittle parallel arrays and linear searches.',
       },
       {
-        title: 'Balanced Branching Compresses Height Logarithmically',
+        title: 'Complement Lookups Collapse O(n²) Pairs Into O(n)',
         explanation:
-          'A balanced binary tree of height 20 holds over a million nodes while keeping every leaf within 20 steps of the root.',
+          'Asking `if (target - x) in seen_dict:` replaces an entire inner search loop with a single constant-time hash check.',
       },
       {
-        title: 'Every Child Subtree Is Itself a Smaller Tree',
+        title: 'Load-Factor Resizing Tames Hash Collisions',
         explanation:
-          'Self-similar structure makes trees tailor-made for clean recursive algorithms.',
+          'Because pigeons exceed pigeonholes (collisions are inevitable!), tables double bucket capacity to keep average probes `O(1)`.',
       },
     ],
     storyResolution:
-      'From the DOM rendering this very screen to binary decision paths, trees organize complex hierarchies cleanly without tangles.',
+      'From tallying Shakespeare’s vocabulary in one sweep to caching database queries, `dict` is the Swiss-army workhorse of software engineering.',
   },
-  'cs-c-3-8': {
-    storyTitle: 'Königsberg’s Seven Bridges and When Roads Loop Around',
+
+  // ===========================================================================
+  // CS5: SEARCHING, SORTING & ASYMPTOTIC COMPLEXITY (7 lessons)
+  // ===========================================================================
+  'cs-m5-1': {
+    storyTitle: 'Why a Clever Algorithm on a Raspberry Pi Crushes Brute Force on a Supercomputer',
     storyHook:
-      'In 1736, citizens of Königsberg wondered whether a Sunday stroller could cross all seven river bridges exactly once. Leonhard Euler realized the island shapes and bridge lengths didn’t matter at all—shrinking landmasses to DOTS (vertices) and bridges to LINES (edges) birthed graph theory!',
+      'Pit a $35 pocket computer running an `O(n)` single-pass algorithm against a $10-million supercomputer running `1,000×` faster clock speed on an `O(n²)` nested-loop algorithm for `n = 10,000,000` items. The pocket computer finishes in **10 milliseconds** while the supercomputer grinds for **28 hours**! Wall-clock seconds change with hardware; **growth curves (`Big-O`)** reveal destiny.',
     contextWhyItMatters:
-      'Road maps, airline routes, social networks, power grids, and package dependencies have loops and many-to-many links that trees cannot represent—requiring general graphs.',
+      'Asymptotic Big-O analysis predicts before deployment whether your feature will stay instant or melt down when traffic grows 100×.',
     basicsPlainLanguage:
-      'A graph `G = (V, E)` is simply a set of nodes `V` and connections `E`—either two-way (UNDIRECTED, like friendships or two-way streets) or one-way arrows (DIRECTED, like web links or prerequisites). In Python, the cleanest representation is an ADJACENCY LIST dictionary mapping each node to its neighbor collection: `graph["A"] = ["B", "C"]`.',
+      'Instead of timing milliseconds on one laptop, **Big-O notation** counts how operation count scales as input size `n` grows large—dropping constant multipliers (`3n + 5 → O(n)`) and keeping only the fastest-growing dominant term (`n² + 100n → O(n²)`). Notice **Linear Search** on unsorted data: in the worst case (item at the end or absent), you MUST check all `n` items (`O(n)`).',
     foundationalPrinciples: [
       {
-        title: 'Erase Irrelevant Geometry to Expose Pure Connectivity',
+        title: 'Growth Rate Dominates Hardware Constant Multipliers',
         explanation:
-          'Whether drawn curved or straight, only which vertices share edges determines reachability and degrees.',
+          'When `n` multiplies by `10×`, `O(n)` work grows `10×` while `O(n²)` work explodes by **`100×`**—soon dwarfing any faster CPU.',
       },
       {
-        title: 'Distinguish Undirected Symmetry From Directed Arrows',
+        title: 'Drop Leading Constants and Lower-Order Terms',
         explanation:
-          'In an undirected graph `u` lists `v` whenever `v` lists `u`, making total neighbor entries equal `2|E|`.',
+          'At `n = 1,000,000`, `0.5 n²` (`5 × 10¹¹`) completely eclipses `500 n` (`5 × 10⁸`), making `O(n²)` the true bottleneck.',
       },
       {
-        title: 'Adjacency Lists Stay Lean on Sparse Real Networks',
+        title: 'Unsorted Search Cannot Beat Linear Ω(n) Worst Case',
         explanation:
-          'Storing only actual neighbors uses `O(|V| + |E|)` memory instead of a giant mostly-empty `|V| × |V|` grid.',
+          'Without structural order or a hash index, skipping even one uninspected slot risks missing the target.',
       },
     ],
     storyResolution:
-      'Representing road maps and radio relays as a simple Python adjacency dictionary prepares us to compute optimal routes across any network.',
+      'Reading code through Big-O lenses lets you spot `O(n²)` time bombs at `n = 20` long before `n = 1,000,000` wakes you up at 3 AM.',
   },
-  'cs-c-3-9': {
-    storyTitle: 'Ripples Spreading Across a Pond to Find the Fewest Hops',
-    storyHook:
-      'Drop a pebble into a calm pond at Tower A: the circular ripple touches all 1-hop towers first, then all 2-hop towers second, then all 3-hop towers third! The exact instant that expanding ripple touches Tower Z, you are 100% guaranteed to have found a minimum-hop route.',
-    contextWhyItMatters:
-      'Breadth-First Search (BFS) combines a Queue, a Visited Set, and a Parent Map to power network routing, degrees-of-separation social graphs, and puzzle solvers.',
-    basicsPlainLanguage:
-      'Start a FIFO `queue` with `start`, mark `start` in a `visited` set (so cycles don’t spin you in circles!), and record `parent[neighbor] = curr` the FIRST time you discover each unvisited neighbor. Because the queue finishes all distance-`d` nodes before starting distance-`d+1`, walking backward through `parent` from target to start reconstructs a guaranteed shortest-hop path in `O(|V| + |E|)` time!',
-    foundationalPrinciples: [
-      {
-        title: 'FIFO Queue Forces Expanding Distance Waves',
-        explanation:
-          'Swapping the Queue for a Stack would dive deep down one winding alley (DFS), losing the shortest-hop guarantee.',
-      },
-      {
-        title: 'Mark Visited Upon Enqueue to Tame Cycles',
-        explanation:
-          'Recording a node in `visited` the moment it enters the queue prevents enqueuing duplicates on looping graphs.',
-      },
-      {
-        title: 'Parent Pointers Reconstruct the Winning Route',
-        explanation:
-          'Remembering “who discovered me first” lets you trace back from goal to start and reverse into the exact path.',
-      },
-    ],
-    storyResolution:
-      'Three simple ingredients—a `deque`, a `set`, and a `dict`—unite inside BFS to navigate cyclic networks in linear time.',
-  },
-  'cs-c-4-1': {
-    storyTitle: 'Hunting for Lost Keys in Unlabeled Coats',
-    storyHook:
-      'Suppose someone dropped a house key into one of 20 identical unlabeled coat pockets—or maybe forgot to bring the key inside at all! Even the cleverest genius on Earth has no shortcut: to be certain the key isn’t there, you MUST check all 20 pockets one by one.',
-    contextWhyItMatters:
-      'Linear search sets the honest baseline (`O(n)`) for unsorted data and proves mathematically why faster search requires investing in structure (like sorting or hashing).',
-    basicsPlainLanguage:
-      'Linear search walks index `0, 1, …, n − 1`, returning immediately if `items[i] == target` and returning `-1` (or `None`) only after checking every slot. In the best case the key sits in pocket `0` (1 check); on average when present it takes `(n + 1) / 2` checks; and in the worst case (at the end or missing) it takes all `n` checks—scaling linearly as `n` doubles.',
-    foundationalPrinciples: [
-      {
-        title: 'No Structure Means Worst-Case Must Inspect All n',
-        explanation:
-          'Skip even one pocket in an unsorted list and an adversary could hide the target right inside the skipped slot.',
-      },
-      {
-        title: 'Never Return Not-Found Inside the First Mismatch!',
-        explanation:
-          'A classic beginner bug writes `else: return -1` inside the `for` loop, giving up after checking only index `0`!',
-      },
-      {
-        title: 'Linear Scan Still Wins for One-Off Queries',
-        explanation:
-          'If you only search an unsorted list ONCE, one `O(n)` scan beats spending `O(n log n)` sorting it first.',
-      },
-    ],
-    storyResolution:
-      'Knowing both the power and the `O(n)` ceiling of linear search tells you exactly when a simple loop is best and when indexing pays off.',
-  },
+
   'cs-c-4-2': {
-    storyTitle: 'Thirty-One Face-Down History Cards and Only Five Flips',
+    storyTitle: 'Thirty-One Cosmic Cards & Five Magical Reveals',
     storyHook:
-      'Thirty-one Big History milestone cards lie face-down in chronological order across a long table, and you bet a friend you can find “1969 Moon Landing” in AT MOST 5 card flips! Flip card #16 (dead center): 15 cards sit left, 15 sit right. Whichever way you go, `31 → 15 → 7 → 3 → 1` corners ANY card in five flips!',
+      'Lay thirty-one Big History milestone cards face-down in chronological order—from the Big Bang (`-13.8B` years) to the Internet (`1991`)—and bet a friend you can locate ANY target year on the table by flipping over **at most 5 cards**! On an unsorted table you would lose almost every round; on a sorted table you **cannot lose**!',
     contextWhyItMatters:
-      'Watching `2⁵ − 1 = 31` work on ordered cards—and fail spectacularly the moment one card is shuffled out of place—makes binary search’s precondition unforgettable.',
+      'Experiencing binary halving with your own hands builds unshakeable physical intuition for logarithms (`2⁵ − 1 = 31`) before writing pointer code.',
     basicsPlainLanguage:
-      'Every middle flip spends 1 reveal to inspect the center card AND eliminates half of the remaining deck if it isn’t a match. Starting from 31 cards, at most 15 survive flip 1, 7 survive flip 2, 3 survive flip 3, 1 survives flip 4, and flip 5 turns over that final survivor! Shuffle the deck, though, and flipping `1789` tells you nothing about which side `1969` sits on.',
+      'Flip the exact middle card `#15` (`0`-indexed) of `31` sorted cards: if you found it, celebrate; otherwise, sorted order guarantees your target CANNOT hide on the wrong side—eliminating `16` cards (`1` inspected + `15` ruled out!) in a single peek! What remains? Exactly `15` cards → flip middle `#7` → `7` remain → `3` → `1`! Five reveals conquer `2⁵ - 1 = 31` cards every time.',
     foundationalPrinciples: [
       {
-        title: 'k Halving Reveals Cover Up to 2ᵏ − 1 Items',
+        title: 'Middle Peeks Maximize Worst-Case Elimination',
         explanation:
-          '5 flips handle 31 cards, 10 flips handle 1,023 cards, and 20 flips handle over a million ordered cards.',
+          'Testing the center splits `2k + 1` sorted items into two symmetric `k`-item halves, guaranteeing half vanish either way.',
       },
       {
-        title: 'Midpoint Choice Minimizes the Worst-Case Survivor Pile',
+        title: 'Every Extra Reveal Doubles Searchable Capacity',
         explanation:
-          'Picking off-center (say card 5 of 31) leaves 26 cards on the large side, blowing the 5-flip guarantee.',
+          '`k` reveals conquer `2ᵏ - 1` sorted cards: `5` reveals → `31`, `10` reveals → `1,023`, `20` reveals → `1,048,575`!',
       },
       {
-        title: 'Monotonic Order Is the Load-Bearing Beam',
+        title: 'The Search Interval Carries an Unbreakable Invariant',
         explanation:
-          'One out-of-order card can trick a midpoint comparison into discarding the half that actually holds your target.',
+          'If the target exists anywhere in the array, it is guaranteed to sit inside the active `[lo .. hi]` window at every step.',
       },
     ],
     storyResolution:
-      'Winning that 31-card challenge every single time—and watching a shuffled card break it—proves why preconditions matter as much as code.',
+      'Five calm flips across 31 cosmic cards reveal the mathematical magic inside `log₂ n`—now ready to scale to a billion rows.',
   },
-  'cs-c-4-3': {
-    storyTitle: 'The Classic Binary Search Bug That Lurked in Libraries for Sixteen Years',
+
+  'cs-binary-search': {
+    storyTitle: 'Finding One Name in a Billion-Row Directory & the Bug That Hid in Java for 9 Years',
     storyHook:
-      'Computer scientist Jon Bentley famously assigned seasoned professional programmers to write binary search—and found most had subtle off-by-one or infinite-loop bugs! Even Java’s standard library carried a midpoint overflow bug for over a decade before Joshua Bloch fixed it in 2006.',
+      'Scanning a billion sorted records one by one at a human pace takes thirty-one years; binary search nails it in **30 steps**! Yet in 2006, Joshua Bloch revealed that standard library binary search written by world-famous computer scientists contained a ticking integer-overflow bug—`(lo + hi) // 2` overflowed 32-bit integers when arrays grew past a billion items (`lo + (hi - lo) // 2` fixes it)!',
     contextWhyItMatters:
-      'Writing `while lo <= hi:` with a rock-solid closed-interval invariant `[lo, hi]` lets you write bug-free binary search from first principles instead of guessing `+ 1` or `- 1`.',
+      'Exact `lo / mid / hi` boundary updates (`mid + 1` and `mid - 1`), preprocessing trade-offs, and decision-tree lower bounds sit at the core of university algorithms.',
     basicsPlainLanguage:
-      'Define one crystal-clear rule: “If `target` is in the list at all, it lives inside the inclusive window `[lo, hi]`.” Start `lo = 0` and `hi = len(a) - 1`. While `lo <= hi` (because when `lo == hi`, 1 candidate still remains to check!), test `mid = lo + (hi - lo) // 2`. Since `a[mid]` was ALREADY checked and didn’t match, exclude `mid` cleanly via `lo = mid + 1` or `hi = mid - 1`—guaranteeing the window strictly shrinks every turn!',
+      'Maintain `[lo, hi]` inclusively (`lo = 0, hi = n - 1`) while `lo <= hi`: check `mid = lo + (hi - lo) // 2`. If `arr[mid] < target`, move `lo = mid + 1` (since `mid` was already checked!); if `arr[mid] > target`, move `hi = mid - 1`. Notice the engineering trade-off: sorting an unsorted array takes `O(n log n)`—wasted for **1** search (`O(n)` linear wins), yet huge profit across **thousands** of queries!',
     foundationalPrinciples: [
       {
-        title: 'Closed Interval `[lo, hi]` Explains `lo <= hi`',
+        title: 'Exclude the Tested Midpoint to Guarantee Termination',
         explanation:
-          'Using `<` instead of `<=` on an inclusive `[lo, hi]` window skips checking the final 1-element case `lo == hi`!',
+          'Updating `lo = mid + 1` and `hi = mid - 1` strictly shrinks `hi - lo` on every step so `lo <= hi` never loops forever.',
       },
       {
-        title: 'Exclude Already-Tested `mid` via `mid + 1` and `mid - 1`',
+        title: 'Doubling a Dataset Costs Only One Extra Comparison',
         explanation:
-          'Writing `lo = mid` instead of `mid + 1` can trap a 2-element window in an endless loop when `mid == lo`.',
+          'Because `log₂(2n) = 1 + log₂(n)`, growing from 500 million to 1 billion sorted items adds literally `1` loop iteration.',
       },
       {
-        title: 'Offset Midpoint `lo + (hi - lo) // 2` Prevents Overflow',
+        title: 'Amortize O(n log n) Sorting Across Repeated Queries',
         explanation:
-          'Adding half the span to `lo` stays safely inside integer bounds in fixed-width languages like C, Java, and Rust.',
+          'Sort once upfront when answering many lookups; stick with `O(n)` linear scan for a one-off search on raw unsorted data.',
       },
     ],
     storyResolution:
-      'Keeping the `[lo, hi]` invariant front and center makes `<=`, `mid + 1`, and `mid - 1` deduce themselves cleanly with zero memorization.',
+      'Thirty clean halvings—paired with crisp `mid ± 1` invariants—turn planet-scale sorted datasets into microsecond lookups.',
   },
-  'cs-c-4-4': {
-    storyTitle: 'How Card Players Naturally Sort a Hand of Playing Cards',
+
+  'cs-m5-4': {
+    storyTitle: 'Two Mirrors Facing Each Other — and Why You Always Need a Back Wall',
     storyHook:
-      'Watch someone pick up dealt playing cards one at a time: she holds a tidy sorted fan in her left hand, slides each new card leftward past larger cards until it clicks into its proper spot, and stops immediately if a new King is already biggest! That everyday instinct is Insertion Sort.',
+      'Hold a hand mirror in front of a bathroom mirror without a stopping depth and reflections tunnel into infinity! In code, a function calling *itself* without a **base case** blasts thousands of frames onto the call stack until `RecursionError: maximum recursion depth exceeded` slams the brakes—yet WITH a base case, self-similar problems melt into 4 poetic lines!',
     contextWhyItMatters:
-      'Comparing Selection Sort against Insertion Sort reveals that two `O(n²)` algorithms can behave wildly differently on real-world nearly-sorted sensor streams.',
+      'Recursion unlocks Merge Sort, Quicksort, tree/DOM traversals, compilers, backtracking solvers, and fractals.',
     basicsPlainLanguage:
-      'SELECTION SORT scans the entire unsorted tail every round to find the minimum—always doing all `n(n − 1) / 2` comparisons even if the list arrived 100% sorted! INSERTION SORT slides each item left only until it meets a smaller neighbor: worst-case reverse order still takes `O(n²)`, but on an already-sorted or nearly-sorted log it finishes in blazing `O(n)` linear time!',
+      'A **recursive function** solves a problem of size `n` using two mandatory parts: **(1) Base Case**—an immediate, non-recursive answer for the smallest input (`n == 0` or `len <= 1`), and **(2) Recursive Step**—calling itself on a **strictly smaller** input (`n - 1` or `n // 2`) and combining the returned result. Each active call waits patiently on its own call-stack frame (`CS3.6`) until the base case unwinds upward!',
     foundationalPrinciples: [
       {
-        title: 'Selection Sort Minimizes Swaps at Fixed Quadratic Cost',
+        title: 'Every Recursive Function Requires a Non-Recursive Base Case',
         explanation:
-          'Blind to existing order, Selection Sort performs the exact same comparison count on sorted and scrambled inputs.',
+          'Without an immediate stopping branch for `n == 0` or empty input, calls stack up until memory overflows.',
       },
       {
-        title: 'Insertion Sort Adapts to Nearly-Sorted Streams',
+        title: 'Recursive Calls Must Shrink Strictly Toward the Base Case',
         explanation:
-          'Early stopping when `a[j] <= key` lets almost-ordered sensor timestamps sort in nearly one linear pass.',
+          'Passing `n - 1` or slicing `items[:mid]` guarantees reaching the base case in a finite number of frames.',
       },
       {
-        title: 'Quadratic `n²` Hits a Wall When `n` Grows Large',
+        title: 'Call Stack Depth Equals Space Complexity O(depth)',
         explanation:
-          'Multiplying input size by 10× multiplies `n²` work by 100×—motivating divide-and-conquer for big scrambled datasets.',
+          'Linear `n - 1` recursion holds `O(n)` frames in RAM simultaneously, while halving `n // 2` holds only `O(log n)` frames.',
       },
     ],
     storyResolution:
-      'That card-player’s instinct explains why real production hybrids (like Python’s Timsort) still use Insertion Sort on small and nearly-ordered runs.',
+      'Trusting the smaller recursive call—anchored by a rock-solid base case—prepares you to split and conquer sorting next.',
   },
-  'cs-c-4-5': {
-    storyTitle: 'Zipping Two Sorted Stacks Together Face-Up',
+
+  'cs-m5-5': {
+    storyTitle: 'How Card Players Sort a Poker Hand vs. Scanning the Whole Table Every Time',
     storyHook:
-      'Sorting 1,000 scrambled exam papers by yourself takes up to half a million comparisons. Split them among helpers down to single sheets, then ZIP sorted pairs face-up—comparing ONLY the two top papers at any moment to pick the smaller one—and the whole job drops from ~1,000,000 steps to ~10,000!',
+      'Deal thirteen playing cards to a friend and watch their hands: nobody scans all remaining cards 13 times (`Selection Sort`)—instead, humans pick up one new card at a time and slide it just far enough left into their already-sorted fan (`Insertion Sort`)! If the deck was *almost* sorted already, Insertion Sort finishes nearly instantly in **`O(n)`**, while Selection Sort stays **`Θ(n²)`** blind!',
     contextWhyItMatters:
-      'John von Neumann’s 1945 Merge Sort illustrates the magic of Divide & Conquer—turning slow `O(n²)` sorting into predictable `O(n log n)` performance.',
+      'Comparing Selection Sort and Insertion Sort builds intuition for quadratic `n(n - 1)/2` loops AND why real standard libraries still use Insertion Sort on tiny subarrays!',
     basicsPlainLanguage:
-      'A 0-item or 1-item list is ALREADY sorted! Merge Sort recursively splits a list in half (`⌈log₂ n⌉` levels deep) and merges pairs of sorted halves back together. Why is merging two sorted halves so fast? Because the overall smallest remaining item MUST sit at the front of either the left half or the right half—merging `n` items takes just `O(n)` total comparisons per level across `log₂ n` levels = `O(n log n)`!',
+      '**Selection Sort** repeatedly scans the entire unsorted tail to find its minimum, always performing `n(n - 1) / 2 = Θ(n²)` comparisons even if the input was already sorted! **Insertion Sort** grows a sorted prefix one element at a time, stopping its inner slide the instant `arr[j] <= key`—so while reversed data still costs `O(n²)`, already-sorted or nearly-sorted streams run in **`O(n)` linear time**!',
     foundationalPrinciples: [
       {
-        title: 'Two Sorted Halves Zip Together in Linear O(n) Time',
+        title: 'Triangular Nested Loops Scale Quadratically as n²/2',
         explanation:
-          'Advancing whichever front pointer holds the smaller value merges `n` items with at most `n − 1` comparisons.',
+          'Summing `(n - 1) + (n - 2) + … + 1 = n(n - 1)/2` means `10×` more items trigger **`100×`** more worst-case comparisons.',
       },
       {
-        title: 'Logarithmic Tree Depth Multiplies Linear Level Work',
+        title: 'Adaptive Insertion Sort Rewards Nearly-Sorted Data',
         explanation:
-          '`log₂(n)` split levels × `n` merge steps per level yields `O(n log n)`—~20 million steps vs 1 trillion for `n = 10⁶`!',
+          'Stopping the inner shift early when order already holds drops best-case runtime from `O(n²)` all the way to `O(n)`.',
       },
       {
-        title: 'Predictable Speed Trades Off Scratch Workspace',
+        title: 'In-Place O(1) Extra Space Wins on Tiny Arrays (`n ≤ 32`)',
         explanation:
-          'Unlike Insertion Sort, Merge Sort guarantees `O(n log n)` even on worst-case inputs, using `O(n)` helper slice space.',
+          'Python’s Timsort uses Insertion Sort inside small chunks because tiny constant overhead beats recursive splitting at small `n`.',
       },
     ],
     storyResolution:
-      'Splitting in half and zipping top cards shrinks a million-item sort from hours down to fractions of a second.',
+      'Quadratic sorts shine on small or nearly-sorted hands—and hit a brick wall at `n = 100,000` that only Divide-and-Conquer can smash through.',
   },
-  'cs-c-4-6': {
-    storyTitle: 'Asking the Person Ahead of You Which Row You’re Sitting In',
+
+  'cs-m5-6': {
+    storyTitle: 'John von Neumann’s 1945 Breakthrough: Merging Two Sorted Stacks at a Glance',
     storyHook:
-      'In a dark movie theater, you want to know your row number without walking up the aisle. You tap the shoulder ahead: “What row are you?” They tap ahead, rippling forward until Row 1 replies “I’m Row 1!”—and `+1` ripples cleanly back to your seat!',
+      'Place two already-alphabetized stacks of 500 exam papers side by side on a desk. To merge them into one sorted 1,000-paper stack, you NEVER scan deep inside either pile—you only compare the **two top sheets** (`O(1)`!) and move the smaller one! In 1945, **John von Neumann** combined recursive halving with that linear two-pointer merge to smash `O(n²)` down to **`O(n log n)`**!',
     contextWhyItMatters:
-      'Recursion lets complex multi-step problems—fractals, divide-and-conquer, combinatorics, and parsers—express themselves cleanly in a few lines.',
+      '`O(n log n)` sorting (Merge Sort, Timsort, Heapsort, Quicksort) sorts a million records **50,000× faster** than `O(n²)`—and mathematically achieves the comparison-sort speed limit!',
     basicsPlainLanguage:
-      'A recursive function solves a big problem by calling ITSELF on a strictly smaller copy of the exact same problem—remembering each paused call in its own frame on the call stack! Two rules keep it from spinning into `RecursionError`: (1) an explicit BASE CASE (like `n == 0`, Row 1!) that answers directly without recursing, and (2) every recursive call must step STRICTLY closer to that base case.',
+      '**Merge Sort** splits an array in half recursively down to size-1 lists (`log₂ n` levels deep; a 1-item list is trivially sorted!), then merges pairs of sorted halves back up using two front pointers in **`O(n)`** total work per level. Multiplying **`log₂ n` levels × `O(n)` work per level** yields **`Θ(n log n)`** guaranteed on EVERY input—sorted, random, or adversarial!',
     foundationalPrinciples: [
       {
-        title: 'Base Cases Anchor the Bottom of Every Chain',
+        title: 'Two Sorted Lists Merge in Strictly Linear O(n) Time',
         explanation:
-          'Without a non-recursive stopping condition like `if n <= 1: return 1`, recursive calls stack up until memory runs out.',
+          'Comparing only the current front of Left vs. Right advances one pointer on every comparison with zero backtracking.',
       },
       {
-        title: 'Subproblems Must Shrink Strictly Toward the Base',
+        title: 'Logarithmic Levels Times Linear Level Work Gives O(n log n)',
         explanation:
-          'Calling `f(n - 1)` or `f(n // 2)` makes measurable progress, whereas accidentally calling `f(n)` loops in place.',
+          'At `n = 1,000,000`, `20` tree levels × `1,000,000` merges = `~2 × 10⁷` steps instead of `O(n²)`’s `5 × 10¹¹` steps!',
       },
       {
-        title: 'Trust the Recursive Leap on Smaller Inputs',
+        title: 'Information Theory Proves Ω(n log n) Is Optimal',
         explanation:
-          'Once base cases hold and `f(n)` combines `f(n - 1)` accurately, mathematical induction guarantees `f` works for all `n`.',
+          'Distinguishing all `n!` possible permutations via yes/no comparisons requires tree height `≥ log₂(n!) = Θ(n log n)`.',
       },
     ],
     storyResolution:
-      'Row 1’s base-case answer rippling `+ 1` back down the theater aisle demystifies call stacks and recursive returns forever.',
+      'Von Neumann’s `O(n log n)` divide-and-conquer blueprint remains undefeated eighty years later inside Python’s own `sorted()`.',
   },
-  'cs-c-4-7': {
-    storyTitle: 'Adding Up Gigabytes Hidden Five Folders Deep',
+
+  'cs-m5-7': {
+    storyTitle: 'Apollo 11’s 4-Kilobyte RAM Budget vs. Trading Megabytes for Speed',
     storyHook:
-      'Right-click a project folder to check its total disk size: inside sit 3 files, 2 subfolders, a sub-subfolder, and another folder 8 levels deep! Writing fixed nested `for` loops fails because you never know before opening a folder how many levels deep its subfolders go—whereas a 4-line recursive function handles ANY depth effortlessly.',
+      'Apollo 11 flew astronauts to the Moon with just **3,840 bytes** (`~4 KB`) of erasable RAM—smaller than a single smartphone emoji icon! On tiny embedded chips, spending zero extra memory (`O(1)` space) is survival; on a cloud server with `64 GB` of RAM, spending **`O(n)` hash-set memory** routinely buys a **10,000× speedup** (`O(n²)` → `O(n)`)!',
     contextWhyItMatters:
-      'Nested JSON payloads, file directories, AST compilers, and UI component trees are inherently recursive data structures best processed by structural recursion.',
+      'Weighing Time Complexity against Auxiliary Space Complexity lets engineers consciously trade cheap RAM for speed—or conserve memory on tight hardware.',
     basicsPlainLanguage:
-      'Define total folder size in one self-similar sentence: “A plain file’s size is just its own bytes (BASE CASE); a folder’s size is the sum of calling `total_size(child)` on every item inside it (RECURSIVE STEP)!” Because real folder trees are finite and cycle-free, every branch eventually bottoms out at leaf files and sums cleanly back up to the root.',
+      '**Auxiliary Space Complexity** counts extra working memory beyond the input itself: an in-place loop counter uses `O(1)` space, recursive Merge Sort allocates `O(n)` merge buffers, and building a `seen = set()` lookup table costs `O(n)` space to slash duplicate detection from `O(n²)` time down to `O(n)` time. Neither extreme is “always better”—match the trade-off to your hardware!',
     foundationalPrinciples: [
       {
-        title: 'Code Shape Mirrors Data Shape',
+        title: 'Extra Memory Often Buys Dramatic Time Speedups',
         explanation:
-          'When data consists of leaves and nested containers, handling leaves directly and recursing over children fits like a glove.',
+          'Precomputing a hash table, lookup array, or memo cache trades `O(n)` RAM to eliminate repeated `O(n)` inner scans.',
       },
       {
-        title: 'Empty Containers Sum Naturally to Identity',
+        title: 'Auxiliary Space Includes Hidden Call-Stack Frames',
         explanation:
-          'An empty folder with `children = []` runs zero recursive calls and returns `0` bytes cleanly with no special hacks.',
+          'Even if a recursive function creates zero lists, `d` active stack frames consume `O(d)` real RAM simultaneously.',
       },
       {
-        title: 'Preorder vs Postorder Controls Visit Timing',
+        title: 'Hardware Constraints Dictate the Right Trade-Off',
         explanation:
-          'Process a node before its children to print indented outlines, or after its children to aggregate bottom-up totals.',
+          'Heart-pacemaker microcontrollers prize `O(1)` space predictability, while web search indexes trade gigabytes for millisecond latency.',
       },
     ],
     storyResolution:
-      'Four lines of structural recursion navigate a 2-level folder or a 20-level hierarchy without changing a single character.',
+      'Treating Time and Space as two dials on one engineering dashboard turns algorithm selection into a clear, deliberate choice.',
   },
-  'cs-c-4-8': {
-    storyTitle: 'Why a Fast Laptop Losing on Big-O Gets Crushed by an Old Phone',
+
+  // ===========================================================================
+  // CS6: TREES, HEAPS & GRAPH ALGORITHMS (7 lessons)
+  // ===========================================================================
+  'cs-m6-1': {
+    storyTitle: 'Folders Inside Folders & How Compilers Know `3 + 4 * 5` Equals `23` Without Parentheses',
     storyHook:
-      'Pit a supercomputer running an `O(n²)` duplicate-finder against a budget smartphone running an `O(n)` hash-set version. At `n = 50` items the supercomputer wins; scale to `n = 10,000,000` sensor rows and the smartphone finishes in half a second while the supercomputer grinds for HOURS!',
+      'Open your laptop’s file explorer: `Projects/` holds `Odyssey/`, which holds `src/` and `logs/`, which hold `.csv` files. Try storing arbitrary nesting inside a flat 1D array and it tangles immediately—yet represent it as a **Tree** (one **root** branching down to **leaves** with zero loops) and every subfolder IS a smaller tree obeying the exact same 3-line recursive rule!',
     contextWhyItMatters:
-      'Big-O notation strips away hardware clock speeds to reveal how an algorithm’s step count scales as data grows tenfold or a thousandfold.',
+      'File systems, webpage HTML (`DOM`), JSON documents, compiler Abstract Syntax Trees (`AST`), and AI decision trees are all hierarchical trees.',
     basicsPlainLanguage:
-      'Count how operations grow with input size `n` and keep only the fastest-growing dominant term (dropping constant multipliers): `O(1)` stays flat (dict lookup); `O(log n)` barely blinks (binary search); `O(n)` grows 10× when `n` grows 10× (single pass); `O(n log n)` scales smoothly (Merge Sort); and `O(n²)` explodes 100× whenever `n` grows 10× (nested full loops)!',
+      'A **Tree** is a connected hierarchy of `V` nodes and **`E = V - 1` edges** with one **root** at depth `0`, parent → child links, **leaves** (zero children), and **no cycles** (a unique path from root to every node). Walking a tree recursively in **post-order** computes children *before* their parent—how `du` totals folder megabytes and compilers evaluate `3 + (4 * 5)`!',
     foundationalPrinciples: [
       {
-        title: 'Growth Shape Beats Constant Factors at Scale',
+        title: 'Every Subtree Is a Smaller Tree of the Same Kind',
         explanation:
-          '`100n` always overtakes `0.5n²` once `n > 200`, which is why algorithmic family matters far more than micro-tuning.',
+          'Structural self-similarity means one compact base-case-for-leaves + loop-over-children function handles any tree depth.',
       },
       {
-        title: 'Sequential Blocks Add, Nested Loops Multiply',
+        title: 'Connected Acyclic Trees Satisfy E = V − 1 Exactly',
         explanation:
-          'Two back-to-back `O(n)` passes stay `O(n)`, whereas an `O(n)` loop inside an `O(n)` loop multiplies into `O(n²)`.',
+          'Every node except the single root has one parent edge—adding any edge creates a cycle; cutting any edge splits the tree.',
       },
       {
-        title: 'Hidden `in list` Checks Can Smuggle `O(n²)` Inside One Loop',
+        title: 'Traversal Order Controls Parent Versus Child Timing',
         explanation:
-          'Calling `x in my_list` (`O(n)`) inside a `for` loop (`O(n)`) secretly runs quadratic work even with only one `for` keyword!',
+          'Pre-order visits parents first (cloning outlines); post-order finishes children first (deleting directories or summing sizes).',
       },
     ],
     storyResolution:
-      'Spotting the curve family before coding saves you from writing algorithms that pass tiny toy tests and freeze on real-world files.',
+      'Once you see trees, nested folders, HTML tags, and mathematical expressions snap into one clean recursive picture.',
   },
-  'cs-c-4-9': {
-    storyTitle: 'Writing Answers on Index Cards vs Recomputing From Scratch',
+
+  'cs-m6-2': {
+    storyTitle: 'Why Feeding Sorted Numbers Into a Naive Search Tree Turns It Into a Slow Noodle',
     storyHook:
-      'Ask someone `17 × 24` ten times in an hour: she can either multiply it out from scratch ten times (zero paper used, extra time spent) OR jot `408` on a small sticky note after the first time (tiny memory spent, instant answers thereafter)! Almost every systems breakthrough trades space against time.',
+      'Sorted arrays search in `O(log n)` yet cost `O(n)` shifts whenever a new customer signs up; hash tables insert in `O(1)` yet scramble order so you cannot ask *“Find all orders between 10:00 and 10:15!”* **Binary Search Trees (`BSTs`)** promise BOTH dynamic inserts AND sorted order—until someone inserts `10, 20, 30, …, 1000` in sorted order and accidentally builds a 1,000-step right-leaning chain!',
     contextWhyItMatters:
-      'Embedded microcontrollers have kilobytes of RAM while cloud servers want microsecond latency—knowing how to trade auxiliary memory for speed lets you engineer for either world.',
+      'Balanced search trees (`AVL`, `Red–Black`, and database `B+ Trees`) power SQL range indexes, financial order books, and OS schedulers.',
     basicsPlainLanguage:
-      'SPACE COMPLEXITY counts the extra working memory an algorithm allocates beyond its raw input: updating variables in place uses `O(1)` auxiliary space, while building a lookup `dict`, cache, or recursion stack of depth `n` uses `O(n)` space. Spending `O(n)` memory on a hash table often slashes query time from `O(n²)` down to `O(n)`—unless RAM is tight, where sorting in-place shines!',
+      'In a **BST**, **every key anywhere in `node.left` is `< node.key` and every key anywhere in `node.right` is `> node.key`**. Searching or inserting walks one root-to-leaf path in **`O(height)`** time—and an **in-order walk (`Left → Node → Right`)** visits keys in strictly sorted order! Self-balancing rotations (`AVL` / `Red–Black` / `B+ Trees`) keep `height = O(log n)` even on sorted inputs.',
     foundationalPrinciples: [
       {
-        title: 'Count Extra Scratch Memory Alongside Call Stack Depth',
+        title: 'The BST Ordering Invariant Applies to Entire Subtrees',
         explanation:
-          'Even without creating lists, a recursive chain `n` calls deep occupies `O(n)` stack frames in RAM simultaneously.',
+          'Checking only immediate children is a trap—every descendant on the left of `40` must stay strictly `< 40`.',
       },
       {
-        title: 'Precomputed Indexes Trade O(n) RAM for O(1) Lookups',
+        title: 'Runtime Scales With Tree Height, Not Automatically log n',
         explanation:
-          'Memoization, caches, and hash maps remember work once so repeated queries never pay to recompute it.',
+          'A balanced tree has `height ≈ log₂ n`, whereas sorted insertions into an unbalanced BST degrade to `height = n - 1`.',
       },
       {
-        title: 'Hardware Constraints Pick the Right Side of the Trade',
+        title: 'Ordered Trees Beat Hash Tables on Range and Neighbor Queries',
         explanation:
-          'A battery watch sensor favors `O(1)` streaming space; an interactive search bar favors `O(n)` RAM indexes.',
+          'Hashing destroys key order, whereas balanced BSTs and B+ trees answer `[lo, hi]` range queries in `O(log n + k)` worst-case time.',
       },
     ],
     storyResolution:
-      'Seeing time and memory as two dials on an engineering balance lets you choose the right data structure for any device.',
+      'Keeping ordered trees balanced delivers dynamic `O(log n)` updates AND instant sorted range scans in one structure.',
   },
-  'cs-c-5-1': {
-    storyTitle: 'Why Fifty Random Tests Missed What Five Thoughtful Tests Caught',
+
+  'cs-m6-3': {
+    storyTitle: 'Emergency-Room Triage & Packing a Tree Inside a Pointer-Free Array',
     storyHook:
-      'A student tests a `median(nums)` function on 50 random 7-element lists—100% pass! In production, the very first 6-element (even-length!) list returns the wrong number because all 50 random tests happened to have odd length! Quantity of tests never substitutes for covering distinct behavioral categories.',
+      'If a hospital emergency room used a strict FIFO grocery line, a heart-attack patient arriving behind twelve sprained ankles would wait hours! Yet re-sorting 10,000 waiting tasks from scratch on every arrival wastes millions of comparisons. In 1964, J. W. J. Williams invented the **Binary Heap**: an array-packed triage tree that always knows `#1` urgency in `O(1)` and updates in `O(log n)`!',
     contextWhyItMatters:
-      'Systematic partition & boundary testing catches 95% of real defects in a compact, fast, readable test suite that runs in milliseconds.',
+      'Binary heaps power OS CPU schedulers, discrete-event simulators, Top-K streaming analytics, Huffman compression, and Dijkstra’s GPS router.',
     basicsPlainLanguage:
-      'Design test suites by partitioning the input world into distinct regimes rather than rolling dice: (1) a clear HAPPY PATH you worked by hand; (2) STRUCTURAL VARIATIONS (odd vs even length, sorted vs unsorted, ties/duplicates, negative values); (3) BOUNDARIES & EMPTY/SINGLETON cases; and (4) INVARIANT checks (like verifying a sort preserves exact length and element counts)!',
+      'A **Binary Min-Heap** keeps a **complete binary tree** (levels filled left-to-right with zero gaps) obeying one sleek rule: **every parent `≤` its children** (so the global minimum ALWAYS sits at `heap[0]`!). Because there are no gaps, we throw away node pointers and store it in a **plain array** where index `i`’s children live at **`2i + 1` and `2i + 2`** and parent lives at **`(i - 1) // 2`**!',
     foundationalPrinciples: [
       {
-        title: 'One Representative per Partition Beats Redundant Clones',
+        title: 'Partial Heap Order Beats Full Sorting When Only Min Matters',
         explanation:
-          'Testing `[1, 2, 3]` and `[10, 20, 30]` exercises the exact same path; swap the second for `[3, 1, 3, 2]` (even + tie!).',
+          'Siblings need no left-vs-right order; maintaining only `parent ≤ child` guarantees `O(1)` min peek and `O(log n)` bubble/sift.',
       },
       {
-        title: 'Bugs Cluster Right on Decision Boundaries',
+        title: 'Complete Tree Shape Eliminates All Node Pointers',
         explanation:
-          'For a rule at `temp >= 0`, always test `-1`, `0`, and `+1` to expose `<` versus `<=` slips immediately.',
+          'Packing levels densely into a contiguous array turns tree navigation into cache-friendly `2i + 1` integer arithmetic.',
       },
       {
-        title: 'Test Properties Alongside Exact Expected Values',
+        title: 'Complete Binary Trees Can Never Skew',
         explanation:
-          'Checking `len(out) == len(inp)` and `out[i] <= out[i+1]` verifies structural guarantees across any test case.',
+          'Filling every level completely before starting the next guarantees exact height `⌊log₂ n⌋` on every possible insertion order.',
       },
     ],
     storyResolution:
-      'Five surgical test cases covering empty, singleton, even/odd, negatives, and ties catch bugs fifty casual checks walk right past.',
+      'By doing *just enough* ordering inside a flat array, Binary Heaps serve urgency in `O(log n)`—and unlock fast Dijkstra routing.',
   },
-  'cs-c-5-2': {
-    storyTitle: 'Isolating a Leaky Pipe Behind a Two-Hundred-Meter Wall',
+
+  'cs-m6-4': {
+    storyTitle: 'Euler’s Seven Bridges of Königsberg & Why Sparse Maps Save a Terabyte of RAM',
     storyHook:
-      'Water drips out the far end of a 200-meter factory pipe, and knocking open all 200 wall panels one by one would take days. Open ONE inspection hatch right at 100 meters: if pressure is healthy there, the leak MUST sit between 100 and 200! Eight midpoint checks pinpoint 1 bad joint among 256.',
+      'In 1736, citizens of Königsberg challenged Leonhard Euler to walk across all seven city river bridges **exactly once**. Euler realized street lengths and island shapes didn’t matter at all—shrinking the city into **4 dots (`vertices`) and 7 lines (`edges`)** proved no such walk existed because odd-degree islands trap walkers, founding **Graph Theory**!',
     contextWhyItMatters:
-      'Debugging by bisection (`git bisect` across commits or midpoint print/assert probes across pipeline stages) finds bugs in logarithmic `O(log N)` probes instead of linear slogging.',
+      'Road maps, airline flights, social networks, web hyperlinks, circuit boards, and course prerequisites are all graphs `G = (V, E)`.',
     basicsPlainLanguage:
-      'Whenever state starts GOOD at line 1 (or commit 1) and turns BAD by line 200 (or commit 200), resist reading from line 1 downward! Inspect the state right at midpoint ~100: if state matches expectation at 100, the first divergence happened in `100..200`; if state is already broken at 100, the culprit hides in `1..100`. Halving narrows 200 lines down to the exact broken line in 8 checks!',
+      'A **Graph `G = (V, E)`** connects vertices `V` via edges `E`—directed (one-way) or undirected (two-way), weighted (travel minutes) or unweighted. How should we store 1,000,000 intersections where each corner meets ~3 roads? A `V × V` **adjacency matrix** wastes `10¹²` mostly-zero cells (`~1 TB`!), whereas an **adjacency list** (`dict` mapping each node to its real neighbor list) uses lean **`Θ(V + E)`** memory!',
     foundationalPrinciples: [
       {
-        title: 'Good-to-Bad Transitions Unlock Binary Search on Code',
+        title: 'Graphs Abstract Relationships Into Vertices and Edges',
         explanation:
-          'Any sequential pipeline or commit history that flips from working to broken satisfies the monotonic condition for bisection.',
+          'Stripping away irrelevant geometry reveals universal algorithms that solve maps, molecules, and social webs identically.',
       },
       {
-        title: 'Check Concrete Intermediate State at the Midpoint',
+        title: 'Undirected Degrees Always Sum to Twice the Edge Count',
         explanation:
-          'Assert or log data shape, count, and sample values halfway through the pipeline to cut the suspect zone in half.',
+          'Euler’s Handshaking Lemma (`∑ deg(v) = 2E`) proves every undirected edge contributes two adjacency-list entries.',
       },
       {
-        title: 'Turn Every Squashed Bug Into a Permanent Regression Test',
+        title: 'Adjacency Lists Dominate Sparse Real-World Networks',
         explanation:
-          'Locking the tricky input into your unit tests ensures that exact bug can never sneak back in months later.',
+          'When `E` is proportional to `V` rather than `V²`, adjacency lists iterate neighbors in `O(deg(u))` instead of scanning `V` zeros.',
       },
     ],
     storyResolution:
-      'Applying binary search to your own debugging cuts bug-hunting time dramatically—even inside unfamiliar thousand-line pipelines.',
+      'Representing networks as `dict`-backed adjacency lists sets the stage to explore million-node worlds in milliseconds.',
   },
-  'cs-c-5-3': {
-    storyTitle: 'Why `"100" < "20"` Shocked the Weather Script',
+
+  'cs-m6-5': {
+    storyTitle: 'Six Degrees of Separation & Pond Ripples That Never Miss a Shortcut',
     storyHook:
-      'Read a raw CSV file line `"45,100.5\\n"`, split on commas, and immediately ask Python for `max(temps)` without converting types first: Python compares `"9.2"` vs `"100.5"` alphabetically as STRINGS—and crowns `"9.2"` hotter than `"100.5"` because character `"9"` comes after `"1"`!',
+      'Toss a pebble into still water and circular ripples expand in lockstep: 1 meter out, then 2 meters out, then 3 meters out. **Breadth-First Search (`BFS`)** sends that exact expanding wave across a graph—discovering everyone `1` hop away, then `2` hops away, then `3` hops away—guaranteeing that the **very first wave** to touch your destination found a fewest-hop route!',
     contextWhyItMatters:
-      'Every data pipeline begins at the text boundary—stripping whitespace, skipping headers/blank lines, splitting delimiters, and casting strings into real `int` and `float` records.',
+      'BFS finds shortest unweighted routes in peer-to-peer networks, social-graph degrees, chess/puzzle move solvers, and web crawlers in `O(V + E)` time.',
     basicsPlainLanguage:
-      'Files arrive from disk or sensors as plain text strings, complete with trailing `\\n` newlines! A clean parser follows four calm steps: `.strip()` outer whitespace, skip empty lines or the header row (`minute,temperature_c`), `.split(",")` into fields, and explicitly cast `int(parts[0])` and `float(parts[1])` into a clean dictionary or record before any math or sorting happens.',
+      'BFS combines three familiar tools: an **adjacency list** (`CS6.4`), a **FIFO Queue** (`CS4.5`) so wave `d` finishes completely before wave `d + 1` begins, and a **`visited` Set** (`CS4.6`) marked **on enqueue** so cycles (`A ↔ B`) never trap you in an infinite loop! Recording `parent[neighbor] = current` leaves a clean breadcrumb trail to reconstruct the exact winning path.',
     foundationalPrinciples: [
       {
-        title: 'Raw File Text Is Strings Until Explicitly Cast',
+        title: 'FIFO Queue Order Enforces Layer-by-Layer Waves',
         explanation:
-          '`"12" + "5"` concatenates to `"125"` and `"9" > "100"` is True—always cast numeric columns at ingestion time.',
+          'Serving earlier-discovered vertices first guarantees `dist = 0, 1, 2, …` monotonically, proving unweighted shortest-path optimality.',
       },
       {
-        title: 'Strip Whitespace and Skip Blank/Header Lines First',
+        title: 'Marking Visited on Enqueue Defeats Graph Cycles',
         explanation:
-          'Trailing newlines or a blank final line in a CSV will crash `float("")` unless trimmed and filtered upfront.',
+          'Adding each vertex to `visited` the moment it enters the queue ensures every vertex and edge is processed at most once (`O(V + E)`).',
       },
       {
-        title: 'Pack Columns Into Named Records Immediately',
+        title: 'Unweighted Hop Count Differs From Weighted Travel Time',
         explanation:
-          'Returning `{"minute": m, "temp_c": t}` beats juggling nameless `row[0]` and `row[1]` indices across ten functions.',
+          'BFS treats every edge as cost `1`—when roads have wildly different speeds or lengths, you need Dijkstra’s algorithm (`CS6.7`)!',
       },
     ],
     storyResolution:
-      'Parsing raw CSV strings into typed records right at the front door keeps string-sorting ghosts out of your entire analysis.',
+      'A FIFO queue plus a `visited` set turns ripple geometry into a linear-time shortest-hop navigator.',
   },
-  'cs-c-5-4': {
-    storyTitle: 'The Arctic Buoy That Reported Boiling Ocean Water (`999.9°C`)',
+
+  'cs-m6-6': {
+    storyTitle: 'Theseus’s Ball of Yarn in the Minotaur’s Maze & Circular Spreadsheet Traps',
     storyHook:
-      'Real-world field sensors lose radio packets, resend duplicate minutes when an antenna hiccups, and occasionally spit out `-999.0` error codes when a probe iced over! Feed that raw log straight into `average()` and one `-999.0` reading drags an entire month’s climate record twenty degrees below freezing.',
+      'In Greek myth, Ariadne handed Theseus a ball of yarn to navigate the Labyrinth: walk boldly all the way down one passage until hitting a dead end or your own yarn trail, then rewind to the last unexplored fork! Swap BFS’s FIFO queue for a **LIFO Stack** (or recursion) and ripples transform into **Depth-First Search (`DFS`)**!',
     contextWhyItMatters:
-      'Trustworthy scientific and financial software NEVER silently drops bad data OR blindly averages garbage—it validates, deduplicates, quarantines bad rows, and reports transparent counts.',
+      'DFS powers circular-dependency detection in spreadsheets/compilers, `npm`/`pip` topological build ordering, maze exploration, and network bridge analysis.',
     basicsPlainLanguage:
-      'Build a validation gate right after parsing: check that required fields parsed cleanly, check plausible physical bounds (e.g., `-60.0 <= temp_c <= 60.0`), deduplicate repeated timestamps deterministically, and sort out-of-order arrivals by timestamp. Crucially, QUARANTINE rejected rows alongside a count (`rejected_count = 3`) instead of silently erasing evidence!',
+      'DFS plunges deep along one path before backtracking—so while its first arrival at a goal does **not** guarantee fewest hops, it shines at uncovering **graph structure** in `O(V + E)` time! Tracking 3 states (`UNVISITED`, `VISITING` currently on the active call stack, and `DONE`) spots a **directed cycle** the instant an edge points back to a `VISITING` ancestor—and reversing post-order on a cycle-free DAG produces a **Topological Sort**!',
     foundationalPrinciples: [
       {
-        title: 'Physical Plausibility Bounds Catch Sensor Error Codes',
+        title: 'Swapping Queue for Stack Flips Breadth Into Depth',
         explanation:
-          'Sentinel glitches like `-999` or `NaN` are valid floats syntactically yet physically impossible for lake water.',
+          'LIFO order explores the newest neighbor immediately, plunging down one branch in `O(path_depth)` stack space.',
       },
       {
-        title: 'Quarantine and Count Rather Than Silently Dropping',
+        title: 'Active-Stack Back-Edges Prove Directed Cycles',
         explanation:
-          'Reporting “1,437 valid rows, 3 quarantined glitches” lets scientists spot a failing sensor before total outage.',
+          'Distinguishing `VISITING` (active ancestor → real cycle!) from `DONE` (shared diamond node → harmless!) prevents false alarms.',
       },
       {
-        title: 'Deduplicate and Sort Before Downstream Analysis',
+        title: 'DAG Post-Order Reversal Yields Topological Order',
         explanation:
-          'Enforcing unique, ascending timestamps once in the cleaning stage simplifies every range and gap query downstream.',
+          'Finishing every dependency before recording a task guarantees valid prerequisite schedules for compilers and build systems.',
       },
     ],
     storyResolution:
-      'Quarantining that `-999.0` sensor spike keeps the lake’s true mean accurate while alerting engineers that probe #4 needs a checkup.',
+      'With BFS for fewest hops and DFS for cycles and dependency order, unweighted graphs hold zero secrets—now let’s add road weights!',
   },
-  'cs-c-5-5': {
-    storyTitle: 'Zooming Into Storm Window `[120, 180]` Without Off-by-One Cuts',
+
+  'cs-m6-7': {
+    storyTitle: 'Edsger Dijkstra’s Twenty-Minute Café Napkin That Guides Every GPS on Earth',
     storyHook:
-      'A hydrologist asks: “What were the minimum, maximum, and mean lake temperatures between minute 120 and minute 180, inclusive?” One careless `< 180` instead of `<= 180` drops the peak storm reading at minute 180—and if no readings arrived during a radio blackout in `[300, 310]`, dividing by `count = 0` crashes!',
+      'One morning in 1956 in Amsterdam, 26-year-old programmer **Edsger Dijkstra** sat down for coffee with his fiancée—without a pencil or scrap of paper—wondering how to demonstrate the new ARMAC computer by finding the fastest rail route between Rotterdam and Groningen. In **twenty minutes in his head**, he conceived the weighted shortest-path algorithm running inside every phone and router today!',
     contextWhyItMatters:
-      'Inclusive/exclusive time-window queries power financial charts, database `BETWEEN` clauses, observability dashboards, and scientific logs.',
+      'Google Maps/Apple Maps navigation, internet OSPF packet routing, flight itineraries, and game-AI pathfinding (`A*`) all build directly on Dijkstra’s algorithm.',
     basicsPlainLanguage:
-      'Filter records satisfying `start_min <= r["minute"] <= end_min` (checking exact endpoint inclusivity!). If the matching window is empty (`count == 0`), return an explicit safe summary (`count: 0, mean: None`) rather than dividing by zero. Even faster: when timestamps are sorted, binary search jumps straight to `start_min` in `O(log n)` time and reads only the `k` matching rows (`O(log n + k)`)!',
+      'When roads carry positive travel times (`weights ≥ 0`), fewer hops can be slower (`1` 60-minute traffic jam vs. `3` 5-minute highway hops = `15` min!). **Dijkstra’s algorithm** replaces BFS’s plain FIFO queue with a **Min-Heap Priority Queue (`CS6.3`)** ordered by `dist[u]` so far: always pop the **closest unsettled node `u`** next and **relax** its outgoing edges (`if dist[u] + w < dist[v]: dist[v] = dist[u] + w`) in **`O((V + E) log V)`** time!',
     foundationalPrinciples: [
       {
-        title: 'Match Boundary Operators to Inclusive vs Half-Open Specs',
+        title: 'Settling Minimum Tentative Distance First Is Safe When Weights ≥ 0',
         explanation:
-          'Inclusive `[a, b]` uses `a <= t <= b`; half-open `[a, b)` uses `a <= t < b` so back-to-back hourly bins never double-count.',
+          'Because no future detour over non-negative roads can ever subtract time, the closest frontier node’s distance is final!',
       },
       {
-        title: 'Empty Windows Must Return Cleanly Without Dividing by Zero',
+        title: 'Edge Relaxation Incrementally Tightens Upper Bounds',
         explanation:
-          'A blackout window with zero observations is a normal real-world query outcome, never a reason to crash.',
+          'Testing `dist[u] + weight(u, v) < dist[v]` replaces an old route whenever going through `u` discovers a faster shortcut.',
       },
       {
-        title: 'Sorted Logs Unlock Logarithmic Window Jumps',
+        title: 'Negative Edge Weights Break Dijkstra’s Greedy Guarantee',
         explanation:
-          'Bisecting to the window start avoids scanning ten million earlier rows just to inspect the final sixty minutes.',
+          'If edges can be negative (like energy rebates or arbitrage), an already-settled node could shrink later—requiring Bellman–Ford!',
       },
     ],
     storyResolution:
-      'Guarding endpoints and empty windows makes every dashboard zoom clean, accurate, and crash-proof.',
+      'Twenty minutes at an Amsterdam café table fused Graphs, Sets, and Binary Heaps into the navigator guiding humanity every day.',
   },
-  'cs-c-5-6': {
-    storyTitle: 'Spotting the Silent Minutes Nobody Logged',
+
+  // ===========================================================================
+  // CS7: ALGORITHM PARADIGMS & THEORY OF COMPUTATION (7 lessons)
+  // ===========================================================================
+  'cs-m7-1': {
+    storyTitle: 'Why Cashiers Make Optimal US Change Blindfolded — Yet Fail on `1¢, 3¢, 4¢` Coins',
     storyHook:
-      'Look at a sensor table showing `minute 10: 14.1°C`, `minute 11: 14.2°C`, `minute 15: 14.8°C`. Every visible row looks healthy—the real story is the SILENCE between 11 and 15 where minutes 12, 13, and 14 vanished during a power brownout!',
+      'Hand any cashier `30¢` in US coins (`25¢, 10¢, 5¢, 1¢`) and they grab the biggest coin that fits (`25¢`, then `5¢` = `2` coins) without thinking ahead—optimal every single time! Now visit an island minting **`1¢, 3¢, and 4¢`** coins and ask for **`6¢`**: grabbing `4¢` first traps you into `4 + 1 + 1` (**3 coins**) when `3 + 3` needed only **2 coins**!',
     contextWhyItMatters:
-      'Detecting missing heartbeats, dropped network packets, and skipped invoice numbers is essential across telemetry, medicine, and auditing.',
+      'Knowing when a fast Greedy rule is mathematically guaranteed optimal—and how to spot greedy traps with counterexamples—prevents shipping subtly broken optimizers.',
     basicsPlainLanguage:
-      'Two clean O(n) strategies uncover missing minutes inside `[start_min, end_min]`. Either put observed valid minutes into a `set` and collect `[m for m in range(start_min, end_min + 1) if m not in observed_set]`, OR sort unique timestamps and scan adjacent pairs `(t_i, t_{i+1})`—whenever `t_{i+1} - t_i > 1`, every integer strictly between them (plus leading/trailing gaps to the window edges!) was missed.',
+      'A **Greedy Algorithm** commits to the locally best-looking step right now and never reconsiders earlier choices. Sometimes greedy wins gloriously—like sorting meetings by **earliest finish time** to fit the maximum non-overlapping talks in one room, or David Huffman’s compression trees! Other times an early greedy grab blocks a better global combination—so always demand an **exchange proof** or test small counterexamples first.',
     foundationalPrinciples: [
       {
-        title: 'Absence of Evidence Hides Between Valid Rows',
+        title: 'Tempting Local Choices Can Block Global Optima',
         explanation:
-          'Row-by-row range checks never flag missing rows; you must compare observed timestamps against expected cadence.',
+          'Grabbing `4¢` on `[1, 3, 4]` for `6¢` proves fast greedy heuristics fail whenever choices interact non-trivially.',
       },
       {
-        title: 'Check Window Start and Window End Alongside Interior Gaps',
+        title: 'Exchange Arguments Prove When Greedy Succeeds',
         explanation:
-          'Comparing only adjacent logged pairs misses outages right at `start_min` before the first row or after the last row!',
+          'Earliest-finish scheduling is optimal because swapping any first talk for an earlier-finishing talk never shrinks remaining room time.',
       },
       {
-        title: 'Hash Sets or Sorted Neighbor Scans Keep It Linear',
+        title: 'Counterexample First, Dynamic Programming When Greedy Breaks',
         explanation:
-          'Avoid calling `m not in observed_list` inside a loop (`O(n²)`); a `set` or sorted pass finds every gap in crisp `O(n)`.',
+          'Test candidate greedy rules against small adversarial inputs (`CS1.6`); a single failure tells you to reach for DP (`CS7.2–7.3`).',
       },
     ],
     storyResolution:
-      'Flagging minutes `[12, 13, 14]`—including outages at the window edges—gives field engineers complete visibility into silent dropouts.',
+      'Spotting the `[1, 3, 4]` greedy trap sharpens your algorithmic radar—and sets up Dynamic Programming to conquer what greedy cannot.',
   },
-  'cs-c-5-7': {
-    storyTitle: 'Following One Tap From Your Screen to a Server and Back',
+
+  'cs-m7-2': {
+    storyTitle: 'Why Naive `fib(50)` Takes Hours Computing `fib(2)` Billions of Times — Until Sticky Notes Arrive',
     storyHook:
-      'Tap “Load Station Summary” on a dashboard and 80 milliseconds later a chart appears. What actually happened during that blink of an eye—and when the screen flashes an error, how do you tell whether your query was invalid (`400`), the station ID didn’t exist (`404`), or the database crashed (`500`)?',
+      'Ask naive recursive `fib(30)` for the 30th Fibonacci number and watch it execute **2,692,537** function calls just to compute 31 numbers; ask for `fib(50)` and your laptop fans roar for minutes doing `40,730,022,147` redundant calls! Add a 3-line dictionary cache (`memo = {}`) and **`fib(50)` finishes in 0.00003 seconds**!',
     contextWhyItMatters:
-      'Tracing requests across Client → API Handler → Storage → Response demystifies how every web app, mobile app, and microservice actually communicates.',
+      'Memoization turns unusable `O(2ⁿ)` recursive explosions into instant `O(n)` or `O(n²)` solutions across route planning, economics, compilers, and AI.',
     basicsPlainLanguage:
-      'Picture a restaurant kitchen: the CLIENT (table) sends a structured request (`GET /stations/tahoe?start=0&end=60`); the API HANDLER (counter) validates parameters first (`start <= end`, rejecting bad inputs with status `400` before bothering the kitchen!); STORAGE looks up the clean data (returning `404` if unknown); and the server sends back a structured JSON payload + honest status code (`200 OK`).',
+      'Unlike Merge Sort (`CS5.6`)—whose left and right halves never overlap—`fib(n)` asks for `fib(n - 1)` AND `fib(n - 2)`, and `fib(n - 1)` immediately asks for `fib(n - 2)` *all over again* (*overlapping subproblems*). **Top-Down Memoization** checks `if n in memo: return memo[n]` at entry and saves `memo[n] = ans` before returning—guaranteeing each unique subproblem runs **at most once**!',
     foundationalPrinciples: [
       {
-        title: 'Validate Untrusted Inputs at the Server Boundary',
+        title: 'Overlapping Subproblems Cause Exponential Re-Work',
         explanation:
-          'Never assume client requests arrive well-formed; check types and `start <= end` on the server before querying storage.',
+          'Without caching, shared subtrees duplicate across branches until `n` unique states explode into `O(φⁿ)` calls.',
       },
       {
-        title: 'Status Codes Separate Client Mistakes From Server Faults',
+        title: 'Memoization Bounds Runtime by Unique States Times Transition Work',
         explanation:
-          '`2xx` signals success, `4xx` tells the caller how to fix their request, and `5xx` alerts engineers to an internal failure.',
+          'Caching inside a hash map (`CS4.7`) collapses `fib(n)` to `(n + 1)` unique states × `O(1)` addition = `Θ(n)`.',
       },
       {
-        title: 'Idempotent Read Requests Leave Storage Unchanged',
+        title: 'Only Pure Functions Can Be Cached Safely',
         explanation:
-          'Refreshing a summary query twice should return consistent data without mutating or duplicating stored records.',
+          'Memoization relies on identical inputs always producing identical outputs without hidden external side effects.',
       },
     ],
     storyResolution:
-      'Tracing each hop from client request to status-coded response turns “the network feels like magic” into four clear, debuggable stages.',
+      'Remembering past answers in a dictionary tames exponential trees into calm polynomial time.',
   },
-  'cs-c-5-8': {
-    storyTitle: 'Why One 300-Line Mega-Function Turned Simple Edits Into Jenga',
+
+  'cs-m7-3': {
+    storyTitle: 'Richard Bellman’s Bottom-Up Table That Defeats Every Coin System & Spellcheck Typo',
     storyHook:
-      'Imagine cramming CSV parsing, `-999` glitch filtering, gap detection, math averages, and HTML string formatting into one giant 300-line `do_everything()` function! Change the date format by one comma and three unrelated calculations break—and you cannot test the math without creating fake files on disk.',
+      'When mathematician **Richard Bellman** developed multi-stage optimization in the 1950s, he flipped top-down recursion upside-down: instead of starting at `target = 6` and recursing downward on the call stack, why not solve `amount = 0`, then `1`, then `2`, …, up to `6` in a clean array—so every smaller subproblem answer is **already waiting in the table**?',
     contextWhyItMatters:
-      'Modular design—splitting a system into small, single-purpose functions connected by clean data contracts—is how real teams build million-line software without losing their minds.',
+      'Bottom-up Dynamic Programming (`DP`) powers spellcheckers (`edit distance`), DNA genome alignment, speech/text decoders, knapsack resource allocation, and finance.',
     basicsPlainLanguage:
-      'Give each function ONE clear job and zero knowledge of the others’ internals: `parse_csv(text) → raw_rows`, `clean_rows(raw_rows) → (valid_rows, quarantined)`, `summarize_window(valid_rows, a, b) → stats`, and `format_report(stats) → text`. Now you can swap CSV for JSON by touching ONLY `parse`, and unit-test `summarize_window` directly on a 3-item Python list!',
+      '**Bottom-Up DP** fills an array (`dp[0 .. target]`) iteratively from base case `dp[0] = 0` upward using Bellman’s recurrence `dp[amt] = min(1 + dp[amt - c])` across all valid coins `c <= amt`. At `amt = 6` on `[1, 3, 4]`, DP checks *all three* last-coin options (`c = 1, 3, 4`), sees `1 + dp[3] = 2` beats `1 + dp[2] = 3`, and nails the global optimum with **zero call-stack frames**!',
     foundationalPrinciples: [
       {
-        title: 'Single Responsibility Keeps Functions Easy to Reason About',
+        title: 'Optimal Substructure Builds Big Answers From Optimal Smaller Answers',
         explanation:
-          'When a function does one cohesive transformation, its name, inputs, output, and unit tests fit on a single screen.',
+          'If `6¢` uses last coin `3¢`, the remaining `3¢` MUST itself use the optimal minimum coins `dp[3]`.',
       },
       {
-        title: 'Data Contracts Decouple Upstream From Downstream',
+        title: 'Bottom-Up Ordering Solves Dependencies Before Dependents',
         explanation:
-          '`summarize_window` doesn’t care whether its clean list came from a CSV file, a sensor socket, or a unit test.',
+          'Iterating `amt = 1 .. target` ensures `dp[amt - c]` is 100% finalized before `dp[amt]` ever reads it—with zero recursion risk.',
       },
       {
-        title: 'Pure Core Logic Inside Thin I/O Shells',
+        title: 'Rolling Variables Shrink Space When Only Recent States Matter',
         explanation:
-          'Keeping file/network I/O at the outer edges and pure data transformations in the center makes 90% of code trivially testable.',
+          'Whenever `dp[i]` reads only `dp[i - 1]` and `dp[i - 2]`, two variables achieve `O(1)` space instead of an `O(n)` table.',
       },
     ],
     storyResolution:
-      'Snapping `parse → validate → query → format` together like clean pipes turns fragile spaghetti into calm, modular engineering.',
+      'Four clean steps—State, Base Case, Transition, Order—turn once-intimidating Dynamic Programming puzzles into systematic table fills.',
   },
+
+  'cs-m7-4': {
+    storyTitle: 'Solving 8-Queens & Sudoku by Chopping Dead Limbs Off the Search Tree',
+    storyHook:
+      'How many ways can you place 8 chess queens on an `8 × 8` board? Over **4.4 billion**—and a `9 × 9` Sudoku grid has `6.67 × 10²¹` valid completions! Yet a 15-line Python **backtracking** solver cracks hard Sudokus in milliseconds because the instant two queens share a diagonal in Row 1, it **prunes all `262,144` doomed boards underneath** without ever generating them!',
+    contextWhyItMatters:
+      'Backtracking with constraint pruning powers puzzle solvers, timetabling, microchip SAT verification, and game-playing search engines.',
+    basicsPlainLanguage:
+      '**Backtracking** runs Depth-First Search (`CS6.6`) over a tree of partial choices using the clean **`Choose → Explore → Unchoose`** loop: place one tentative move, check constraints immediately (**pruning** and returning early if already invalid!), recurse on the next slot, and **undo** the move on return so sibling branches start fresh.',
+    foundationalPrinciples: [
+      {
+        title: 'Early Constraint Checks Prune Exponential Subtrees at Once',
+        explanation:
+          'Detecting a conflict `k` levels above the leaves skips all `bᵏ` completions underneath in a single constant-time check.',
+      },
+      {
+        title: 'Choose, Explore, and Symmetrically Unchoose Mutable State',
+        explanation:
+          'Undoing `path.pop()` or resetting `board[r][c] = 0` on return prevents dead-end branches from polluting sibling searches.',
+      },
+      {
+        title: 'Most-Constrained-First Ordering Multiplies Pruning Power',
+        explanation:
+          'Branching on the Sudoku cell with the fewest legal digits left triggers dead ends high near the root instead of deep at the leaves.',
+      },
+    ],
+    storyResolution:
+      'Pruning dead branches high on the trunk lets clean recursive solvers tame combinatorial search spaces.',
+  },
+
+  'cs-m7-5': {
+    storyTitle: 'Subway Turnstiles, Trillion-Byte Scanners & Why Regex Cannot Count Nested Brackets',
+    storyHook:
+      'A mechanical iron subway turnstile has zero RAM sticks and zero CPUs, yet it implements a flawless computer program with **two states** (`LOCKED` and `UNLOCKED`) reacting to `Coin` and `Push`! Now try using a pure Finite State Machine (classic regex) to validate arbitrarily nested `((((...))))` HTML or JSON—and watch the **Pigeonhole Principle** prove it mathematically impossible!',
+    contextWhyItMatters:
+      'Finite State Machines (`DFAs`) power network protocol engines (`TCP`), UI state machines, compiler tokenizers, and linear-time regex scanners (`RE2`) unaffected by ReDoS attacks.',
+    basicsPlainLanguage:
+      'A **Deterministic Finite Automaton (`DFA`)** holds a finite set of states, one start state, accepting states, and a transition table `(state, symbol) → next_state`. Processing an `n`-character stream takes **`O(n)` time and `O(1)` memory**! Why can’t a `k`-state DFA match arbitrary `(`ᵐ`)`ᵐ? Because `k + 1` opening parens must revisit some state twice, confusing two different nesting depths—requiring a **Stack** (`CS4.4`)!',
+    foundationalPrinciples: [
+      {
+        title: 'Fixed Finite States Deliver O(n) Time in O(1) Memory',
+        explanation:
+          'Tracking `even` vs. `odd` parity or protocol states never allocates growing arrays even on endless gigabyte streams.',
+      },
+      {
+        title: 'DFAs and Regular Expressions Define Identical Pattern Power',
+        explanation:
+          'Kleene’s Theorem connects visual state diagrams directly to regular expressions used in text search and compiler lexers.',
+      },
+      {
+        title: 'Unbounded Recursive Nesting Exceeds Finite Memory',
+        explanation:
+          'By the Pigeonhole Principle, matching arbitrarily deep nested brackets requires upgrading from `O(1)` states to a stack.',
+      },
+    ],
+    storyResolution:
+      'Pairing an `O(1)`-memory DFA lexer with a stack-based tree parser explains the clean architecture inside every modern compiler.',
+  },
+
+  'cs-m7-6': {
+    storyTitle: 'Why Checking a Jigsaw Puzzle Takes Seconds While Solving It Takes Hours (`P vs. NP`)',
+    storyHook:
+      'Hand anyone a completed `100 × 100` Sudoku grid—or two giant prime numbers claiming `p × q = N`—and a computer **verifies** the answer in a millisecond (`O(n)`). Now erase the grid (or hand over `N` alone) and ask the computer to **find** the answer from scratch: suddenly the fastest known exact methods explode exponentially! Does *easy to verify* guarantee *easy to solve*—or is discovery fundamentally harder?',
+    contextWhyItMatters:
+      'Recognizing `NP-Complete` problems saves engineers from months of doomed exact-algorithm quests and underpins public-key cryptography and the $1,000,000 Clay Millennium Prize.',
+    basicsPlainLanguage:
+      '**`P`** is the class of problems *solvable* from scratch in polynomial time (`O(nᵏ)`, like sorting or Dijkstra). **`NP`** ("Nondeterministic Polynomial"—**NOT** "Not Polynomial"!) is the class where a proposed solution certificate can be **verified** in polynomial time (`P ⊆ NP`!). **`NP-Complete`** problems (Cook–Levin 1971: `SAT`, `Traveling Salesperson`, `Graph Coloring`) are the hardest problems in `NP`: solve **any ONE** in polynomial time and **ALL** of `NP` collapses into `P`!',
+    foundationalPrinciples: [
+      {
+        title: 'NP Means Fast to Verify, Never Not-Polynomial',
+        explanation:
+          'Every problem solvable in polynomial time (`P`) is trivially verifiable in polynomial time (`P ⊆ NP`).',
+      },
+      {
+        title: 'NP-Complete Problems Share One Universal Fate via Reductions',
+        explanation:
+          'Thousands of routing, scheduling, packing, and logic puzzles translate into one another in polynomial time.',
+      },
+      {
+        title: 'Switch From Exact Miracles to Approximations and Solvers',
+        explanation:
+          'When a task is `NP-Complete`, smart engineers deploy guaranteed approximations, heuristics, pruning, or SAT/ILP solvers.',
+      },
+    ],
+    storyResolution:
+      'Knowing the map of `P`, `NP`, and `NP-Complete` separates routine tasks from $1,000,000 frontiers—and right beyond `NP` lies one final wall.',
+  },
+
+  'cs-m7-7': {
+    storyTitle: '23-Year-Old Alan Turing’s 1936 Paper That Invented Modern Computing — and Proved Its Absolute Limit',
+    storyHook:
+      'Nine years *before* the first general electronic computer was wired together, 23-year-old Cambridge student **Alan Turing** imagined a simple machine reading symbols off a paper tape. In a single breathtaking 1936 paper, Turing invented the **Universal Stored-Program Computer** (*code is just data!*)—and used a 6-line self-referential paradox to prove that **no program can ever decide whether every program halts**!',
+    contextWhyItMatters:
+      'Turing universality explains why one chip runs games, Python, and AI—while the Halting Problem explains why compilers, type checkers, and antivirus scanners must make conservative trade-offs.',
+    basicsPlainLanguage:
+      'Suppose someone claims to have written `halts(program, input)` returning `True` or `False` accurately for ALL programs. Write a mischievous 6-line program `paradox(p)`: if `halts(p, p)` returns `True`, loop forever; if `False`, `return "HALT"` immediately! Now run **`paradox(paradox)`**: whichever answer `halts` gives, `paradox` does the **exact opposite**—contradiction! Thus `halts` is **Undecidable** (no algorithm exists even given infinite centuries!).',
+    foundationalPrinciples: [
+      {
+        title: 'Treating Code as Data Creates Universal Computers',
+        explanation:
+          'Storing instructions in memory as ordinary bits lets one Universal Machine simulate every compiler, OS, and app.',
+      },
+      {
+        title: 'Diagonal Self-Reference Proves Universal Halting Undecidable',
+        explanation:
+          'Feeding a contrarian wrapper its own source text breaks every hypothetical universal termination oracle.',
+      },
+      {
+        title: 'Static Analyzers Must Choose Soundness Trade-Offs',
+        explanation:
+          'By Rice’s Theorem, compilers like Rust and TypeScript stay safe by conservatively rejecting ambiguous code rather than promising impossible omniscience.',
+      },
+    ],
+    storyResolution:
+      'Turing’s twin legacy—boundless universality paired with honest mathematical humility—crowns the theoretical heart of Computer Science.',
+  },
+
+  // ===========================================================================
+  // CS8: SYSTEMS, NETWORKS & FIELD STATION CAPSTONE (7 lessons)
+  // ===========================================================================
+  'cs-m8-1': {
+    storyTitle: 'Grace Hopper’s Moth in Relay #70 & Finding 1 Bad Commit in 1,024 with 10 Checks',
+    storyHook:
+      'On September 9, 1947, Harvard Mark II engineers traced a faulty trigonometric run stage-by-stage down to **Panel F, Relay #70**—where they pulled out an actual moth taped into computing history’s most famous logbook! Today, when a 100,000-line codebase breaks after 1,024 commits, senior engineers never guess: they run **`git bisect`** (binary search across history) and isolate the exact guilty commit in **10 runs**!',
+    contextWhyItMatters:
+      'Scientific debugging—reproducing on minimal input, bisecting state to the earliest divergence, and locking fixes in with adversarial regression tests—turns stressful outages into calm 5-minute investigations.',
+    basicsPlainLanguage:
+      'A wrong final output (`avg = 50.0`) is merely the late *symptom* of an earlier *state divergence* (like writing `or` instead of `and` inside a filter stage). Check state halfway through your pipeline or commit history: if the midpoint state is still 100% right, the first half is innocent; if already wrong, the bug happened earlier—halving your search space on every single check!',
+    foundationalPrinciples: [
+      {
+        title: 'Separate Late Symptoms From Earliest State Divergence',
+        explanation:
+          'Bugs infect program state at one specific first step `k*`; trace backward to `k*` instead of patching downstream outputs.',
+      },
+      {
+        title: 'Minimize Failing Inputs Before Stepping Through Code',
+        explanation:
+          'Shrinking a 10,000-row crash down to a 2-row minimal reproducer makes the root cause jump out in seconds.',
+      },
+      {
+        title: 'Bisect Pipelines and Commit Histories in O(log N) Checks',
+        explanation:
+          'Inspecting midpoint snapshots cuts 1,024 suspects down to 1 in 10 checks—binary search (`CS5.3`) applied to engineering!',
+      },
+    ],
+    storyResolution:
+      'Armed with input shrinking and state bisection, no bug in any multi-stage system can hide for more than a handful of halvings.',
+  },
+
+  'cs-m8-2': {
+    storyTitle: 'How a `-999°C` Disconnected Sensor Probe Made an Oasis Look Colder Than Pluto',
+    storyHook:
+      'Many weather probes transmit `-999.0` whenever a cable shakes loose in high wind. One summer afternoon, an automated dashboard averaged `[24.0, 24.5, -999.0, 25.0]` blindly without validating physical bounds—triggering an emergency blizzard alert for **`-231.4°C`** in the middle of July! Untrusted external data must NEVER cross into core math uncleaned.',
+    contextWhyItMatters:
+      'Parsing and validating dirty text/JSON at the outer system boundary prevents corrupted analytics, `"10" < "2"` string-sort bugs, and SQL/command injection vulnerabilities.',
+    basicsPlainLanguage:
+      'Build a **hard outer shell around a clean typed core**: right at the system entry gate, strip whitespace, ignore blank/comment lines, convert `"12"` → `int` and `"18.5"` → `float` (so `"10"` never sorts alphabetically before `"2"`!), quarantine physically impossible `-999.0°C` glitches while preserving real `-15.0°C` winter cold, and represent missing windows explicitly as `None` (`null`) rather than `0.0°C`!',
+    foundationalPrinciples: [
+      {
+        title: 'Parse Untrusted Text Into Validated Types at the Border',
+        explanation:
+          'Once boundary parsers convert messy strings into validated `[int, float]` records, downstream algorithms stay clean and fast.',
+      },
+      {
+        title: 'Domain Validation Preserves Extremes While Quarantining Glitches',
+        explanation:
+          'Enforcing Earth physics (`-90°C <= temp <= 60°C`) drops `-999.0` disconnect codes without deleting real sub-zero winter data.',
+      },
+      {
+        title: 'Never Overload Zero to Mean Missing Data',
+        explanation:
+          '`0.0°C` is freezing water, not an outage—use explicit `None` / `null` so absence of data is never confused with a measurement.',
+      },
+    ],
+    storyResolution:
+      'Guarding the front gate with clean parsing and physical schema checks keeps every inner calculation trustworthy.',
+  },
+
+  'cs-m8-3': {
+    storyTitle: 'Why Walking to the Warehouse for Every Screw Makes One `O(n)` Loop 20× Slower Than Another',
+    storyHook:
+      'Imagine two carpenters each driving `1,000` screws (`Θ(n)`): Carpenter A grabs a box of **8 screws at a time** onto their workbench (`1 second` reach), while Carpenter B walks down three flights of stairs to the basement warehouse (`4 minutes`!) for **every single screw**! Modern CPUs face that exact `80×` speed gap between **L1 Cache (`~1 ns`)** and **Main RAM (`~80 ns`)**.',
+    contextWhyItMatters:
+      'Understanding 64-byte CPU cache lines and spatial locality explains why contiguous arrays, NumPy/PyTorch tensors, and row-major loops crush pointer-chased linked lists by 10–25×.',
+    basicsPlainLanguage:
+      'When your CPU reads one 8-byte float at `array[0]`, silicon hardware automatically pulls an entire **64-byte cache line (`8` adjacent floats!)** into blazing-fast L1 cache—and sequential stride triggers hardware prefetching! Scanning a contiguous array row-by-row gets ~87.5%+ L1 cache hits, whereas jumping across scattered linked-list pointers stalls ~80 ns on RAM cache misses at almost every node!',
+    foundationalPrinciples: [
+      {
+        title: 'Memory Latency Spans Five Orders of Magnitude',
+        explanation:
+          'Registers (`~0.3 ns`) and L1 cache (`~1 ns`) outrun Main RAM (`~80 ns`) and SSDs (`~50,000 ns`) by massive physical factors.',
+      },
+      {
+        title: 'Sixty-Four-Byte Cache Lines Reward Spatial Locality',
+        explanation:
+          'Packing elements contiguously in arrays/vectors brings 8 neighboring 64-bit values into L1 cache on a single fetch.',
+      },
+      {
+        title: 'Big-O Picks the Growth Curve While Locality Wins Constants',
+        explanation:
+          'First beat `O(n²)` with `O(n log n)` or `O(n)`; then lay data out contiguously so hardware executes that `O(n)` at peak silicon speed.',
+      },
+    ],
+    storyResolution:
+      'Peeking beneath Python into 64-byte cache lines bridges software algorithms directly to real silicon performance.',
+  },
+
+  'cs-m8-4': {
+    storyTitle: 'How Two ATMs Depositing `$10` Each Turned `$100` Into `$110` — Vanishing `$10` Into Thin Air',
+    storyHook:
+      'At `12:00:00.001`, Alice deposits `$10` at an ATM while her paycheck auto-deposits `$10` into the same `$100` account on another CPU core. Both threads read `balance = 100` before either writes back, both add `10`, and both write **`110`**—vaporizing `$10` with zero errors in the logs! Welcome to **concurrency and race conditions**.',
+    contextWhyItMatters:
+      'Every multi-core app, web server, database transaction, and ticket-booking engine must prevent race conditions and deadlocks.',
+    basicsPlainLanguage:
+      'Even a tiny line like `bal = bal + 10` compiles into three non-atomic CPU steps: **`Read` → `Modify` → `Write`**. When two concurrent threads interleave on **shared mutable state**, updates get lost unless protected by a **Mutex Lock / Atomic Transaction** (allowing only one thread into the critical section at a time) OR redesigned around **immutable message queues**. And when locking two resources (`Account #3` and `#7`), ALWAYS lock in **one global order (`#3` then `#7`)** so two threads never freeze in circular **deadlock**!',
+    foundationalPrinciples: [
+      {
+        title: 'Read-Modify-Write Is Three Interruptible Hardware Steps',
+        explanation:
+          'Without atomicity or a lock, two threads can read the same stale value and overwrite each other’s updates silently.',
+      },
+      {
+        title: 'Races Require Concurrency Plus Shared Mutable State',
+        explanation:
+          'Serializing access with mutex/ACID locks—or eliminating shared mutation via message passing—prevents race corruption.',
+      },
+      {
+        title: 'Consistent Global Lock Ordering Prevents Circular Deadlock',
+        explanation:
+          'Acquiring multiple locks strictly from smallest ID to largest ID makes circular Thread-A-waits-for-B-waits-for-A freezes impossible.',
+      },
+    ],
+    storyResolution:
+      'Respecting atomicity, lock ordering, and Amdahl’s serial bottleneck turns multi-core processors from chaos traps into reliable engines.',
+  },
+
+  'cs-m8-5': {
+    storyTitle: 'Postcards Sliced Into Numbered Envelopes Racing Under Oceans in 40 Milliseconds',
+    storyHook:
+      'Imagine mailing a 30-page novel to Tokyo by tearing out every page into a separate postcard: Postcard `#14` flies via Seattle, `#15` routes around a broken undersea cable via London, `#16` gets lost in a storm and is re-mailed, and Tokyo reassembles Pages `1..30` in exact order in **120 milliseconds**! That is **Vint Cerf and Bob Kahn’s TCP/IP internet** running beneath every click.',
+    contextWhyItMatters:
+      'Tracing how DNS, IP packets, TCP reliability, TLS encryption, HTTP status codes (`200 / 400 / 500`), and server validation cooperate demystifies full-stack engineering.',
+    basicsPlainLanguage:
+      'Five clean layers team up on every web request: **DNS** translates domain names to IP addresses; **IP** hops packets best-effort across router graphs (`CS6.7`); **TCP** numbers packets, acknowledges arrivals, and retransmits drops (while **UDP** skips retries for live video/gaming!); **TLS** locks the channel (`CS2.4`); and **HTTP** delivers requests to your server’s **`Request → Validate (400) → Storage → Format → 200 JSON`** pipeline!',
+    foundationalPrinciples: [
+      {
+        title: 'Layered Protocols Isolate Physical Wires From App Logic',
+        explanation:
+          'Web code speaks clean HTTP/JSON while TCP/IP transparently heals packet drops and reroutes around fiber cuts underneath.',
+      },
+      {
+        title: 'Fail Fast at Validation With Clear HTTP Status Contracts',
+        explanation:
+          'Rejecting malformed ranges (`start > end`) immediately with `400 Bad Request` protects databases and distinguishes client typos from `500` server bugs.',
+      },
+      {
+        title: 'Idempotent Request Keys Make Network Retries Safe',
+        explanation:
+          'Attaching a unique `request_id` ensures retrying a timed-out payment returns the original receipt instead of double-charging.',
+      },
+    ],
+    storyResolution:
+      'Seeing all five network and server layers snap together connects bits, cryptography, graphs, and validation into one living internet.',
+  },
+
+  'cs-m8-6': {
+    storyTitle: 'Why `"Expected Rows Minus Actual Rows"` Missed an Hour-Long Satellite Blackout',
+    storyHook:
+      'A weather team expected `60` once-per-minute readings between `00:00` and `00:59`. Their naive health check saw `len(rows) == 60` and reported *“100% healthy—zero missing minutes!”*—never realizing radio retries had sent `00:01`..`00:30` **twice each** while a solar storm wiped out `00:31`..`00:59` completely! Counting row length gets fooled by duplicates; indexing unique minutes in a **`set`** never blinks.',
+    contextWhyItMatters:
+      'Combining `O(1)` hash sets for exact gap checks with B+ tree indexes for `[start, end]` range queries is how real time-series storage engines stay both fast and exact.',
+    basicsPlainLanguage:
+      'To find every missing timestamp in `[start_min, end_min]` (`end_min - start_min + 1` inclusive minutes!), insert all observed minutes into `seen = set()` once (`O(R)`), then step `for m in range(start_min, end_min + 1):` checking `m not in seen` (`O(W)`). Total runtime is **`O(R + W)` linear time** (down from `O(R · W)` nested scans!), duplicates vanish harmlessly, and `missing` comes out naturally sorted!',
+    foundationalPrinciples: [
+      {
+        title: 'Index First in O(R) to Answer W Queries in O(R + W)',
+        explanation:
+          'Building `seen = set()` upfront eliminates scanning all `R` rows on every minute inside the observation window.',
+      },
+      {
+        title: 'Set Deduplication Defeats Retry Counting Illusions',
+        explanation:
+          'Testing membership per expected minute catches every gap even when duplicate transmissions inflate raw row counts.',
+      },
+      {
+        title: 'Consistent Return Shapes Keep Modular Callers Crash-Free',
+        explanation:
+          'Returning `[0, None, None, None]` on empty windows preserves 4-tuple unpacking contracts across every caller.',
+      },
+    ],
+    storyResolution:
+      'With `O(R + W)` gap detection and clean return contracts mastered, you are ready to step into the Captain’s chair for the University Capstone.',
+  },
+
   'cs-c-5-9': {
-    storyTitle: 'The Odyssey Field Station Goes Live—And Faces an Adversarial Storm',
+    storyTitle: 'Storm Over Odyssey Ridge: Building & Battle-Testing Real Telemetry Software',
     storyHook:
-      'Your automated Odyssey Field Station software is ready to deploy on a remote alpine lake—until another engineering team challenges your code with a devilish log packed with unsorted arrivals, duplicate minutes, `-999` ice glitches, blank lines, and a silent 4-minute radio dropout right at the window edge!',
+      'High on Odyssey Ridge, a blizzard batters an autonomous climate station: radio bursts arrive **out of order**, retry echoes **duplicate timestamps**, ice blackouts leave **missing minutes** and **empty query windows**, and night temperatures plunge **below zero** (`-18.4°C`). First you will engineer the station’s verified Python software—then you will flip into **Red-Team Adversarial Tester** to invent tiny CSVs that break four flawed implementations!',
     contextWhyItMatters:
-      'This capstone unites parsing, validation, hash sets, sorting, range queries, gap detection, modular contracts, and adversarial test design into one real end-to-end system.',
+      'The Capstone unites every pillar of Computer Science—specifications, Python guards, non-destructive lists, `O(1)` hash sets, `O(n log n)` sorting, and adversarial test suites—inside one authentic engineering studio.',
     basicsPlainLanguage:
-      'Your mission has two halves that sharpen each other: first, assemble a rock-solid pipeline (`ingest → validate/quarantine → deduplicate & sort → window stats & missing-minute audit`); second, put on your red-team hat and craft a compact adversarial dataset specifically engineered to catch naive implementations (like ones that forget to sort before gap-checking or divide by zero on empty windows)!',
+      'Your Field Station architecture cleanly separates three verified responsibilities: **`sort_readings`** orders `[minute, temp]` logs non-destructively in `O(n log n)`; **`interval_stats`** computes inclusive `[count, min, max, avg]` in `O(n)` while returning `[0, None, None, None]` on empty windows and handling all-negative temperatures via `vals[0]`; and **`find_missing_minutes`** pinpoints outages in `O(R + W)` via `seen = set()`.',
     foundationalPrinciples: [
       {
-        title: 'Clean Canonical State Simplifies Every Query',
+        title: 'Match Every Function to Its Right Data Structure and Big-O',
         explanation:
-          'Normalizing messy input once into sorted, deduplicated, range-checked records makes min, max, mean, and gap checks effortless.',
+          'Non-destructive `sorted()` (`O(n log n)`), single-pass guarded stats (`O(n)`), and `set`-indexed gap checks (`O(R + W)`) each earn their keep.',
       },
       {
-        title: 'Honest Telemetry Reports Both Answers and Data Health',
+        title: 'Defend Boundaries Against Scrambled, Empty, and Negative Data',
         explanation:
-          'Returning valid stats alongside quarantined counts and missing timestamps tells scientists the full truth about the lake.',
+          'Inclusive `<=`, explicit `len == 0 → None` guards, and `vals[0]` min/max initialization defeat real-world field hazards.',
       },
       {
-        title: 'Building Adversarial Tests Makes Your Own Code Unbreakable',
+        title: 'Multi-Case Adversarial Test Suites Prove Engineering Rigor',
         explanation:
-          'Once you know how to break careless assumptions—unsorted gaps, boundary ties, empty slices—you automatically guard against them.',
+          'Because empty-window and all-negative-window cases are mutually exclusive, disciplined verification combines compact orthogonal tests.',
       },
     ],
     storyResolution:
-      'From ambiguous robot toast in CS1.1 to a resilient, self-auditing Field Station pipeline, you now think, build, and verify like a computer scientist.',
+      'From a literal Peanut-Butter Robot on Day 1 to verified algorithms, computational theory, and resilient field-station software—welcome to 1st-year university Computer Science mastery!',
   },
 };

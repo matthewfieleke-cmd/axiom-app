@@ -13,6 +13,7 @@
 
 import {
   PERCH_RING_ANCHORS,
+  type PerchOriginSnapshot,
   type PerchRingSpot,
 } from './odieCuriosity';
 import { getPerchedFootOffsetY } from './odieTernRig';
@@ -88,6 +89,8 @@ export interface StageCameraState {
   translateY: number;
   /** Stage opacity [0..1]. */
   opacity: number;
+  /** Optional smooth optical blur in CSS px during Lesson dive cross-fade (strictly 0 when settled). */
+  blurPx?: number;
 }
 
 /** Foreground first-person peripheral wingtips framing the viewport edges during tunnel flight. */
@@ -182,6 +185,25 @@ export interface FlightFrameState {
   destPerchEmpty: boolean;
   /** Progress [0..1] for destination screen arrival settle. */
   destRevealProgress: number;
+  /**
+   * Normalized 3D camera warp-arrival progress [0..1] across t = 0.325..0.845 when
+   * emerging into a live full-bleed 3D spatial room (eliminating scaled-stage rectangles).
+   */
+  spatialWarpProgress?: number;
+  /**
+   * Illuminated morph frame tracking the tapped card's border as it rounds, expands,
+   * and spins directly into the hollow vortex warp tunnel mouth.
+   */
+  cardMorph?: {
+    alpha: number;
+    cx: number;
+    cy: number;
+    width: number;
+    height: number;
+    radiusPx: number;
+    rotateDeg: number;
+    glow: number;
+  };
 }
 
 export type MascotPartId =
@@ -257,13 +279,16 @@ export interface SpeedStreakSpec {
   color: string;
 }
 
-export type FlightMode = 'portal' | 'swoop' | 'scout';
+export type FlightMode = 'portal' | 'swoop' | 'scout' | 'lesson-dive';
 
 /** Prolonged, deeply immersive cinematic warp flight duration (5.4 seconds). */
 export const FLIGHT_DURATION_MS = 5400;
 
-/** Quick, graceful direct swoop duration for Back, Home, and Lesson transitions (~1.22s). */
-export const SWOOP_DURATION_MS = 1220;
+/** Graceful unhurried direct swoop duration for Back and Home transitions (~1.55s). */
+export const SWOOP_DURATION_MS = 1550;
+
+/** Unhurried, cinematic Lesson Dive-In + smooth blur/cross-fade & perch return (~2.65s). */
+export const LESSON_DIVE_DURATION_MS = 2650;
 
 /** Serene, unhurried Home Screen free-roaming scouting loop duration (~5.8s, matching video). */
 export const SCOUT_DURATION_MS = 5800;
@@ -279,6 +304,10 @@ export const LAND_HANDOFF_T = 0.985; // 5.32s: Zero-seam wing-folded handover on
 /** Normalized boundaries for the quick tunnel-free swoop mode. */
 export const SWOOP_ROUTE_SWAP_T = 0.36;
 export const SWOOP_LAND_HANDOFF_T = 0.96;
+
+/** Normalized boundaries for Odie's Lesson Dive-In + blur/cross-fade into 2D lessons. */
+export const LESSON_DIVE_SWAP_T = 0.54;
+export const LESSON_DIVE_HANDOFF_T = 0.975;
 
 /** Normalized handover boundary for the Home scouting loop (after wings finish folding). */
 export const SCOUT_LAND_HANDOFF_T = 0.988;
@@ -357,7 +386,8 @@ export function rectCenter(r: RectBox): Point2D {
  */
 export function perchAnchorPoint(
   perchRect: RectBox,
-  spot: PerchRingSpot = 'upper'
+  spot: PerchRingSpot = 'upper',
+  originOverride?: PerchOriginSnapshot
 ): {
   foot: Point2D;
   bodyCenter: Point2D;
@@ -365,10 +395,13 @@ export function perchAnchorPoint(
   defaultYaw: number;
 } {
   const anchor = PERCH_RING_ANCHORS[spot];
+  const nx = originOverride ? originOverride.nx : anchor.nx;
+  const ny = originOverride ? originOverride.ny : anchor.ny;
+  const facing = originOverride ? originOverride.facing : anchor.defaultFacing;
   const perchScale = Math.max(13, perchRect.width * 0.44);
   const foot: Point2D = {
-    x: perchRect.left + perchRect.width * anchor.nx,
-    y: perchRect.top + perchRect.height * anchor.ny,
+    x: perchRect.left + perchRect.width * nx,
+    y: perchRect.top + perchRect.height * ny,
   };
   const bodyCenter: Point2D = {
     x: foot.x,
@@ -378,7 +411,7 @@ export function perchAnchorPoint(
     foot,
     bodyCenter,
     perchScale,
-    defaultYaw: anchor.defaultFacing > 0 ? 1.32 : -1.32,
+    defaultYaw: facing > 0 ? 1.32 : -1.32,
   };
 }
 
@@ -454,14 +487,18 @@ export function sampleFlightFrame(
   fromPerch: RectBox,
   targetCard: RectBox,
   toPerch: RectBox | null,
-  fromSpot: PerchRingSpot = 'upper'
+  fromSpot: PerchRingSpot = 'upper',
+  fromOrigin?: PerchOriginSnapshot,
+  options?: { destIsSpatialRoom?: boolean; sourceIsSpatialRoom?: boolean }
 ): FlightFrameState {
   const t = clamp01(rawT);
+  const destIsSpatialRoom = Boolean(options?.destIsSpatialRoom);
+  const sourceIsSpatialRoom = Boolean(options?.sourceIsSpatialRoom);
   const vw = Math.max(320, viewport.width);
   const vh = Math.max(480, viewport.height);
   const minDim = Math.min(vw, vh);
 
-  const fromAnchor = perchAnchorPoint(fromPerch, fromSpot);
+  const fromAnchor = perchAnchorPoint(fromPerch, fromSpot, fromOrigin);
   const fromCenter = fromAnchor.bodyCenter;
   const cardCenter = rectCenter(targetCard);
   const fallbackToPerch: RectBox = {
@@ -543,12 +580,16 @@ export function sampleFlightFrame(
   // at the end of the hollow tunnel so the new cards ARE the light at the end of the tunnel!
   let stage: StageCameraState;
   let destApproachScale = 0.14;
-  if (t < 0.27) {
+  let spatialWarpProgress = t >= 0.845 ? 1 : 0;
+  const departEndT = sourceIsSpatialRoom ? 0.255 : 0.27;
+  if (t < departEndT) {
     const leanIn = smootherstep(clamp01(t / 0.14));
-    const zoomP = smootherstep(clamp01((t - 0.10) / 0.16));
-    const departScale = (1 + leanIn * 0.04) * (1 + 0.192 * zoomP); // Subtle peak ~1.24x
-    const departRotate = -bankSign * 3.2 * zoomP;
-    const departOpacity = 1 - smootherstep(clamp01((t - 0.16) / 0.105));
+    const zoomP = smootherstep(clamp01((t - 0.10) / (sourceIsSpatialRoom ? 0.14 : 0.16)));
+    const departScale = (1 + leanIn * 0.04) * (1 + (sourceIsSpatialRoom ? 0.205 : 0.192) * zoomP);
+    const departRotate = -bankSign * (sourceIsSpatialRoom ? 3.8 : 3.2) * zoomP;
+    const departOpacity = sourceIsSpatialRoom
+      ? 1 - smootherstep(clamp01((t - 0.13) / 0.115))
+      : 1 - smootherstep(clamp01((t - 0.16) / 0.105));
     stage = {
       mode: 'depart',
       originX: cardCenter.x,
@@ -564,36 +605,56 @@ export function sampleFlightFrame(
       mode: 'hidden',
       originX: vw * 0.5,
       originY: vh * 0.5,
-      scale: 0.14,
+      scale: destIsSpatialRoom ? 1 : 0.14,
       rotateDeg: 0,
       translateX: 0,
       translateY: 0,
       opacity: 0,
     };
   } else if (t < 0.845) {
-    // True perspective warp approach (t=0.325..0.845): miniature destination cards glow deep
-    // inside the hollow tunnel aperture (0.14x) and rush exponentially closer to 1.0x!
+    // True perspective warp approach (t=0.325..0.845):
     const warpRaw = clamp01((t - 0.325) / 0.52);
     const warpP = smootherstep(Math.pow(warpRaw, 1.38));
     const emergeScale = 0.14 * Math.pow(1 / 0.14, warpP);
     destApproachScale = emergeScale;
+    // Continuous perspective-matched warp progress (zero mid-flight stall, unbroken approach!)
+    spatialWarpProgress = 0.16 * warpRaw + 0.84 * smootherstep(Math.pow(warpRaw, 1.08));
     const levelOut = 1 - smootherstep(clamp01((t - 0.66) / 0.185));
     const emergeRotate = ((vortexBankRad * 180) / Math.PI) * 0.58 * levelOut;
     const emergeTx = (vpX - vw * 0.5) * (1 - warpP);
     const emergeTy = (vpY - vh * 0.5) * (1 - warpP);
-    const emergeOpacity = smootherstep(clamp01((t - 0.325) / 0.085));
-    stage = {
-      mode: 'emerge',
-      originX: vw * 0.5,
-      originY: vh * 0.5,
-      scale: emergeScale,
-      rotateDeg: emergeRotate,
-      translateX: emergeTx,
-      translateY: emergeTy,
-      opacity: emergeOpacity,
-    };
+    const emergeOpacity = destIsSpatialRoom
+      ? smootherstep(clamp01((t - 0.312) / 0.048))
+      : smootherstep(clamp01((t - 0.325) / 0.085));
+
+    if (destIsSpatialRoom) {
+      // Full-bleed 3D spatial room stays at 1.0x (ZERO scaled black rectangle!);
+      // the live 3D room camera itself flies in from deep -Z via spatialWarpProgress!
+      stage = {
+        mode: 'emerge',
+        originX: vw * 0.5,
+        originY: vh * 0.5,
+        scale: 1,
+        rotateDeg: 0,
+        translateX: 0,
+        translateY: 0,
+        opacity: emergeOpacity,
+      };
+    } else {
+      stage = {
+        mode: 'emerge',
+        originX: vw * 0.5,
+        originY: vh * 0.5,
+        scale: emergeScale,
+        rotateDeg: emergeRotate,
+        translateX: emergeTx,
+        translateY: emergeTy,
+        opacity: emergeOpacity,
+      };
+    }
   } else {
     destApproachScale = 1;
+    spatialWarpProgress = 1;
     stage = {
       mode: 'settled',
       originX: vw * 0.5,
@@ -606,10 +667,29 @@ export function sampleFlightFrame(
     };
   }
 
+  // Tapped-card-to-vortex morph ring (t=0.04..0.30): illuminates the exact tapped card border,
+  // rounds its corners into a luminous circular portal iris, and spins it into the vortex mouth!
+  const cardMorphIn = smootherstep(clamp01((t - 0.04) / 0.07));
+  const cardMorphOut = 1 - smootherstep(clamp01((t - (sourceIsSpatialRoom ? 0.22 : 0.21)) / 0.095));
+  const cardMorphP = smootherstep(clamp01((t - 0.085) / 0.19));
+  const targetCircleDia = sourceIsSpatialRoom
+    ? Math.max(Math.max(targetCard.width, targetCard.height) * 1.45, Math.min(vw, vh) * (0.48 + cardMorphP * 1.15))
+    : Math.max(targetCard.width, targetCard.height) * (1.28 + cardMorphP * 2.15);
+  const cardMorph = {
+    alpha: cardMorphIn * cardMorphOut,
+    cx: lerp(cardCenter.x, vpX, cardMorphP * (sourceIsSpatialRoom ? 0.90 : 0.82)),
+    cy: lerp(cardCenter.y, vpY, cardMorphP * (sourceIsSpatialRoom ? 0.90 : 0.82)),
+    width: lerp(targetCard.width, targetCircleDia, cardMorphP),
+    height: lerp(targetCard.height, targetCircleDia, cardMorphP),
+    radiusPx: lerp(18, targetCircleDia * 0.5, Math.pow(cardMorphP, 0.74)),
+    rotateDeg: bankSign * cardMorphP * (sourceIsSpatialRoom ? 96 : 76),
+    glow: cardMorphIn * (0.5 + 0.5 * Math.sin(cardMorphP * Math.PI)),
+  };
+
   // ── 4. Clip-Free Soft Glowing Portal Bloom & Hollow Warp Aperture ──
-  // Zero Canvas2D ctx.clip()! Central warm portal core blooms from the card center (0.13..0.29),
-  // shields the silent t=0.31 route swap, then parts gently (0.33..0.43) to reveal the glowing
-  // miniature destination cards waiting at the end of the hollow tunnel!
+  // Zero Canvas2D ctx.clip()! Central luminous core seals the pinhole during t=0.31 route swap,
+  // then parts crisply (t=0.315..0.375 for spatial rooms) so the tiny glowing 3D cards shine
+  // unobstructed like bright light at the far end of the dark vortex tunnel!
   const portalBloomP = smootherstep(clamp01((t - 0.14) / 0.145));
   const bloomScale = lerp(0.18, 1.05, portalBloomP);
   const portalRect: RectBox = {
@@ -622,33 +702,35 @@ export function sampleFlightFrame(
   const portalClipActive = false;
   const portalRimAlpha =
     smootherstep(clamp01((t - 0.125) / 0.09)) *
-    (1 - smootherstep(clamp01((t - 0.33) / 0.105)));
+    (destIsSpatialRoom
+      ? 1 - smootherstep(clamp01((t - 0.315) / 0.062))
+      : 1 - smootherstep(clamp01((t - 0.33) / 0.105)));
 
   // ── 5. Hollow Pre-Baked GPU Warp Tunnel vs Soft Rim Atmosphere (Zero-Flash Guarantee!) ──
-  // Tunnel walls stay 100% crisp through the warp approach, sweep wide past all 4 corners
-  // around the growing cards, and fade cleanly to 0 by t=0.77 (strictly BEFORE settle at 0.845!).
+  // Dark tunnel walls stay 100% crisp around the tiny approaching cards, sweep wide past all
+  // 4 corners in exact optical lockstep, and fade cleanly to 0 before settle at t=0.845!
   const vortexAlpha =
     t < 0.14
       ? 0
       : t < 0.24
         ? smootherstep((t - 0.14) / 0.10)
-        : t < 0.68
+        : t < (destIsSpatialRoom ? 0.71 : 0.68)
           ? 1
-          : t < 0.77
-            ? 1 - smootherstep((t - 0.68) / 0.09)
+          : t < (destIsSpatialRoom ? 0.81 : 0.77)
+            ? 1 - smootherstep((t - (destIsSpatialRoom ? 0.71 : 0.68)) / (destIsSpatialRoom ? 0.10 : 0.09))
             : 0;
 
   // Delicate hollow-center sunlit rim atmosphere softens the final tunnel exit (0.62 -> 0.81)
   // without ever blocking the approaching destination cards, clearing strictly before t=0.845!
   const mistRise = smoothstep(0.61, 0.70, t);
   const mistFade = 1 - smoothstep(0.72, 0.81, t);
-  const sunlitMistAlpha = mistRise * mistFade;
+  const sunlitMistAlpha = mistRise * mistFade * (destIsSpatialRoom ? 0.45 : 1);
 
   const exitHoleProgress =
     t < 0.325 ? 0 : smootherstep(clamp01((t - 0.325) / 0.45));
 
   const speedStreakAlpha =
-    smoothstep(0.28, 0.39, t) * (1 - smoothstep(0.66, 0.76, t));
+    smoothstep(0.28, 0.39, t) * (1 - smoothstep(0.68, 0.78, t));
 
   const slipstreamAlpha =
     smoothstep(0.36, 0.45, t) * (1 - smoothstep(0.65, 0.74, t));
@@ -659,21 +741,22 @@ export function sampleFlightFrame(
   const vortexSpin = t * 3.8 + Math.sin(t * Math.PI * 1.4) * 0.26;
   const vortexTravel = t * 6.4 + speedBoost * 2.6;
 
-  // Hollow tunnel wall expands in exact lockstep with the approaching destination screen so the
-  // central transparent mouth hugs the glowing distant cards (0.14x) and then sweeps wide past
-  // all 4 viewport corners (>5.8x) as you arrive!
-  const apertureMultiplier =
-    t < 0.325 ? 1.0 : Math.max(1.0, (destApproachScale / 0.14) * 0.98);
+  // 1:1 optical lockstep: dark tunnel starts with a tight bright circular mouth (~22% screen width)
+  // framing the tiny glowing 3D card cluster, and expands exponentially in sync as the cards enlarge!
+  const spatialApertureBase = destIsSpatialRoom
+    ? 0.86 * Math.pow(10.6, spatialWarpProgress)
+    : Math.max(1.0, (destApproachScale / 0.14) * 0.98);
+  const apertureMultiplier = t < 0.325 ? (destIsSpatialRoom ? 0.86 : 1.0) : spatialApertureBase;
   const wallScale = bloomScale * apertureMultiplier;
 
   // Three staggered hollow circular tunnel sleeves continuously rocketing exponentially past us!
-  const sleeveFadeOut = 1 - smootherstep(clamp01((t - 0.67) / 0.095));
+  const sleeveFadeOut = 1 - smootherstep(clamp01((t - (destIsSpatialRoom ? 0.70 : 0.67)) / 0.095));
   const makeSleeve = (idx: number): GpuWarpSleeveState => {
     const u = (vortexTravel * 0.36 + idx / 3) % 1;
-    // Exponential perspective scale: spawns tightly around the distant destination cards (u=0)
+    // Exponential perspective scale: spawns tightly around the distant bright cards (u=0)
     // and accelerates dramatically past the outer viewport edges (u=1) like true 3D warp flight!
-    const baseSpawn = Math.max(0.26, Math.min(1.6, apertureMultiplier * 0.26));
-    const scale = bloomScale * baseSpawn * Math.pow(9.6, Math.pow(u, 1.15));
+    const baseSpawn = Math.max(0.24, Math.min(1.85, apertureMultiplier * 0.25));
+    const scale = bloomScale * baseSpawn * Math.pow(9.8, Math.pow(u, 1.15));
     const envIn = smootherstep(clamp01(u / 0.22));
     const envOut = 1 - smootherstep(clamp01((u - 0.74) / 0.26));
     return {
@@ -682,7 +765,7 @@ export function sampleFlightFrame(
         vortexBankRad * (1.02 + idx * 0.05) +
         idx * 2.0944,
       scale,
-      alpha: envIn * envOut * (0.42 + speedStreakAlpha * 0.56) * sleeveFadeOut,
+      alpha: envIn * envOut * (0.46 + speedStreakAlpha * 0.54) * sleeveFadeOut,
     };
   };
 
@@ -940,6 +1023,8 @@ export function sampleFlightFrame(
     sourcePerchEmpty,
     destPerchEmpty,
     destRevealProgress,
+    spatialWarpProgress,
+    cardMorph,
   };
 }
 
@@ -956,14 +1041,15 @@ export function sampleSwoopFlightFrame(
   fromPerch: RectBox,
   toPerch: RectBox | null,
   fallbackDestSide: 'center' | 'right' = 'center',
-  fromSpot: PerchRingSpot = 'upper'
+  fromSpot: PerchRingSpot = 'upper',
+  fromOrigin?: PerchOriginSnapshot
 ): FlightFrameState {
   const t = clamp01(rawT);
   const vw = Math.max(320, viewport.width);
   const vh = Math.max(480, viewport.height);
   const minDim = Math.min(vw, vh);
 
-  const fromAnchor = perchAnchorPoint(fromPerch, fromSpot);
+  const fromAnchor = perchAnchorPoint(fromPerch, fromSpot, fromOrigin);
   const fromCenter = fromAnchor.bodyCenter;
   const fallbackToPerch: RectBox =
     fallbackDestSide === 'center'
@@ -1191,6 +1277,329 @@ export function sampleSwoopFlightFrame(
 }
 
 /**
+ * Computes Odie's unhurried ~2.65s aerodynamic **Lesson Dive-In** with silky optical
+ * blur & warm-parchment cross-fade from a 3D Lessons room into a standard 2D Lesson:
+ *   • Act 1 (0.00 - 0.54, ~1.43s): Odie launches off the top-right perch, arcs gracefully, tucks
+ *     wings into a sleek arrow-plunge straight into the tapped Lesson card's center while
+ *     the 3D room gently glides forward, blurs softly (0 -> 7.5px), and melts into warm mist.
+ *   • Swap (0.54): 2D LessonPlayer mounts silently underneath the warm parchment veil.
+ *   • Act 2 (0.54 - 1.00, ~1.22s): 2D Lesson unblurs into crisp focus (5.5 -> 0px) while Odie
+ *     glides gracefully up out of the dive, flares upright to brake, and settles gently onto the perch.
+ */
+export function sampleLessonDiveFlightFrame(
+  rawT: number,
+  viewport: { width: number; height: number },
+  fromPerch: RectBox,
+  targetCard: RectBox,
+  toPerch: RectBox | null,
+  fromSpot: PerchRingSpot = 'upper',
+  fromOrigin?: PerchOriginSnapshot
+): FlightFrameState {
+  const t = clamp01(rawT);
+  const vw = Math.max(320, viewport.width);
+  const vh = Math.max(480, viewport.height);
+  const minDim = Math.min(vw, vh);
+
+  const fromAnchor = perchAnchorPoint(fromPerch, fromSpot, fromOrigin);
+  const fromCenter = fromAnchor.bodyCenter;
+  const cardCenter = rectCenter(targetCard);
+  const fallbackToPerch: RectBox = {
+    left: vw - 56,
+    top: 12,
+    width: 40,
+    height: 40,
+  };
+  const destRect = toPerch ?? fallbackToPerch;
+  const destAnchor = perchAnchorPoint(destRect, 'upper');
+  const destCenter = destAnchor.bodyCenter;
+
+  const dxCard = cardCenter.x - fromCenter.x;
+  const bankSign = dxCard >= 0 ? 1 : -1;
+
+  const phase: FlightPhase =
+    t < 0.34 ? 'departing' : t < LESSON_DIVE_SWAP_T ? 'portal' : t < 0.80 ? 'emerging' : 'arriving';
+
+  // ── 1. Smooth optical blur & cross-fade on the live DOM stage ──
+  let stage: StageCameraState;
+  if (t < LESSON_DIVE_SWAP_T) {
+    const glideP = smootherstep(clamp01((t - 0.10) / (LESSON_DIVE_SWAP_T - 0.10)));
+    const blurP = smootherstep(clamp01((t - 0.25) / (LESSON_DIVE_SWAP_T - 0.25)));
+    const fadeOut = smootherstep(clamp01((t - 0.34) / (LESSON_DIVE_SWAP_T - 0.34)));
+    stage = {
+      mode: 'depart',
+      originX: cardCenter.x,
+      originY: cardCenter.y,
+      scale: lerp(1, 1.15, glideP),
+      rotateDeg: -bankSign * 1.4 * glideP,
+      translateX: 0,
+      translateY: 0,
+      opacity: 1 - fadeOut,
+      blurPx: blurP * 7.5,
+    };
+  } else {
+    const q = (t - LESSON_DIVE_SWAP_T) / (1 - LESSON_DIVE_SWAP_T);
+    const fadeIn = smootherstep(clamp01(q / 0.54));
+    const unblurP = smootherstep(clamp01(q / 0.66));
+    const settleP = smootherstep(clamp01(q / 0.70));
+    const blurPx = (1 - unblurP) * 5.5;
+    stage =
+      q >= 0.72
+        ? {
+            mode: 'settled',
+            originX: vw * 0.5,
+            originY: vh * 0.48,
+            scale: 1,
+            rotateDeg: 0,
+            translateX: 0,
+            translateY: 0,
+            opacity: 1,
+            blurPx: 0,
+          }
+        : {
+            mode: 'emerge',
+            originX: vw * 0.5,
+            originY: vh * 0.48,
+            scale: lerp(0.974, 1, settleP),
+            rotateDeg: 0,
+            translateX: 0,
+            translateY: 0,
+            opacity: fadeIn,
+            blurPx,
+          };
+  }
+
+  // Warm-parchment optical mist bridging dark 3D Lessons room -> bright 2D LessonPlayer
+  const mistRise = smootherstep(clamp01((t - 0.30) / (LESSON_DIVE_SWAP_T - 0.30)));
+  const mistFall =
+    1 - smootherstep(clamp01((t - LESSON_DIVE_SWAP_T) / ((1 - LESSON_DIVE_SWAP_T) * 0.58)));
+  const sunlitMistAlpha = (t < LESSON_DIVE_SWAP_T ? mistRise : mistFall) * 0.94;
+
+  // Radiant ripple ring hugging the tapped Lesson card right as Odie plunges through it
+  const rippleIn = smootherstep(clamp01((t - 0.06) / 0.14));
+  const rippleOut = 1 - smootherstep(clamp01((t - 0.36) / 0.19));
+  const rippleExpand = smootherstep(clamp01((t - 0.18) / 0.36));
+  const cardMorph = {
+    alpha: rippleIn * rippleOut * 0.92,
+    cx: cardCenter.x,
+    cy: cardCenter.y,
+    width: targetCard.width * (1 + rippleExpand * 0.16),
+    height: targetCard.height * (1 + rippleExpand * 0.16),
+    radiusPx: 18 + rippleExpand * 14,
+    rotateDeg: 0,
+    glow: rippleIn * rippleOut,
+  };
+
+  // ── 2. Odie's unhurried aerodynamic plunge into the card -> graceful climb & flare back to perch ──
+  const wingPhase = t * Math.PI * 7.8; // Broad, unhurried seabird wingbeats (~1.47 Hz across 2.65s)
+  let birdPos: Point2D;
+  let birdScale: number;
+  let birdOpacity: number;
+  let yaw: number;
+  let pitch: number;
+  let roll: number;
+  let flapAngle: number;
+  let midAngle: number;
+  let tipAngle: number;
+  let tailSpread: number;
+  let wingFold: number;
+  let legExtension: number;
+  let headYaw = 0;
+  let headPitch = 0;
+  let headRoll = 0;
+  let shadowAlpha: number;
+  let shadowOffsetY: number;
+  let shadowSpread: number;
+  let slipstreamAlpha: number;
+
+  if (t < LESSON_DIVE_SWAP_T) {
+    const p = t / LESSON_DIVE_SWAP_T;
+    const crouchEnv =
+      Math.sin(clamp01(p / 0.14) * Math.PI) * (1 - smoothstep(0.11, 0.19, p));
+    const launchU = clamp01((p - 0.05) / 0.91);
+    const pathT = smootherstep(Math.pow(launchU, 0.92));
+
+    // Sweeping launch off perch curving gracefully down into the exact tapped card center
+    const c1: Point2D = {
+      x: fromCenter.x - bankSign * Math.min(vw * 0.22, 86),
+      y: fromCenter.y + Math.min(vh * 0.06, 38),
+    };
+    const c2: Point2D = {
+      x: lerp(fromCenter.x, cardCenter.x, 0.72) - bankSign * 14,
+      y: Math.min(fromCenter.y, cardCenter.y) + Math.abs(cardCenter.y - fromCenter.y) * 0.32,
+    };
+    const basePos = cubicBezier2D(fromCenter, c1, c2, cardCenter, pathT);
+    const nextPos = cubicBezier2D(fromCenter, c1, c2, cardCenter, clamp01(pathT + 0.02));
+    const tanDx = nextPos.x - basePos.x;
+
+    birdPos = {
+      x: basePos.x,
+      y: basePos.y + crouchEnv * 3.0,
+    };
+
+    // Swells gently mid-sweep for 3D presence, then shrinks into the card depth at impact
+    const startScale = fromAnchor.perchScale;
+    const midBoost = Math.sin(clamp01(launchU * 1.15) * Math.PI) * Math.min(minDim * 0.14, 58);
+    const plungeShrink = smootherstep(clamp01((p - 0.52) / 0.44));
+    birdScale = Math.max(
+      20,
+      lerp(startScale + midBoost, 22, plungeShrink) * (1 - crouchEnv * 0.05)
+    );
+
+    // Unfold on launch -> sleek aerodynamic half-tuck into the arrow plunge!
+    const unfoldFold = 1 - smootherstep(clamp01((p - 0.01) / 0.18));
+    const plungeTuck = smootherstep(clamp01((p - 0.46) / 0.44)) * 0.56;
+    wingFold = clamp01(Math.max(unfoldFold, plungeTuck));
+    legExtension = 1 - smoothstep(0.03, 0.16, p);
+
+    const launchAmp = 0.58 * smoothstep(0.04, 0.14, p) * (1 - smoothstep(0.46, 0.76, p));
+    flapAngle = Math.sin(wingPhase) * launchAmp + crouchEnv * 0.28 + 0.06 * (1 - plungeTuck);
+    midAngle = Math.sin(wingPhase - 0.48) * launchAmp * 0.45;
+    tipAngle = Math.sin(wingPhase - 0.96) * launchAmp * 0.36;
+
+    const diveYaw = clamp01(Math.abs(tanDx) / 30) * (tanDx >= 0 ? 0.52 : -0.52);
+    yaw = lerp(fromAnchor.defaultYaw, diveYaw, smootherstep(clamp01((p - 0.04) / 0.48)));
+    // Nose pitches forward/downward into the card plane (-0.86 rad dorsal plunge)
+    pitch = lerp(-0.07, -0.86, smootherstep(clamp01((p - 0.10) / 0.76))) + crouchEnv * 0.16;
+    roll = Math.sin(p * Math.PI) * 0.44 * bankSign * (1 - plungeTuck * 0.55);
+    tailSpread = 0.10 + (1 - plungeTuck) * 0.18;
+
+    // Disappears cleanly right as Odie plunges into the heart of the card
+    birdOpacity = 1 - smoothstep(0.80, 0.96, p);
+    shadowAlpha = 0.20 * Math.sin(clamp01(p * 1.05) * Math.PI) * (1 - plungeShrink);
+    shadowOffsetY = lerp(5, 22, Math.sin(p * Math.PI));
+    shadowSpread = lerp(1.0, 1.16, Math.sin(p * Math.PI));
+    slipstreamAlpha = smoothstep(0.18, 0.36, p) * (1 - smoothstep(0.76, 0.94, p)) * 0.48;
+  } else {
+    const q = (t - LESSON_DIVE_SWAP_T) / (1 - LESSON_DIVE_SWAP_T);
+    const approachU = clamp01(q / 0.80);
+    const flightP = easeOutQuint(approachU);
+
+    // Pulls smoothly upward out of the card center in an unhurried arc back to the 2D Lesson perch
+    const emergeStart: Point2D = {
+      x: lerp(cardCenter.x, vw * 0.52, 0.44),
+      y: Math.max(vh * 0.28, Math.min(vh * 0.62, cardCenter.y - 12)),
+    };
+    const c1: Point2D = {
+      x: lerp(emergeStart.x, destCenter.x, 0.36) - 32,
+      y: lerp(emergeStart.y, destCenter.y, 0.50) + 36,
+    };
+    const c2: Point2D = {
+      x: destCenter.x - Math.min(vw * 0.13, 56),
+      y: destCenter.y + Math.min(vh * 0.14, 72),
+    };
+    const basePos = cubicBezier2D(emergeStart, c1, c2, destCenter, flightP);
+    const kneeFlex =
+      Math.sin(clamp01((q - 0.78) / 0.14) * Math.PI) *
+      smoothstep(0.76, 0.82, q) *
+      (1 - smoothstep(0.89, 0.96, q));
+    birdPos = {
+      x: basePos.x,
+      y: basePos.y + kneeFlex * 2.2,
+    };
+
+    const startScale = Math.min(minDim * 0.21, 78);
+    birdScale = lerp(startScale, destAnchor.perchScale, easeOutQuart(approachU));
+
+    const flarePeak = smoothstep(0.26, 0.54, q) * (1 - smoothstep(0.72, 0.89, q));
+    const settleP = smootherstep(clamp01((q - 0.56) / 0.32));
+    // Two unhurried, sculptural cupped braking beats instead of rapid flutter
+    const brakeBeat = Math.sin((q - 0.24) * Math.PI * 5.6) * 0.40 * flarePeak;
+
+    flapAngle = brakeBeat + 0.08 * (1 - settleP);
+    midAngle = brakeBeat * 0.48;
+    tipAngle = brakeBeat * 0.38;
+
+    yaw = lerp(0.45, destAnchor.defaultYaw, settleP);
+    pitch = lerp(-0.24, -0.07, settleP) - flarePeak * 0.52;
+    roll = lerp(-0.22, 0, smootherstep(clamp01((q - 0.28) / 0.46)));
+    tailSpread = 0.08 + flarePeak * 0.82;
+    legExtension = smootherstep(clamp01((q - 0.52) / 0.26));
+    wingFold = smootherstep(clamp01((q - 0.68) / 0.26));
+
+    const settleLook = smootherstep(clamp01((q - 0.84) / 0.14));
+    headYaw = settleLook * 0.12;
+    headPitch = -settleLook * 0.04;
+    headRoll = settleLook * 0.06;
+
+    const fadeIn = smoothstep(0.04, 0.22, q);
+    birdOpacity = t >= LESSON_DIVE_HANDOFF_T ? 0 : fadeIn;
+
+    const shadowWindow = smoothstep(0.14, 0.36, q) * (1 - smoothstep(0.74, 0.92, q));
+    shadowAlpha = 0.18 * shadowWindow;
+    shadowOffsetY = lerp(20, 4, flightP);
+    shadowSpread = lerp(1.14, 0.98, flightP);
+    slipstreamAlpha = smoothstep(0.06, 0.20, q) * (1 - smoothstep(0.44, 0.64, q)) * 0.24;
+  }
+
+  const zeroSleeve: GpuWarpSleeveState = { rotateRad: 0, scale: 1, alpha: 0 };
+  const emptyVortexLayers: GpuVortexLayerState = {
+    bloomScale: 0,
+    bloomHaloAlpha: 0,
+    wallRotateRad: 0,
+    wallScale: 1,
+    sleeves: [zeroSleeve, zeroSleeve, zeroSleeve],
+  };
+
+  const shouldCommitRoute = t >= LESSON_DIVE_SWAP_T;
+  const sourcePerchEmpty = !shouldCommitRoute;
+  const destPerchEmpty = t < LESSON_DIVE_HANDOFF_T;
+
+  return {
+    t,
+    phase,
+    stage,
+    birdPos,
+    birdScale,
+    birdOpacity,
+    pose: {
+      yaw,
+      pitch,
+      roll,
+      flapAngle,
+      midAngle,
+      tipAngle,
+      tailSpread,
+      wingFold,
+      legExtension,
+      headYaw,
+      headPitch,
+      headRoll,
+      blink: 0,
+      breathe: 0,
+    },
+    fpWings: {
+      alpha: 0,
+      flap: 0,
+      bankRad: 0,
+      pullForward: 0,
+    },
+    shadowAlpha,
+    shadowOffsetY,
+    shadowSpread,
+    vortexAlpha: 0,
+    sunlitMistAlpha,
+    vortexLayers: emptyVortexLayers,
+    portalRect: targetCard,
+    portalCornerRadius: 18,
+    portalClipActive: false,
+    portalRimAlpha: 0,
+    exitHoleProgress: 0,
+    vortexBankRad: 0,
+    speedStreakAlpha: 0,
+    slipstreamAlpha,
+    portalOrigin: cardCenter,
+    vanishingPoint: cardCenter,
+    vortexSpin: 0,
+    vortexTravel: 0,
+    shouldCommitRoute,
+    sourcePerchEmpty,
+    destPerchEmpty,
+    destRevealProgress: smoothstep(LESSON_DIVE_SWAP_T, 0.88, t),
+    cardMorph,
+  };
+}
+
+/**
  * Computes Odie's serene 5.8-second Home Screen scouting flight loop modeled directly
  * on the reference Arctic tern video (odyssey_arctic_tern_v3.mp4):
  *   • 0.00–0.07: Unfurls smoothly right out of the Home badge over "Odyssey"
@@ -1203,14 +1612,15 @@ export function sampleScoutFlightFrame(
   rawT: number,
   viewport: { width: number; height: number },
   homePerch: RectBox,
-  fromSpot: PerchRingSpot = 'upper'
+  fromSpot: PerchRingSpot = 'upper',
+  fromOrigin?: PerchOriginSnapshot
 ): FlightFrameState {
   const t = clamp01(rawT);
   const vw = Math.max(320, viewport.width);
   const vh = Math.max(480, viewport.height);
   const minDim = Math.min(vw, vh);
 
-  const fromAnchor = perchAnchorPoint(homePerch, fromSpot);
+  const fromAnchor = perchAnchorPoint(homePerch, fromSpot, fromOrigin);
   const destAnchor = perchAnchorPoint(homePerch, 'upper');
   const startPos = fromAnchor.bodyCenter;
   const endPos = destAnchor.bodyCenter;

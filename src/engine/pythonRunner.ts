@@ -1237,6 +1237,12 @@ class PythonVM {
         if (norm < 0 || norm >= obj.length) throw new PyRuntimeError(lineNumber, 'pop index out of range');
         return obj.splice(norm, 1)[0];
       }
+      if (method === 'remove') {
+        const idx = obj.findIndex((x) => pyEqual(x, args[0]));
+        if (idx === -1) throw new PyRuntimeError(lineNumber, 'ValueError: list.remove(x): x not in list');
+        obj.splice(idx, 1);
+        return null;
+      }
       if (method === 'copy') return [...obj];
     }
     if (isPySet(obj)) {

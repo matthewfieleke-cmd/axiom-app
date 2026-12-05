@@ -1,0 +1,1327 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Maximize2,
+  Minimize2,
+} from 'lucide-react';
+import type { SubjectId } from '../types/curriculum';
+import type { RectBox } from '../engine/birdFlightMath';
+import type { PhenomenonPreviewSpec } from '../engine/phenomenonPreviews';
+import {
+  MAX_DOLLY_Z,
+  MIN_DOLLY_Z,
+  buildCameraViewBasis,
+  buildSpatialArcLayout,
+  clamp,
+  createSpatialCameraState,
+  damp,
+  focusSpatialCard,
+  getSpatialCardDimensions,
+  projectWorldPoint,
+  startCardDiveTransition,
+  stepSpatialCamera,
+  toggleSpatialOverview,
+  type SpatialCameraState,
+} from '../engine/spatialRoomMath';
+import {
+  getSpatialWarpState,
+  isSpatialWarpActiveForVariant,
+} from '../engine/spatialWarpBridge';
+import {
+  SUBJECT_ROOM_THEMES,
+  computeWorldReveal,
+  renderSpatialRoomCanvas,
+} from '../engine/subjectRoomThemes';
+import { FlightSoundToggle, OdysseyMascot } from './OdysseyBrand';
+import { AmbientPhenomenonGlyph } from './AmbientPhenomenonGlyph';
+import { getSpatialWorldImageUrl } from './spatialWorldAssets';
+
+export interface SpatialRoomItem {
+  id: string;
+  testId: string;
+  indexLabel: string;
+  title: string;
+  summary: string;
+  metaLeft: string;
+  metaRight?: string;
+  progressPct: number;
+  isCompleted: boolean;
+  isUpNext: boolean;
+  isInProgress?: boolean;
+  preview: PhenomenonPreviewSpec;
+}
+
+interface SpatialRoomStageProps {
+  subjectId: SubjectId;
+  variant: 'subtopics' | 'lessons';
+  roomTitle: string;
+  roomSubtitle: string;
+  backLabel: string;
+  onBack: () => void;
+  onGoHome: () => void;
+  items: SpatialRoomItem[];
+  initialFocusIndex: number;
+  completedCount: number;
+  totalCount: number;
+  onSelectItem: (item: SpatialRoomItem, cardRect?: RectBox) => void;
+  perchEmpty?: boolean;
+  soundMuted: boolean;
+  onToggleSound: () => void;
+  launchingItemId?: string | null;
+  /**
+   * When true (Lessons room), single-tapping a floating card triggers a smooth 650ms
+   * 3D Camera Portal Dive straight through that card into the standard 2D lesson.
+   */
+  useCardDiveOnSelect?: boolean;
+  /** Primary action CTA label in the bottom-thumb capsule. */
+  primaryCtaLabel?: string;
+  testId: string;
+  perchTestId: string;
+}
+
+/**
+ * Mobile-First 3D VR Spatial Room Stage:
+ *   • Layer 1: Full-bleed high-DPI volumetric 3D room canvas (8 custom subject
+ *     environments + glowing golden 3D Catmull-Rom journey ribbon + parallax motes)
+ *   • Layer 2: Synchronized curved 3D cluster (4–6 sculptural cards visible at once
+ *     on portrait phones) with layered dark spatial glass, lit 3D bevels, back depth
+ *     aura, live 16:9 scientific phenomenon previews, and inner optical parallax
+ *   • Layer 3: Minimal safe-area floating corner controls + ergonomic bottom-thumb
+ *     dock (<12% sticky height), automatically fading in cleanly after warp emergence
+ */
+export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
+  subjectId,
+  variant,
+  roomTitle,
+  backLabel,
+  onBack,
+  onGoHome,
+  items,
+  initialFocusIndex,
+  completedCount,
+  totalCount,
+  onSelectItem,
+  perchEmpty = false,
+  soundMuted,
+  onToggleSound,
+  launchingItemId = null,
+  useCardDiveOnSelect = false,
+  primaryCtaLabel,
+  testId,
+  perchTestId,
+}) => {
+  const theme = SUBJECT_ROOM_THEMES[subjectId];
+
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const footerRef = useRef<HTMLElement | null>(null);
+  const portalDissolveRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const cardGrabAmountRef = useRef<number[]>([]);
+  const worldLayerRef = useRef<HTMLDivElement | null>(null);
+  const worldBgRef = useRef<HTMLImageElement | null>(null);
+  const panMoreHintRef = useRef<HTMLButtonElement | null>(null);
+  const launchingItemIdRef = useRef<string | null>(launchingItemId);
+  launchingItemIdRef.current = launchingItemId;
+  const launchDimAmountRef = useRef<number>(0);
+
+  const [viewport, setViewport] = useState<{ w: number; h: number }>(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 390,
+    h: typeof window !== 'undefined' ? window.innerHeight : 844,
+  }));
+
+  const [activeIndex, setActiveIndex] = useState<number>(() =>
+    clamp(initialFocusIndex, 0, Math.max(0, items.length - 1))
+  );
+  const [isOverview, setIsOverview] = useState<boolean>(false);
+  const [isDiving, setIsDiving] = useState<boolean>(false);
+  const hasUserNavigatedRef = useRef<boolean>(false);
+  const initialFocusIndexRef = useRef<number>(initialFocusIndex);
+  initialFocusIndexRef.current = clamp(initialFocusIndex, 0, Math.max(0, items.length - 1));
+
+  const worldImageUrl = getSpatialWorldImageUrl(subjectId, variant);
+
+  const isCompactPortrait = viewport.w <= 520;
+  const { width: cardWidth, height: cardHeight } = useMemo(
+    () => getSpatialCardDimensions(viewport.w, viewport.h, variant),
+    [viewport.w, viewport.h, variant]
+  );
+
+  const layout = useMemo(
+    () =>
+      buildSpatialArcLayout(items.length, {
+        viewportWidth: viewport.w,
+        viewportHeight: viewport.h,
+        variant,
+      }),
+    [items.length, viewport.w, viewport.h, variant]
+  );
+
+  const completedIndices = useMemo(() => {
+    const set = new Set<number>();
+    items.forEach((item, idx) => {
+      if (item.isCompleted) set.add(idx);
+    });
+    return set;
+  }, [items]);
+
+  // Persistent mutable refs for locked 60fps rendering with zero mid-frame React re-renders
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
+
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+
+  const completedIndicesRef = useRef(completedIndices);
+  completedIndicesRef.current = completedIndices;
+
+  const onSelectItemRef = useRef(onSelectItem);
+  onSelectItemRef.current = onSelectItem;
+
+  const variantRef = useRef(variant);
+  variantRef.current = variant;
+
+  const cameraRef = useRef<SpatialCameraState | null>(null);
+  if (!cameraRef.current) {
+    const warpActive = isSpatialWarpActiveForVariant(getSpatialWarpState(), variant);
+    cameraRef.current = createSpatialCameraState(
+      layout,
+      initialFocusIndex,
+      true,
+      warpActive
+    );
+  }
+
+  // Keep camera aligned cleanly on viewport resize/orientation changes
+  const prevViewportRef = useRef(viewport);
+  useEffect(() => {
+    const prev = prevViewportRef.current;
+    if (prev.w !== viewport.w || prev.h !== viewport.h) {
+      prevViewportRef.current = viewport;
+      const cam = cameraRef.current;
+      const card = layout.cards[activeIndex];
+      if (cam && card && cam.mode !== 'diving' && !cam.isDragging) {
+        cam.arcAngle = clamp(cam.arcAngle, layout.minArcAngle, layout.maxArcAngle);
+        cam.targetArcAngle = cam.arcAngle;
+      }
+    }
+  }, [viewport, layout, activeIndex]);
+
+  // Re-initialize camera smoothly when navigating into a different room/subtopic
+  const roomKey = `${subjectId}:${variant}:${roomTitle}:${items.length}`;
+  const prevRoomKeyRef = useRef(roomKey);
+  useEffect(() => {
+    if (prevRoomKeyRef.current !== roomKey) {
+      prevRoomKeyRef.current = roomKey;
+      const warpActive = isSpatialWarpActiveForVariant(getSpatialWarpState(), variant);
+      cameraRef.current = createSpatialCameraState(
+        layoutRef.current,
+        initialFocusIndex,
+        true,
+        warpActive
+      );
+      setActiveIndex(clamp(initialFocusIndex, 0, Math.max(0, items.length - 1)));
+      hasUserNavigatedRef.current = false;
+      setIsOverview(false);
+      setIsDiving(false);
+      if (portalDissolveRef.current) {
+        portalDissolveRef.current.style.opacity = '0';
+      }
+    }
+  }, [roomKey, initialFocusIndex, items.length]);
+
+  const interactionRef = useRef({
+    pointers: new Map<number, { x: number; y: number }>(),
+    primaryPointerId: null as number | null,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastY: 0,
+    lastMoveTs: 0,
+    hasDragged: false,
+    suppressClickUntil: 0,
+    pinchStartDist: 0,
+    pinchStartDolly: 0,
+    grabbedCardIdx: -1,
+    grabTiltX: 0,
+    grabTiltY: 0,
+    gazeX: 0,
+    gazeY: 0,
+    diveDispatched: false,
+    diveTargetItem: null as SpatialRoomItem | null,
+  });
+
+  useEffect(() => {
+    const syncViewport = () => {
+      const el = stageRef.current;
+      const w = el ? el.clientWidth : window.innerWidth;
+      const h = el ? el.clientHeight : window.innerHeight;
+      if (w > 0 && h > 0) {
+        setViewport((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+      }
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    return () => window.removeEventListener('resize', syncViewport);
+  }, []);
+
+  // Passive handheld phone-tilt parallax (shifts BOTH room perspective and inner card parallax!)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('DeviceOrientationEvent' in window)) return;
+    let baseGamma: number | null = null;
+    let baseBeta: number | null = null;
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
+      if (baseGamma === null) baseGamma = e.gamma;
+      if (baseBeta === null) baseBeta = e.beta;
+      interactionRef.current.gazeX = clamp((e.gamma - baseGamma) / 24, -1, 1);
+      interactionRef.current.gazeY = clamp((e.beta - baseBeta) / 24, -1, 1);
+    };
+    window.addEventListener('deviceorientation', onOrient, { passive: true });
+    return () => window.removeEventListener('deviceorientation', onOrient);
+  }, []);
+
+  // Single-tap launch: either 650ms 3D Camera Portal Dive (Lessons) or card-to-vortex morph (Subtopics)
+  const triggerItemSelection = useCallback(
+    (item: SpatialRoomItem, cardIdx: number, buttonEl?: HTMLElement | null) => {
+      const cam = cameraRef.current;
+      if (!cam || cam.mode === 'diving') return;
+
+      if (useCardDiveOnSelect) {
+        const reducedMotion =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) {
+          onSelectItemRef.current(item);
+          return;
+        }
+        interactionRef.current.diveDispatched = false;
+        interactionRef.current.diveTargetItem = item;
+        interactionRef.current.grabbedCardIdx = cardIdx;
+        startCardDiveTransition(cam, layoutRef.current, cardIdx);
+        setIsDiving(true);
+        return;
+      }
+
+      const rect = buttonEl?.getBoundingClientRect();
+      const cardRect: RectBox | undefined = rect
+        ? {
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            height: rect.height,
+          }
+        : undefined;
+      onSelectItemRef.current(item, cardRect);
+    },
+    [useCardDiveOnSelect]
+  );
+
+  // Keyboard navigation fallback
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const cam = cameraRef.current;
+      if (!cam || cam.mode === 'diving') return;
+      const lay = layoutRef.current;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const nextIdx = clamp(activeIndex + 1, 0, Math.max(0, lay.cards.length - 1));
+        focusSpatialCard(cam, lay, nextIdx, !cam.isOverview);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const prevIdx = clamp(activeIndex - 1, 0, Math.max(0, lay.cards.length - 1));
+        focusSpatialCard(cam, lay, prevIdx, !cam.isOverview);
+      } else if (e.key === 'Escape') {
+        if (cam.isOverview) {
+          toggleSpatialOverview(cam, lay);
+        } else {
+          onBack();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeIndex, onBack]);
+
+  // Unified 60fps RAF loop driving volumetric 3D room canvas, sculptural 3D cards & warp emergence
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let rafId = 0;
+    let lastTs = 0;
+    let disposed = false;
+    let lastReportedIdx = -1;
+    let lastReportedOverview = false;
+
+    const renderFrame = (dtMs: number) => {
+      const cam = cameraRef.current;
+      const lay = layoutRef.current;
+      const currItems = itemsRef.current;
+      if (!cam || currItems.length === 0) return;
+
+      const stage = stageRef.current;
+      const vw = stage ? stage.clientWidth : window.innerWidth;
+      const vh = stage ? stage.clientHeight : window.innerHeight;
+      if (vw <= 0 || vh <= 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const targetW = Math.round(vw * dpr);
+      const targetH = Math.round(vh * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const inter = interactionRef.current;
+      const extWarp = getSpatialWarpState();
+      const warpApplies = isSpatialWarpActiveForVariant(extWarp, variantRef.current);
+      const stepRes = stepSpatialCamera(cam, lay, dtMs, {
+        reducedMotion,
+        gazeTargetX: inter.gazeX,
+        gazeTargetY: inter.gazeY,
+        externalWarp: warpApplies ? extWarp : undefined,
+      });
+
+      const basis = buildCameraViewBasis(cam, lay, vw, vh);
+
+      // Compute gradual C2 world-illumination factor (strictly 0 deep inside dark vortex tunnel,
+      // blooming smoothly like eyes adjusting to a vast new space during the final half of arrival!)
+      const worldReveal = warpApplies
+        ? computeWorldReveal(extWarp.progress, true)
+        : cam.mode === 'emerging'
+          ? 0.14 + 0.86 * computeWorldReveal(cam.emergeProgress, false)
+          : 1;
+
+      if (worldLayerRef.current) {
+        const wrStr = worldReveal.toFixed(3);
+        if (worldLayerRef.current.style.opacity !== wrStr) {
+          worldLayerRef.current.style.opacity = wrStr;
+          worldLayerRef.current.dataset.worldReveal = wrStr;
+        }
+      }
+
+      // Update GPU-composited painted 3D world panorama layer with camera-locked parallax & gentle arrival settle
+      if (worldBgRef.current) {
+        const warpZoom = warpApplies ? 1.40 - worldReveal * 0.12 : 1.28;
+        const dollyZoom = clamp(1 + basis.eye.z / 3000, 0.92, 1.12);
+        const bgScale = warpZoom * dollyZoom;
+        const maxPanX = vw * 0.13;
+        const maxPanY = vh * 0.11;
+        const panX = clamp(-basis.yaw * vw * 0.34, -maxPanX, maxPanX);
+        const panY = clamp(-basis.pitch * vh * 0.28, -maxPanY, maxPanY);
+        const rollDegBg = ((basis.roll * 0.6) * 180) / Math.PI;
+        worldBgRef.current.style.transform = `translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, 0) scale(${bgScale.toFixed(4)}) rotate(${rollDegBg.toFixed(2)}deg)`;
+      }
+
+      // Hide 2D HUD smoothly during hollow vortex tunnel approach or card launch!
+      const isLaunchingNow = Boolean(launchingItemIdRef.current);
+      const hudOpacity = warpApplies
+        ? clamp((extWarp.progress - 0.72) / 0.24, 0, 1)
+        : cam.mode === 'diving'
+          ? clamp(1 - cam.diveProgress * 3.2, 0, 1)
+          : isLaunchingNow
+            ? clamp(1 - launchDimAmountRef.current * 0.85, 0.15, 1)
+            : 1;
+      const hudOpStr = hudOpacity.toFixed(3);
+      if (headerRef.current && headerRef.current.style.opacity !== hudOpStr) {
+        headerRef.current.style.opacity = hudOpStr;
+      }
+      if (footerRef.current && footerRef.current.style.opacity !== hudOpStr) {
+        footerRef.current.style.opacity = hudOpStr;
+      }
+
+      // 1. Render lightweight transparent canvas overlay (volumetric light shafts + warp beacon + 3D motes + golden ribbon)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderSpatialRoomCanvas(ctx, vw, vh, subjectId, basis, lay, {
+        timeSec: cam.timeSec,
+        activeCardIndex: stepRes.activeCardIndex,
+        completedIndices: completedIndicesRef.current,
+        reducedMotion,
+        emergeProgress: cam.emergeProgress,
+        isWarping: warpApplies,
+        worldReveal,
+        externalWorldLayer: true,
+      });
+
+      // Quiet rightward pan cue for 9–11 card rooms (auto-fades once user pans right or zooms out)
+      if (panMoreHintRef.current) {
+        const showMore =
+          currItems.length > 8 &&
+          !warpApplies &&
+          cam.mode !== 'diving' &&
+          !cam.isOverview &&
+          cam.arcAngle < 0.19;
+        const nextHintOp = showMore ? hudOpacity.toFixed(3) : '0';
+        if (panMoreHintRef.current.style.opacity !== nextHintOp) {
+          panMoreHintRef.current.style.opacity = nextHintOp;
+          panMoreHintRef.current.style.pointerEvents = showMore ? 'auto' : 'none';
+        }
+      }
+
+      // 2. Synchronize every thick sculptural 3D glass card in exact perspective & depth lockstep
+      const dtSec = clamp(dtMs, 0, 64) / 1000;
+      const activeLaunchId = launchingItemIdRef.current;
+      launchDimAmountRef.current = damp(
+        launchDimAmountRef.current,
+        activeLaunchId ? 1 : 0,
+        11,
+        dtSec
+      );
+      const launchDimAmt = launchDimAmountRef.current;
+
+      const grabAmounts = cardGrabAmountRef.current;
+      while (grabAmounts.length < currItems.length) grabAmounts.push(0);
+
+      for (let i = 0; i < currItems.length; i++) {
+        const btn = cardRefs.current[i];
+        const placement = lay.cards[i];
+        if (!btn || !placement) continue;
+
+        const isLaunchTarget = activeLaunchId !== null && currItems[i].id === activeLaunchId;
+        const isLaunchSibling = activeLaunchId !== null && currItems[i].id !== activeLaunchId;
+
+        const isGrabbed = inter.grabbedCardIdx === i;
+        const targetGrab = isGrabbed ? 1 : 0;
+        grabAmounts[i] = damp(grabAmounts[i], targetGrab, 15, dtSec);
+        const grabAmt = grabAmounts[i];
+
+        const floatY = reducedMotion
+          ? 0
+          : Math.sin(cam.timeSec * 1.15 + placement.floatPhase) * 4.2;
+
+        // Magnetic touch pull-forward (+34px along camera sightline); launching card lifts subtly forward while siblings recede
+        const launchZPull = isLaunchTarget ? launchDimAmt * 26 : isLaunchSibling ? -launchDimAmt * 42 : 0;
+        const pullDist = grabAmt * 34 + launchZPull;
+        const dirX = basis.eye.x - placement.x;
+        const dirY = basis.eye.y - placement.y;
+        const dirZ = basis.eye.z - placement.z;
+        const dirLen = Math.hypot(dirX, dirY, dirZ) || 1;
+
+        const worldPos = {
+          x: placement.x + (dirX / dirLen) * pullDist,
+          y: placement.y + floatY + (dirY / dirLen) * pullDist,
+          z: placement.z + (dirZ / dirLen) * pullDist,
+        };
+
+        const proj = projectWorldPoint(worldPos, basis, 48);
+        const offScreen =
+          !proj.visible ||
+          proj.sx < -cardWidth * 1.4 ||
+          proj.sx > vw + cardWidth * 1.4 ||
+          proj.sy < -cardHeight * 1.35 ||
+          proj.sy > vh + cardHeight * 1.35;
+
+        if (offScreen) {
+          btn.style.opacity = '0';
+          btn.style.pointerEvents = 'none';
+          continue;
+        }
+
+        const isDiveTarget = cam.mode === 'diving' && cam.diveCardIndex === i;
+        const minScale = warpApplies ? 0.06 : 0.34;
+        const scale = clamp(proj.scale, minScale, isDiveTarget ? 2.85 : 1.42);
+
+        // Compute inward gallery cant relative to viewer look direction (exposing sculpted 3D side walls!)
+        let rotYDeg = ((placement.rotY + basis.yaw) * 180) / Math.PI;
+        rotYDeg = clamp(rotYDeg, -48, 48);
+        let rotXDeg = ((placement.rotX - basis.pitch) * 180) / Math.PI;
+        rotXDeg = clamp(rotXDeg, -22, 22);
+        const rollDeg = (basis.roll * 180) / Math.PI;
+
+        if (isDiveTarget) {
+          const flatten = clamp(cam.diveProgress * 1.65, 0, 1);
+          rotYDeg *= 1 - flatten;
+          rotXDeg *= 1 - flatten;
+        } else if (isLaunchTarget) {
+          rotYDeg *= 1 - launchDimAmt * 0.55;
+          rotXDeg *= 1 - launchDimAmt * 0.55;
+        } else if (grabAmt > 0.01) {
+          rotYDeg += inter.grabTiltY * 12 * grabAmt;
+          rotXDeg += inter.grabTiltX * 10 * grabAmt;
+        }
+
+        // Keep ALL distant cards luminous & crisp during dark-vortex approach and inside the room
+        const angleDist = Math.abs(placement.arcAngle - cam.arcAngle);
+        let opacity = warpApplies
+          ? 1
+          : cam.isOverview
+            ? clamp(1.06 - angleDist * 0.14, 0.78, 1)
+            : clamp(1.14 - angleDist * 0.28, 0.66, 1);
+
+        if (cam.mode === 'diving' && !isDiveTarget) {
+          opacity *= clamp(1 - cam.diveProgress * 2.2, 0, 1);
+        } else if (isLaunchSibling) {
+          opacity *= 1 - launchDimAmt * 0.84;
+        } else if (isLaunchTarget || isGrabbed) {
+          opacity = 1;
+        }
+
+        const tx = proj.sx - cardWidth * 0.5;
+        const ty = proj.sy - cardHeight * 0.5;
+        btn.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotateZ(${rollDeg.toFixed(2)}deg) scale(${scale.toFixed(4)}) rotateY(${rotYDeg.toFixed(2)}deg) rotateX(${rotXDeg.toFixed(2)}deg)`;
+        const opStr = opacity.toFixed(3);
+        if (btn.style.opacity !== opStr) {
+          btn.style.opacity = opStr;
+        }
+
+        // Atmospheric room-depth seating: deeper Z cards pick up subtle ambient hall mist
+        const depthVeilNum = warpApplies
+          ? 0
+          : Math.round(clamp((placement.depthTier + 1) * 0.075, 0, 0.15) * 100) / 100;
+        const veilStr = depthVeilNum.toFixed(2);
+        if (btn.dataset.depthVeil !== veilStr) {
+          btn.dataset.depthVeil = veilStr;
+          btn.style.setProperty('--depth-veil', veilStr);
+        }
+
+        const warpFlag = warpApplies ? 'true' : 'false';
+        if (btn.dataset.warping !== warpFlag) {
+          btn.dataset.warping = warpFlag;
+        }
+
+        if (!warpApplies) {
+          const parallaxX =
+            Math.round(
+              clamp(
+                (-rotYDeg / 32) * 5.6 + inter.gazeX * 4.2 + inter.grabTiltY * 4.5 * grabAmt,
+                -9.5,
+                9.5
+              ) * 2
+            ) / 2;
+          const parallaxY =
+            Math.round(
+              clamp(
+                (rotXDeg / 18) * 4.4 + inter.gazeY * 3.4 - inter.grabTiltX * 4.0 * grabAmt,
+                -8,
+                8
+              ) * 2
+            ) / 2;
+          const pxStr = `${parallaxX}px`;
+          const pyStr = `${parallaxY}px`;
+          if (btn.dataset.px !== pxStr) {
+            btn.dataset.px = pxStr;
+            btn.style.setProperty('--parallax-x', pxStr);
+          }
+          if (btn.dataset.py !== pyStr) {
+            btn.dataset.py = pyStr;
+            btn.style.setProperty('--parallax-y', pyStr);
+          }
+        }
+
+        const nextZ = String(
+          isLaunchTarget
+            ? 4200
+            : isDiveTarget
+              ? 4000
+              : isGrabbed
+                ? 3500
+                : Math.max(10, Math.round(3200 - proj.cz))
+        );
+        if (btn.style.zIndex !== nextZ) {
+          btn.style.zIndex = nextZ;
+        }
+        btn.style.pointerEvents =
+          warpApplies || cam.mode === 'diving' || activeLaunchId !== null || opacity < 0.25
+            ? 'none'
+            : 'auto';
+
+        const isFocused = i === stepRes.activeCardIndex;
+        if (btn.dataset.focused !== (isFocused ? 'true' : 'false')) {
+          btn.dataset.focused = isFocused ? 'true' : 'false';
+        }
+        if (btn.dataset.grabbed !== (isGrabbed ? 'true' : 'false')) {
+          btn.dataset.grabbed = isGrabbed ? 'true' : 'false';
+        }
+        const launchState = isLaunchTarget ? 'target' : isLaunchSibling ? 'dimmed' : 'none';
+        if (btn.dataset.launchState !== launchState) {
+          btn.dataset.launchState = launchState;
+        }
+      }
+
+      // 3. Drive warm-parchment portal dissolve overlay during Lesson card dive
+      if (portalDissolveRef.current) {
+        portalDissolveRef.current.style.opacity =
+          stepRes.diveFadeAlpha > 0 ? stepRes.diveFadeAlpha.toFixed(3) : '0';
+      }
+
+      if (stepRes.diveComplete && !inter.diveDispatched && inter.diveTargetItem) {
+        inter.diveDispatched = true;
+        onSelectItemRef.current(inter.diveTargetItem);
+      }
+
+      // 4. Sync lightweight HUD state only on discrete changes (keep arrival on Up Next until user navigates)
+      const reportedIdx = hasUserNavigatedRef.current
+        ? stepRes.activeCardIndex
+        : initialFocusIndexRef.current;
+      if (reportedIdx !== lastReportedIdx) {
+        lastReportedIdx = reportedIdx;
+        setActiveIndex(reportedIdx);
+      }
+      if (cam.isOverview !== lastReportedOverview) {
+        lastReportedOverview = cam.isOverview;
+        setIsOverview(cam.isOverview);
+      }
+    };
+
+    const tick = (now: number) => {
+      if (disposed) return;
+      if (document.hidden) {
+        lastTs = now;
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+      const dtMs = lastTs ? Math.min(64, Math.max(4, now - lastTs)) : 16;
+      lastTs = now;
+      renderFrame(dtMs);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    renderFrame(0);
+    rafId = window.requestAnimationFrame(tick);
+
+    const onVisibility = () => {
+      if (!document.hidden) lastTs = 0;
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      disposed = true;
+      window.cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [subjectId, cardWidth, cardHeight]);
+
+  // ── Unified Touch / Pointer Gestures (Free 2D Thumb Pan, 2-Finger Pinch Zoom, Tactile Tilt) ──
+  const handleArenaPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const cam = cameraRef.current;
+    if (
+      !cam ||
+      cam.mode === 'diving' ||
+      launchingItemIdRef.current !== null ||
+      isSpatialWarpActiveForVariant(getSpatialWarpState(), variant)
+    ) {
+      return;
+    }
+    if ((e.target as HTMLElement).closest('[data-spatial-hud="true"]')) return;
+
+    const inter = interactionRef.current;
+    inter.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    const cardEl = (e.target as HTMLElement).closest<HTMLElement>('[data-card-index]');
+    if (inter.pointers.size === 1) {
+      inter.primaryPointerId = e.pointerId;
+      inter.startX = e.clientX;
+      inter.startY = e.clientY;
+      inter.lastX = e.clientX;
+      inter.lastY = e.clientY;
+      inter.lastMoveTs = performance.now();
+      inter.hasDragged = false;
+      cam.arcVelocity = 0;
+      cam.pitchVelocity = 0;
+
+      if (cardEl) {
+        const idx = Number.parseInt(cardEl.dataset.cardIndex ?? '-1', 10);
+        if (Number.isFinite(idx) && idx >= 0) {
+          inter.grabbedCardIdx = idx;
+          const r = cardEl.getBoundingClientRect();
+          const nx = r.width > 0 ? ((e.clientX - r.left) / r.width) * 2 - 1 : 0;
+          const ny = r.height > 0 ? ((e.clientY - r.top) / r.height) * 2 - 1 : 0;
+          inter.grabTiltY = clamp(nx, -1, 1);
+          inter.grabTiltX = clamp(-ny, -1, 1);
+          cardEl.style.setProperty('--grab-sheen-x', `${Math.round((nx * 0.5 + 0.5) * 100)}%`);
+          cardEl.style.setProperty('--grab-sheen-y', `${Math.round((ny * 0.5 + 0.5) * 100)}%`);
+        }
+      }
+    } else if (inter.pointers.size === 2) {
+      inter.grabbedCardIdx = -1;
+      inter.hasDragged = true;
+      cam.isDragging = true;
+      const pts = Array.from(inter.pointers.values());
+      inter.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      inter.pinchStartDolly = cam.targetDollyZ;
+    }
+  };
+
+  const handleArenaPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const cam = cameraRef.current;
+    if (
+      !cam ||
+      cam.mode === 'diving' ||
+      launchingItemIdRef.current !== null ||
+      isSpatialWarpActiveForVariant(getSpatialWarpState(), variant)
+    ) {
+      return;
+    }
+    const inter = interactionRef.current;
+
+    if (!inter.pointers.has(e.pointerId)) {
+      if (e.pointerType === 'mouse') {
+        const stage = stageRef.current;
+        if (stage) {
+          const r = stage.getBoundingClientRect();
+          inter.gazeX = clamp(((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1, -1, 1) * 0.5;
+          inter.gazeY = clamp(((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1, -1, 1) * 0.4;
+        }
+      }
+      return;
+    }
+
+    inter.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (inter.pointers.size === 2) {
+      const pts = Array.from(inter.pointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      if (inter.pinchStartDist > 12) {
+        const deltaPx = dist - inter.pinchStartDist;
+        cam.targetDollyZ = clamp(
+          inter.pinchStartDolly + deltaPx * 2.2,
+          MIN_DOLLY_Z,
+          MAX_DOLLY_Z
+        );
+      }
+      return;
+    }
+
+    if (e.pointerId !== inter.primaryPointerId) return;
+
+    const totalDist = Math.hypot(e.clientX - inter.startX, e.clientY - inter.startY);
+    if (!inter.hasDragged && totalDist > 10) {
+      inter.hasDragged = true;
+      inter.grabbedCardIdx = -1;
+      hasUserNavigatedRef.current = true;
+      cam.isDragging = true;
+      if (cam.mode === 'emerging') {
+        cam.mode = 'exploring';
+      }
+    }
+
+    if (inter.hasDragged) {
+      const dx = e.clientX - inter.lastX;
+      const dy = e.clientY - inter.lastY;
+      const now = performance.now();
+      const dtSec = Math.max(0.008, (now - inter.lastMoveTs) / 1000);
+      const vw = Math.max(320, viewport.w);
+      const vh = Math.max(480, viewport.h);
+
+      const dYaw = -(dx / vw) * (isCompactPortrait ? 1.48 : 1.15);
+      const dPitch = -(dy / vh) * 0.72;
+
+      cam.targetArcAngle += dYaw;
+      cam.targetLookPitch += dPitch;
+      cam.arcVelocity = clamp(dYaw / dtSec, -4.4, 4.4);
+      cam.pitchVelocity = clamp(dPitch / dtSec, -2.0, 2.0);
+
+      inter.lastX = e.clientX;
+      inter.lastY = e.clientY;
+      inter.lastMoveTs = now;
+    } else if (inter.grabbedCardIdx >= 0) {
+      const cardEl = cardRefs.current[inter.grabbedCardIdx];
+      if (cardEl) {
+        const r = cardEl.getBoundingClientRect();
+        const nx = r.width > 0 ? ((e.clientX - r.left) / r.width) * 2 - 1 : 0;
+        const ny = r.height > 0 ? ((e.clientY - r.top) / r.height) * 2 - 1 : 0;
+        inter.grabTiltY = clamp(nx, -1, 1);
+        inter.grabTiltX = clamp(-ny, -1, 1);
+        cardEl.style.setProperty('--grab-sheen-x', `${Math.round((nx * 0.5 + 0.5) * 100)}%`);
+        cardEl.style.setProperty('--grab-sheen-y', `${Math.round((ny * 0.5 + 0.5) * 100)}%`);
+      }
+    }
+  };
+
+  const handleArenaPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const cam = cameraRef.current;
+    const inter = interactionRef.current;
+    inter.pointers.delete(e.pointerId);
+
+    if (inter.pointers.size === 0) {
+      if (inter.hasDragged) {
+        inter.suppressClickUntil = performance.now() + 260;
+      }
+      inter.primaryPointerId = null;
+      inter.hasDragged = false;
+      inter.grabbedCardIdx = -1;
+      if (cam) cam.isDragging = false;
+    }
+  };
+
+  const handleArenaWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const cam = cameraRef.current;
+    if (
+      !cam ||
+      cam.mode === 'diving' ||
+      launchingItemIdRef.current !== null ||
+      isSpatialWarpActiveForVariant(getSpatialWarpState(), variant)
+    ) {
+      return;
+    }
+    if (cam.mode === 'emerging') cam.mode = 'exploring';
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      cam.targetArcAngle += e.deltaX * 0.0018;
+    } else {
+      cam.targetDollyZ = clamp(
+        cam.targetDollyZ - e.deltaY * 0.55,
+        MIN_DOLLY_Z,
+        MAX_DOLLY_Z
+      );
+    }
+  };
+
+  // Single tap on ANY visible floating card immediately morphs into the card -> vortex tunnel!
+  const handleCardClick = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    item: SpatialRoomItem,
+    idx: number
+  ) => {
+    const inter = interactionRef.current;
+    if (performance.now() < inter.suppressClickUntil) {
+      e.preventDefault();
+      return;
+    }
+    const cam = cameraRef.current;
+    if (
+      !cam ||
+      cam.mode === 'diving' ||
+      launchingItemIdRef.current !== null ||
+      isSpatialWarpActiveForVariant(getSpatialWarpState(), variant)
+    ) {
+      return;
+    }
+
+    triggerItemSelection(item, idx, e.currentTarget);
+  };
+
+  const handleToggleOverview = () => {
+    const cam = cameraRef.current;
+    if (!cam || cam.mode === 'diving') return;
+    if (cam.mode === 'emerging') cam.mode = 'exploring';
+    toggleSpatialOverview(cam, layoutRef.current);
+  };
+
+  const handleStepCard = (delta: -1 | 1) => {
+    const cam = cameraRef.current;
+    if (!cam || cam.mode === 'diving') return;
+    if (cam.mode === 'emerging') cam.mode = 'exploring';
+    hasUserNavigatedRef.current = true;
+    const nextIdx = clamp(activeIndex + delta, 0, Math.max(0, items.length - 1));
+    focusSpatialCard(cam, layoutRef.current, nextIdx, !cam.isOverview);
+  };
+
+  const handleRecenter = () => {
+    const cam = cameraRef.current;
+    if (!cam || cam.mode === 'diving') return;
+    if (cam.mode === 'emerging') cam.mode = 'exploring';
+    hasUserNavigatedRef.current = false;
+    focusSpatialCard(cam, layoutRef.current, initialFocusIndex, true);
+  };
+
+  const activeItem = items[activeIndex] ?? items[0];
+  const ctaText =
+    primaryCtaLabel ??
+    (variant === 'lessons'
+      ? activeItem?.isCompleted
+        ? 'Review'
+        : 'Enter'
+      : 'Enter');
+
+  return (
+    <div
+      ref={stageRef}
+      data-testid={testId}
+      data-spatial-variant={variant}
+      data-room-subject={subjectId}
+      data-room-mode={isDiving ? 'diving' : isOverview ? 'overview' : 'exploring'}
+      onPointerDown={handleArenaPointerDown}
+      onPointerMove={handleArenaPointerMove}
+      onPointerUp={handleArenaPointerEnd}
+      onPointerCancel={handleArenaPointerEnd}
+      onWheel={handleArenaWheel}
+      className="relative h-dvh w-full select-none overflow-hidden bg-[#050B16] text-[#F8F4EC] touch-none"
+    >
+      {/* Layer 1A: GPU-Composited Bespoke Natural/Cosmic Painted 3D World Panorama with Gradual Illumination */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-[#030712]"
+      >
+        <div
+          ref={worldLayerRef}
+          data-testid="spatial-world-layer"
+          data-world-variant={variant}
+          data-world-reveal="0"
+          className="absolute inset-0 overflow-hidden"
+          style={{
+            opacity: isSpatialWarpActiveForVariant(getSpatialWarpState(), variant) ? 0 : 1,
+            willChange: 'opacity',
+          }}
+        >
+          <img
+            ref={worldBgRef}
+            src={worldImageUrl}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            data-testid="spatial-world-image"
+            className="h-full w-full object-cover object-center"
+            style={{ willChange: 'transform', transform: 'scale(1.28)' }}
+          />
+          {/* Per-subject atmospheric color grade & top/bottom legibility depth veil */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(180deg, rgba(4,9,20,0.44) 0%, ${theme.nebulaSecondary} 28%, rgba(4,9,20,0.18) 55%, rgba(3,7,16,0.48) 100%)`,
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Layer 1B: Lightweight Transparent 3D Overlay Canvas (Volumetric Light Shafts, Warp Beacon, 3D Motes & Golden Ribbon) */}
+      <canvas
+        ref={canvasRef}
+        data-testid="spatial-room-canvas"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      />
+
+      {/* Layer 2: Organic 3D Floating Constellation of Thick Sculptural Glass Tablets */}
+      <main
+        id="main-content"
+        aria-label={`${roomTitle} 3D spatial room`}
+        className="absolute inset-0 overflow-hidden"
+        style={{
+          perspective: '880px',
+          perspectiveOrigin: '50% 49.5%',
+        }}
+      >
+        {items.map((item, idx) => {
+          const isFocused = idx === activeIndex;
+          const isLaunching = launchingItemId === item.id;
+          const titleLen = item.title.length;
+          const titleSizeClass =
+            titleLen > 52
+              ? 'text-[10.5px] leading-[1.18]'
+              : titleLen > 36
+                ? 'text-[11.5px] leading-[1.20]'
+                : 'text-[12.5px] leading-[1.22]';
+
+          return (
+            <button
+              key={item.id}
+              ref={(el) => {
+                cardRefs.current[idx] = el;
+              }}
+              type="button"
+              data-testid={item.testId}
+              data-spatial-card="true"
+              data-card-index={idx}
+              data-focused={isFocused ? 'true' : 'false'}
+              data-grabbed="false"
+              data-warping="false"
+              data-up-next={item.isUpNext && !item.isCompleted ? 'true' : 'false'}
+              onMouseEnter={() => {
+                interactionRef.current.grabbedCardIdx = idx;
+              }}
+              onMouseLeave={() => {
+                if (interactionRef.current.grabbedCardIdx === idx) {
+                  interactionRef.current.grabbedCardIdx = -1;
+                }
+              }}
+              onFocus={() => {
+                const cam = cameraRef.current;
+                if (cam && !cam.isDragging && cam.mode === 'exploring') {
+                  focusSpatialCard(cam, layoutRef.current, idx, false);
+                }
+              }}
+              onClick={(e) => handleCardClick(e, item, idx)}
+              style={{
+                width: `${cardWidth}px`,
+                height: `${cardHeight}px`,
+                left: 0,
+                top: 0,
+                willChange: 'transform, opacity',
+                ['--card-accent' as string]: theme.accentHex,
+                ['--card-secondary' as string]: theme.secondaryHex,
+              }}
+              className="odyssey-spatial-card-btn group absolute rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
+            >
+              {/* Z = -10px: Deep extruded brushed-metal rear slab wall + grounded room shadow */}
+              <span aria-hidden="true" className="odyssey-spatial-slab-deep" />
+
+              {/* Z = -5px: Mid-extrusion beveled dark-spruce & chamfered glass rim step */}
+              <span aria-hidden="true" className="odyssey-spatial-slab-back" />
+
+              {/* Z = 0px: Translucent Smoked Spatial Glass Face (100% Unclipped Title-First) */}
+              <div
+                className={`odyssey-spatial-glass flex h-full w-full flex-col justify-between rounded-2xl px-2.5 py-2 ${
+                  isLaunching ? 'ring-2 ring-[#F3C979]/90' : ''
+                }`}
+              >
+                {/* Chamfered Odyssey spatial corner brackets */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1.5 left-1.5 h-2 w-2 rounded-tl-[3px] border-t-[1.5px] border-l-[1.5px] border-[#F3C979]/65"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 rounded-tr-[3px] border-t-[1.5px] border-r-[1.5px] border-[#F3C979]/65"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1.5 left-1.5 h-2 w-2 rounded-bl-[3px] border-b-[1.5px] border-l-[1.5px] border-[#2DD4BF]/55"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-1.5 bottom-1.5 h-2 w-2 rounded-br-[3px] border-r-[1.5px] border-b-[1.5px] border-[#2DD4BF]/55"
+                />
+
+                {/* Top Header: Subtle Luminous Scientific Glyph + Unboxed Index + Status */}
+                <div className="odyssey-spatial-parallax-copy flex shrink-0 items-center justify-between gap-1 text-[10px]">
+                  <span className="inline-flex min-w-0 items-center gap-1">
+                    <AmbientPhenomenonGlyph spec={item.preview} className="h-3.5 w-3.5" />
+                    <span className="truncate font-mono font-semibold tracking-tight text-[#2DD4BF] tabular-nums">
+                      {item.indexLabel}
+                    </span>
+                  </span>
+                  {item.isCompleted ? (
+                    <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-[#2DD4BF]">
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                      <span>Done</span>
+                    </span>
+                  ) : item.isInProgress ? (
+                    <span className="shrink-0 font-semibold text-[#F59E0B]">
+                      Active
+                    </span>
+                  ) : item.isUpNext ? (
+                    <span className="shrink-0 font-semibold text-[#F07143]">
+                      Up next
+                    </span>
+                  ) : (
+                    <ChevronRight
+                      className="h-3 w-3 shrink-0 text-[#94A3B8]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+
+                {/* Middle Generous Title Zone: ZERO line-clamp, ZERO overflow-hidden clipping! */}
+                <div className="odyssey-spatial-parallax-copy flex flex-1 items-center py-0.5">
+                  <h2
+                    data-card-title="true"
+                    className={`font-display font-bold text-[#F8F4EC] ${titleSizeClass}`}
+                  >
+                    {item.title}
+                  </h2>
+                </div>
+
+                {/* Bottom Luminous Progress Filament & Tabular Unboxed Metadata */}
+                <div className="odyssey-spatial-parallax-copy shrink-0">
+                  <div className="mb-1 flex items-center justify-between gap-1 font-mono text-[9.5px] text-[#B6C5D6] tabular-nums">
+                    <span className="truncate">{item.metaLeft}</span>
+                    {item.metaRight && (
+                      <span className="shrink-0 text-[#F3C979]/95">{item.metaRight}</span>
+                    )}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="h-[3px] w-full overflow-hidden rounded-full bg-white/14"
+                  >
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        item.isUpNext && !item.isCompleted
+                          ? 'bg-gradient-to-r from-[#F07143] to-[#F3C979]'
+                          : 'bg-gradient-to-r from-[#225D58] to-[#2DD4BF]'
+                      }`}
+                      style={{
+                        width: `${Math.max(
+                          item.isCompleted ? 100 : item.progressPct,
+                          item.isUpNext ? 14 : 0
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+
+        {/* Quiet Rightward Edge Cue when 9–11 cards extend to the right */}
+        {items.length > 8 && (
+          <button
+            ref={panMoreHintRef}
+            type="button"
+            data-spatial-hud="true"
+            data-testid="spatial-pan-more-cue"
+            aria-label={`Pan right to view ${items.length - 8} more lessons`}
+            onClick={() => {
+              const cam = cameraRef.current;
+              if (cam && cam.mode !== 'diving') {
+                if (cam.mode === 'emerging') cam.mode = 'exploring';
+                hasUserNavigatedRef.current = true;
+                focusSpatialCard(cam, layoutRef.current, 8, true);
+              }
+            }}
+            style={{ opacity: 0 }}
+            className="absolute top-1/2 right-1.5 z-20 flex min-h-[44px] -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-xl border border-[#F3C979]/40 bg-[#071120]/82 px-1.5 py-2 text-[#F3C979] shadow-[0_8px_20px_rgba(0,0,0,0.6)] transition-opacity duration-200 hover:border-[#F3C979]/75 active:scale-95"
+          >
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            <span className="font-mono text-[9.5px] font-semibold tabular-nums">
+              +{items.length - 8}
+            </span>
+          </button>
+        )}
+      </main>
+
+      {/* Layer 3A: Minimal Floating Top-Safe Corner HUD (fades cleanly in after warp exit) */}
+      <header
+        ref={headerRef}
+        data-spatial-hud="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-safe"
+      >
+        <div className="pointer-events-auto flex min-w-0 items-center gap-2 pt-1.5">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border border-white/15 bg-[#081322]/82 px-3 text-xs font-semibold text-[#F8F4EC] shadow-[0_8px_20px_rgba(0,0,0,0.45)] transition-colors hover:border-[#2DD4BF]/55 hover:bg-[#0D1E34] active:scale-95"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0 text-[#2DD4BF]" aria-hidden="true" />
+            <span className="whitespace-nowrap">{backLabel}</span>
+          </button>
+
+          <div className="min-w-0 rounded-2xl border border-white/10 bg-[#081322]/74 px-3 py-1.5">
+            <h1 className="truncate font-display text-[13.5px] font-bold leading-tight text-[#F8F4EC]">
+              {roomTitle}
+            </h1>
+            <p className="truncate font-mono text-[10px] text-[#94A3B8] tabular-nums">
+              {completedCount}/{totalCount} {variant === 'subtopics' ? 'labs' : 'done'} · {items.length} {variant === 'subtopics' ? 'topics' : 'lessons'}
+            </p>
+          </div>
+        </div>
+
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 pt-1.5 overflow-visible">
+          <FlightSoundToggle
+            muted={soundMuted}
+            onToggle={onToggleSound}
+            tone="dark"
+            className="min-h-[44px] min-w-[44px] rounded-2xl shadow-[0_8px_20px_rgba(0,0,0,0.45)]"
+          />
+          <button
+            type="button"
+            data-testid={perchTestId}
+            onClick={onGoHome}
+            aria-label="Fly Home with Odie"
+            className="flex h-11 w-11 items-center justify-center overflow-visible rounded-2xl transition-transform duration-150 hover:scale-[1.05] active:scale-95"
+          >
+            <OdysseyMascot
+              className="h-10 w-10"
+              alt=""
+              perched={!perchEmpty}
+              isActivePerch
+              tone="dark"
+            />
+          </button>
+        </div>
+      </header>
+
+      {/* Layer 3B: Ergonomic Bottom-Thumb Spatial Capsule (<12% total sticky height) */}
+      <footer
+        ref={footerRef}
+        data-spatial-hud="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center px-3 pb-safe"
+      >
+        <div className="pointer-events-auto mb-2 flex w-full max-w-[366px] items-center justify-between gap-1.5 rounded-2xl border border-white/14 bg-[#081322]/86 p-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
+          <button
+            type="button"
+            data-testid="spatial-overview-toggle"
+            aria-pressed={isOverview}
+            onClick={handleToggleOverview}
+            className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors active:scale-95 ${
+              isOverview
+                ? 'border border-[#F3C979]/50 bg-[#F3C979]/18 text-[#F3C979]'
+                : 'border border-white/10 bg-white/5 text-[#E2E8F0] hover:bg-white/10'
+            }`}
+          >
+            {isOverview ? (
+              <Minimize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span className="whitespace-nowrap">{isOverview ? 'Close' : 'Overview'}</span>
+          </button>
+
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              aria-label="Previous floating card"
+              disabled={activeIndex <= 0}
+              onClick={() => handleStepCard(-1)}
+              className="flex h-11 w-9 items-center justify-center rounded-xl text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white disabled:opacity-30"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-testid="spatial-position-indicator"
+              onClick={handleRecenter}
+              title={`Recenter ${theme.roomLabel}`}
+              aria-label={`Card ${activeIndex + 1} of ${items.length}. Tap to recenter`}
+              className="inline-flex h-11 items-center gap-1 rounded-xl px-2 font-mono text-[11.5px] font-medium text-[#F3C979] tabular-nums transition-colors hover:bg-white/10"
+            >
+              <Compass className="h-3 w-3 opacity-80" aria-hidden="true" />
+              <span>
+                {activeIndex + 1}/{items.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-label="Next floating card"
+              disabled={activeIndex >= items.length - 1}
+              onClick={() => handleStepCard(1)}
+              className="flex h-11 w-9 items-center justify-center rounded-xl text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white disabled:opacity-30"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {activeItem && (
+            <button
+              type="button"
+              data-testid="spatial-primary-cta"
+              onClick={() =>
+                triggerItemSelection(
+                  activeItem,
+                  activeIndex,
+                  cardRefs.current[activeIndex]
+                )
+              }
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[#225D58] px-3.5 text-xs font-semibold text-[#F8F4EC] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-colors hover:bg-[#1C4F4A] active:scale-95"
+            >
+              <span className="whitespace-nowrap">{ctaText}</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </footer>
+
+      {/* Warm-Parchment Portal Dissolve Overlay for the 3D Camera Dive into Standard 2D Lessons */}
+      <div
+        ref={portalDissolveRef}
+        aria-hidden="true"
+        style={{ opacity: 0, backgroundColor: theme.portalDissolveHex }}
+        className="pointer-events-none absolute inset-0 z-40"
+      />
+    </div>
+  );
+};

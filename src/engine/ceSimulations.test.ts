@@ -20,6 +20,11 @@ import {
   pulseRegister4Bit,
   createRam8x8State,
   pulseRamClock,
+  evaluateKarnaughMap3Var,
+  evaluateCriticalPathTiming,
+  simulate5StagePipeline,
+  simulateDirectMappedCache,
+  evaluateAmdahlSpeedup,
 } from './ceSimulations';
 import { runCpuToHalt, createCpuState, stepCpuMicroPhase } from './ceCpuEngine';
 import {
@@ -27,8 +32,9 @@ import {
   voltageToAdc8Bit,
   simulateFieldStationHardware,
 } from './ceFieldStationHardware';
+import { evaluateMathInput } from './mathEquivalence';
 import { CE_COURSE_LESSONS, CE_COURSE_MODULES, CE_COURSE_BY_ID } from '../data/ceCourse';
-import { ALL_LESSONS, CORE_DISCOVERY_LESSONS } from '../data/lessons';
+import { ALL_LESSONS, CORE_DISCOVERY_LESSONS, LESSONS_BY_ID } from '../data/lessons';
 
 test('Module 1: Ohm’s law, voltage divider, noise margins, and MOSFET switches', () => {
   const ohm = evaluateOhmsCircuit(10, 1000);
@@ -210,23 +216,136 @@ test('Module 6 & Capstone CE6.7: Field Station ADC, pipeline verification, and 8
   assert.match(brokenSensor.diagnosticHint, /TP1/);
 });
 
-test('CE Curriculum DAG integrity: 44 complete lessons across 6 modules, acyclic prerequisites, and registry sync', () => {
-  assert.equal(CE_COURSE_MODULES.length, 6);
-  assert.equal(CE_COURSE_LESSONS.length, 44);
+test('University CE Architecture Engines: 3-var K-Map, Critical Path Timing, 5-Stage Pipeline, Direct-Mapped Cache, and Amdahl’s Law', () => {
+  // 3-Variable Karnaugh Map minimization
+  const kmapMajority = evaluateKarnaughMap3Var([3, 5, 6, 7]);
+  assert.equal(kmapMajority.canonicalSopLiterals, 12);
+  assert.equal(kmapMajority.minimizedLiterals, 6);
+  assert.equal(kmapMajority.savedLiterals, 6);
+
+  const kmapQuad = evaluateKarnaughMap3Var([0, 2, 4, 6]); // Wrap-around C' quad
+  assert.equal(kmapQuad.minimizedExpression, "C'");
+  assert.equal(kmapQuad.minimizedLiterals, 1);
+
+  // Critical path & hold-time verification
+  const safeTiming = evaluateCriticalPathTiming({
+    tClkQPs: 40,
+    tCombMaxPs: 160,
+    tCombMinPs: 30,
+    tSetupPs: 50,
+    tHoldPs: 55,
+  });
+  assert.equal(safeTiming.minClockPeriodPs, 250);
+  assert.equal(safeTiming.maxFreqGhz, 4);
+  assert.equal(safeTiming.holdSlackPs, 15);
+  assert.equal(safeTiming.holdViolated, false);
+
+  const badHold = evaluateCriticalPathTiming({
+    tClkQPs: 20,
+    tCombMaxPs: 180,
+    tCombMinPs: 10,
+    tSetupPs: 50,
+    tHoldPs: 45,
+  });
+  assert.equal(badHold.holdViolated, true);
+  assert.equal(badHold.holdSlackPs, -15);
+
+  // 5-Stage Pipeline forwarding vs stalls & branch predictor
+  const rawStall = simulate5StagePipeline('alu-hazard', false);
+  assert.equal(rawStall.totalCycles, 9);
+  assert.equal(rawStall.stallCycles, 2);
+  assert.equal(rawStall.effectiveCpi, 3.0);
+
+  const rawFwd = simulate5StagePipeline('alu-hazard', true);
+  assert.equal(rawFwd.totalCycles, 7);
+  assert.equal(rawFwd.stallCycles, 0);
+  assert.equal(rawFwd.effectiveCpi, 2.33);
+
+  const loadUseFwd = simulate5StagePipeline('load-use', true);
+  assert.equal(loadUseFwd.totalCycles, 8);
+  assert.equal(loadUseFwd.stallCycles, 1);
+
+  const branchFlush = simulate5StagePipeline('branch-loop', false);
+  assert.equal(branchFlush.flushCycles, 2);
+  const branchPred = simulate5StagePipeline('branch-loop', true);
+  assert.equal(branchPred.flushCycles, 0);
+  assert.equal(branchPred.totalCycles, 7);
+
+  // Direct-Mapped Cache spatial hit vs conflict thrashing
+  const spatial = simulateDirectMappedCache([0, 1, 2, 3, 4, 5, 6, 7], 4, 4, 20);
+  assert.equal(spatial.misses, 2);
+  assert.equal(spatial.hits, 6);
+  assert.equal(spatial.hitRatePct, 75);
+  assert.equal(spatial.amatCycles, 6);
+
+  const conflict = simulateDirectMappedCache([0, 16, 0, 16], 4, 4, 20);
+  assert.equal(conflict.hits, 0);
+  assert.equal(conflict.misses, 4);
+  assert.equal(conflict.steps[2].outcome, 'CONFLICT_MISS');
+
+  // Amdahl's Law parallel speedup & serial ceiling
+  const amdahl = evaluateAmdahlSpeedup(0.8, 4);
+  assert.equal(amdahl.speedup, 2.5);
+  assert.equal(amdahl.ceilingSpeedup, 5);
+});
+
+test('CE1–CE8 Curriculum DAG integrity: 56 complete lessons across 8 symmetric 7-lesson modules, merged standalone labs, acyclic prerequisites, and 406 total lessons', () => {
+  assert.equal(CE_COURSE_MODULES.length, 8);
+  assert.equal(CE_COURSE_LESSONS.length, 56);
   assert.equal(CORE_DISCOVERY_LESSONS.length, 16);
-  assert.equal(ALL_LESSONS.length, 397);
+  assert.equal(ALL_LESSONS.length, 406);
+
+  for (const mod of CE_COURSE_MODULES) {
+    assert.equal(
+      mod.lessons.length,
+      7,
+      `CE subtopic ${mod.id} should have exactly 7 lessons (within 6–8 cap), got ${mod.lessons.length}`
+    );
+  }
+
+  // Preserved standalone & cross-subject IDs in exact sequence
+  assert.equal(CE_COURSE_BY_ID['ce-c-1-1']?.courseCode, 'CE1.1');
+  assert.equal(CE_COURSE_BY_ID['exp-ce-vault-lock']?.courseCode, 'CE2.3');
+  assert.equal(CE_COURSE_BY_ID['exp-ce-vault-lock']?.unitId, 'ce-m2');
+  assert.equal(CE_COURSE_BY_ID['ce-half-adder']?.courseCode, 'CE3.1');
+  assert.equal(CE_COURSE_BY_ID['ce-half-adder']?.unitId, 'ce-m3');
+  assert.equal(CE_COURSE_BY_ID['ce-c-3-5']?.courseCode, 'CE3.3');
+  assert.equal(CE_COURSE_BY_ID['ce-c-4-1']?.courseCode, 'CE4.1');
+  assert.equal(CE_COURSE_BY_ID['ce-c-6-7']?.courseCode, 'CE8.7');
 
   const seenIds = new Set<string>();
+  const seenCodes = new Set<string>();
   const indexById = new Map<string, number>();
 
   CE_COURSE_LESSONS.forEach((lesson, idx) => {
     assert.ok(!seenIds.has(lesson.id), `Duplicate CE lesson id: ${lesson.id}`);
     seenIds.add(lesson.id);
     indexById.set(lesson.id, idx);
+
+    assert.ok(lesson.courseCode, `Missing courseCode on ${lesson.id}`);
+    assert.ok(!seenCodes.has(lesson.courseCode), `Duplicate CE courseCode: ${lesson.courseCode}`);
+    seenCodes.add(lesson.courseCode);
+    assert.ok(LESSONS_BY_ID[lesson.id], `Missing ${lesson.id} in LESSONS_BY_ID`);
+
     assert.equal(lesson.subjectId, 'ce');
+    assert.equal(lesson.title.includes('`'), false, `Raw backtick in CE title: ${lesson.title}`);
+    for (const p of lesson.prerequisites) {
+      assert.equal(p.includes('`'), false, `Raw backtick in CE prerequisite on ${lesson.id}: ${p}`);
+    }
     assert.ok(lesson.steps.length >= 4, `Lesson ${lesson.id} should have at least 4 steps`);
-    assert.ok(lesson.interactionSummary && lesson.interactionSummary.length > 10);
-    assert.ok(lesson.observableOutcome && lesson.observableOutcome.length > 10);
+    assert.ok(lesson.steps[0].widget, `Lesson ${lesson.id} must launch straight into an interactive widget on Step 1`);
+
+    for (const step of lesson.steps) {
+      if (step.mathInput) {
+        assert.ok(step.mathInput.acceptedAnswers.length >= 1, `${lesson.id}:${step.id} missing acceptedAnswers`);
+        const res = evaluateMathInput(step.mathInput.acceptedAnswers[0], step.mathInput);
+        assert.equal(
+          res.isCorrect,
+          true,
+          `${lesson.id}:${step.id} evaluateMathInput rejected "${step.mathInput.acceptedAnswers[0]}"`
+        );
+      }
+    }
   });
 
   // Verify every prerequisite exists and strictly precedes the lesson (acyclic topological order)

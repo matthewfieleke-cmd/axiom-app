@@ -209,8 +209,8 @@ test('Chemistry 48-lesson curriculum integrity: 6 modules, valid prerequisites, 
   assert.equal(CHEMISTRY_COURSE_BY_ID['chem-c-6-4'].steps[0].widget?.type, 'chem-crystal-equilibrium');
   assert.equal(CHEMISTRY_COURSE_BY_ID['chem-c-6-8'].steps[0].widget?.type, 'chem-lake-calibration');
 
-  // All existing Flagships (8), Explorers (8), Math (68), CS (45), CE (44), Physics (48), Chemistry (48), EE (48), Big History (40), Biology (40) = 397
+  // Math (60) + CS (56) + CE (56) + remaining Flagships (5) + remaining Explorers (5) + Physics (48) + Chemistry (48) + EE (48) + Big History (40) + Biology (40) = 406
   assert.equal(FLAGSHIP_LESSONS.length, 8);
   assert.equal(EXPLORER_LESSONS.length, 8);
-  assert.equal(ALL_LESSONS.length, 397);
+  assert.equal(ALL_LESSONS.length, 406);
 });

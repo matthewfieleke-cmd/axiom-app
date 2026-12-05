@@ -3,15 +3,23 @@ import type { Lesson } from '../../../types/curriculum';
 export const expMathPaperFoldLesson: Lesson = {
   id: 'exp-math-paper-fold',
   subjectId: 'math',
-  unitId: 'math-u1',
-  track: 'explorer',
-  badgeLabel: '8th Grade Explorer',
+  unitId: 'math-m5',
+  track: 'course',
+  courseCode: 'M5.1',
+  badgeLabel: 'M5.1 · Exponential Doubling Lab',
+  centralQuestion:
+    'Why does repeatedly doubling a thin 0.1 mm sheet of paper rocket past Mount Everest at fold 27 and reach the Moon at fold 42?',
+  interactionSummary:
+    'Fold a 0.1 mm sheet from 0 to 42 times in the interactive Paper-Fold simulator and compare exponential doubling against linear stacking.',
+  observableOutcome:
+    'Contrast additive linear growth against multiplicative exponential growth y = y₀ · 2ⁿ and explain why the final doubling equals half the total.',
+  prerequisiteIds: ['math-m4-8'],
   title: 'Can 42 Paper Folds Reach the Moon?',
   subtitle: 'Watch a tiny 0.1 mm sheet of paper double its way past Mount Everest and straight into space.',
   durationMinutes: 6,
   difficulty: 'Foundational',
-  standardsTag: '8th Grade Explorer · CCSS 8.EE.A.1 & Exponential Growth',
-  prerequisites: ['Multiplication', 'Powers of 2'],
+  standardsTag: 'Algebra II · Exponential Doubling y = y₀ · 2ⁿ',
+  prerequisites: ['Exponents & powers of 2', 'Functions & growth'],
   learningObjectives: [
     'Contrast steady linear growth (+1) against explosive exponential doubling (×2).',
     'Calculate stack thickness using exponents: thickness = 0.1 mm × 2ⁿ.',

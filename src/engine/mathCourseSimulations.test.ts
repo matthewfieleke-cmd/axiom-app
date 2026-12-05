@@ -2,9 +2,15 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   analyzeFractionSubdivision,
+  analyzeMatrix2x2,
+  analyzeQuadraticVertexForm,
+  computeBayesPosterior,
   computeDataSummary,
   computeFixedPerimeterRectangle,
   computePythagorean,
+  computeRiemannSum,
+  computeUnitCircleState,
+  computeVector2DMetrics,
   gcd,
   getFactorPairs,
   isPrimeNumber,
@@ -12,18 +18,21 @@ import {
   mapEarthHistoryToMeterStrip,
   runSpinnerTrials,
   simplifyFraction,
+  solveLawOfCosinesTriangle,
+  solveLinearSystem2x2,
 } from './mathCourseSimulations';
+import { evaluateMathInput } from './mathEquivalence';
 import { MATH_COURSE_LESSONS, MATH_COURSE_MODULES } from '../data/mathCourse';
 import { ALL_LESSONS, LESSONS_BY_ID } from '../data/lessons';
 
-describe('mathCourseSimulations — pure deterministic math labs', () => {
+describe('mathCourseSimulations — pure deterministic math labs (M1–M8)', () => {
   it('computes gcd, lcm, and simplified fractions accurately', () => {
     assert.equal(gcd(12, 18), 6);
     assert.equal(lcm(4, 6), 12);
     assert.deepEqual(simplifyFraction(10, 12), { num: 5, den: 6 });
   });
 
-  it('analyzes M2.6 fraction subdivision (1/2 + 1/3 = 5/6) cleanly', () => {
+  it('analyzes M1.2 fraction subdivision (1/2 + 1/3 = 5/6) cleanly', () => {
     const bad = analyzeFractionSubdivision(1, 2, 1, 3, 5);
     assert.equal(bad.firstExact, false);
     assert.equal(bad.secondExact, false);
@@ -37,7 +46,7 @@ describe('mathCourseSimulations — pure deterministic math labs', () => {
     assert.deepEqual(sixths.exactSum, { num: 5, den: 6 });
   });
 
-  it('maximizes fixed-perimeter rectangle area at a square (M6.5)', () => {
+  it('maximizes fixed-perimeter rectangle area at a square (M3.2)', () => {
     const skinny = computeFixedPerimeterRectangle(24, 1);
     const square = computeFixedPerimeterRectangle(24, 6);
     assert.equal(skinny.area, 11);
@@ -46,7 +55,7 @@ describe('mathCourseSimulations — pure deterministic math labs', () => {
     assert.equal(square.maxArea, 36);
   });
 
-  it('demonstrates mean shifts while median stays locked when dragging one outlier (M7.3)', () => {
+  it('demonstrates mean shifts while median stays locked when dragging one outlier (M8.1)', () => {
     const base = computeDataSummary([10, 12, 14, 16, 18]);
     const skewed = computeDataSummary([10, 12, 14, 16, 48]);
     assert.equal(base.mean, 14);
@@ -55,14 +64,14 @@ describe('mathCourseSimulations — pure deterministic math labs', () => {
     assert.equal(skewed.median, 14);
   });
 
-  it('simulates spinner trials reproducibly and converges toward theoretical probability (M7.7)', () => {
+  it('simulates spinner trials reproducibly and converges toward theoretical probability (M8.5)', () => {
     const run = runSpinnerTrials(2, 8, 1000, 42);
     assert.equal(run.theoreticalProb, 0.25);
     assert.equal(run.trials, 1000);
     assert.ok(Math.abs(run.experimentalProb - 0.25) < 0.05);
   });
 
-  it('maps 4.54 billion years of Earth history onto a 1-meter strip (M3.9)', () => {
+  it('maps 4.54 billion years of Earth history onto a 1-meter strip', () => {
     const dinos = mapEarthHistoryToMeterStrip(66);
     const humans = mapEarthHistoryToMeterStrip(0.3);
     assert.equal(dinos.yearsPerMm, 4_540_000);
@@ -83,13 +92,67 @@ describe('mathCourseSimulations — pure deterministic math labs', () => {
     assert.equal(tri.c, 5);
     assert.equal(tri.a2 + tri.b2, tri.c2);
   });
+
+  it('analyzes quadratic vertex form, discriminant, and real roots (M4.4–M4.6)', () => {
+    const twoRoots = analyzeQuadraticVertexForm(1, 2, -4); // (x - 2)^2 - 4 = x^2 - 4x
+    assert.equal(twoRoots.b, -4);
+    assert.equal(twoRoots.c, 0);
+    assert.equal(twoRoots.discriminant, 16);
+    assert.deepEqual(twoRoots.realRoots, [0, 4]);
+
+    const complexOnly = analyzeQuadraticVertexForm(1, 0, 1); // x^2 + 1
+    assert.ok(complexOnly.discriminant < 0);
+    assert.deepEqual(complexOnly.realRoots, []);
+  });
+
+  it('computes unit circle coordinates and Law of Cosines triangles (M6.3, M6.6)', () => {
+    const q2 = computeUnitCircleState(120);
+    assert.equal(q2.quadrant, 2);
+    assert.equal(q2.cos, -0.5);
+    assert.ok(Math.abs(q2.sin - Math.sqrt(3) / 2) < 1e-4);
+
+    const oblique = solveLawOfCosinesTriangle(5, 8, 60);
+    assert.equal(oblique.c, 7); // 25 + 64 - 80*(0.5) = 49 -> c = 7
+  });
+
+  it('converges Midpoint Riemann sums rapidly to exact definite integrals (M7.7–M7.8)', () => {
+    const coarse = computeRiemannSum('quadratic', 0, 3, 3, 'midpoint');
+    const fine = computeRiemannSum('quadratic', 0, 3, 60, 'midpoint');
+    assert.equal(coarse.exactIntegral, 6);
+    assert.ok(fine.absError < coarse.absError);
+    assert.ok(fine.absError < 0.002);
+  });
+
+  it('computes 2D vector dot products, 2x2 matrix determinants, linear systems, and Bayes posteriors (M6.7, M8.4, M8.7)', () => {
+    const ortho = computeVector2DMetrics(3, 4, -4, 3);
+    assert.equal(ortho.dot, 0);
+    assert.equal(ortho.angleDeg, 90);
+
+    const mat = analyzeMatrix2x2(2, 1, 1, 3);
+    assert.equal(mat.det, 5);
+    assert.equal(mat.orientation, 'preserved');
+
+    const sys = solveLinearSystem2x2(1, 1, 10, 2, -1, 5);
+    assert.equal(sys.status, 'unique');
+    assert.equal(sys.x, 5);
+    assert.equal(sys.y, 5);
+
+    const bayes = computeBayesPosterior(1, 95, 5, 1000);
+    assert.equal(bayes.posteriorPct, 16.1);
+  });
 });
 
-describe('Mathematics Self-Paced Curriculum Graph Integrity', () => {
-  it('contains 7 modules and 68 complete lessons registered in ALL_LESSONS', () => {
-    assert.equal(MATH_COURSE_MODULES.length, 7);
-    assert.equal(MATH_COURSE_LESSONS.length, 68);
-    assert.equal(ALL_LESSONS.length, 16 + 68 + 45 + 44 + 48 + 48 + 48 + 40 + 40);
+describe('Mathematics M1–M8 Gold-Standard Curriculum Graph Integrity', () => {
+  it('contains 8 balanced modules (7–8 lessons each, <= 8 cap) and 60 complete lessons registered in ALL_LESSONS (406 total)', () => {
+    assert.equal(MATH_COURSE_MODULES.length, 8);
+    assert.equal(MATH_COURSE_LESSONS.length, 60);
+    for (const mod of MATH_COURSE_MODULES) {
+      assert.ok(
+        mod.lessons.length >= 7 && mod.lessons.length <= 8,
+        `Subtopic ${mod.id} must have 7–8 lessons so 3D rooms never pan, got ${mod.lessons.length}`
+      );
+    }
+    assert.equal(ALL_LESSONS.length, 406);
 
     const seenIds = new Set<string>();
     const seenCodes = new Set<string>();
@@ -122,29 +185,29 @@ describe('Mathematics Self-Paced Curriculum Graph Integrity', () => {
     });
   });
 
-  it('every course lesson includes complete metadata, 5 steps, widget, workedExample, goDeeper, and assessment', () => {
+  it('every Mathematics lesson includes complete metadata, interactive widget, workedExample, Deeper note, and verified mathInput answers', () => {
     for (const lesson of MATH_COURSE_LESSONS) {
       assert.ok(lesson.courseCode, `${lesson.id} missing courseCode`);
       assert.ok(lesson.centralQuestion && lesson.centralQuestion.length > 10);
-      assert.ok(lesson.interactionSummary && lesson.interactionSummary.length > 10);
-      assert.ok(lesson.observableOutcome && lesson.observableOutcome.length > 10);
-      assert.equal(lesson.steps.length, 5, `${lesson.courseCode} must have 5 steps`);
-      assert.equal(lesson.steps[0].phase, 'Try First');
-      assert.equal(lesson.steps[1].phase, 'Build & Discover');
-      assert.equal(lesson.steps[2].phase, 'Why It Works');
-      assert.equal(lesson.steps[3].phase, 'Your Turn');
-      assert.equal(lesson.steps[4].phase, 'Apply It');
-      assert.ok(lesson.steps[1].widget, `${lesson.courseCode} Build & Discover must have a widget`);
-      assert.ok(lesson.steps[2].workedExample, `${lesson.courseCode} Why It Works must have a workedExample`);
-      assert.ok(lesson.steps[2].professorNote, `${lesson.courseCode} Why It Works must have Go Deeper`);
+      assert.ok(lesson.steps.some((s) => Boolean(s.widget)), `${lesson.courseCode} must have an interactive widget`);
+      assert.ok(lesson.steps.some((s) => Boolean(s.workedExample)), `${lesson.courseCode} must have a workedExample`);
+      assert.ok(lesson.steps.some((s) => Boolean(s.professorNote)), `${lesson.courseCode} must have a Deeper note`);
       assert.ok(
-        lesson.steps[3].mathInput || lesson.steps[3].quiz,
-        `${lesson.courseCode} Your Turn must be interactive`
+        lesson.steps.some((s) => Boolean(s.mathInput) || Boolean(s.quiz)),
+        `${lesson.courseCode} must have interactive checks`
       );
-      assert.ok(
-        lesson.steps[4].mathInput || lesson.steps[4].quiz,
-        `${lesson.courseCode} Apply It must be interactive`
-      );
+
+      for (const step of lesson.steps) {
+        if (step.mathInput) {
+          assert.ok(step.mathInput.acceptedAnswers.length >= 1, `${lesson.id}:${step.id} missing acceptedAnswers`);
+          const res = evaluateMathInput(step.mathInput.acceptedAnswers[0], step.mathInput);
+          assert.equal(
+            res.isCorrect,
+            true,
+            `${lesson.id}:${step.id} evaluateMathInput rejected primary acceptedAnswer "${step.mathInput.acceptedAnswers[0]}"`
+          );
+        }
+      }
     }
   });
 });

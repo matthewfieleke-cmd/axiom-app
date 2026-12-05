@@ -3,13 +3,22 @@ import type { Lesson } from '../../types/curriculum';
 export const mathDerivativeLesson: Lesson = {
   id: 'math-derivative',
   subjectId: 'math',
-  unitId: 'math-u1',
+  unitId: 'math-m7',
+  track: 'course',
+  courseCode: 'M7.3',
+  centralQuestion:
+    'How can an object have an exact speed at a single frozen instant when speed requires distance divided by elapsed time?',
+  interactionSummary:
+    'Shrink the secant interval h toward zero on quadratic and sine curves until the secant line locks onto the instantaneous tangent slope.',
+  observableOutcome:
+    'Define the derivative f′(x) as the limit of secant slopes [f(x + h) − f(x)] / h as h → 0 and evaluate instantaneous rates algebraically.',
+  prerequisiteIds: ['math-m7-2'],
   title: 'Why Slope Changes: Discovering the Derivative Visually',
   subtitle: 'How can an object have a speed at a single frozen instant when speed requires distance over time?',
-  durationMinutes: 8,
-  difficulty: 'Foundational',
-  standardsTag: 'AP Calculus AB 2.1 · Rate of Change',
-  prerequisites: ['Linear slope (rise/run)', 'Function notation f(x)'],
+  durationMinutes: 7,
+  difficulty: 'Intermediate',
+  standardsTag: 'Calculus I · Limit Definition of the Derivative',
+  prerequisites: ['Limits & continuity', 'Slope of a secant line'],
   learningObjectives: [
     'Resolve the instantaneous-speed paradox using shrinking secant intervals.',
     'Connect the slope of the tangent line at x to the derivative f′(x).',

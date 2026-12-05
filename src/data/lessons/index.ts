@@ -35,27 +35,55 @@ export const EE_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_EE_COURS
 export const BIGHISTORY_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_BIGHISTORY_COURSE_LESSONS);
 export const BIOLOGY_COURSE_LESSONS: Lesson[] = applyScholarlyEnrichment(RAW_BIOLOGY_COURSE_LESSONS);
 
-export const FLAGSHIP_LESSONS: Lesson[] = applyScholarlyEnrichment([
-  mathDerivativeLesson,
-  csBinarySearchLesson,
-  ceHalfAdderLesson,
-  eeOhmsLawLesson,
-  physicsOrbitLesson,
-  chemBondingLesson,
-  bioCodeOfLifeLesson,
-  bigHistoryStarsLesson,
-]);
+const enrichedMathDerivative =
+  MATH_COURSE_LESSONS.find((l) => l.id === 'math-derivative') ??
+  applyScholarlyEnrichment([mathDerivativeLesson])[0];
 
-export const EXPLORER_LESSONS: Lesson[] = applyScholarlyEnrichment([
-  expMathPaperFoldLesson,
-  expCsCaesarCipherLesson,
-  expCeVaultLockLesson,
-  expEeLedCircuitLesson,
-  expPhysicsMarsLanderLesson,
-  expChemIceFloatsLesson,
-  expBioIceAgeCreatureLesson,
-  expBigHistoryCosmicCalendarLesson,
-]);
+const enrichedExpMathPaperFold =
+  MATH_COURSE_LESSONS.find((l) => l.id === 'exp-math-paper-fold') ??
+  applyScholarlyEnrichment([expMathPaperFoldLesson])[0];
+
+const enrichedCsBinarySearch =
+  CS_COURSE_LESSONS.find((l) => l.id === 'cs-binary-search') ??
+  applyScholarlyEnrichment([csBinarySearchLesson])[0];
+
+const enrichedExpCsCaesarCipher =
+  CS_COURSE_LESSONS.find((l) => l.id === 'exp-cs-caesar-cipher') ??
+  applyScholarlyEnrichment([expCsCaesarCipherLesson])[0];
+
+const enrichedCeHalfAdder =
+  CE_COURSE_LESSONS.find((l) => l.id === 'ce-half-adder') ??
+  applyScholarlyEnrichment([ceHalfAdderLesson])[0];
+
+const enrichedExpCeVaultLock =
+  CE_COURSE_LESSONS.find((l) => l.id === 'exp-ce-vault-lock') ??
+  applyScholarlyEnrichment([expCeVaultLockLesson])[0];
+
+export const FLAGSHIP_LESSONS: Lesson[] = [
+  enrichedMathDerivative,
+  enrichedCsBinarySearch,
+  enrichedCeHalfAdder,
+  ...applyScholarlyEnrichment([
+    eeOhmsLawLesson,
+    physicsOrbitLesson,
+    chemBondingLesson,
+    bioCodeOfLifeLesson,
+    bigHistoryStarsLesson,
+  ]),
+];
+
+export const EXPLORER_LESSONS: Lesson[] = [
+  enrichedExpMathPaperFold,
+  enrichedExpCsCaesarCipher,
+  enrichedExpCeVaultLock,
+  ...applyScholarlyEnrichment([
+    expEeLedCircuitLesson,
+    expPhysicsMarsLanderLesson,
+    expChemIceFloatsLesson,
+    expBioIceAgeCreatureLesson,
+    expBigHistoryCosmicCalendarLesson,
+  ]),
+];
 
 export const CORE_DISCOVERY_LESSONS: Lesson[] = [
   ...FLAGSHIP_LESSONS,
@@ -63,11 +91,15 @@ export const CORE_DISCOVERY_LESSONS: Lesson[] = [
 ];
 
 export const ALL_LESSONS: Lesson[] = [
-  ...FLAGSHIP_LESSONS,
-  ...EXPLORER_LESSONS,
   ...MATH_COURSE_LESSONS,
   ...CS_COURSE_LESSONS,
   ...CE_COURSE_LESSONS,
+  ...FLAGSHIP_LESSONS.filter(
+    (l) => l.subjectId !== 'math' && l.subjectId !== 'cs' && l.subjectId !== 'ce'
+  ),
+  ...EXPLORER_LESSONS.filter(
+    (l) => l.subjectId !== 'math' && l.subjectId !== 'cs' && l.subjectId !== 'ce'
+  ),
   ...PHYSICS_COURSE_LESSONS,
   ...CHEMISTRY_COURSE_LESSONS,
   ...EE_COURSE_LESSONS,

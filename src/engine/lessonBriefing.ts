@@ -367,16 +367,25 @@ export function extractLessonKeyTerms(lesson: Lesson, maxTerms = 6): GlossaryEnt
   const scored: { entry: GlossaryEntry; score: number }[] = [];
 
   for (const entry of Object.values(GLOSSARY)) {
+    const isExplicit = explicitIds.has(entry.id);
+    // Never auto-inject glossary terms from unrelated subjects unless explicitly tagged via {{term:id}}
+    if (!isExplicit && entry.subjectId !== lesson.subjectId) {
+      continue;
+    }
+
     let score = 0;
 
-    if (explicitIds.has(entry.id)) {
+    if (isExplicit) {
       score += 120;
     }
 
     const termRoot = entry.term.replace(/\s*\([^)]*\)/g, '').trim();
     const candidates = new Set<string>([
       termRoot,
-      ...termRoot.split(/\s*[&/]\s*/).filter((p) => p.length >= 4),
+      ...termRoot
+        .split(/\s*[&/]\s*/)
+        .map((p) => p.trim())
+        .filter((p) => p.includes(' ') || p.length >= 8),
       ...(entry.aliases ?? []),
     ]);
 
@@ -394,15 +403,11 @@ export function extractLessonKeyTerms(lesson: Lesson, maxTerms = 6): GlossaryEnt
     if (matchedMedium > 0) score += 26 + Math.min(12, (matchedMedium - 1) * 6);
     if (matchedBody > 0) score += 12 + Math.min(8, (matchedBody - 1) * 4);
 
-    if (score > 0) {
-      if (entry.subjectId === lesson.subjectId) {
-        score += 34;
-      } else if (!explicitIds.has(entry.id)) {
-        score -= matchedHigh > 0 ? 14 : 30;
-      }
+    if (score > 0 && entry.subjectId === lesson.subjectId) {
+      score += 24;
     }
 
-    if (score >= 22) {
+    if (score >= 30) {
       scored.push({ entry, score });
     }
   }

@@ -3,17 +3,27 @@ import type { Lesson } from '../../types/curriculum';
 export const csBinarySearchLesson: Lesson = {
   id: 'cs-binary-search',
   subjectId: 'cs',
-  unitId: 'cs-u1',
-  title: 'Why Binary Search Beats Brute Force',
+  unitId: 'cs-m5',
+  track: 'course',
+  courseCode: 'CS5.3',
+  badgeLabel: 'CS5.3 · Billion-Row Search Lab',
+  centralQuestion:
+    'How can an algorithm locate one target inside a billion sorted entries in at most thirty comparisons—and why can no comparison search ever beat O(log n)?',
+  interactionSummary:
+    'Step through the low/mid/high invariant side-by-side against linear scan, switch targets (including absent keys), and prove the logarithmic bound.',
+  observableOutcome:
+    'Maintain the binary search invariant `[low, high]` without off-by-one or midpoint-overflow bugs and prove the `⌊log₂ n⌋ + 1` worst-case comparison bound.',
+  prerequisiteIds: ['cs-c-4-2'],
+  title: 'Why Binary Search Beats Brute Force at Billion-Row Scale',
   subtitle: 'How can you find one person’s name in a sorted directory of 1,000,000,000 people in at most 30 guesses?',
   durationMinutes: 7,
-  difficulty: 'Foundational',
-  standardsTag: 'AP CS A & Algorithms · O(log n) Search',
-  prerequisites: ['Sorted lists & indexing', 'Powers of 2'],
+  difficulty: 'Intermediate',
+  standardsTag: 'AP CS A & Algorithms · O(log n) Binary Search Invariants',
+  prerequisites: ['CS5.2 31-Card Binary Search Discovery', 'Sorted arrays & powers of 2'],
   learningObjectives: [
     'Contrast linear scanning O(n) with logarithmic halving O(log₂ n).',
-    'Maintain the binary search invariant [low, high] cleanly at every step.',
-    'Identify why sorted order is the essential precondition for binary search.',
+    'Maintain the binary search invariant [low, high] cleanly on present and absent keys.',
+    'Explain why comparison-based search cannot beat Ω(log₂ n) in the worst case.',
   ],
   steps: [
     {
@@ -25,7 +35,7 @@ export const csBinarySearchLesson: Lesson = {
         realWorldAnchor:
           'When you look up "Orbit" in a thick paper dictionary, you never start reading on page 1—you flip straight toward the middle.',
         basicPrinciple:
-          'Because the pages are arranged in alphabetical order—just like a {{term:sorted-array|sorted array}}—looking at one middle entry tells you immediately whether your target sits to the left or the right. That single check lets a smart {{term:algorithm|algorithm}} called {{term:binary-search|binary search}} throw away half the remaining items in one move.',
+          'Because the pages are arranged in alphabetical order—just like a {{term:sorted-array|sorted array}}—looking at one middle entry tells you immediately whether your target sits to the left or the right. That single check lets {{term:binary-search|binary search}} throw away half the remaining items in one move.',
         diagramId: 'cs',
         diagramCaption:
           'Checking the middle element of an ordered list eliminates half of the search space in a single comparison.',
@@ -33,198 +43,139 @@ export const csBinarySearchLesson: Lesson = {
     },
     {
       id: 'cs-s1',
-      phase: 'Curiosity Hook',
-      title: 'The Billion-Page Phonebook Challenge',
+      phase: 'Interactive Exploration',
+      title: 'Trace the `[low, high]` Invariant Against Linear Scan',
       prompt:
-        'Imagine a massive {{term:sorted-array|sorted archive}} containing 1,000,000,000 numbered records. Checking one record per second from start to finish (linear search) could take 31.7 years. Yet a simple computer {{term:algorithm|algorithm}} finds ANY record—or proves it is missing—in under 30 seconds. What gives it that superpower?',
+        'A {{term:sorted-array|sorted archive}} of `1,000,000,000` records takes **31.7 years** to scan linearly at 1 check/second, yet {{term:binary-search|binary search}} finishes in **≤ 30 checks**! Switch targets below—including right-edge `137` and absent `50`—and step through `low`, `mid`, and `high` to watch our {{term:invariant|loop invariant}} trap the answer.',
       insightCallout:
-        'Information theory secret: every single comparison in a sorted list can eliminate half of all remaining possibilities at once.',
+        'Invariant promise: If `target` exists anywhere in the array, its index ALWAYS lies inside `[low, high]`. When `low > high`, `target` is proven absent!',
       widget: {
         type: 'algorithm-trace',
         array: [4, 9, 15, 22, 31, 40, 52, 63, 71, 84, 92, 99, 108, 121, 137],
         target: 99,
         compareLinear: true,
-        allowTargetChange: false,
-        promptHint: 'Click "Step Forward" to watch how the middle check discards an entire half immediately.',
+        allowTargetChange: true,
+        promptHint: 'Step through target 99, then switch to 50 (absent!) to watch low cross past high in 4 steps.',
       },
       professorNote: {
-        title: "Professor's Note: Information-Theoretic Lower Bound",
-        formula: 'Comparisons ≥ ⌈log₂(n + 1)⌉',
-        body: 'Each 3-way comparison (<, =, >) yields at most 1 bit of directional information about which half holds the target. Therefore, no comparison-based search on a sorted array can beat Ω(log₂ n) in the worst case—binary search is asymptotically optimal.',
+        title: 'Engineering Nuance: Joshua Bloch’s Famous Midpoint Overflow Bug',
+        formula: 'Safe midpoint:   mid = low + (high − low) // 2',
+        body: 'In fixed-width 32-bit languages like C, C++, and Java, writing `(low + high) / 2` overflows past `2³¹ − 1` (~2.14 billion) into a negative integer when searching large arrays! Writing `low + (high - low) / 2` computes the exact same mathematical midpoint without ever exceeding `high`.',
+        dimensionalOrEngineeringNote:
+          'Hardware nuance: On tiny arrays (n < 32), linear scan can match binary search on modern CPUs because sequential reads avoid branch-prediction stalls.',
       },
     },
     {
       id: 'cs-s2',
-      phase: 'Predict First',
-      title: 'Doubling the Problem Size',
+      phase: 'Formalize & Connect',
+      title: 'Logarithms Are Repeated Halving',
       prompt:
-        'Suppose you already know that binary search takes at most 20 comparisons to search a sorted list of 1,000,000 items. Now we DOUBLE the dataset to 2,000,000 sorted items. How many worst-case comparisons does binary search need now?',
-      quiz: {
-        prompt: 'When a sorted list doubles from 1,000,000 to 2,000,000 items, worst-case binary search steps become:',
-        allowRetry: true,
-        options: [
+        'Each comparison shrinks the remaining window `high − low + 1` to at most half its previous size. Counting how many halvings collapse `n` items down to `0` defines the base-2 {{term:logarithm|logarithm}}:',
+      formulaReveal: {
+        equation: 'Worst-Case Comparisons = ⌊log₂(n)⌋ + 1   →   O(log n)',
+        caption: 'Because 2³⁰ ≈ 1.07 billion, at most 30 midpoint checks conquer one billion sorted records.',
+      },
+      workedExample: {
+        title: 'Proving Termination & Absent-Key Correctness for n = 15',
+        problem:
+          'Trace the loop invariant `I(low, high)` while searching for `50` (absent) in the 15-element sorted array `[4, 9, 15, 22, 31, 40, 52, 63, 71, 84, 92, 99, 108, 121, 137]`.',
+        steps: [
           {
-            id: '40',
-            label: '40 comparisons (it doubles)',
-            isCorrect: false,
-            feedback:
-              'That is how linear search scales—doubling input doubles the work. Binary search cuts the list in half on its very first step!',
+            expression: '[0, 14] → mid = 7 (A[7] = 63 > 50)  ⇒  high = mid − 1 = 6  (window shrinks 15 → 7)',
+            explanation: 'Because A is sorted and 50 < 63, indices 7..14 are all > 50; invariant holds on [0, 6].',
           },
           {
-            id: '21',
-            label: '21 comparisons (just +1 extra step)',
-            isCorrect: true,
-            feedback:
-              'Brilliant! A single comparison right in the middle reduces 2,000,000 items back down to 1,000,000—the exact problem we already knew takes 20 steps.',
+            expression: '[0, 6] → mid = 3 (22 < 50) ⇒ [4, 6] → mid = 5 (40 < 50) ⇒ [6, 6] → mid = 6 (52 > 50)',
+            explanation: 'Writing `low = mid + 1` and `high = mid − 1` strictly decreases window size at every step.',
           },
           {
-            id: '30',
-            label: '30 comparisons (50% more work)',
-            isCorrect: false,
-            feedback:
-              'You do not need 10 extra steps—10 extra steps would let you search 2¹⁰ = 1,024 times as many items (over 1 billion)!',
-          },
-          {
-            id: '20',
-            label: 'Still 20 comparisons (constant time)',
-            isCorrect: false,
-            feedback:
-              'Hash tables average constant time O(1), but binary search still needs 1 extra split to collapse the doubled search space back to 1,000,000.',
+            expression: 'high becomes 5 < low = 6  ⇒  empty window [6, 5]  ⇒  return −1 in 4 = ⌊log₂ 15⌋ + 1 checks',
+            explanation: 'Since `target` could ONLY live inside `[low, high]` and `[6, 5]` is empty, `50` cannot exist anywhere in `A`!',
           },
         ],
+        takeaway:
+          'Writing `low = mid` instead of `low = mid + 1` risks an infinite loop on 1–2 element windows; excluding `mid` after checking `A[mid] != target` guarantees termination!',
+      },
+      professorNote: {
+        title: 'Decision-Tree Lower Bound & Why No Comparison Search Beats Ω(log₂ n)',
+        formula: '2^h ≥ n + 1 outcomes   ⇒   Worst-Case Height h ≥ ⌈log₂(n + 1)⌉',
+        body: 'Model any comparison-based search algorithm as a binary decision tree where each internal node asks `< / >` and each leaf returns one of the `n + 1` possible answers (indices `0..n−1` or `"absent"`). A binary tree of height `h` has at most `2^h` leaves, so distinguishing `n + 1` outcomes forces `2^h ≥ n + 1`, meaning `h ≥ ⌈log₂(n + 1)⌉`—proving binary search is information-theoretically optimal!',
+        dimensionalOrEngineeringNote:
+          'Model assumption: O(log n) requires O(1) random access (contiguous arrays). On a singly linked list, walking to `mid` takes O(n) steps, degrading binary search to O(n)!',
       },
     },
     {
       id: 'cs-s3',
-      phase: 'Interactive Exploration',
-      title: 'Trace the Invariant Live',
+      phase: 'Your Turn',
+      title: 'Doubling a Million-Item Sorted Archive',
       prompt:
-        'Choose different targets below—including a value near the right edge (137) and a missing value (50)—and step through {{term:binary-search|binary search}}. Watch how low, mid, and high preserve our {{term:invariant|loop invariant}}, wrapping the only region where the target could possibly live.',
-      widget: {
-        type: 'algorithm-trace',
-        array: [4, 9, 15, 22, 31, 40, 52, 63, 71, 84, 92, 99, 108, 121, 137],
-        target: 137,
-        compareLinear: true,
-        allowTargetChange: true,
-        promptHint: 'Switch targets (try 50, which is absent!) and press Play or Step Forward to inspect the loop invariant.',
-      },
-      professorNote: {
-        title: 'Engineering Nuance: The Famous Integer Overflow Bug',
-        formula: 'mid = low + Math.floor((high - low) / 2)',
-        body: 'In fixed-width 32-bit languages like C and Java, writing (low + high) / 2 overflows into a negative number when low + high exceeds 2³¹ − 1 (~2.14 billion). Joshua Bloch famously documented this bug hiding in the JDK for nearly a decade!',
-        dimensionalOrEngineeringNote:
-          'Even in sorted arrays, CPU cache locality means linear scan can beat binary search on tiny arrays (n < 32) due to branch mispredictions.',
+        'Suppose binary search takes at most **20 comparisons** in the worst case on a sorted archive of `1,000,000` records. Next year the archive **doubles** to `2,000,000` sorted records. How many worst-case comparisons does binary search need now?',
+      mathInput: {
+        prompt: 'Enter worst-case comparisons for 2,000,000 sorted items (given 20 for 1,000,000):',
+        placeholder: 'e.g. 21',
+        acceptedAnswers: ['21'],
+        hint: 'What happens on the VERY FIRST midpoint comparison on 2,000,000 items? Half of 2,000,000 is 1,000,000!',
+        misconceptions: [
+          {
+            match: '40',
+            feedback: '40 is linear scaling (doubling input doubles work)! Binary search cuts 2,000,000 in half on step #1, leaving the 20-step 1,000,000-item problem (`1 + 20 = 21`)!',
+          },
+        ],
+        fallbackFeedback: '1 midpoint split cuts 2,000,000 down to 1,000,000 (which takes 20 steps): 1 + 20 = 21 comparisons.',
+        successFeedback: 'Brilliant—just `21` comparisons! Doubling input size adds `+1` step (`log₂(2n) = 1 + log₂ n`).',
       },
     },
     {
       id: 'cs-s4',
-      phase: 'Formalize & Connect',
-      title: 'Logarithms Are Repeated Halving',
-      prompt:
-        'Each iteration multiplies the remaining search window by ½. Counting how many halvings it takes to shrink n items down to 1 is the exact meaning of a base-2 {{term:logarithm|logarithm}}:',
-      formulaReveal: {
-        equation: 'k ≤ ⌊log₂(n)⌋ + 1   →   O(log n)',
-        caption: 'Because 2³⁰ ≈ 1.07 billion, just 30 halvings ({{term:logarithm|log₂}}) conquer a billion sorted items.',
-      },
-      workedExample: {
-        title: 'Worked Example: Proving Correctness & Worst-Case Bound for n = 15',
-        problem: 'Trace the loop invariant I(low, high): "If target exists in A, its index lies in [low, high]" while searching for 50 (absent) in a 15-element sorted array.',
-        steps: [
-          {
-            expression: '[0, 14] → mid = 7 (A[7] = 63 > 50)  ⇒  high = 6  (window = 7)',
-            explanation: 'Because A is sorted and 50 < 63, no index ≥ 7 can equal 50; invariant holds on [0, 6].',
-          },
-          {
-            expression: '[0, 6] → mid = 3 (22 < 50) ⇒ [4, 6] → mid = 5 (40 < 50) ⇒ [6, 6] (52 > 50)',
-            explanation: 'Each comparison strictly shrinks (high − low + 1) by at least half, guaranteeing termination.',
-          },
-          {
-            expression: 'low = 6 > high = 5  ⇒  empty interval ⇒ return −1 in 4 = ⌊log₂ 15⌋ + 1 steps',
-            explanation: 'When the invariant holds on an empty interval, non-existence is mathematically proven.',
-          },
-        ],
-        takeaway: 'Loop invariants prove correctness; the shrinking measure (high − low + 1) proves termination and the exact logarithmic bound.',
-      },
-      insightCallout:
-        'Trade-off alert: sorting an unsorted array first takes O(n log n). If you only search once, linear scan O(n) wins. If you search thousands of times, sorting once and using binary search is vastly faster.',
-      professorNote: {
-        title: 'Master Theorem, Decision-Tree Lower Bound & Eytzinger Memory Layouts',
-        formula: 'T(n) = T(⌊n/2⌋) + Θ(1) = Θ(log n)   |   Comparisons ≥ ⌈log₂(n + 1)⌉',
-        body: 'In the comparison-tree model, a binary decision tree distinguishing n + 1 outcomes (n indices plus "absent") must have height at least ⌈log₂(n + 1)⌉, proving binary search is information-theoretically optimal up to additive constants. On real CPUs, however, standard sorted-array midpoints jump across cache lines; storing keys in breadth-first Eytzinger order (or B-trees of cache-line width B) cuts L1/L2 cache misses and enables branchless cmov instructions.',
-        dimensionalOrEngineeringNote:
-          'Model assumption: O(log n) assumes O(1) random access (contiguous arrays). On a singly linked list, finding mid costs O(n), degrading binary search to O(n); for dynamic workloads with frequent insertions, self-balancing trees (Red–Black, B+ trees) or skip lists replace static sorted arrays.',
-      },
-    },
-    {
-      id: 'cs-s5',
       phase: 'Mastery Challenge',
-      title: 'When Does Binary Search Break?',
+      title: 'Binary Search on the Answer (Monotonic Predicates)',
       prompt:
-        'A teammate proposes running binary search on an unsorted array of 10,000 sensor readings to find the exact reading 42.0 faster. What will happen?',
+        'Binary search works on **more** than just stored arrays! Suppose a factory tests integer conveyor speeds `s` from `1` to `1,000`: any speed below the minimum safe threshold fails (`False`), and every speed at or above it succeeds (`True`), forming `[F, F, …, F, T, T, …, T]`. How fast can we find the exact first `True` speed?',
       quiz: {
-        prompt: 'Why does standard binary search fail on an unsorted array?',
+        prompt: 'Why can binary search find the minimum valid speed in ~10 tests instead of 1,000?',
         allowRetry: true,
         options: [
           {
-            id: 'slower',
-            label: 'It still finds 42.0 correctly, just slower than linear search.',
-            isCorrect: false,
-            feedback:
-              'It will actually return the wrong answer! Binary search discards half the array on every step without ever looking at it.',
-          },
-          {
-            id: 'discards-target',
-            label: 'Comparing the middle element gives no guarantee about which half contains 42.0, so it may discard the target.',
+            id: 'mono',
+            label: 'Because `[F, …, F, T, …, T]` is monotonic: testing `mid` immediately rules out everything ≤ `mid` (if `False`) or everything > `mid` (if `True`)!',
             isCorrect: true,
             feedback:
-              'Exactly. Without monotonic order, seeing midValue > 42.0 tells you nothing about whether 42.0 sits to the left or right—the loop invariant breaks.',
+              '1st-year university unlock ("Binary Search on the Answer")! Anytime a yes/no test transitions once from False to True, binary search finds the exact threshold in O(log R) tests!',
           },
           {
-            id: 'infinite-loop',
-            label: 'It always enters an infinite loop because mid never moves.',
+            id: 'unsorted',
+            label: 'It cannot—binary search only works on arrays of integers stored in RAM.',
             isCorrect: false,
             feedback:
-              'As long as low = mid + 1 and high = mid - 1 update strictly, the window still shrinks and terminates in O(log n) steps—it just terminates with a false "not found".',
+              'You never even have to allocate the array! Evaluating `can_finish(mid)` on the fly behaves identically to indexing a virtual sorted `[0, 0, …, 1, 1]` array.',
           },
           {
-            id: 'memory',
-            label: 'It runs out of memory trying to copy both halves.',
+            id: '500',
+            label: 'It takes 500 tests because booleans only have two values.',
             isCorrect: false,
             feedback:
-              'Iterative binary search uses O(1) extra memory—only three index integers (low, mid, high). Memory is not the issue; correctness is.',
+              '`⌈log₂(1000)⌉ = 10` halvings narrow `[1, 1000]` down to a single exact integer threshold in 10 checks!',
           },
         ],
-      },
-      professorNote: {
-        title: 'Beyond Arrays: Binary Search on the Answer',
-        body: 'Binary search works on ANY monotonic predicate P(x) that transitions from false to true—such as finding the minimum shipping capacity to deliver packages in D days, or locating the root of a continuous function (bisection method in calculus).',
       },
     },
   ],
   connections: [
     {
+      targetSubjectId: 'cs',
+      targetConcept: 'Recursion & the Call Stack',
+      bridgeTitle: 'Next: Solving Self-Similar Problems with Recursion',
+      explanation:
+        'Express binary search and divide-and-conquer algorithms cleanly using base cases and recursive call frames.',
+      targetLessonId: 'cs-m5-4',
+    },
+    {
       targetSubjectId: 'math',
       targetConcept: 'Logarithms & Bisection Method',
-      bridgeTitle: 'Binary Search Finds Roots of Curves',
+      bridgeTitle: 'Mathematics: Continuous Root Finding via Bisection',
       explanation:
-        'In numerical calculus, the Bisection Method applies the exact same halving logic to continuous functions to trap roots where f(x) = 0.',
+        'Calculus applies this exact halving invariant (Intermediate Value Theorem) to trap continuous roots f(x) = 0.',
       targetLessonId: 'math-derivative',
-    },
-    {
-      targetSubjectId: 'ce',
-      targetConcept: 'Binary Address Decoding',
-      bridgeTitle: 'Hardware Thinks in Powers of Two',
-      explanation:
-        'Every extra bit in a computer’s memory address bus doubles addressable memory—the exact inverse of binary search halving.',
-      targetLessonId: 'ce-half-adder',
-    },
-    {
-      targetSubjectId: 'bighistory',
-      targetConcept: 'Logarithmic Time Scales',
-      bridgeTitle: 'Logarithms Compress Cosmic Scales',
-      explanation:
-        'Just as log₂ tames a billion database rows into 30 steps, Big History uses log₁₀ timelines to view 13.8 billion years alongside human history.',
-      targetLessonId: 'bighistory-stars',
     },
   ],
 };

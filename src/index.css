@@ -774,6 +774,286 @@ input[type="range"].axiom-slider::-moz-range-thumb {
   animation-duration: 14s;
 }
 
+/* ── Mobile 3D VR Spatial Room: Thick Sculptural Glass Tablets Seated Inside Painted 3D Worlds ── */
+.odyssey-spatial-card-btn {
+  transform-style: preserve-3d;
+  --card-accent: #2DD4BF;
+  --card-secondary: #F3C979;
+  --parallax-x: 0px;
+  --parallax-y: 0px;
+  --depth-veil: 0;
+}
+
+/* Z = -10px: Deep extruded brushed-metal & obsidian rear slab wall + grounded room drop shadow */
+.odyssey-spatial-slab-deep {
+  position: absolute;
+  inset: -2.2px;
+  border-radius: 17.5px;
+  pointer-events: none;
+  transform: translate3d(calc(var(--parallax-x) * -0.62), calc(4.2px + var(--parallax-y) * -0.62), -10px);
+  background: linear-gradient(
+    144deg,
+    rgba(243, 201, 121, 0.58) 0%,
+    rgba(22, 56, 74, 0.96) 28%,
+    rgba(6, 13, 26, 0.99) 70%,
+    color-mix(in srgb, var(--card-accent) 58%, #050E1C) 100%
+  );
+  border: 1px solid rgba(243, 201, 121, 0.36);
+  box-shadow: 0 14px 26px -4px rgba(2, 6, 16, 0.82);
+}
+
+/* Z = -5px: Mid-extrusion beveled dark-spruce & chamfered glass rim step */
+.odyssey-spatial-slab-back {
+  position: absolute;
+  inset: -1px;
+  border-radius: 16.6px;
+  pointer-events: none;
+  transform: translate3d(calc(var(--parallax-x) * -0.32), calc(2.1px + var(--parallax-y) * -0.32), -5px);
+  background: linear-gradient(
+    138deg,
+    rgba(255, 248, 230, 0.50) 0%,
+    rgba(45, 212, 191, 0.36) 36%,
+    rgba(8, 18, 34, 0.96) 76%,
+    color-mix(in srgb, var(--card-accent) 52%, #071322) 100%
+  );
+  border: 1px solid rgba(45, 212, 191, 0.32);
+}
+
+/* Z = 0px: Translucent smoked dark spatial glass front face with lit bevel borders */
+.odyssey-spatial-glass {
+  position: relative;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  background: linear-gradient(
+    154deg,
+    rgba(17, 33, 55, 0.89) 0%,
+    rgba(8, 19, 34, 0.87) 54%,
+    rgba(4, 11, 22, 0.93) 100%
+  );
+  border-top: 1.5px solid rgba(255, 249, 235, 0.44);
+  border-left: 1.35px solid rgba(243, 201, 121, 0.38);
+  border-right: 1.15px solid rgba(45, 212, 191, 0.28);
+  border-bottom: 1.5px solid rgba(45, 212, 191, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 244, 0.3),
+    inset 1px 0 0 rgba(243, 201, 121, 0.2),
+    inset 0 -1px 0 rgba(45, 212, 191, 0.24),
+    0 12px 22px -8px rgba(0, 0, 0, 0.72);
+  transition: border-color 180ms ease;
+}
+
+.odyssey-spatial-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 252, 244, 0.22) 0%,
+    color-mix(in srgb, var(--card-accent) 12%, transparent) 30%,
+    rgba(0, 0, 0, 0) 60%
+  );
+  opacity: 0.88;
+  transition: opacity 180ms ease;
+}
+
+/* Subtle atmospheric room-depth mist veil seating deeper Z-plane cards naturally inside the hall */
+.odyssey-spatial-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 13, 26, 0.9) 0%,
+    color-mix(in srgb, var(--card-accent) 18%, rgba(5, 11, 22, 0.92)) 100%
+  );
+  opacity: var(--depth-veil, 0);
+}
+
+/* Z = +7px: Floating editorial typography & luminous glyph parallax layer */
+.odyssey-spatial-parallax-copy {
+  transform: translate3d(calc(var(--parallax-x) * 0.65), calc(var(--parallax-y) * 0.65), 7px);
+}
+
+/* During dark-vortex warp approach: give tiny distant cards warm golden-teal edge luminosity! */
+.odyssey-spatial-card-btn[data-warping="true"] .odyssey-spatial-glass {
+  border-top-color: rgba(255, 248, 224, 0.84);
+  border-left-color: rgba(243, 201, 121, 0.82);
+  border-right-color: rgba(45, 212, 191, 0.72);
+  border-bottom-color: rgba(45, 212, 191, 0.76);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 232, 0.52),
+    0 0 22px -2px rgba(243, 201, 121, 0.54),
+    0 0 34px -4px rgba(45, 212, 191, 0.36);
+}
+
+.odyssey-spatial-card-btn[data-focused="true"] .odyssey-spatial-glass {
+  border-top-color: rgba(255, 248, 224, 0.62);
+  border-left-color: rgba(243, 201, 121, 0.56);
+  border-right-color: rgba(45, 212, 191, 0.48);
+  border-bottom-color: rgba(45, 212, 191, 0.54);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 232, 0.38),
+    inset 0 -1px 0 rgba(45, 212, 191, 0.38),
+    0 14px 26px -8px rgba(0, 0, 0, 0.78),
+    0 0 18px -4px rgba(243, 201, 121, 0.30);
+}
+
+.odyssey-spatial-card-btn[data-up-next="true"] .odyssey-spatial-glass {
+  border-top-color: rgba(255, 232, 208, 0.68);
+  border-left-color: rgba(240, 113, 67, 0.72);
+  border-right-color: rgba(243, 201, 121, 0.56);
+  border-bottom-color: rgba(240, 113, 67, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 228, 0.36),
+    inset 0 -1px 0 rgba(240, 113, 67, 0.38),
+    0 14px 26px -8px rgba(0, 0, 0, 0.8),
+    0 0 22px -4px rgba(240, 113, 67, 0.40);
+}
+
+.odyssey-spatial-card-btn[data-grabbed="true"] .odyssey-spatial-glass,
+.odyssey-spatial-card-btn:focus-visible .odyssey-spatial-glass {
+  border-top-color: rgba(255, 255, 255, 0.80);
+  border-left-color: rgba(45, 212, 191, 0.84);
+  border-right-color: rgba(243, 201, 121, 0.72);
+  border-bottom-color: rgba(45, 212, 191, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 0 rgba(243, 201, 121, 0.48),
+    0 16px 30px -8px rgba(0, 0, 0, 0.84),
+    0 0 24px -4px rgba(45, 212, 191, 0.46);
+}
+
+.odyssey-spatial-card-btn[data-grabbed="true"] .odyssey-spatial-glass::before {
+  opacity: 1;
+}
+
+.odyssey-spatial-card-btn[data-launch-state="target"] .odyssey-spatial-glass {
+  border-top-color: rgba(255, 250, 232, 0.96);
+  border-left-color: rgba(243, 201, 121, 0.96);
+  border-right-color: rgba(45, 212, 191, 0.90);
+  border-bottom-color: rgba(243, 201, 121, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 244, 0.65),
+    0 0 34px 2px rgba(243, 201, 121, 0.64),
+    0 0 54px 4px rgba(45, 212, 191, 0.42);
+}
+
+.odyssey-spatial-card-btn[data-launch-state="target"] .odyssey-spatial-glass::before {
+  opacity: 1;
+}
+
+/* Phenomenon Preview Live SVG Micro-Animations (GPU-composited only) */
+@keyframes phenomOrbitCw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes phenomOrbitCcw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes phenomPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes phenomFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes phenomWave {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(0, -1.6px, 0) scaleY(1.06);
+  }
+}
+
+@keyframes phenomRock {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+}
+
+.odyssey-phenom-well .phenom-orbit-cw,
+.odyssey-phenom-well .phenom-orbit-ccw,
+.odyssey-phenom-well .phenom-pulse,
+.odyssey-phenom-well .phenom-float,
+.odyssey-phenom-well .phenom-wave,
+.odyssey-phenom-well .phenom-rock {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.odyssey-phenom-well .phenom-orbit-cw {
+  animation: phenomOrbitCw 18s linear infinite;
+}
+
+.odyssey-phenom-well .phenom-orbit-ccw {
+  animation: phenomOrbitCcw 13s linear infinite;
+}
+
+.odyssey-phenom-well .phenom-pulse {
+  animation: phenomPulse 3.4s ease-in-out infinite;
+}
+
+.odyssey-phenom-well .phenom-float {
+  animation: phenomFloat 4.8s ease-in-out infinite;
+}
+
+.odyssey-phenom-well .phenom-wave {
+  animation: phenomWave 4.2s ease-in-out infinite;
+}
+
+.odyssey-phenom-well .phenom-rock {
+  animation: phenomRock 5.2s ease-in-out infinite;
+}
+
+.odyssey-phenom-energized .phenom-orbit-cw {
+  animation-duration: 9.5s;
+}
+
+.odyssey-phenom-energized .phenom-orbit-ccw {
+  animation-duration: 7.2s;
+}
+
+.odyssey-phenom-energized .phenom-pulse {
+  animation-duration: 1.9s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *:not(.odyssey-card-arrive),
   *::before,

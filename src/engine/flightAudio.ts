@@ -601,4 +601,140 @@ export function playScoutAudioSequence(
   };
 }
 
+/**
+ * Schedules an unhurried ~2.65s procedural audio arc for Odie's aerodynamic Dive-In into a 2D Lesson:
+ * two broad push-off beats, sleek descending plunge slipstream, soft warm glass-entry shimmer,
+ * gentle cupped braking beat, and a delicate perch-settle chime as the 2D lesson unblurs into focus.
+ */
+export function playLessonDiveAudioSequence(
+  durationMs: number,
+  muted: boolean
+): () => void {
+  if (muted) return () => {};
+  const ctx = getAudioContext();
+  if (!ctx) return () => {};
+
+  if (ctx.state === 'suspended') {
+    void ctx.resume().catch(() => {});
+  }
+
+  const now = ctx.currentTime + 0.008;
+  const durSec = durationMs / 1000;
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.92, now);
+  master.connect(ctx.destination);
+
+  const activeNodes: AudioScheduledSourceNode[] = [];
+  const noiseBuf = getNoiseBuffer(ctx);
+
+  // 1. Two unhurried liftoff wingbeats + soft cupped braking beat before 2D lesson perch touchdown
+  [
+    { frac: 0.03, freqStart: 940, freqEnd: 330, peak: 0.09, len: 0.24 },
+    { frac: 0.16, freqStart: 860, freqEnd: 300, peak: 0.075, len: 0.22 },
+    { frac: 0.74, freqStart: 740, freqEnd: 270, peak: 0.065, len: 0.20 },
+  ].forEach((beat, idx) => {
+    const start = now + durSec * beat.frac;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.9;
+    filter.frequency.setValueAtTime(beat.freqStart, start);
+    filter.frequency.exponentialRampToValueAtTime(beat.freqEnd, start + beat.len);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(beat.peak, start + 0.03);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + beat.len);
+
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(master);
+
+    src.start(start, idx * 0.25, beat.len + 0.02);
+    src.stop(start + beat.len + 0.02);
+    activeNodes.push(src);
+  });
+
+  // 2. Aerodynamic downward plunge slipstream peaking right at card entry (t=0.47)
+  {
+    const start = now + durSec * 0.14;
+    const peak = now + durSec * 0.47;
+    const end = now + durSec * 0.72;
+
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.35;
+    filter.frequency.setValueAtTime(380, start);
+    filter.frequency.exponentialRampToValueAtTime(860, peak);
+    filter.frequency.exponentialRampToValueAtTime(250, end);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(0.068, peak);
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(master);
+
+    src.start(start, 0.18);
+    src.stop(end + 0.05);
+    activeNodes.push(src);
+  }
+
+  // 3. Soft crystalline two-note bloom as the 2D Lesson clears into focus and Odie settles
+  [
+    { offset: durSec * 0.51, freq: 659.25, gain: 0.032, len: 0.44 }, // E5 entry shimmer
+    { offset: durSec * 0.89, freq: 1046.5, gain: 0.044, len: 0.46 }, // C6 perch settle
+  ].forEach(({ offset, freq, gain, len }) => {
+    const start = now + offset;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(gain, start + 0.016);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + len);
+
+    osc.connect(env);
+    env.connect(master);
+    osc.start(start);
+    osc.stop(start + len + 0.04);
+    activeNodes.push(osc);
+  });
+
+  return () => {
+    try {
+      const cancelAt = ctx.currentTime;
+      master.gain.cancelScheduledValues(cancelAt);
+      master.gain.setValueAtTime(master.gain.value, cancelAt);
+      master.gain.linearRampToValueAtTime(0.0001, cancelAt + 0.05);
+      window.setTimeout(() => {
+        activeNodes.forEach((node) => {
+          try {
+            node.stop();
+          } catch {
+            // Already stopped
+          }
+        });
+        try {
+          master.disconnect();
+        } catch {
+          // Ignore
+        }
+      }, 70);
+    } catch {
+      // Ignore cleanup errors
+    }
+  };
+}
+
+
 

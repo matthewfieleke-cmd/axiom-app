@@ -2,108 +2,124 @@ import type {
   CrossConnection,
   Lesson,
   LessonStep,
-  QuizOption,
+  MathInputQuestion,
+  ProfessorNote,
+  QuizQuestion,
   WidgetConfig,
   WorkedExample,
 } from '../../types/curriculum';
 
-export interface CeCourseSpec {
-  id: string;
-  unitId: string;
-  courseCode: string; // e.g., "CE1.1"
-  title: string;
-  subtitle: string;
-  centralQuestion: string;
-  interactionSummary: string; // What you will build / probe
-  observableOutcome: string; // How to verify it works
-  prerequisiteIds: string[];
-  difficulty: 'Foundational' | 'Intermediate' | 'Honors';
-  durationMinutes?: number;
-  standardsTag?: string;
-  badgeLabel?: string;
-  tryFirst: {
-    title: string;
-    prompt: string;
-    widget: WidgetConfig;
-    insightCallout?: string;
+export type CeMathInputSpec =
+  | MathInputQuestion
+  | {
+      prompt: string;
+      correctAnswer: number | string;
+      tolerance?: number;
+      unit?: string;
+      hint: string;
+      explanation: string;
+      placeholder?: string;
+    };
+
+function toMathInputQuestion(input?: CeMathInputSpec): MathInputQuestion | undefined {
+  if (!input) return undefined;
+  if ('acceptedAnswers' in input) return input;
+  return {
+    prompt: input.prompt,
+    acceptedAnswers: [String(input.correctAnswer)],
+    tolerance: input.tolerance,
+    unitSuffix: input.unit,
+    placeholder: input.placeholder,
+    hint: input.hint,
+    successFeedback: input.explanation,
+    fallbackFeedback: `Not quite yet — ${input.hint}`,
   };
+}
+
+export interface CeCourseLessonSpec {
+  id: string;
+  courseCode: string;
+  unitId: string;
+  title: string;
+  centralQuestion: string;
+  observableOutcome: string;
+  interactionSummary: string;
+  prerequisiteIds: string[];
+  prerequisites: string[];
+  durationMinutes?: number;
+  difficulty?: 'Foundational' | 'Intermediate' | 'Honors';
+  standardsTag: string;
+  badgeLabel?: string;
   buildDiscover: {
     title: string;
     prompt: string;
     widget: WidgetConfig;
-    quizPrompt: string;
-    options: QuizOption[];
+    insightCallout?: string;
+    professorNote?: ProfessorNote;
   };
   whyItWorks: {
     title: string;
     prompt: string;
-    equation?: string;
-    equationCaption?: string;
+    formulaReveal: { equation: string; caption: string };
     workedExample: WorkedExample;
-    professorBody: string;
-    engineeringNote?: string;
+    goDeeper: ProfessorNote;
   };
   yourTurn: {
     title: string;
     prompt: string;
     widget?: WidgetConfig;
-    quizPrompt: string;
-    options: QuizOption[];
+    mathInput?: CeMathInputSpec;
+    quiz?: QuizQuestion;
   };
-  connections?: CrossConnection[];
+  applyIt: {
+    title: string;
+    prompt: string;
+    widget?: WidgetConfig;
+    mathInput?: CeMathInputSpec;
+    quiz?: QuizQuestion;
+    goDeeper?: ProfessorNote;
+  };
+  connections: CrossConnection[];
 }
 
-export function buildCeCourseLesson(spec: CeCourseSpec): Lesson {
+export function buildCeCourseLesson(spec: CeCourseLessonSpec): Lesson {
   const steps: LessonStep[] = [
     {
-      id: `${spec.id}-try`,
-      phase: 'Try First',
-      title: spec.tryFirst.title,
-      prompt: spec.tryFirst.prompt,
-      widget: spec.tryFirst.widget,
-      insightCallout: spec.tryFirst.insightCallout,
-    },
-    {
-      id: `${spec.id}-build`,
+      id: `${spec.id}-s1`,
       phase: 'Build & Discover',
       title: spec.buildDiscover.title,
       prompt: spec.buildDiscover.prompt,
       widget: spec.buildDiscover.widget,
-      quiz: {
-        prompt: spec.buildDiscover.quizPrompt,
-        options: spec.buildDiscover.options,
-        allowRetry: true,
-      },
+      insightCallout: spec.buildDiscover.insightCallout,
+      professorNote: spec.buildDiscover.professorNote,
     },
     {
-      id: `${spec.id}-why`,
+      id: `${spec.id}-s2`,
       phase: 'Why It Works',
       title: spec.whyItWorks.title,
       prompt: spec.whyItWorks.prompt,
-    formulaReveal: spec.whyItWorks.equation
-        ? {
-            equation: spec.whyItWorks.equation,
-            caption: spec.whyItWorks.equationCaption ?? 'Core hardware law',
-          }
-        : undefined,
+      formulaReveal: spec.whyItWorks.formulaReveal,
       workedExample: spec.whyItWorks.workedExample,
-      professorNote: {
-        title: 'Hardware Engineer Note',
-        body: spec.whyItWorks.professorBody,
-        dimensionalOrEngineeringNote: spec.whyItWorks.engineeringNote,
-      },
+      professorNote: spec.whyItWorks.goDeeper,
     },
     {
-      id: `${spec.id}-turn`,
+      id: `${spec.id}-s3`,
       phase: 'Your Turn',
       title: spec.yourTurn.title,
       prompt: spec.yourTurn.prompt,
       widget: spec.yourTurn.widget,
-      quiz: {
-        prompt: spec.yourTurn.quizPrompt,
-        options: spec.yourTurn.options,
-        allowRetry: true,
-      },
+      mathInput: toMathInputQuestion(spec.yourTurn.mathInput),
+      quiz: spec.yourTurn.quiz,
+    },
+    {
+      id: `${spec.id}-s4`,
+      phase: 'Apply It',
+      title: spec.applyIt.title,
+      prompt: spec.applyIt.prompt,
+      widget: spec.applyIt.widget,
+      mathInput: toMathInputQuestion(spec.applyIt.mathInput),
+      quiz: spec.applyIt.quiz,
+      professorNote: spec.applyIt.goDeeper,
     },
   ];
 
@@ -119,21 +135,16 @@ export function buildCeCourseLesson(spec: CeCourseSpec): Lesson {
     observableOutcome: spec.observableOutcome,
     prerequisiteIds: spec.prerequisiteIds,
     title: spec.title,
-    subtitle: spec.subtitle,
-    durationMinutes: spec.durationMinutes ?? 8,
-    difficulty: spec.difficulty,
-    learningObjectives: [spec.centralQuestion, spec.observableOutcome],
-    prerequisites: spec.prerequisiteIds,
-    standardsTag: spec.standardsTag ?? 'CE-Workbench',
-    steps,
-    connections: spec.connections ?? [
-      {
-        targetSubjectId: 'cs',
-        targetConcept: 'Bits & Execution',
-        bridgeTitle: 'Hardware Executes Every Line of Code',
-        explanation:
-          'Every variable, condition, and loop in software maps directly to voltages, gates, registers, and clock ticks in silicon.',
-      },
+    subtitle: spec.centralQuestion,
+    durationMinutes: spec.durationMinutes ?? 6,
+    difficulty: spec.difficulty ?? 'Foundational',
+    standardsTag: spec.standardsTag,
+    prerequisites: spec.prerequisites,
+    learningObjectives: [
+      spec.observableOutcome,
+      `Answer: ${spec.centralQuestion}`,
     ],
+    steps,
+    connections: spec.connections,
   };
 }

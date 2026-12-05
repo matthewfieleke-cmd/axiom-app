@@ -151,54 +151,6 @@ function chunkArray<T>(items: readonly T[], size: number): T[][] {
   return chunks;
 }
 
-/**
- * Splits items into rich, balanced slides using both item count and total text budget,
- * and rebalances trailing single-item orphans (e.g., 3+1 -> 2+2) so no slide feels empty.
- */
-function chunkBalanced<T>(
-  items: readonly T[],
-  maxPerSlide: number,
-  maxCharsPerSlide: number,
-  getWeight: (item: T) => number
-): T[][] {
-  if (items.length === 0) return [];
-  const chunks: T[][] = [];
-  let current: T[] = [];
-  let currentChars = 0;
-
-  for (const item of items) {
-    const w = getWeight(item);
-    const wouldExceedCount = current.length >= maxPerSlide;
-    const wouldExceedBudget = current.length > 0 && currentChars + w > maxCharsPerSlide;
-    if (wouldExceedCount || wouldExceedBudget) {
-      chunks.push(current);
-      current = [item];
-      currentChars = w;
-    } else {
-      current.push(item);
-      currentChars += w;
-    }
-  }
-  if (current.length > 0) {
-    chunks.push(current);
-  }
-
-  // Rebalance any 1-item slide when a neighbor has >= 3 items (3+1 -> 2+2, 1+3 -> 2+2)
-  for (let i = 0; i < chunks.length; i++) {
-    if (chunks[i].length === 1 && i > 0 && chunks[i - 1].length >= 3) {
-      chunks[i].unshift(chunks[i - 1].pop()!);
-    } else if (
-      chunks[i].length === 1 &&
-      i + 1 < chunks.length &&
-      chunks[i + 1].length >= 3
-    ) {
-      chunks[i].push(chunks[i + 1].shift()!);
-    }
-  }
-
-  return chunks;
-}
-
 function hasInsightExtras(step: LessonStep): boolean {
   return Boolean(step.formulaReveal || step.insightCallout || step.bigHistoryBadge);
 }
@@ -217,74 +169,16 @@ export function buildLessonSlides(
   const slides: LessonSlide[] = [];
   const { introduction, summary } = briefing;
 
-  // 1. INTRODUCTION SLIDES: Story Hook -> (Visual Map) -> Starting From the Basics -> Foundational Principles -> Key Terms
+  // 1. SINGLE OPENING SLIDE: Vivid Story Hook + Plain-Words Concept Explanation + Central Question
   slides.push({
     kind: 'intro-overview',
     phase: 'intro',
     id: `${lesson.id}__intro-overview`,
-    label: 'The Story',
+    label: 'Story & Idea',
     paragraph: introduction.paragraphs[0] ?? lesson.subtitle,
   });
 
-  if (introduction.groundZeroDiagram) {
-    slides.push({
-      kind: 'intro-diagram',
-      phase: 'intro',
-      id: `${lesson.id}__intro-diagram`,
-      label: 'Visual Orientation',
-      diagramId: introduction.groundZeroDiagram.diagramId,
-      caption: introduction.groundZeroDiagram.caption,
-    });
-  }
-
-  const p2 = introduction.paragraphs[1] ?? '';
-  slides.push({
-    kind: 'intro-foundations',
-    phase: 'intro',
-    id: `${lesson.id}__intro-foundations`,
-    label: 'The Basics',
-    paragraph: p2,
-    concepts: [],
-  });
-
-  const conceptChunks = chunkBalanced(
-    introduction.importantConcepts,
-    3,
-    680,
-    (c) => c.description.length + (c.heading?.length ?? 0)
-  );
-  conceptChunks.forEach((chunk, idx) => {
-    slides.push({
-      kind: 'intro-concepts',
-      phase: 'intro',
-      id: `${lesson.id}__intro-concepts-${idx}`,
-      label: 'Foundational Principles',
-      concepts: chunk,
-      pageIndex: idx,
-      pageCount: conceptChunks.length,
-    });
-  });
-
-  // Pack 2-3 Key Terms per slide cleanly inside full-height cards (no 1-term sparse slides)
-  const termChunks = chunkBalanced(
-    introduction.keyTerms,
-    3,
-    820,
-    (t) => t.term.length + t.definition.length + (t.analogy?.length ?? 0)
-  );
-  termChunks.forEach((chunk, idx) => {
-    slides.push({
-      kind: 'intro-terms',
-      phase: 'intro',
-      id: `${lesson.id}__intro-terms-${idx}`,
-      label: 'Key Terms',
-      terms: chunk,
-      pageIndex: idx,
-      pageCount: termChunks.length,
-    });
-  });
-
-  // 2. INTERACTIVE STEP SLIDES
+  // 2. INTERACTIVE STEP SLIDES (Explore -> Core Relationship / Why It Works -> Worked Example -> Check)
   const hasLeadingGroundZero = Boolean(lesson.steps[0]?.groundZero);
   const startStepIndex = hasLeadingGroundZero ? 1 : 0;
 
@@ -313,7 +207,7 @@ export function buildLessonSlides(
         id: `${step.id}__insight`,
         stepIndex: i,
         stepId: step.id,
-        label: step.formulaReveal ? 'Core Relationship' : 'Key Insight',
+        label: step.formulaReveal ? 'Core Relationship' : 'Why It Works',
       });
     }
 
@@ -375,78 +269,17 @@ export function buildLessonSlides(
     }
   }
 
-  // 3. SUMMARY SLIDES
-  const bigParas = summary.bigIdeaParagraphs;
-  const combinedBigLen = bigParas.reduce((sum, p) => sum + p.length, 0);
-  const hasFormulation = Boolean(
-    summary.coreFormulation || summary.formalFormulation
-  );
-  const foldFormulationIntoBigIdea =
-    hasFormulation && combinedBigLen <= 460;
-
-  if (bigParas.length > 1 && combinedBigLen > 640) {
-    bigParas.forEach((p, idx) => {
-      slides.push({
-        kind: 'summary-big-idea',
-        phase: 'summary',
-        id: `${lesson.id}__summary-big-${idx}`,
-        label: 'The Big Idea',
-        paragraphs: [p],
-        showCompletionHeader: idx === 0,
-        includeFormulation: false,
-        pageIndex: idx,
-        pageCount: bigParas.length,
-      });
-    });
-  } else {
-    slides.push({
-      kind: 'summary-big-idea',
-      phase: 'summary',
-      id: `${lesson.id}__summary-big-0`,
-      label: 'The Big Idea',
-      paragraphs: bigParas,
-      showCompletionHeader: true,
-      includeFormulation: foldFormulationIntoBigIdea,
-      pageIndex: 0,
-      pageCount: 1,
-    });
-  }
-
-  const principleChunks = chunkBalanced(
-    summary.detailedConcepts,
-    3,
-    780,
-    (c) => (c.heading?.length ?? 0) + c.explanation.length
-  );
-  let ordinal = 1;
-  principleChunks.forEach((chunk, idx) => {
-    slides.push({
-      kind: 'summary-principles',
-      phase: 'summary',
-      id: `${lesson.id}__summary-principles-${idx}`,
-      label: 'Underlying Principles',
-      concepts: chunk,
-      startOrdinal: ordinal,
-      pageIndex: idx,
-      pageCount: principleChunks.length,
-    });
-    ordinal += chunk.length;
-  });
-
-  if (hasFormulation && !foldFormulationIntoBigIdea) {
-    slides.push({
-      kind: 'summary-symbols',
-      phase: 'summary',
-      id: `${lesson.id}__summary-symbols`,
-      label: 'Words & Symbols',
-    });
-  }
-
+  // 3. SINGLE CRISP TAKEAWAY SUMMARY SLIDE: Story Resolution + Core Relationship + Curiosity Spark + Next Lesson
   slides.push({
-    kind: 'summary-curiosity',
+    kind: 'summary-big-idea',
     phase: 'summary',
-    id: `${lesson.id}__summary-curiosity`,
-    label: 'Where Curiosity Leads',
+    id: `${lesson.id}__summary-big-0`,
+    label: 'Takeaway',
+    paragraphs: [summary.bigIdeaParagraphs[0]],
+    showCompletionHeader: true,
+    includeFormulation: Boolean(summary.coreFormulation || summary.formalFormulation),
+    pageIndex: 0,
+    pageCount: 1,
   });
 
   return slides;

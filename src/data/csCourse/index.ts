@@ -1,15 +1,19 @@
 import type { Lesson, LessonProgressRecord } from '../../types/curriculum';
-import { CS_MODULE_1_LESSONS } from './module1Algorithmic';
-import { CS_MODULE_2_LESSONS } from './module2Programs';
-import { CS_MODULE_3_LESSONS } from './module3DataStructures';
-import { CS_MODULE_4_LESSONS } from './module4Algorithms';
-import { CS_MODULE_5_LESSONS } from './module5TestingSystems';
+import { CS1_THINKING_LESSONS } from './cs1Thinking';
+import { CS2_BITS_CRYPTO_LOGIC_LESSONS } from './cs2BitsCryptoLogic';
+import { CS3_PYTHON_FOUNDATIONS_LESSONS } from './cs3PythonFoundations';
+import { CS4_DATA_STRUCTURES_LESSONS } from './cs4DataStructures';
+import { CS5_ALGORITHMS_COMPLEXITY_LESSONS } from './cs5AlgorithmsComplexity';
+import { CS6_TREES_HEAPS_GRAPHS_LESSONS } from './cs6TreesHeapsGraphs';
+import { CS7_PARADIGMS_THEORY_LESSONS } from './cs7ParadigmsTheory';
+import { CS8_SYSTEMS_CAPSTONE_LESSONS } from './cs8SystemsCapstone';
 
 export interface CsCourseModule {
   id: string;
   number: number;
-  title: string;
+  shortLabel: string;
   shortTitle: string;
+  title: string;
   summary: string;
   lessons: Lesson[];
 }
@@ -18,47 +22,82 @@ export const CS_COURSE_MODULES: CsCourseModule[] = [
   {
     id: 'cs-m1',
     number: 1,
-    title: 'Thinking Algorithmically & Literal Machines',
+    shortLabel: 'Algorithmic Thinking',
     shortTitle: 'Algorithmic',
+    title: 'Algorithmic Thinking & Exact Instructions',
     summary:
-      'Break tasks into unambiguous steps, trace state by hand, find counterexamples, program a literal-minded robot, and weave edge-case testing in from day one.',
-    lessons: CS_MODULE_1_LESSONS,
+      'Command literal machines with unambiguous steps, trace state over time, react with conditionals, guarantee loop termination, and test invariants against counterexamples.',
+    lessons: CS1_THINKING_LESSONS,
   },
   {
     id: 'cs-m2',
     number: 2,
-    title: 'Representing Information & Writing Python',
-    shortTitle: 'Python',
+    shortLabel: 'Bits, Crypto & Logic',
+    shortTitle: 'Bits & Crypto',
+    title: 'Bits, Encodings, Cryptography & Logic',
     summary:
-      'Encode numbers, text, and Boolean logic in bits; master variables, branching, loops, functions, and scope by pausing live Python programs to predict the next step.',
-    lessons: CS_MODULE_2_LESSONS,
+      'Represent numbers, UTF-8 text, and RGB pixels in binary, crack Caesar ciphers, explore public-key cryptography, prove De Morgan’s laws, and catch floating-point traps.',
+    lessons: CS2_BITS_CRYPTO_LOGIC_LESSONS,
   },
   {
     id: 'cs-m3',
     number: 3,
-    title: 'Choosing How to Organize Data',
-    shortTitle: 'Data',
+    shortLabel: 'Python Foundations',
+    shortTitle: 'Python',
+    title: 'Programming Foundations in Python',
     summary:
-      'Learn lists, sets, dictionaries, stacks, queues, trees, and graphs through concrete problems — an Undo button, a fair request queue, folder trees, and shortest network routes.',
-    lessons: CS_MODULE_3_LESSONS,
+      'Master variables, types, short-circuit guards, for and while loops, pure functions, call-stack scope, and automated unit testing by stepping through live Python code.',
+    lessons: CS3_PYTHON_FOUNDATIONS_LESSONS,
   },
   {
     id: 'cs-m4',
     number: 4,
-    title: 'Designing & Comparing Algorithms',
-    shortTitle: 'Algorithms',
+    shortLabel: 'Data Structures',
+    shortTitle: 'Structures',
+    title: 'Linear & Hash Data Structures',
     summary:
-      'Discover binary search on 31 Big History cards (Model Lesson CS4.2), compare sorting and recursion costs as inputs grow, and connect observations to time and space complexity.',
-    lessons: CS_MODULE_4_LESSONS,
+      'Understand zero-indexed contiguous arrays, safe list filtering, aliasing and mutability, LIFO stacks, FIFO queues, and O(1) hash sets and dictionaries.',
+    lessons: CS4_DATA_STRUCTURES_LESSONS,
   },
   {
     id: 'cs-m5',
     number: 5,
-    title: 'Testing, Debugging & Real-World Systems',
-    shortTitle: 'Systems',
+    shortLabel: 'Search, Sort & Big-O',
+    shortTitle: 'Big-O & Sort',
+    title: 'Searching, Sorting & Asymptotic Complexity',
     summary:
-      'Design systematic test suites, debug by bisection, parse CSV logs, trace client-to-storage requests, and build & battle-test the Odyssey Field Station Capstone (CS5.9).',
-    lessons: CS_MODULE_5_LESSONS,
+      'Compare O(n) scans against 5-reveal and billion-row binary search, trace recursive call stacks, contrast quadratic sorts with O(n log n) Merge Sort, and weigh time–space trade-offs.',
+    lessons: CS5_ALGORITHMS_COMPLEXITY_LESSONS,
+  },
+  {
+    id: 'cs-m6',
+    number: 6,
+    shortLabel: 'Trees, Heaps & Graphs',
+    shortTitle: 'Trees & Graphs',
+    title: 'Trees, Heaps & Graph Algorithms',
+    summary:
+      'Traverse folder and syntax trees, balance Binary Search Trees, schedule urgency with array-backed Binary Heaps, and route networks with BFS, DFS, and Dijkstra’s algorithm.',
+    lessons: CS6_TREES_HEAPS_GRAPHS_LESSONS,
+  },
+  {
+    id: 'cs-m7',
+    number: 7,
+    shortLabel: 'Paradigms & Theory',
+    shortTitle: 'Theory & DP',
+    title: 'Algorithm Paradigms & Theory of Computation',
+    summary:
+      'Know when greedy choices fail, tame exponential recursion with memoization and bottom-up Dynamic Programming, prune search trees, trace DFAs, and meet P vs. NP and Turing’s Halting Problem.',
+    lessons: CS7_PARADIGMS_THEORY_LESSONS,
+  },
+  {
+    id: 'cs-m8',
+    number: 8,
+    shortLabel: 'Systems & Capstone',
+    shortTitle: 'Systems',
+    title: 'Systems, Networks & Field Station Capstone',
+    summary:
+      'Debug by bisection, validate dirty boundary inputs, exploit 64-byte CPU cache lines, prevent concurrency race conditions, trace DNS/TCP/HTTP pipelines, and build the Odyssey Field Station Capstone.',
+    lessons: CS8_SYSTEMS_CAPSTONE_LESSONS,
   },
 ];
 

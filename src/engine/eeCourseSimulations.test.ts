@@ -264,6 +264,6 @@ test('EE 48-lesson curriculum integrity: 6 modules, valid prerequisite DAG, uniq
     }
   }
 
-  // Flagships (8) + Explorers (8) + Math (68) + CS (45) + CE (44) + Physics (48) + Chemistry (48) + EE (48) + Big History (40) + Biology (40) = 397
-  assert.equal(ALL_LESSONS.length, 397);
+  // Math (60) + CS (56) + CE (56) + remaining Flagships (5) + remaining Explorers (5) + Physics (48) + Chemistry (48) + EE (48) + Big History (40) + Biology (40) = 406
+  assert.equal(ALL_LESSONS.length, 406);
 });

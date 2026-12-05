@@ -1,15 +1,17 @@
 import type { Lesson } from '../../types/curriculum';
-import { MODULE_1_LESSONS } from './module1Numbers';
-import { MODULE_2_LESSONS } from './module2Fractions';
-import { MODULE_3_LESSONS } from './module3Ratios';
-import { MODULE_4_LESSONS } from './module4SignedPowers';
-import { MODULE_5_LESSONS } from './module5Algebra';
-import { MODULE_6_LESSONS } from './module6Geometry';
-import { MODULE_7_LESSONS } from './module7DataProb';
+import { M1_NUMBER_SENSE_LESSONS } from './m1NumberSense';
+import { M2_ALGEBRA_LINEAR_LESSONS } from './m2AlgebraLinear';
+import { M3_GEOMETRY_SPATIAL_LESSONS } from './m3GeometrySpatial';
+import { M4_FUNCTIONS_QUADRATICS_LESSONS } from './m4FunctionsQuadratics';
+import { M5_EXPONENTIALS_LOGS_LESSONS } from './m5ExponentialsLogs';
+import { M6_TRIG_VECTORS_LESSONS } from './m6TrigVectors';
+import { M7_CALCULUS_LESSONS } from './m7Calculus';
+import { M8_PROB_STATS_MATRICES_LESSONS } from './m8ProbStatsMatrices';
 
 export interface MathCourseModuleMeta {
   id: string;
   number: number;
+  shortLabel: string;
   title: string;
   summary: string;
   keyMilestone: string;
@@ -20,65 +22,90 @@ export const MATH_COURSE_MODULES: MathCourseModuleMeta[] = [
   {
     id: 'math-m1',
     number: 1,
-    title: 'Numbers and Arithmetic',
+    shortLabel: 'Numbers & Ratios',
+    title: 'Number Sense, Fractions & Proportional Reasoning',
     summary:
-      'Counting, zero, base-10 place value, comparison, estimation, rounding, the four operations, regrouping, order of operations, factors, multiples, and primes.',
-    keyMilestone: 'Build any whole-number calculation from place-value structure rather than rote recipes.',
-    lessons: MODULE_1_LESSONS,
+      'Base-10 place value, primes, fraction common units, fraction multiplication/division, ratios, percentages, signed integers, and scientific notation.',
+    keyMilestone:
+      'Reason effortlessly with whole numbers, fractions, percentages, negative numbers, and powers of 10 from structure rather than rote rules.',
+    lessons: M1_NUMBER_SENSE_LESSONS,
   },
   {
     id: 'math-m2',
     number: 2,
-    title: 'Fractions and Decimals',
+    shortLabel: 'Algebra & Linear Systems',
+    title: 'Algebraic Thinking, Linear Equations & Systems',
     summary:
-      'Fractions as numbers on a line, equal parts of a whole, equivalence, comparison, unlike-denominator addition, fraction multiplication and division, and decimal conversion.',
-    keyMilestone: 'See why common units—not blind rules—govern every fraction and decimal operation.',
-    lessons: MODULE_2_LESSONS,
+      'Variables, area-model distributive law, balance-scale equations, multi-step literal equations, inequalities, slope as rate of change, lines, and 2×2 linear systems.',
+    keyMilestone:
+      'Translate real-world relationships fluently among algebraic equations, tables, and intersecting coordinate lines.',
+    lessons: M2_ALGEBRA_LINEAR_LESSONS,
   },
   {
     id: 'math-m3',
     number: 3,
-    title: 'Ratios and Proportional Reasoning',
+    shortLabel: 'Geometry & Space',
+    title: 'Geometry, Similarity & Spatial Reasoning',
     summary:
-      'Ratios, unit rates, scaling, percentages, percent change, proportions, unit conversions, and mapping 4.54 billion years of Earth history onto a 1-meter strip.',
-    keyMilestone: 'Distinguish additive differences from multiplicative scaling in science and everyday life.',
-    lessons: MODULE_3_LESSONS,
+      'Parallel-line angle invariants, dissection areas, circles and π, fixed-perimeter optimization, 3D volume/Cavalieri, similarity k²/k³ scaling, and the Pythagorean distance formula.',
+    keyMilestone:
+      'Prove geometric and spatial formulas visually from dissection, scaling laws, and right-triangle invariants.',
+    lessons: M3_GEOMETRY_SPATIAL_LESSONS,
   },
   {
     id: 'math-m4',
     number: 4,
-    title: 'Signed Numbers, Powers, and Roots',
+    shortLabel: 'Functions & Quadratics',
+    title: 'Functions, Quadratics & Polynomials',
     summary:
-      'Negative numbers, absolute value, signed arithmetic, why negative × negative is positive, exponents, zero and negative powers, square roots, scientific notation, and orders of magnitude.',
-    keyMilestone: 'Operate confidently across directions below zero and scales from atoms to galaxies.',
-    lessons: MODULE_4_LESSONS,
+      'Functions, domain/range, inverse reflections, vertex transformations, factoring, completing the square, discriminant & complex numbers, higher-degree polynomials, and rational asymptotes.',
+    keyMilestone:
+      'Predict the roots, turning points, symmetry, and asymptotes of nonlinear algebraic functions before plotting a single point.',
+    lessons: M4_FUNCTIONS_QUADRATICS_LESSONS,
   },
   {
     id: 'math-m5',
     number: 5,
-    title: 'Algebra and Functions',
+    shortLabel: 'Exponentials & Logs',
+    title: 'Exponentials, Logarithms & Sequences',
     summary:
-      'Patterns, variables, equality as balance, equivalent expressions, the distributive property, equations, inequalities, coordinates, slope, and linked tables, graphs, and rules.',
-    keyMilestone: 'Move fluidly between physical situations, algebraic equations, tables, and graphs.',
-    lessons: MODULE_5_LESSONS,
+      '42-fold exponential doubling, continuous growth and Euler’s number e, half-life decay, logarithms as inverse exponents, log laws, scientific log scales (pH, dB), and infinite geometric series.',
+    keyMilestone:
+      'Master multiplicative growth, continuous base-e processes, logarithmic inversion, and convergent infinite sums.',
+    lessons: M5_EXPONENTIALS_LOGS_LESSONS,
   },
   {
     id: 'math-m6',
     number: 6,
-    title: 'Geometry and Measurement',
+    shortLabel: 'Trig, Waves & Vectors',
+    title: 'Trigonometry, Periodic Waves & Vectors',
     summary:
-      'Units and precision, angles, polygons, symmetry, fixed-perimeter area optimization, composite area, circles and π, 3D volume and surface area, similarity, and the Pythagorean theorem.',
-    keyMilestone: 'Derive geometric formulas from dissection, scaling, and symmetry rather than memorizing lists.',
-    lessons: MODULE_6_LESSONS,
+      'Right-triangle similarity ratios, radian arc-length measure, full four-quadrant unit circle, sinusoidal wave modeling, Pythagorean/addition identities, Law of Sines/Cosines, and 2D vectors & dot products.',
+    keyMilestone:
+      'Model circular rotation, periodic oscillations, non-right triangles, and multi-dimensional vector projections.',
+    lessons: M6_TRIG_VECTORS_LESSONS,
   },
   {
     id: 'math-m7',
     number: 7,
-    title: 'Data and Probability',
+    shortLabel: 'Calculus: Rates & Area',
+    title: 'Calculus: Limits, Derivatives & Integrals',
     summary:
-      'Reading graphs critically, distributions, mean vs. median sensitivity, spread and IQR, random sampling, sample spaces, experimental vs. predicted spinner probability, compound events, and expected value.',
-    keyMilestone: 'Reason honestly under uncertainty and choose the right mathematical model on your own.',
-    lessons: MODULE_7_LESSONS,
+      'Graphical and 0/0 limits, continuity and IVT, shrinking secants to derivatives, power/exponential/trig rules, product & chain rules, optimization & concavity, Riemann sums, and the Fundamental Theorem of Calculus.',
+    keyMilestone:
+      'Unite instantaneous rates of change with accumulated curved area via 1st-year university differential and integral calculus.',
+    lessons: M7_CALCULUS_LESSONS,
+  },
+  {
+    id: 'math-m8',
+    number: 8,
+    shortLabel: 'Prob, Stats & Matrices',
+    title: 'Probability, Statistics & Linear Algebra Foundations',
+    summary:
+      'Skew and outlier robustness, standard deviation and sampling bias, combinatorics, conditional probability and Bayes’ Theorem, expected value, Normal Z-scores and CLT, 2×2 matrix transformations & determinants, and university capstone.',
+    keyMilestone:
+      'Reason rigorously under uncertainty, update beliefs with Bayes’ rule, transform 2D space with matrices, and synthesize STEM models.',
+    lessons: M8_PROB_STATS_MATRICES_LESSONS,
   },
 ];
 

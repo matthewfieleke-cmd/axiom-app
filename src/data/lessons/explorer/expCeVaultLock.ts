@@ -3,158 +3,140 @@ import type { Lesson } from '../../../types/curriculum';
 export const expCeVaultLockLesson: Lesson = {
   id: 'exp-ce-vault-lock',
   subjectId: 'ce',
-  unitId: 'ce-u1',
-  track: 'explorer',
-  badgeLabel: '8th Grade Explorer',
-  title: 'Build a Secret Vault Lock',
-  subtitle: 'Flip security switches wired through AND, OR, and NOT gates to open the vault without tripping the alarm.',
+  unitId: 'ce-m2',
+  track: 'course',
+  badgeLabel: 'CE2.3 · Explorer Lab',
+  courseCode: 'CE2.3',
+  centralQuestion:
+    'How can three simple switches wired through AND, OR, and NOT gates guarantee a museum vault unlocks only under one exact safety condition?',
+  observableOutcome:
+    'Combining AND, OR, and NOT gates translates multi-rule security requirements into a deterministic hardware circuit whose behavior is proven across all 8 rows of its 3-input truth table.',
+  interactionSummary:
+    'Flip switches A (Keycard), B (Fingerprint), and C (Laser Alarm) on the live Vault Lock board to trace signals through AND and NOT gates until the vault opens with the alarm silent.',
+  prerequisiteIds: ['ce-m2-1', 'ce-m2-2'],
+  title: 'Combinational Interlocks: Build a Secret Vault Lock',
+  subtitle:
+    'Wire Keycard, Fingerprint, and Laser Alarm switches through AND and NOT gates to unlock the vault without tripping the alarm.',
   durationMinutes: 6,
   difficulty: 'Foundational',
-  standardsTag: '8th Grade Explorer · Digital Logic & Hardware Gates',
-  prerequisites: ['ON / OFF Switches'],
+  standardsTag: 'Digital Logic · Combinational Security Gates',
+  prerequisites: ['Binary 0 and 1 bits', 'Basic switch states'],
   learningObjectives: [
     'Predict outputs of AND, OR, and NOT logic gates from binary 0/1 inputs.',
     'Combine multiple gates to satisfy a compound Boolean security rule.',
-    'Trace live signals through a multi-gate hardware circuit.',
+    'Verify all 8 input states of a 3-input combinational interlock.',
   ],
   steps: [
     {
-      id: 'exp-ce-s0',
-      phase: 'Ground Zero',
-      title: 'Before We Begin: Switches That Make Decisions',
-      prompt: '',
-      groundZero: {
-        realWorldAnchor:
-          'A car will not start unless your foot is on the brake AND the key is inside—that everyday rule is real {{term:boolean-logic|Boolean logic}}!',
-        basicPrinciple:
-          'Inside every phone and vault controller, tiny circuits combine simple rules: an {{term:and-gate|AND gate}} needs all inputs ON, an {{term:or-gate|OR gate}} needs at least one ON, and a {{term:not-gate|NOT gate}} flips ON into OFF.',
-        diagramId: 'exp-vault-lock',
-        diagramCaption:
-          'Three simple gates—AND, OR, and NOT—let physical circuits make smart decisions automatically.',
-      },
-    },
-    {
       id: 'exp-ce-s1',
-      phase: 'The Intuition Trap',
-      title: 'Watch Out for the Laser Trap!',
-      prompt:
-        'A secret vault has 3 switches: Keycard (A), Fingerprint (B), and Laser Alarm (C). To open it safely, the vault checks: (A AND B) AND (NOT C).',
-      quiz: {
-        prompt: 'What happens if you flip ALL THREE switches (A=1, B=1, C=1) ON?',
-        allowRetry: true,
-        options: [
-          {
-            id: 'a',
-            label: 'The vault pops right open—more switches ON is better!',
-            isCorrect: false,
-            feedback:
-              'Watch that NOT gate on switch C! Turning C ON makes (NOT C) become 0 (OFF), which blocks the final AND gate.',
-          },
-          {
-            id: 'b',
-            label: 'Vault stays LOCKED and the alarm goes off!',
-            isCorrect: true,
-            feedback:
-              'Nice catch! Turning the laser switch C ON flips (NOT C) to 0—locking the door while tripping the alarm.',
-          },
-          {
-            id: 'c',
-            label: 'Nothing happens at all.',
-            isCorrect: false,
-            feedback:
-              'Because Keycard A and Fingerprint B are active while the Laser C is armed, the alarm circuit detects movement!',
-          },
-        ],
-      },
-    },
-    {
-      id: 'exp-ce-s2',
-      phase: 'Playable Mission Toy',
+      phase: 'Build & Discover',
       title: 'Crack the Hardware Vault Board',
       prompt:
-        'Tap switches A, B, and C below and follow the glowing wires. Find the ONLY combination that turns the vault green (OPEN) with the alarm OFF!',
+        'A museum vault checks three hardware sensors: Keycard A, Fingerprint B, and Laser Alarm C. Tap switches A, B, and C below and follow the live wires through the {{term:and-gate|AND}} and {{term:not-gate|NOT}} gates to find the ONLY input state that turns VAULT = OPEN while keeping ALARM = OFF.',
       widget: {
         type: 'vault-lock',
         initialA: 0,
         initialB: 0,
         initialC: 1,
-        promptHint:
-          'Mission Goal: Get VAULT = OPEN and ALARM = OFF at the same time.',
+        promptHint: 'Mission Goal: Get VAULT = OPEN and ALARM = OFF at the same time.',
       },
+      insightCallout:
+        'Turning ALL switches ON (1, 1, 1) keeps the door locked because the {{term:not-gate|NOT gate}} flips Laser C = 1 into 0, vetoing the final {{term:and-gate|AND gate}}!',
     },
     {
-      id: 'exp-ce-s3',
-      phase: 'The "Aha!" Reveal',
-      title: 'One Equation Controls Real Hardware',
+      id: 'exp-ce-s2',
+      phase: 'Why It Works',
+      title: 'One Boolean Equation Controls Real Hardware',
       prompt:
-        'Only A = 1, B = 1, and C = 0 satisfies the circuit! Billions of these tiny {{term:and-gate|AND}}, {{term:or-gate|OR}}, and {{term:not-gate|NOT}} gates work together inside every computer processor.',
+        'Only A = 1, B = 1, and C = 0 opens the bolt! By writing {{term:boolean-logic|Boolean logic}} equations first and checking the 8-row {{term:truth-table|truth table}}, engineers guarantee no accidental switch combination can bypass a safety interlock.',
       formulaReveal: {
-        equation: 'Vault Open = (A AND B) AND (NOT C)',
-        caption: 'Hardware engineers write {{term:boolean-logic|Boolean logic}} equations first, then wire physical transistors to match.',
+        equation: 'VaultOpen = (A · B) · (NOT C)',
+        caption:
+          'Both credentials must be active (A · B = 1) while the laser alarm line is quiet (C = 0 → NOT C = 1).',
       },
       workedExample: {
-        title: 'Worked Example: Evaluating the Upgraded Override Rule F = ((A·B) + D) · C′',
-        problem: 'Test whether the museum vault unlocks when Keycard A = 0, Fingerprint B = 0, Laser C = 0, and Night Override D = 1.',
+        title: 'Testing a Night-Guard Override Rule F = ((A · B) + D) · (NOT C)',
+        problem:
+          'Suppose the museum adds a Night Override switch D wired into an OR gate with (A · B), still guarded by NOT C. Does the vault open when A = 0, B = 0, C = 0, and D = 1?',
         steps: [
           {
-            expression: 'Inner AND: A · B = 0 · 0 = 0',
-            explanation: 'Neither keycard nor fingerprint is active, so the primary pair outputs LOW (0).',
+            expression: 'Primary pair: A · B = 0 · 0 = 0',
+            explanation: 'Neither keycard nor fingerprint is active, so the first AND gate outputs 0.',
           },
           {
-            expression: 'OR stage: (A · B) + D = 0 + 1 = 1',
-            explanation: 'The Night Override D = 1 drives the OR gate HIGH (1), bypassing the primary pair.',
+            expression: 'Override OR stage: (A · B) + D = 0 + 1 = 1',
+            explanation: 'An {{term:or-gate|OR gate}} outputs 1 whenever at least one input is 1, so D = 1 passes HIGH forward.',
           },
           {
-            expression: 'Inverter + Final AND: C′ = NOT(0) = 1  ⇒  F = 1 · 1 = 1 (OPEN)',
-            explanation: 'Because the laser safety interlock C = 0, the final AND gate evaluates to 1 and unlocks the vault.',
+            expression: 'Safety interlock: NOT C = NOT(0) = 1  ⇒  F = 1 · 1 = 1 (OPEN)',
+            explanation: 'Because the laser beam C is undisturbed (0), NOT C is 1 and the final AND gate unlocks the vault.',
           },
         ],
-        takeaway: 'Every combinational security controller maps directly to a deterministic truth-table minterm sum.',
+        takeaway:
+          'Parentheses in Boolean equations mirror exact wire connections from one gate output into the next gate input.',
       },
       bigHistoryBadge: {
         title: 'Big History Connection · Sand to Thinking Silicon',
         targetSubjectId: 'bighistory',
         summary:
-          'Silicon atoms forged inside dying stars are carved into microscopic logic gates today—powering Threshold 8’s global computing revolution.',
+          'Silicon atoms forged inside dying stars are etched into microscopic logic gates today—powering Threshold 8’s computing revolution.',
       },
       professorNote: {
-        title: 'Canonical Minterms, De Morgan Duality & Static CMOS Realization',
-        formula: 'F(A,B,C) = A · B · C′ = m₆   |   (A · B · C′)′ = A′ + B′ + C',
-        body: 'In formal switching theory, F = A·B·C′ is a single canonical minterm (m₆, binary 110) out of 2³ = 8 input states. By De Morgan’s law, its complement A′ + B′ + C is directly realized as a 3-input CMOS NOR gate whose inputs are inverted—requiring just 6 pull-up/pull-down MOSFETs plus inverters and drawing near-zero static current when inputs are steady.',
+        title: 'Exhaustive Truth Tables & CMOS Gate Realization',
+        formula: 'Rows = 2³ = 8   |   Active Row: (A, B, C) = (1, 1, 0)',
+        body: 'With 3 binary sensors, there are exactly 2³ = 8 possible input combinations—small enough to inspect every single row of the truth table and prove mathematically that only row 110₂ (decimal 6) unlocks the bolt. On a silicon chip, that entire 3-input decision circuit uses fewer than 14 microscopic CMOS transistors and draws almost zero power while waiting.',
         dimensionalOrEngineeringNote:
-          'Hardware caveat: Real combinational gates have unequal propagation delays across paths (e.g., through the NOT gate on C), which can create brief nanosecond voltage "glitches" (static hazards) during simultaneous switch transitions unless inputs are synchronized to a clock register.',
+          'Real-world timing check: The NOT gate on sensor C adds ~20 picoseconds of extra delay, so engineers synchronize mechanical switch inputs before latching critical actuators.',
+      },
+    },
+    {
+      id: 'exp-ce-s3',
+      phase: 'Your Turn',
+      title: 'Count the Exhaustive Security Test Cases',
+      prompt:
+        'Before certifying the upgraded vault controller with 4 binary switches (Keycard A, Fingerprint B, Laser C, and Night Override D), how many total rows must your {{term:truth-table|truth table}} test to cover every possible switch combination?',
+      mathInput: {
+        prompt: 'Enter the exact number of truth-table rows for 4 binary inputs:',
+        acceptedAnswers: ['16'],
+        tolerance: 0,
+        unitSuffix: 'rows',
+        hint: 'Each added binary switch doubles the combinations: 2⁴ = 2 × 2 × 2 × 2.',
+        successFeedback:
+          'Spot on! Four binary inputs produce 2⁴ = 16 distinct rows (0000₂ through 1111₂), letting a hardware test bench verify 100% of possible input states.',
+        fallbackFeedback:
+          'Not quite yet — each added binary switch doubles the combinations: 2⁴ = 2 × 2 × 2 × 2.',
       },
     },
     {
       id: 'exp-ce-s4',
-      phase: 'Mini-Boss Challenge',
-      title: 'Mini-Boss: Upgrade the Security Rule',
+      phase: 'Apply It',
+      title: 'Diagnose the Upgraded Security Interlock',
       prompt:
-        'The museum adds a backup Night Guard Override (D) so the vault opens if EITHER (A AND B) is true OR the Override D is ON—as long as Laser C is still OFF.',
+        'Using the upgraded rule VaultOpen = ((A OR D) AND B) AND (NOT C), security wants Fingerprint B to ALWAYS be required even when Night Override D = 1.',
       quiz: {
-        prompt: 'If Keycard A = 0, Fingerprint B = 0, Laser C = 0, and Override D = 1, does the vault open?',
+        prompt: 'Under VaultOpen = ((A OR D) AND B) AND (NOT C), what happens when A = 0, D = 1, B = 0, and C = 0?',
         allowRetry: true,
         options: [
           {
             id: 'a',
-            label: 'Yes! The OR gate accepts D = 1, and NOT C = 1.',
-            isCorrect: true,
+            label: 'The vault opens because Night Override D = 1 bypasses everything.',
+            isCorrect: false,
             feedback:
-              'Master hardware engineer! Even though (A AND B) is 0, the OR gate outputs 1 because D = 1, and NOT C = 1 unlocks the vault.',
+              'Look closely at the parentheses: D = 1 makes (A OR D) = 1, but that result still has to pass through AND B!',
           },
           {
             id: 'b',
-            label: 'No—A and B are both OFF so it stays locked.',
-            isCorrect: false,
+            label: 'The vault stays LOCKED because Fingerprint B = 0 blocks the middle AND gate.',
+            isCorrect: true,
             feedback:
-              'Check how an OR gate works: it only needs ONE side to be 1. Since Override D = 1, the OR gate turns ON!',
+              'Exact hardware trace! (0 OR 1) = 1, then 1 AND 0 = 0, so requiring B outside the OR gate enforces biometric verification even during an override.',
           },
           {
             id: 'c',
-            label: 'No—C is OFF so the NOT gate blocks it.',
+            label: 'The vault stays locked because Laser C = 0 turns NOT C into 0.',
             isCorrect: false,
             feedback:
-              'Remember: NOT flips 0 into 1! Having Laser C = 0 is exactly what gives the green light.',
+              'Remember that NOT flips 0 into 1—so C = 0 actually gives NOT C = 1 (safe). It is B = 0 that blocks the bolt.',
           },
         ],
       },
@@ -166,15 +148,15 @@ export const expCeVaultLockLesson: Lesson = {
       targetConcept: 'Physical Voltage & Resistors',
       bridgeTitle: 'Logic 1s and 0s Are Real Electric Voltages',
       explanation:
-        'Every gate output is really a voltage controlled by tiny switches and current-limiting resistors.',
+        'Every gate output is physically a high or low voltage controlled by transistor switches and current-limiting resistors.',
       targetLessonId: 'exp-ee-led-circuit',
     },
     {
       targetSubjectId: 'ce',
       targetConcept: 'Binary Arithmetic',
-      bridgeTitle: 'Level Up: Wire Gates Into a Calculator',
+      bridgeTitle: 'Next Milestone: Wire Gates Into a Calculator',
       explanation:
-        'Ready for the next step? Use XOR and AND gates to build a real binary Half-Adder.',
+        'Once gates can enforce security rules, pairing XOR and AND gates lets switches add binary numbers automatically.',
       targetLessonId: 'ce-half-adder',
     },
   ],

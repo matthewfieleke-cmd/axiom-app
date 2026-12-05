@@ -81,31 +81,37 @@ function tokenize(expr: string): Token[] | null {
       continue;
     }
 
-    // Square root symbol or word
+    // Transcendental & root functions
     if (ch === '√') {
       tokens.push({ type: 'func', value: 'sqrt' });
       i++;
       continue;
     }
-    if (s.slice(i, i + 4).toLowerCase() === 'sqrt') {
-      tokens.push({ type: 'func', value: 'sqrt' });
-      i += 4;
-      continue;
-    }
-    if (s.slice(i, i + 3).toLowerCase() === 'abs') {
-      tokens.push({ type: 'func', value: 'abs' });
-      i += 3;
+    const lowerRest = s.slice(i).toLowerCase();
+    const matchedFunc = ['sqrt', 'abs', 'sin', 'cos', 'tan', 'exp', 'log', 'ln'].find((fn) =>
+      lowerRest.startsWith(fn) && !/[a-z]/i.test(lowerRest[fn.length] ?? '')
+        ? true
+        : lowerRest.startsWith(fn) && lowerRest[fn.length] === '('
+    );
+    if (matchedFunc) {
+      tokens.push({ type: 'func', value: matchedFunc });
+      i += matchedFunc.length;
       continue;
     }
 
-    // Pi constant
+    // Pi and Euler's constant e
     if (ch === 'π') {
       tokens.push({ type: 'num', value: String(Math.PI) });
       i++;
       continue;
     }
+    if ((ch === 'e' || ch === 'E') && !/[a-zA-Z]/.test(s[i + 1] ?? '')) {
+      tokens.push({ type: 'num', value: String(Math.E) });
+      i++;
+      continue;
+    }
 
-    // Single-letter variable (x, y, n, t, a, b, c, r, w)
+    // Single-letter variable (x, y, n, t, a, b, c, r, w, k, u, v)
     if (/[a-zA-Z]/.test(ch)) {
       tokens.push({ type: 'var', value: ch.toLowerCase() });
       i++;
@@ -131,7 +137,7 @@ function tokenize(expr: string): Token[] | null {
     return null;
   }
 
-  // Insert implicit multiplication: 2x -> 2*x, 2(x+1) -> 2*(x+1), (x+1)(x+2) -> (x+1)*(x+2), x(2) -> x*(2)
+  // Insert implicit multiplication: 2x -> 2*x, 2(x+1) -> 2*(x+1), (x+1)(x+2) -> (x+1)*(x+2), 2π -> 2*π
   const out: Token[] = [];
   for (let idx = 0; idx < tokens.length; idx++) {
     const cur = tokens[idx];
@@ -146,7 +152,7 @@ function tokenize(expr: string): Token[] | null {
         cur.type === 'var' ||
         cur.type === 'lparen' ||
         cur.type === 'func' ||
-        (cur.type === 'num' && prev.type === 'rparen');
+        (cur.type === 'num' && (prev.type === 'rparen' || prev.type === 'num' || prev.type === 'var'));
       if (prevEndsAtom && curStartsAtom) {
         out.push({ type: 'op', value: '*' });
       }
@@ -260,6 +266,12 @@ function evaluateTokens(tokens: Token[], varValue: number): number | null {
       if (arg === null) return null;
       if (fn === 'sqrt') return arg < 0 ? null : Math.sqrt(arg);
       if (fn === 'abs') return Math.abs(arg);
+      if (fn === 'ln') return arg <= 0 ? null : Math.log(arg);
+      if (fn === 'log') return arg <= 0 ? null : Math.log10(arg);
+      if (fn === 'exp') return Math.exp(arg);
+      if (fn === 'sin') return Math.sin(arg);
+      if (fn === 'cos') return Math.cos(arg);
+      if (fn === 'tan') return Math.tan(arg);
       return null;
     }
 

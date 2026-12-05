@@ -3,201 +3,145 @@ import type { Lesson } from '../../types/curriculum';
 export const ceHalfAdderLesson: Lesson = {
   id: 'ce-half-adder',
   subjectId: 'ce',
-  unitId: 'ce-u1',
+  unitId: 'ce-m3',
+  track: 'course',
+  badgeLabel: 'CE3.1 · Flagship Lab',
+  courseCode: 'CE3.1',
+  centralQuestion:
+    'A processor is just billions of on/off voltage switches—how can two logic gates wired to the same inputs know that 1 + 1 = 2?',
+  observableOutcome:
+    'Wiring an XOR gate for the ones-place Sum bit in parallel with an AND gate for the twos-place Carry bit turns binary voltage levels directly into base-2 addition.',
+  interactionSummary:
+    'Toggle inputs A and B on the live Half-Adder circuit to watch XOR compute Sum and AND compute Carry across all four binary addition cases.',
+  prerequisiteIds: ['ce-m2-4', 'ce-m2-6'],
   title: 'How Switches Add Numbers: Building a Half-Adder',
-  subtitle: 'A microprocessor is just billions of microscopic on/off switches. How can dumb switches possibly know that 1 + 1 = 2?',
-  durationMinutes: 8,
+  subtitle:
+    'Pair an XOR gate and an AND gate on two shared wires so physical switches compute 0+0, 0+1, 1+0, and 1+1 = 10₂ automatically.',
+  durationMinutes: 6,
   difficulty: 'Foundational',
   standardsTag: 'Digital Logic · Combinational Arithmetic',
-  prerequisites: ['Binary numbers (0 and 1)', 'Basic AND / OR logic'],
+  prerequisites: ['Binary place values', 'AND, OR, and XOR truth tables'],
   learningObjectives: [
-    'Map binary addition (0+0, 0+1, 1+0, 1+1) onto Sum and Carry output bits.',
-    'Combine an XOR gate and an AND gate to construct a 1-bit Half-Adder.',
-    'Explain why multi-bit addition requires upgrading to a Full-Adder with Carry-In.',
+    'Map binary addition (0+0, 0+1, 1+0, 1+1) onto twos-place Carry and ones-place Sum bits.',
+    'Combine an XOR gate and an AND gate in parallel to construct a 1-bit Half-Adder.',
+    'Explain why multi-bit columns above bit 0 require a third Carry-In input.',
   ],
   steps: [
     {
-      id: 'ce-s0',
-      phase: 'Ground Zero',
-      title: 'Before We Begin: Counting With On/Off Switches',
-      prompt: '',
-      groundZero: {
-        realWorldAnchor:
-          'A wall light switch only knows two positions—OFF or ON—yet billions of microscopic switches inside your phone calculate 3D graphics and messages every second.',
-        basicPrinciple:
-          'Computers represent every number in {{term:binary|binary}}, using a single switch position called a {{term:bit|bit}} (0 for OFF, 1 for ON). By connecting simple electronic rules called {{term:logic-gate|logic gates}}, switches can look at two inputs and turn on the right lights to add 1 + 1 automatically.',
-        diagramId: 'ce',
-        diagramCaption:
-          'When both switches are ON (1 + 1), one rule lights the Carry (twos place) while the other turns off the Sum (ones place).',
-      },
-    },
-    {
       id: 'ce-s1',
-      phase: 'Curiosity Hook',
-      title: 'Can Simple Switches Do Math?',
+      phase: 'Build & Discover',
+      title: 'Wire Up the Live 1-Bit Half-Adder',
       prompt:
-        'Inside every smartphone and supercomputer, there is no tiny calculator memorizing multiplication tables. There are only voltage switches that read HIGH (1) or LOW (0). To add two single {{term:binary|binary}} digits A and B, we need a circuit of {{term:logic-gate|logic gates}} that outputs the exact sum for all four input pairs.',
-      insightCallout:
-        'In base-2 ({{term:binary|binary}}), 0 + 0 = 00, 0 + 1 = 01, 1 + 0 = 01, and 1 + 1 = 10 (that is 2 in decimal—0 in the ones place, 1 carried to the twos place!).',
-      widget: {
-        type: 'logic-gate',
-        mode: 'single-gates',
-        initialA: 1,
-        initialB: 0,
-        showTruthTable: true,
-        promptHint: 'Toggle inputs A and B below to compare how AND, OR, and XOR respond to 1 + 1.',
-      },
-      professorNote: {
-        title: "Professor's Note: Claude Shannon's 1937 Breakthrough",
-        body: 'In his master’s thesis at MIT—often called the most important master’s thesis of the 20th century—Claude Shannon proved that George Boole’s 1854 symbolic logic maps 1-to-1 onto electrical switching circuits.',
-      },
-    },
-    {
-      id: 'ce-s2',
-      phase: 'Predict First',
-      title: 'Why OR Fails for the Ones Digit',
-      prompt:
-        'A student tries to compute the ones-place Sum bit of A + B using an OR gate. It works for 0+0=0, 0+1=1, and 1+0=1. What goes wrong when A = 1 and B = 1, and which gate fixes it?',
-      quiz: {
-        prompt: 'Which gate produces the exact ones-place Sum bit (0, 1, 1, 0) for A + B?',
-        allowRetry: true,
-        options: [
-          {
-            id: 'or',
-            label: 'OR gate — because 1 OR 1 stays 1.',
-            isCorrect: false,
-            feedback:
-              'When you add 1 + 1 in binary, the answer is 10₂ (Carry = 1, Sum = 0). An OR gate outputs 1 instead of 0, giving 11₂ = 3!',
-          },
-          {
-            id: 'xor',
-            label: 'XOR (Exclusive OR) — it outputs 1 when inputs differ, and wraps back to 0 for 1 + 1.',
-            isCorrect: true,
-            feedback:
-              'Nailed it! XOR performs addition modulo 2: 0⊕0=0, 0⊕1=1, 1⊕0=1, and 1⊕1=0.',
-          },
-          {
-            id: 'and',
-            label: 'AND gate — because it detects when both inputs are 1.',
-            isCorrect: false,
-            feedback:
-              'An AND gate outputs 1 only when BOTH inputs are 1—that is actually our Carry bit, not the ones-place Sum bit!',
-          },
-          {
-            id: 'nand',
-            label: 'NAND gate — because inverting AND gives three 1s.',
-            isCorrect: false,
-            feedback:
-              'NAND outputs 1 for (0, 0), which would wrongly say 0 + 0 has a ones digit of 1.',
-          },
-        ],
-      },
-    },
-    {
-      id: 'ce-s3',
-      phase: 'Interactive Exploration',
-      title: 'Wire Up the Live Half-Adder',
-      prompt:
-        'Here is a complete 1-{{term:bit|bit}} {{term:half-adder|Half-Adder}}: the exact same two inputs A and B split into an {{term:xor-gate|XOR gate}} (computing Sum) and an AND gate (computing Carry). Toggle A and B through all four combinations and watch the live signal wires and truth table highlight.',
+        'In {{term:binary|binary}}, 1 + 1 equals 10₂ (zero in the ones place, 1 carried to the twos place). Toggle switches A and B on the {{term:half-adder|Half-Adder}} below through all four input pairs and watch how the {{term:xor-gate|XOR gate}} drives Sum while the {{term:and-gate|AND gate}} drives Carry.',
       widget: {
         type: 'logic-gate',
         mode: 'half-adder',
         initialA: 1,
         initialB: 1,
         showTruthTable: true,
-        promptHint: 'Click A and B switches to verify all four rows of the Half-Adder truth table.',
+        promptHint: 'Test (0,0), (0,1), (1,0), and (1,1) to verify that 2 × Carry + Sum always equals A + B.',
+      },
+      insightCallout:
+        'An OR gate fails on 1 + 1 because 1 OR 1 stays 1 (giving 11₂ = 3!). Replacing OR with {{term:xor-gate|XOR}} wraps the ones bit cleanly back to 0 while AND raises Carry = 1.',
+    },
+    {
+      id: 'ce-s2',
+      phase: 'Why It Works',
+      title: 'Two Gates, Pure Base-2 Arithmetic',
+      prompt:
+        'Claude Shannon’s 1937 master’s thesis proved that {{term:boolean-logic|Boolean logic}} maps 1-to-1 onto switching circuits. Splitting two input wires into an {{term:xor-gate|XOR}} and an {{term:and-gate|AND}} gate computes the exact two-bit sum 2·Carry + Sum:',
+      formulaReveal: {
+        equation: 'Sum = A ⊕ B     |     Carry = A · B',
+        caption:
+          'XOR computes addition modulo 2 (the 2⁰ ones column) while AND detects overflow into the 2¹ twos column.',
+      },
+      workedExample: {
+        title: 'Synthesizing a Complete Half-Adder From Only 2-Input NAND Gates',
+        problem:
+          'Because silicon CMOS builds inverting NAND gates with just 4 transistors each, construct both Sum = A ⊕ B and Carry = A · B using exclusively 2-input NAND gates.',
+        steps: [
+          {
+            expression: 'N₁ = NAND(A, B) = (A · B)′',
+            explanation: 'A single shared NAND gate immediately produces the inverted Carry signal.',
+          },
+          {
+            expression: 'Carry = NAND(N₁, N₁) = A · B',
+            explanation: 'Tying both inputs of a second NAND gate together inverts N₁ back into Carry = A · B.',
+          },
+          {
+            expression: 'N₂ = NAND(A, N₁),  N₃ = NAND(B, N₁)  ⇒  Sum = NAND(N₂, N₃) = A ⊕ B',
+            explanation:
+              'By De Morgan’s law, NANDing N₂ and N₃ yields A·B′ + A′·B—giving a complete 1-bit Half-Adder in just 5 NAND gates (20 MOSFETs).',
+          },
+        ],
+        takeaway:
+          'Five identical 4-transistor NAND cells turn raw silicon switches into a working binary calculator.',
       },
       professorNote: {
-        title: 'Gate-Level Silicon Implementation',
-        formula: 'Sum = A ⊕ B = (A · B̄) + (Ā · B),   Carry = A · B',
-        body: 'In modern CMOS chips, every logic gate is built from complementary pairs of NMOS and PMOS transistors. An XOR gate typically takes 6 to 12 transistors, while a NAND + inverter (AND) takes 6 transistors—meaning a complete Half-Adder needs fewer than 20 transistors.',
+        title: 'Generate/Propagate Signals & Parallel-Prefix Adders',
+        formula: 'G_i = A_i · B_i,   P_i = A_i ⊕ B_i   ⇒   2 · Carry + Sum = A + B',
+        body: 'Every high-speed 64-bit CPU adder actually starts with a Half-Adder at every bit position i! The AND output G_i = A_i · B_i is the Carry-Generate signal, and the XOR output P_i = A_i ⊕ B_i is the Carry-Propagate signal. Feeding all 64 (G_i, P_i) pairs into a Kogge–Stone parallel-prefix tree resolves all 64 carries in log₂(64) = 6 gate levels instead of waiting 64 sequential steps.',
         dimensionalOrEngineeringNote:
-          'Propagation delay: electrons and fields settle across a single 5nm gate in ~10 picoseconds (10⁻¹¹ s), enabling multi-GHz clock frequencies.',
+          'At a 3 nm process node, a single Half-Adder occupies less than 0.05 square micrometers and switches in ~12 picoseconds while consuming under a femtojoule per addition.',
+      },
+    },
+    {
+      id: 'ce-s3',
+      phase: 'Your Turn',
+      title: 'Weighted Output Check on the Half-Adder',
+      prompt:
+        'A Half-Adder encodes its two-wire result as the weighted binary value Value = 2·Carry + Sum. If each 2-input NAND gate uses 4 CMOS transistors and our all-NAND Half-Adder uses 5 NAND gates, how many total MOSFET transistors build that Half-Adder?',
+      mathInput: {
+        prompt: 'Enter the total number of MOSFET transistors in a 5-NAND Half-Adder:',
+        acceptedAnswers: ['20'],
+        tolerance: 0,
+        unitSuffix: 'transistors',
+        hint: 'Multiply 5 NAND gates by 4 CMOS transistors (2 PMOS + 2 NMOS) per gate.',
+        successFeedback:
+          'Exactly 20 transistors! Five 4-transistor CMOS NAND gates compute both Sum and Carry with near-zero static idle current.',
+        fallbackFeedback:
+          'Not quite yet — multiply 5 NAND gates by 4 CMOS transistors (2 PMOS + 2 NMOS) per gate.',
       },
     },
     {
       id: 'ce-s4',
-      phase: 'Formalize & Connect',
-      title: 'Two Gates, Pure Arithmetic',
+      phase: 'Apply It',
+      title: 'Scaling From Bit 0 to a Multi-Bit Processor',
       prompt:
-        'By placing an {{term:xor-gate|XOR}} and an AND gate side by side on the same two wires, physical voltage levels now obey base-2 arithmetic inside a {{term:half-adder|Half-Adder}}—with zero software required:',
-      formulaReveal: {
-        equation: 'Sum = A ⊕ B     |     Carry = A · B',
-        caption: 'Binary arithmetic emerges purely from two Boolean operations.',
-      },
-      workedExample: {
-        title: 'Worked Example: Synthesizing a Half-Adder from Only 2-Input NAND Gates',
-        problem: 'Since CMOS fabricates inverting NAND gates most efficiently (4 transistors each), construct both Sum = A ⊕ B and Carry = A · B using exclusively NAND gates.',
-        steps: [
-          {
-            expression: 'N₁ = NAND(A, B) = (A · B)′',
-            explanation: 'One shared NAND gate computes the complement of Carry immediately.',
-          },
-          {
-            expression: 'Carry = NAND(N₁, N₁) = A · B',
-            explanation: 'Tying both inputs of a second NAND gate together inverts N₁ back to A · B (2 gates total for Carry).',
-          },
-          {
-            expression: 'N₂ = NAND(A, N₁),  N₃ = NAND(B, N₁)  ⇒  Sum = NAND(N₂, N₃) = A ⊕ B',
-            explanation: 'By De Morgan’s law, (A·(AB)′)′ · (B·(AB)′)′ complemented equals AB′ + A′B—yielding a complete Half-Adder in just 5 NAND gates (20 transistors).',
-          },
-        ],
-        takeaway: 'Because {NAND} is functionally complete (Post’s lattice theorem), an entire CPU ALU can be built by tiling one physical transistor topology.',
-      },
-      insightCallout:
-        'Why is it called a "Half"-Adder? Because it can only add two bits (A and B). Once you move to the twos column or fours column, you might also have a Carry-In coming from the column to your right!',
-      professorNote: {
-        title: 'Boolean Algebra to Carry-Lookahead & Parallel-Prefix Trees',
-        formula: 'G_i = A_i · B_i,   P_i = A_i ⊕ B_i   ⇒   C_{i+1} = G_i + P_i · C_i',
-        body: 'In a naive 64-bit ripple-carry adder, critical-path delay scales linearly as O(n) while waiting for carries to traverse 64 full-adders. Expressing carries via Generate (G_i) and Propagate (P_i) signals turns carry computation into an associative prefix operator—allowing Kogge–Stone or Brent–Kung parallel-prefix adders to sum 64 bits in just log₂(64) = 6 logic levels.',
-        dimensionalOrEngineeringNote:
-          'Physical reality: Real CMOS gates do not switch instantaneously—dynamic switching energy scales as E_dyn = α C_L V_DD² and delay as t_pd ∝ C_L V_DD / I_on, creating the fundamental power-delay-area trade-off of VLSI design.',
-      },
-    },
-    {
-      id: 'ce-s5',
-      phase: 'Mastery Challenge',
-      title: 'Scaling Up to a 64-Bit CPU',
-      prompt:
-        'Suppose you want to add two 8-bit numbers inside a processor. Column 0 (the ones place) can use a Half-Adder. Why must Columns 1 through 7 use a Full-Adder instead?',
+        'Suppose you wire up an 8-bit adder for two bytes A₇..A₀ and B₇..B₀. Column 0 (the ones place) can use a Half-Adder. Why must Columns 1 through 7 upgrade to a {{term:full-adder|Full-Adder}}?',
       quiz: {
-        prompt: 'What third input must a Full-Adder accept that a Half-Adder lacks?',
+        prompt: 'What third input wire must Columns 1 through 7 accept that a Half-Adder lacks?',
         allowRetry: true,
         options: [
           {
-            id: 'clock',
-            label: 'A clock pulse input to tell the gates when to add.',
+            id: 'a',
+            label: 'A clock pulse wire telling the gates when to start adding.',
             isCorrect: false,
             feedback:
-              'Adders are combinational circuits—voltage propagates straight through without waiting for a clock signal (though registers around them use clocks).',
+              'Adders are purely combinational circuits—voltages flow through the gates immediately without waiting for a clock edge.',
           },
           {
-            id: 'carry-in',
-            label: 'A Carry-In bit from the previous column, so it can sum three bits (A + B + Cin).',
+            id: 'b',
+            label: 'A higher power-supply voltage to represent larger place weights like 2⁴ or 2⁷.',
+            isCorrect: false,
+            feedback:
+              'Every bit column uses the exact same physical voltage rails (such as 0 V and 0.8 V); place weight comes from wire position, not higher voltage.',
+          },
+          {
+            id: 'c',
+            label: 'A Carry-In wire from the column to its right so it can sum three bits (Aᵢ + Bᵢ + Cᵢₙ).',
             isCorrect: true,
             feedback:
-              'Exactly! By chaining two Half-Adders and an OR gate into a Full-Adder, carries ripple cleanly across 8, 32, or 64 bits.',
+              'Exactly! Whenever column i−1 produces Carry-Out = 1, column i must add three single bits (Aᵢ + Bᵢ + Cᵢₙ), which is precisely what a Full-Adder does.',
           },
           {
-            id: 'sign-bit',
-            label: 'A negative sign wire so it knows whether to subtract.',
+            id: 'd',
+            label: 'A sign-bit selector wire to switch between even and odd numbers.',
             isCorrect: false,
             feedback:
-              'Clever thought—in two’s complement arithmetic, the exact same Full-Adder chain actually handles negative numbers and subtraction automatically by inverting B and setting initial Cin = 1!',
-          },
-          {
-            id: 'power',
-            label: 'A higher voltage supply to represent bigger powers of two.',
-            isCorrect: false,
-            feedback:
-              'Every bit column uses the exact same voltage levels (e.g. 0V and 0.8V). Positional weight (2¹, 2², 2³) comes from wire position, not stronger voltage.',
+              'Parity and sign require no special per-column wire—in fact, the exact same Full-Adder chain adds signed two’s complement integers automatically!',
           },
         ],
-      },
-      professorNote: {
-        title: 'From Half-Adder to Full-Adder',
-        formula: 'Sum = (A ⊕ B) ⊕ Cin,   Cout = (A · B) + (Cin · (A ⊕ B))',
-        body: 'Two Half-Adders plus one OR gate build a Full-Adder. High-speed CPUs go one step further with Carry-Lookahead Adders, computing carries in parallel in O(log n) gate depth instead of waiting for a linear ripple.',
       },
     },
   ],
@@ -207,23 +151,23 @@ export const ceHalfAdderLesson: Lesson = {
       targetConcept: 'Transistor Switches & Voltage Levels',
       bridgeTitle: 'Electrical Physics Makes Logic Real',
       explanation:
-        'Each 1 and 0 in our Half-Adder is physically a voltage rail controlled by silicon MOSFET switches obeying Ohm’s law and capacitance.',
+        'Each 1 and 0 in our Half-Adder is physically a voltage rail steered by silicon MOSFET switches obeying Ohm’s law and gate capacitance.',
       targetLessonId: 'ee-ohms-law',
     },
     {
       targetSubjectId: 'cs',
-      targetConcept: 'Binary Search & Address Indexing',
-      bridgeTitle: 'Hardware ALU Executes Every Algorithm',
+      targetConcept: 'Binary Search & Midpoint Arithmetic',
+      bridgeTitle: 'Hardware Adders Execute Every Algorithm',
       explanation:
-        'Every time binary search computes mid = (low + high) / 2, the CPU’s chained adders and bit-shifters perform that arithmetic in a single nanosecond.',
+        'Every time binary search computes mid = (low + high) // 2, chained hardware adders compute that sum in picoseconds.',
       targetLessonId: 'cs-binary-search',
     },
     {
       targetSubjectId: 'chemistry',
       targetConcept: 'Covalent Silicon Lattices',
-      bridgeTitle: 'Group-14 Bonding Built the Silicon Age',
+      bridgeTitle: 'Group-14 Crystals Built the Silicon Age',
       explanation:
-        'Silicon’s 4 valence electrons form ultra-pure covalent crystals whose conductivity can be precisely doped to craft billions of transistors.',
+        'Silicon’s four valence electrons form ultra-pure crystals whose conductivity can be doped to fabricate billions of switches.',
       targetLessonId: 'chem-bonding',
     },
   ],

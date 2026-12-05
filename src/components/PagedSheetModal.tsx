@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { RichText } from './Term';
 
 interface PagedSheetModalProps {
   isOpen: boolean;
@@ -40,12 +41,13 @@ export const PagedSheetModal: React.FC<PagedSheetModalProps> = ({
   if (!isOpen || pages.length === 0) return null;
 
   const safeIdx = Math.max(0, Math.min(pages.length - 1, pageIdx));
+  const plainTitle = title.replace(/`/g, '');
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-label={plainTitle}
       data-testid={testId}
       className="fixed inset-0 z-50 flex items-end justify-center bg-[#16364E]/45 p-3 backdrop-blur-[2px] sm:items-center sm:p-6"
       onClick={onClose}
@@ -59,17 +61,17 @@ export const PagedSheetModal: React.FC<PagedSheetModalProps> = ({
           <div className="min-w-0">
             {kicker && (
               <div className="font-mono text-[11px] font-semibold text-[#225D58]">
-                {kicker}
+                {kicker.replace(/`/g, '')}
               </div>
             )}
             <h2 className="truncate font-display text-base font-bold text-[#16364E] sm:text-lg">
-              {title}
+              <RichText text={title} />
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={`Close ${title}`}
+            aria-label={`Close ${plainTitle}`}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#476072] transition-colors hover:bg-[#EAE0CE] hover:text-[#16364E]"
           >
             <X className="h-4 w-4" aria-hidden="true" />

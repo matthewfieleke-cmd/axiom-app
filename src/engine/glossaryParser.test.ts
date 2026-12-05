@@ -36,10 +36,15 @@ test('All 16 core lessons (8 Flagship + 8 Explorer) start with Ground Zero and v
 
   for (const lesson of CORE_DISCOVERY_LESSONS) {
     const firstStep = lesson.steps[0];
-    assert.equal(firstStep.phase, 'Ground Zero', `${lesson.id} must begin with Ground Zero`);
-    assert.ok(firstStep.groundZero, `${lesson.id} Step 0 must include groundZero data`);
-    assert.ok(firstStep.groundZero.realWorldAnchor.length > 20);
-    assert.ok(firstStep.groundZero.basicPrinciple.length > 40);
+    if (lesson.subjectId === 'ce') {
+      assert.equal(firstStep.phase, 'Build & Discover', `${lesson.id} opens directly with Build & Discover`);
+      assert.ok(firstStep.widget, `${lesson.id} Step 0 must launch immediately into an interactive widget`);
+    } else {
+      assert.equal(firstStep.phase, 'Ground Zero', `${lesson.id} must begin with Ground Zero`);
+      assert.ok(firstStep.groundZero, `${lesson.id} Step 0 must include groundZero data`);
+      assert.ok(firstStep.groundZero.realWorldAnchor.length > 20);
+      assert.ok(firstStep.groundZero.basicPrinciple.length > 40);
+    }
 
     // Count & validate every inline {{term:...}} reference across the entire lesson
     let termCount = 0;
@@ -77,8 +82,30 @@ test('All 8 Explorer lessons follow the 5-step Brilliant-style mission arc with 
   ];
 
   for (const lesson of EXPLORER_LESSONS) {
-    assert.equal(lesson.track, 'explorer');
-    assert.equal(lesson.badgeLabel, '8th Grade Explorer');
+    if (lesson.subjectId === 'math') {
+      assert.equal(lesson.track, 'course');
+      assert.equal(lesson.courseCode, 'M5.1');
+    } else if (lesson.subjectId === 'cs') {
+      assert.equal(lesson.track, 'course');
+      assert.equal(lesson.courseCode, 'CS2.3');
+      assert.equal(lesson.steps.length, 5, `${lesson.id} must have 5 steps`);
+      assert.equal(lesson.steps[0].phase, 'Ground Zero');
+      assert.ok(lesson.steps[1].widget, `${lesson.id} Step 1 must launch immediately into interactive Caesar widget`);
+      assert.ok(lesson.steps[3].mathInput, `${lesson.id} Step 3 must have interactive keyspace mathInput`);
+      assert.ok(lesson.steps[4].quiz, `${lesson.id} Step 4 must have Mini-Boss Challenge quiz`);
+      continue;
+    } else if (lesson.subjectId === 'ce') {
+      assert.equal(lesson.track, 'course');
+      assert.equal(lesson.courseCode, 'CE2.3');
+      assert.equal(lesson.steps.length, 4, `${lesson.id} must have 4 steps`);
+      assert.ok(lesson.steps[0].widget, `${lesson.id} Step 0 must launch immediately into interactive Vault Lock widget`);
+      assert.ok(lesson.steps[2].mathInput, `${lesson.id} Step 2 must have interactive truth-table mathInput`);
+      assert.ok(lesson.steps[3].quiz, `${lesson.id} Step 3 must have Apply It quiz`);
+      continue;
+    } else {
+      assert.equal(lesson.track, 'explorer');
+      assert.equal(lesson.badgeLabel, '8th Grade Explorer');
+    }
     assert.equal(lesson.steps.length, 5, `${lesson.id} must have 5 steps`);
     assert.deepEqual(
       lesson.steps.map((s) => s.phase),

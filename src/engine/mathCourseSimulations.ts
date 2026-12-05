@@ -248,3 +248,296 @@ export function computePythagorean(a: number, b: number) {
   const c = Number(Math.sqrt(c2).toFixed(3));
   return { a, b, a2, b2, c2, c };
 }
+
+/** Quadratic vertex form y = a(x - h)^2 + k converted to standard form ax^2 + bx + c + roots */
+export interface QuadraticState {
+  a: number;
+  h: number;
+  k: number;
+  b: number;
+  c: number;
+  discriminant: number;
+  rootCount: 0 | 1 | 2;
+  realRoots: number[];
+  complexRootText?: string;
+}
+
+export function analyzeQuadraticVertexForm(a: number, h: number, k: number): QuadraticState {
+  const safeA = Math.abs(a) < 1e-6 ? 1 : a;
+  // a(x - h)^2 + k = a x^2 - 2ah x + (a h^2 + k)
+  const b = Number((-2 * safeA * h).toFixed(4));
+  const c = Number((safeA * h * h + k).toFixed(4));
+  const discriminant = Number((b * b - 4 * safeA * c).toFixed(4));
+
+  if (Math.abs(discriminant) < 1e-6) {
+    return {
+      a: safeA,
+      h,
+      k,
+      b,
+      c,
+      discriminant: 0,
+      rootCount: 1,
+      realRoots: [Number(h.toFixed(3))],
+    };
+  }
+
+  if (discriminant > 0) {
+    const offset = Math.sqrt(discriminant) / (2 * Math.abs(safeA));
+    const r1 = Number((h - offset).toFixed(3));
+    const r2 = Number((h + offset).toFixed(3));
+    return {
+      a: safeA,
+      h,
+      k,
+      b,
+      c,
+      discriminant,
+      rootCount: 2,
+      realRoots: [r1, r2],
+    };
+  }
+
+  const imag = Number((Math.sqrt(Math.abs(discriminant)) / (2 * Math.abs(safeA))).toFixed(3));
+  const realPart = Number(h.toFixed(3));
+  return {
+    a: safeA,
+    h,
+    k,
+    b,
+    c,
+    discriminant,
+    rootCount: 0,
+    realRoots: [],
+    complexRootText: `${realPart} ± ${imag}i`,
+  };
+}
+
+/** Unit circle & Law of Cosines computations */
+export interface UnitCircleState {
+  angleDeg: number;
+  angleRad: number;
+  cos: number;
+  sin: number;
+  tan: number | null;
+  pythagoreanSum: number;
+  quadrant: 1 | 2 | 3 | 4;
+}
+
+export function computeUnitCircleState(angleDeg: number): UnitCircleState {
+  const normDeg = ((angleDeg % 360) + 360) % 360;
+  const angleRad = (normDeg * Math.PI) / 180;
+  const cos = Number(Math.cos(angleRad).toFixed(4));
+  const sin = Number(Math.sin(angleRad).toFixed(4));
+  const tan = Math.abs(cos) < 1e-4 ? null : Number((sin / cos).toFixed(4));
+  const quadrant: 1 | 2 | 3 | 4 =
+    normDeg < 90 ? 1 : normDeg < 180 ? 2 : normDeg < 270 ? 3 : 4;
+
+  return {
+    angleDeg: normDeg,
+    angleRad: Number(angleRad.toFixed(4)),
+    cos,
+    sin,
+    tan,
+    pythagoreanSum: Number((cos * cos + sin * sin).toFixed(4)),
+    quadrant,
+  };
+}
+
+export function solveLawOfCosinesTriangle(a: number, b: number, angleCDeg: number) {
+  const radC = (angleCDeg * Math.PI) / 180;
+  const cSq = a * a + b * b - 2 * a * b * Math.cos(radC);
+  const c = Math.sqrt(Math.max(1e-6, cSq));
+  const sinC = Math.sin(radC);
+  const area = 0.5 * a * b * sinC;
+  const ratioSinOverSide = sinC / c;
+  return {
+    a,
+    b,
+    angleCDeg,
+    c: Number(c.toFixed(3)),
+    area: Number(area.toFixed(3)),
+    sineLawRatio: Number(ratioSinOverSide.toFixed(4)),
+  };
+}
+
+/** Calculus curve evaluation, exact derivatives, exact antiderivatives, and Riemann sums */
+export type CalcCurveId = 'quadratic' | 'cubic' | 'sine' | 'exp';
+
+export function evalCalcCurve(curve: CalcCurveId, x: number): number {
+  switch (curve) {
+    case 'quadratic':
+      return 0.5 * x * x + 0.5;
+    case 'cubic':
+      return 0.25 * x * x * x - 0.75 * x + 1.5;
+    case 'sine':
+      return Math.sin(x) + 1.5;
+    case 'exp':
+      return Math.exp(0.45 * x);
+  }
+}
+
+export function evalCalcDerivative(curve: CalcCurveId, x: number): number {
+  switch (curve) {
+    case 'quadratic':
+      return x;
+    case 'cubic':
+      return 0.75 * x * x - 0.75;
+    case 'sine':
+      return Math.cos(x);
+    case 'exp':
+      return 0.45 * Math.exp(0.45 * x);
+  }
+}
+
+export function evalCalcAntiderivative(curve: CalcCurveId, x: number): number {
+  switch (curve) {
+    case 'quadratic':
+      return (x * x * x) / 6 + 0.5 * x;
+    case 'cubic':
+      return (x * x * x * x) / 16 - 0.375 * x * x + 1.5 * x;
+    case 'sine':
+      return -Math.cos(x) + 1.5 * x;
+    case 'exp':
+      return Math.exp(0.45 * x) / 0.45;
+  }
+}
+
+export interface RiemannSumResult {
+  rectangles: number;
+  method: 'left' | 'midpoint' | 'right';
+  dx: number;
+  riemannSum: number;
+  exactIntegral: number;
+  absError: number;
+}
+
+export function computeRiemannSum(
+  curve: CalcCurveId,
+  a: number,
+  b: number,
+  rectangles: number,
+  method: 'left' | 'midpoint' | 'right'
+): RiemannSumResult {
+  const n = Math.max(1, Math.min(200, Math.round(rectangles)));
+  const dx = (b - a) / n;
+  let sum = 0;
+  for (let i = 0; i < n; i++) {
+    const sampleX =
+      method === 'left'
+        ? a + i * dx
+        : method === 'right'
+          ? a + (i + 1) * dx
+          : a + (i + 0.5) * dx;
+    sum += evalCalcCurve(curve, sampleX) * dx;
+  }
+  const exact = evalCalcAntiderivative(curve, b) - evalCalcAntiderivative(curve, a);
+  return {
+    rectangles: n,
+    method,
+    dx: Number(dx.toFixed(4)),
+    riemannSum: Number(sum.toFixed(4)),
+    exactIntegral: Number(exact.toFixed(4)),
+    absError: Number(Math.abs(sum - exact).toFixed(4)),
+  };
+}
+
+/** 2D Vectors, 2x2 Matrix Transformations, Cramer's Rule, and Bayes' Theorem */
+export function computeVector2DMetrics(ux: number, uy: number, vx: number, vy: number) {
+  const magU = Math.hypot(ux, uy);
+  const magV = Math.hypot(vx, vy);
+  const dot = ux * vx + uy * vy;
+  const denom = magU * magV;
+  const cosTheta = denom > 1e-9 ? Math.max(-1, Math.min(1, dot / denom)) : 1;
+  const angleDeg = (Math.acos(cosTheta) * 180) / Math.PI;
+  return {
+    sumX: Number((ux + vx).toFixed(2)),
+    sumY: Number((uy + vy).toFixed(2)),
+    magU: Number(magU.toFixed(3)),
+    magV: Number(magV.toFixed(3)),
+    dot: Number(dot.toFixed(3)),
+    angleDeg: Number(angleDeg.toFixed(1)),
+  };
+}
+
+export function analyzeMatrix2x2(a: number, b: number, c: number, d: number) {
+  const det = Number((a * d - b * c).toFixed(4));
+  const areaScale = Number(Math.abs(det).toFixed(4));
+  const orientation: 'preserved' | 'flipped' | 'collapsed' =
+    Math.abs(det) < 1e-6 ? 'collapsed' : det > 0 ? 'preserved' : 'flipped';
+  return {
+    det,
+    areaScale,
+    orientation,
+    iHat: [a, c] as [number, number],
+    jHat: [b, d] as [number, number],
+  };
+}
+
+export function solveLinearSystem2x2(
+  a1: number,
+  b1: number,
+  c1: number,
+  a2: number,
+  b2: number,
+  c2: number
+): { status: 'unique' | 'parallel' | 'coincident'; x?: number; y?: number; det: number } {
+  const det = Number((a1 * b2 - a2 * b1).toFixed(6));
+  const detX = c1 * b2 - c2 * b1;
+  const detY = a1 * c2 - a2 * c1;
+  if (Math.abs(det) > 1e-6) {
+    return {
+      status: 'unique',
+      x: Number((detX / det).toFixed(3)),
+      y: Number((detY / det).toFixed(3)),
+      det,
+    };
+  }
+  if (Math.abs(detX) < 1e-6 && Math.abs(detY) < 1e-6) {
+    return { status: 'coincident', det: 0 };
+  }
+  return { status: 'parallel', det: 0 };
+}
+
+export interface BayesCohortResult {
+  cohortSize: number;
+  baseRatePct: number;
+  sensitivityPct: number;
+  falsePositivePct: number;
+  truePositives: number;
+  falseNegatives: number;
+  falsePositives: number;
+  trueNegatives: number;
+  posteriorPct: number;
+}
+
+export function computeBayesPosterior(
+  baseRatePct: number,
+  sensitivityPct: number,
+  falsePositivePct: number,
+  cohortSize = 1000
+): BayesCohortResult {
+  const pA = Math.max(0.001, Math.min(0.999, baseRatePct / 100));
+  const sens = Math.max(0.01, Math.min(0.999, sensitivityPct / 100));
+  const fpRate = Math.max(0.001, Math.min(0.99, falsePositivePct / 100));
+
+  const exactPosterior = (pA * sens) / (pA * sens + (1 - pA) * fpRate);
+  const sick = Math.round(cohortSize * pA);
+  const healthy = cohortSize - sick;
+  const truePositives = Math.round(sick * sens);
+  const falseNegatives = sick - truePositives;
+  const falsePositives = Math.round(healthy * fpRate);
+  const trueNegatives = healthy - falsePositives;
+
+  return {
+    cohortSize,
+    baseRatePct,
+    sensitivityPct,
+    falsePositivePct,
+    truePositives,
+    falseNegatives,
+    falsePositives,
+    trueNegatives,
+    posteriorPct: Number((exactPosterior * 100).toFixed(1)),
+  };
+}

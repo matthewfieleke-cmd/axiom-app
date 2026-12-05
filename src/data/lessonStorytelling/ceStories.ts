@@ -1,1292 +1,1635 @@
 import type { LessonNarrativeRegistry } from './types';
 
 export const CE_LESSON_STORIES: LessonNarrativeRegistry = {
-  'ce-half-adder': {
-    storyTitle: 'Teaching Dumb Copper Switches How to Add One Plus One',
-    storyHook:
-      'Crack open a calculator or processor chip and you won’t find a tiny mathematician scribbling sums inside—only microscopic electrical switches that know OFF (0 volts) and ON (high volts). Yet wire just TWO logic gates to the same pair of input switches, and `1 + 1` lights up `Carry = 1, Sum = 0` (`10₂` = two) automatically!',
-    contextWhyItMatters:
-      'Claude Shannon’s 1937 insight that Boolean logic gates directly execute binary arithmetic is the exact bridge turning physics into every computer on Earth.',
-    basicsPlainLanguage:
-      'Write out all four 1-bit addition cases: `0+0=00`, `0+1=01`, `1+0=01`, and `1+1=10` (one Two and zero Ones). Look at the Ones column (`Sum`): it turns ON only when inputs DIFFER—that’s an XOR gate! Look at the Twos column (`Carry`): it turns ON only when BOTH inputs are 1—that’s an AND gate! Wiring one XOR and one AND in parallel builds a working 1-bit Half-Adder.',
-    foundationalPrinciples: [
-      {
-        title: 'Truth Tables Translate Math Into Gate Shapes',
-        explanation:
-          'Listing every input combination reveals `Sum = A XOR B` and `Carry = A AND B` by pure pattern matching.',
-      },
-      {
-        title: 'Binary Overflow Spills Into the Next Place Column',
-        explanation:
-          'Just as `5 + 5 = 10` carries a 1 to tens, `1 + 1 = 10₂` carries a 1 into the twos wire.',
-      },
-      {
-        title: 'Chaining Multi-Bit Numbers Needs a Carry-In Wire',
-        explanation:
-          'A Half-Adder handles the rightmost column; higher columns upgrade to Full-Adders so incoming carries get added too.',
-      },
-    ],
-    storyResolution:
-      'Two humble logic gates—XOR and AND—turn blind electrical voltage into genuine arithmetic billions of times every second.',
-  },
-  'exp-ce-vault-lock': {
-    storyTitle: 'Two Bank Officers, One Alarm Sensor, Zero Mistakes',
-    storyHook:
-      'A museum vault must unlock ONLY when Director A turns her key AND Security Chief B turns his key—AND ONLY while the tamper alarm sensor is completely quiet (`0`)! Instead of trusting software that could freeze, hardware engineers wire three physical logic gates so the bolt obeys that rule at the speed of electricity.',
-    contextWhyItMatters:
-      'Combinational logic interlocks protect elevators, medical lasers, nuclear controls, and CPU instruction decoders with deterministic hardware certainty.',
-    basicsPlainLanguage:
-      'Three basic gates act like tiny decision bricks: an AND gate outputs `1` only when BOTH inputs are `1`; an OR gate outputs `1` when EITHER input is `1`; and a NOT gate (inverter) flips `0 → 1` and `1 → 0`. Flip the quiet alarm (`0`) through a NOT gate to get `1` (“safe!”), then feed Key A, Key B, and that safe signal into AND logic—and the vault opens in exactly one row of the truth table!',
-    foundationalPrinciples: [
-      {
-        title: 'AND Enforces Simultaneous Requirements',
-        explanation:
-          'Every security key wired through AND acts as a veto—if even one key is `0`, the output stays locked at `0`.',
-      },
-      {
-        title: 'NOT Turns Absence Into an Active Go-Ahead',
-        explanation:
-          'Inverting `Alarm = 0` produces `Safe = 1`, letting “no danger” combine cleanly with required keys.',
-      },
-      {
-        title: 'Truth Tables Prove Every Edge Case Exhaustively',
-        explanation:
-          'With 3 binary inputs, checking all `2³ = 8` rows proves mathematically that no sneaky combination unlocks during an alarm.',
-      },
-    ],
-    storyResolution:
-      'Wiring `A AND B AND (NOT Alarm)` builds an unbribeable hardware lock verified across 100% of possible input states.',
-  },
+  // ===================== CE1: SIGNALS, THRESHOLDS & CMOS TRANSISTORS =====================
   'ce-c-1-1': {
     storyTitle: 'Why a Flashlight Bulb Stays Dark on One Wire',
     storyHook:
-      'Touch the bottom tip of a tiny bulb to the `+` bump of a AA battery with no second wire back to `−`: even though `+` is packed with electrical push, nothing lights up! Electricity isn’t a one-way garden hose spraying into thin air—it works like a taut bicycle chain that only moves in a complete closed loop.',
+      'Touch the metal base of a tiny bulb straight to the `+` bump of a fresh AA battery with no second wire back to `−`: even though `+` is brimming with electrical push, the filament stays pitch-dark! Electricity isn’t a garden hose spraying electrons into open air—it moves like a taut bicycle chain that only turns when the entire loop connects back home.',
     contextWhyItMatters:
-      'Every digital pin, sensor wire, and motherboard trace requires both a signal path AND a shared ground return loop before a single bit can travel.',
+      'Every motherboard signal trace, USB cable, and sensor wire requires both a forward signal conductor and a shared Ground return loop before a single bit can travel.',
     basicsPlainLanguage:
-      'A battery creates VOLTAGE (`V`, electrical pressure difference between `+` and `−`), driving CURRENT (`I`, charge flowing around the loop). Break the loop anywhere with an open switch and current drops to zero EVERYWHERE around the loop at once—while the full battery voltage now sits waiting across the open switch gap!',
+      'A battery creates VOLTAGE (`V`, electrical pressure difference between two points) that drives CURRENT (`I`, charge flowing around a path). Open a switch anywhere along the path and current drops to zero EVERYWHERE around the loop instantly—while the full supply voltage sits patiently across the open switch gap waiting for the bridge to close.',
     foundationalPrinciples: [
       {
         title: 'Current Demands an Unbroken Return Loop',
         explanation:
-          'Charge cannot pile up endlessly at a dead end; without a closed path back to source `−`, steady current is zero.',
+          'Charge cannot pile up endlessly at a dead end; without a closed path back to the source’s negative terminal, steady current is strictly zero.',
       },
       {
-        title: 'Voltage Pushes Across Points, Current Flows Through Paths',
+        title: 'Voltage Sits Across Points, Current Flows Through Paths',
         explanation:
-          'Voltage can exist across an open switch with zero current, just like water pressure behind a closed faucet.',
+          'Full battery voltage exists right across an open switch even when current is zero, just like water pressure behind a closed faucet.',
       },
       {
-        title: 'Single-Loop Current Matches Everywhere',
+        title: 'Shared Ground Gives Signals a Common Zero Baseline',
         explanation:
-          'Along one unbranched wire loop, the exact same current leaving `+` returns into `−` with none "used up" inside the lamp.',
+          'Two chips powered separately cannot read each other’s logic voltages until their 0 V Ground pins are tied together.',
       },
     ],
     storyResolution:
-      'Closing that return wire completes the loop—instantly waking the bulb and grounding our journey from raw electricity to working CPUs.',
+      'Every digital 1 and 0 begins as a closed electrical loop pairing a forward signal trace with a faithful Ground return.',
   },
-  'ce-c-1-2': {
-    storyTitle: 'Why Connecting a Bare Wire Across a Battery Sparks Hot',
+
+  'ce-m1-2': {
+    storyTitle: 'Why Pocket Processors Don’t Melt Your Hand',
     storyHook:
-      'Clip an LED or bare wire straight across a 5-volt USB supply with zero resistance in the way and current surges until the LED pops or the supply shuts down! Adding a tiny striped resistor acts like narrowing a wide highway into a controlled toll lane, taming current to a safe, predictable value.',
+      'Wire a delicate green LED straight across a 5-volt USB port with no resistor and—POP!—a bright orange flash burns it out in milliseconds! Yet drop a 300-ohm resistor in line and it glows coolly for ten years. Meanwhile, desktop CPUs in the late 1990s grew hot enough to fry an egg until engineers slashed chip voltage from `5.0 V` down to `0.8 V`.',
     contextWhyItMatters:
-      'Pull-up resistors, LED indicators, current limits, and RC timing inside digital hardware all lean directly on Ohm’s Law `I = V / R`.',
+      'Ohm’s Law (`I = V / R`) and quadratic thermal power (`P = V² / R`) govern every resistor value, battery budget, and cooling heatsink in modern electronics.',
     basicsPlainLanguage:
-      'RESISTANCE (`R`, measured in ohms `Ω`) measures how strongly a component opposes current flow. Ohm’s Law connects all three quantities cleanly: `I = V / R`. Hold voltage steady at `5 V` and increase resistance from `100 Ω` to `1,000 Ω` (1 kΩ): current drops tenfold from `50 mA` down to a gentle `5 mA`!',
+      'Resistance (`R`, in Ohms `Ω`) acts like controlled friction that limits current (`I = V / R`) while turning electrical energy into heat (`P = V · I = V² / R`). Notice the square on `V²`: doubling voltage pushes twice as much current AND gives each electron twice the energy, multiplying heat by FOUR!',
     foundationalPrinciples: [
       {
-        title: 'Current Scales Up With Voltage and Down With Resistance',
+        title: 'Resistance Tames Current Linearly via Ohm’s Law',
         explanation:
-          'Doubling supply voltage doubles current (`I = V/R`), while doubling resistance cuts current cleanly in half.',
+          'Doubling series resistance cuts loop current cleanly in half (`I = V / R`), protecting delicate pins and LEDs.',
       },
       {
-        title: 'Resistors Convert Excess Electrical Push Into Heat',
+        title: 'Thermal Power Scales With Voltage Squared',
         explanation:
-          'Dropping `3 V` across a series resistor protects delicate silicon junctions while dissipating `P = V · I` safely.',
+          'Because `P = V² / R`, cutting supply voltage in half slashes heat dissipation to one-quarter (`25%`) of its former value.',
       },
       {
-        title: 'Kilohm Values Keep Logic Circuits Cool and Frugal',
+        title: 'Every Hardware Part Has Both Current and Watt Limits',
         explanation:
-          'Digital pull-up resistors typically use `1 kΩ–10 kΩ` so signals switch cleanly while sipping fractions of a milliamp.',
+          'Safe circuit design checks that pin current stays within milliamp ratings and component heat stays below thermal limits.',
       },
     ],
     storyResolution:
-      'Choosing one `330 Ω` resistor turns a destructive surge into a crisp, long-lived indicator—giving engineers exact control over current.',
+      'Mastering `I = V / R` and `P = V² / R` explains both how a tiny resistor saves an LED and how sub-volt silicon fits supercomputers into pockets.',
   },
-  'ce-c-1-3': {
-    storyTitle: 'How a Light-Sensitive Stone Talks to a Computer Chip',
+
+  'ce-m1-3': {
+    storyTitle: 'Teaching a Voltage-Only Chip How to Feel Heat and Light',
     storyHook:
-      'A photoresistor changes its resistance from `1 kΩ` in bright noon sun to `9 kΩ` at dusk—yet microcontrollers cannot “feel ohms” directly; their input pins only sense VOLTAGE! How do you translate a changing resistance into a clean, readable voltage wire?',
+      'A microcontroller pin is completely blind to temperature, sunlight, and joystick tilt—the ONLY physical quantity it knows how to read is voltage! So how does your phone automatically brighten its screen when you step outdoors? Engineers pair a light-sensitive resistor with one ordinary fixed resistor in a tug-of-war over the supply voltage.',
     contextWhyItMatters:
-      'Two series resistors forming a voltage divider turn thermistors, light sensors, flex strips, and joysticks into analog voltages ready for digitization.',
+      'Resistive voltage dividers condition thermistors, light sensors, force pads, battery gauges, and analog joysticks on virtually every circuit board.',
     basicsPlainLanguage:
-      'Stack top resistor `R₁` and bottom resistor `R₂` in series between `V_in` (say `5 V`) and `0 V` Ground, and tap the midpoint wire `V_out` between them! Because the exact same current flows through both resistors, they split the `5 V` supply in exact proportion to their resistances: `V_out = V_in × R₂ / (R₁ + R₂)`. Equal resistors split `5 V` right in half (`2.5 V`)!',
+      'Stack resistor `R₁` on top of sensor `R₂` between `V_in` and Ground (`0 V`) and tap the wire right between them (`V_out`). Because the same series current flows through both, `R₂` claims its exact proportional share of total resistance: `V_out = V_in · R₂ / (R₁ + R₂)`. When `R₁ = R₂`, `V_out` sits dead-center at half of `V_in`!',
     foundationalPrinciples: [
       {
-        title: 'Midpoint Voltage Follows the Bottom Resistor’s Share',
+        title: 'Resistance Ratios Steer Midpoint Voltage',
         explanation:
-          'When `R₂` grows much larger than `R₁`, `V_out` climbs close to `V_in`; when `R₂` shrinks toward `0`, `V_out` drops near `0 V`.',
+          'Only the relative share `R₂ / (R₁ + R₂)` sets unloaded `V_out`—bigger `R₂` pulls `V_out` upward toward `V_in`.',
       },
       {
-        title: 'Ratios Matter, Not Absolute Ohms Alone',
+        title: 'Higher Resistor Scales Save Battery Current',
         explanation:
-          'Both `100 Ω / 100 Ω` and `10 kΩ / 10 kΩ` produce `2.5 V` at the midpoint—though `10 kΩ` wastes 100× less battery current!',
+          'Two `47 kΩ` resistors give the exact same `½ V_in` midpoint as two `47 Ω` resistors while wasting `1,000×` less current.',
       },
       {
-        title: 'Sensor Placement Flips Rising vs Falling Polarity',
+        title: 'High-Impedance CMOS Inputs Avoid Dragging Dividers Down',
         explanation:
-          'Putting a thermistor on bottom vs top reverses whether warming up makes `V_out` rise or fall.',
+          'CMOS gates draw nearly zero current from the midpoint tap, preserving the pure unloaded divider ratio.',
       },
     ],
     storyResolution:
-      'Pairing that light sensor with one fixed resistor converts invisible resistance changes into a smooth voltage signal any chip can read.',
+      'Two resistors in series translate heat, light, and motion into clean analog voltages ready for digital thresholds or ADCs.',
   },
-  'ce-c-1-4': {
-    storyTitle: 'Why Copying a Cassette Tape Ten Times Hisses, While Copying a PDF Ten Thousand Times Is Identical',
+
+  'ce-m1-4': {
+    storyTitle: 'Why Copying a Song a Million Times Never Adds Static',
     storyHook:
-      'Dub an old analog cassette tape ten generations in a row and background hiss swallows the music—because every tiny `0.02 V` wobble gets copied as part of the song! Email a digital photo across the planet ten thousand times and every single pixel arrives 100% bit-for-bit identical. How does digital hardware erase physical electrical noise?',
+      'Photocopy a paper photograph 30 times in a row, or dub an old analog cassette tape 30 times, and static snow swallows the picture completely. Yet stream a digital song across noisy Wi-Fi, 14 internet routers, and 10 billion noisy copper chip wires, and every single note arrives 100% bit-for-bit identical to the studio recording!',
     contextWhyItMatters:
-      'Voltage bands and noise margins are the secret sauce allowing billions of imperfect, noisy silicon transistors to compute for years without a single bit error.',
+      'Digital voltage thresholds and positive noise margins are the physical magic that lets billions of imperfect analog transistors compute with zero accumulated error.',
     basicsPlainLanguage:
-      'Instead of asking `0.000 V` to mean `0` and `3.300 V` to mean `1`, digital logic defines wide SAFE BANDS separated by a forbidden middle “no-man’s-land”: say `0.0–0.8 V` counts as clean `0`, `2.0–3.3 V` counts as clean `1`, and every logic gate actively snaps sloppy incoming voltages (like `0.4 V` with noise) back to crisp `0.0 V` or `3.3 V` at its output!',
+      'Instead of letting `2.41 V` and `2.42 V` mean different numbers, digital logic defines wide safety zones: anything below `V_IL` counts as `0`, anything above `V_IH` counts as `1`, and a **forbidden gap** sits in between. Even better, every gate outputs crisp rail voltages (`0 V` or `VDD`), **erasing** whatever wire noise accumulated on the previous hop!',
     foundationalPrinciples: [
       {
-        title: 'Wide Voltage Bands Absorb Real-World Wire Noise',
+        title: 'Wide Threshold Bands Absorb Everyday Wire Noise',
         explanation:
-          'A `0.3 V` electromagnetic glitch nudges `0.1 V` to `0.4 V`—still safely inside the Logic `0` band with zero bit flip!',
+          'Small voltage ripples inside the LOW or HIGH band never flip the interpreted `0` or `1` logic state.',
       },
       {
-        title: 'Forbidden Middle Zones Flag Ambiguous Transitions',
+        title: 'Outputs Must Be Stricter Than Inputs (Noise Margins)',
         explanation:
-          'Signals only race rapidly through the `0.8–2.0 V` middle gap during clock edges; lingering there causes unpredictable reads.',
+          'Guaranteeing `V_OH > V_IH` and `V_OL < V_IL` creates positive safety cushions `NM_H` and `NM_L` on every connection.',
       },
       {
-        title: 'Every Logic Gate Regenerates Clean Signal Levels',
+        title: 'Regenerative Gates Scrub Signals Clean Every Hop',
         explanation:
-          'Active restoration prevents small voltage droop from accumulating across fifty chained stages.',
+          'Unlike passive wires that only lose quality, active logic gates restore degraded voltages back to full rails at every stage.',
       },
     ],
     storyResolution:
-      'Quantizing continuous voltage into two wide bands with active snap-back turns messy analog physics into crystal-clear digital perfection.',
+      'Trading continuous analog precision for two regenerated voltage bands makes trillion-operation computing rock-solid.',
   },
-  'ce-c-1-5': {
-    storyTitle: 'Replacing Clunky Clicking Mechanical Relays With Silent Silicon',
+
+  'ce-m1-5': {
+    storyTitle: 'A Switch With Zero Moving Parts That Flips in Picoseconds',
     storyHook:
-      'Early 1940s computers used thousands of mechanical relay switches that clicked loudly, wore out, and literally got jammed by a real moth taped into Harvard’s 1947 logbook (“first actual case of bug being found”)! Replacing moving metal arms with solid-state MOSFET transistors shrunk room-sized calculators onto a fingernail.',
+      'Early electromechanical computers clicked thousands of physical brass relays open and shut—loud, hot, and doomed whenever a moth got trapped between contacts! To reach gigahertz speeds, physicists needed a switch carved out of solid silicon crystal that opens and closes purely by electric field in ten trillionths of a second.',
     contextWhyItMatters:
-      'Every modern smartphone chip packs billions of MOSFET transistors—each acting as a tiny voltage-controlled switch with zero moving parts.',
+      'The MOSFET transistor is humanity’s most manufactured invention—more than `10²²` MOSFETs have been fabricated, forming every CPU, GPU, and RAM chip.',
     basicsPlainLanguage:
-      'Picture an N-type MOSFET as a spring-closed water valve with three legs: Gate (the control knob), Drain, and Source. When Gate sits LOW (`0 V`), the channel between Drain and Source is an OPEN switch—blocking current. Raise Gate HIGH (`3.3 V`), and an electric field instantly opens a conductive channel so current flows cleanly— letting one electrical signal flip another switch Billions of times per second!',
+      'An NMOS transistor sits like an electronic drawbridge between Output `Y` and `0 V` Ground. When Gate input `A` is LOW (`0 V`), the bridge stays open so a pull-up holds `Y` HIGH (`1`). Raise Gate `A` above threshold `V_th`, and its electric field attracts a thin channel of electrons that snaps `Y` straight down to `0 V`—building a solid-state **NOT gate (inverter)**!',
     foundationalPrinciples: [
       {
-        title: 'Voltage on the Gate Controls the Drain-Source Path',
+        title: 'Gate Electric Fields Control Conduction Without Contact',
         explanation:
-          'A tiny electrical charge on the insulated Gate turns the main path ON or OFF without human fingers or moving gears.',
+          'An ultra-thin oxide insulator blocks steady gate current while letting gate voltage summon or banish a conductive channel.',
       },
       {
-        title: 'N-Type Pulls Down When High, Complementary P-Type Pulls Up',
+        title: 'Threshold Voltage Divides Cutoff From Conduction',
         explanation:
-          'CMOS pairs an N-type switch to Ground with a P-type switch to Supply so outputs drive briskly both LOW and HIGH.',
+          'Below `V_th` the NMOS acts like an open gap; above `V_th` it closes a low-resistance path to Ground.',
       },
       {
-        title: 'Electronic Switching Enables Cascaded Logic Chains',
+        title: 'Pulling Down Against a Pull-Up Naturally Inverts Signals',
         explanation:
-          'Because a transistor’s output is itself a voltage, one transistor’s output can directly drive the Gate of the next!',
+          'Input `0` leaves output `Y` pulled HIGH (`1`), while input `1` yanks output `Y` LOW (`0`), giving `Y = NOT A`.',
       },
     ],
     storyResolution:
-      'With zero moving parts to wear out, silent silicon transistors unlock switching speeds a million times faster than any mechanical click.',
+      'One microscopic field-effect drawbridge turns voltage into an ultra-fast solid-state switch and logic inverter.',
   },
-  'ce-c-1-6': {
-    storyTitle: 'How Turning a Switch ON Pulls the Output Wire DOWN to Zero',
+
+  'ce-m1-6': {
+    storyTitle: 'Two Drawbridges in a Row vs. Side-by-Side',
     storyHook:
-      'Wire a top pull-up resistor to `3.3 V`, an N-MOSFET switch on the bottom to `0 V` Ground, and tap `V_out` right between them. Counterintuitively, setting `Input = HIGH` turns the bottom transistor ON, yanking `V_out` straight down to `LOW (0 V)`! Congratulations—you just built a working NOT gate (inverter) from one transistor.',
+      'Picture a castle moat leading to Ground (`0 V`): put two drawbridges **end-to-end in series** and BOTH guards must lower their bridges before Output drains to `0`; put two drawbridges **side-by-side in parallel** and EITHER guard lowering a bridge drains Output to `0`! That simple geometry turns silicon switches into decision-making logic gates.',
     contextWhyItMatters:
-      'The inverter is the fundamental building block of digital electronics, illustrating pull-up vs pull-down tug-of-war and Signal Regeneration.',
+      'Series and parallel transistor topologies explain why inverting **NAND** and **NOR** gates are smaller, faster, and more fundamental in silicon than AND or OR.',
     basicsPlainLanguage:
-      'Watch the two states of that midpoint wire `V_out`: when `Input = 0`, the bottom transistor switch is OPEN (infinite resistance), so zero current flows and the top pull-up resistor gently lifts `V_out` all the way to `3.3 V (1)`. When `Input = 1`, the bottom transistor snaps CLOSED (`~1 Ω` shortcut to Ground), effortlessly winning the tug-of-war against the `10 kΩ` pull-up and pulling `V_out` down near `0 V (0)`!',
+      'Wire two NMOS pull-down switches in **series** to Ground: output `Y` drops to `0` ONLY when `A = 1 AND B = 1`, which gives `Y = NOT(A AND B) = NAND`! Wire two NMOS switches in **parallel** to Ground: `Y` drops to `0` whenever `A = 1 OR B = 1`, giving `Y = NOT(A OR B) = NOR`! Non-inverting `AND` actually requires a `NAND` plus an extra `NOT` stage.',
     foundationalPrinciples: [
       {
-        title: 'Open Pull-Down Lets Pull-Up Float Output High',
+        title: 'Series Pull-Downs Create Inverting NAND Logic',
         explanation:
-          'With no path to Ground, zero drop occurs across the top resistor, holding `V_out` cleanly at Logic `1`.',
+          'Every series transistor must conduct simultaneously to pull output `Y` to `0`, making `(1,1) → 0` and all else `1`.',
       },
       {
-        title: 'Closed Low-Resistance Switch Wins Against High Pull-Up',
+        title: 'Parallel Pull-Downs Create Inverting NOR Logic',
         explanation:
-          'By voltage division, `1 Ω` over `10,001 Ω` pulls `V_out` below `0.001 V`—deep inside Logic `0`.',
+          'Any single conducting parallel branch discharges `Y` to `0`, leaving `Y = 1` solely when all inputs are `0`.',
       },
       {
-        title: 'CMOS Replaces the Resistor With an Opposite P-Switch',
+        title: 'Silicon Naturally Computes Inverted Primitives First',
         explanation:
-          'Swapping the fixed resistor for a P-MOSFET that opens when N closes eliminates steady-state current waste!',
+          'A 2-input CMOS NAND takes 4 transistors, whereas a non-inverting 2-input AND takes 6 transistors (`NAND + NOT`).',
       },
     ],
     storyResolution:
-      'That simple pull-up versus pull-down tug-of-war flips `0 ↔ 1` cleanly—turning raw transistors into our very first logic gate.',
+      'Arranging transistor channels in series and parallel turns elementary circuit geometry directly into NAND and NOR decisions.',
   },
-  'ce-c-1-7': {
-    storyTitle: 'Two Switches in a Hallway vs Two Doors Side by Side',
+
+  'ce-m1-7': {
+    storyTitle: 'Frank Wanlass’s 1963 Trick That Saved Battery Life Forever',
     storyHook:
-      'Put two transistor switches in SERIES along one hallway to Ground: BOTH guards must open their doors to pull the output wire down to `0`—forming a NAND gate! Put those same two switches in PARALLEL side-by-side to Ground: EITHER guard opening pulls the output down to `0`—forming a NOR gate!',
+      'In our simple resistor-pull-up inverter, holding a `0` burned steady battery current 24/7—multiply that tiny leak across 15 billion phone transistors and your smartphone battery would vaporize in milliseconds! In 1963, Frank Wanlass realized he could replace the leaky top resistor with an *upside-down twin transistor* that shuts OFF whenever the bottom switch turns ON.',
     contextWhyItMatters:
-      'In real CMOS silicon, NAND and NOR are actually simpler, smaller, and faster than AND and OR—making NAND the physical workhorse of microchips.',
+      'Complementary MOS (`CMOS`) cut idle chip current by over a million-fold, making wristwatches, smartphones, laptops, and billion-transistor processors physically possible.',
     basicsPlainLanguage:
-      'Remember our inverter rule: pulling the output wire down to Ground outputs `0`! Two N-transistors in SERIES pull down to `0` only when `A = 1 AND B = 1`, so `Out = NOT(A AND B) = NAND`. Two N-transistors in PARALLEL pull down to `0` whenever `A = 1 OR B = 1`, so `Out = NOT(A OR B) = NOR`. Attach a NOT gate afterward whenever you want plain AND or OR!',
+      'CMOS pairs two opposite teammates: **NMOS** (bottom, conducts on `1`) and **PMOS** (top, conducts on `0`). In an inverter, `Input = 0` closes top PMOS to `VDD` while opening bottom NMOS; `Input = 1` opens top PMOS while closing bottom NMOS to `Ground`. In EVERY steady state, one switch is wide open—so steady DC current is virtually **zero**!',
     foundationalPrinciples: [
       {
-        title: 'Series Switches Compute AND on the Pull-Down Path',
+        title: 'PMOS and NMOS Conduct on Opposite Logic Levels',
         explanation:
-          'Current reaches Ground only if Switch A AND Switch B are simultaneously closed, naturally inverting into NAND.',
+          'PMOS pulls cleanly up to `VDD` when driven by `0`, while NMOS pulls cleanly down to `Ground` when driven by `1`.',
       },
       {
-        title: 'Parallel Switches Compute OR on the Pull-Down Path',
+        title: 'Series-Parallel Duality Prevents VDD-to-Ground Shorts',
         explanation:
-          'Any single closed parallel branch creates a shortcut to Ground, naturally inverting into NOR.',
+          'Pairing series NMOS with parallel PMOS (or parallel NMOS with series PMOS) ensures exactly one network conducts per input state.',
       },
       {
-        title: 'NAND and NOR Are Native First-Class Silicon Gates',
+        title: 'CMOS Spends Energy Primarily During Switching Transitions',
         explanation:
-          'A CMOS NAND gate needs just 4 transistors whereas a CMOS AND gate actually builds a 4-transistor NAND plus a 2-transistor NOT!',
+          'With near-zero static current, active chip power follows `P = α · C_L · V_DD² · f`—proportional to how often wires flip.',
       },
     ],
     storyResolution:
-      'Series and parallel transistor paths bridge physics to Boolean algebra—completing your climb from raw voltage wires up to logic gates!',
+      'Complementary PMOS/NMOS duality gives digital chips crisp rail-to-rail signals while sipping near-zero idle power.',
   },
-  'ce-c-2-1': {
-    storyTitle: 'Reading Eight Glowing Bus Wires as One Number',
+
+  // ===================== CE2: BINARY, BOOLEAN ALGEBRA & GATE MINIMIZATION =====================
+  'ce-m2-1': {
+    storyTitle: 'Why Hardware Engineers Speak Hexadecimal Instead of Decimal',
     storyHook:
-      'Hook an 8-channel logic analyzer onto a CPU data bus and see eight wires glowing `HIGH LOW HIGH LOW LOW HIGH HIGH LOW`. Without agreed bit positions—which wire is the `128`s column (MSB) and which is the `1`s column (LSB)?—two engineers reading the exact same cable decode two completely different numbers!',
+      'Stare at a 32-wire memory address written in raw binary—`00101011110001001111000010100101`—and your eyes blur instantly! Try converting it to decimal (`734,326,949`) and all connection to individual wires disappears. Group those exact same 32 wires into neat bundles of 4 (`0x2BC4_F0A5`), and suddenly every single character maps cleanly to 4 physical copper traces!',
     contextWhyItMatters:
-      'Mapping physical wire bundles `[b₇…b₀]` onto powers of two connects circuit voltages directly to integer values, sensor counts, and memory addresses.',
+      'Hexadecimal (`0x00..0xFF`) is the universal language of memory maps, color codes, network packets, debuggers, and machine opcodes.',
     basicsPlainLanguage:
-      'Arrange `N` wires side by side from Most Significant Bit (`b_{N-1}`, weight `2^{N-1}`) on the left down to Least Significant Bit (`b₀`, weight `2⁰ = 1`) on the right. Every `HIGH (1)` wire contributes its column power of two; every `LOW (0)` wire contributes zero. Flipping just the single leftmost MSB wire changes an 8-bit bus by `128`, whereas flipping the rightmost LSB nudges it by `1`!',
+      'In unsigned binary, wire `i` carries power-of-two weight `2ⁱ` (`1, 2, 4, 8, 16, 32, 64, 128`), so `N` bits count from `0` up to `2ᴺ − 1` (`0..255` for 1 byte). Because `16 = 2⁴`, every 4-bit **nibble** (`0000₂ .. 1111₂`) translates directly into one **hexadecimal** digit (`0–9`, then `A=10 .. F=15`) without ever affecting neighboring nibbles!',
     foundationalPrinciples: [
       {
-        title: 'MSB Sets Coarse Scale, LSB Sets Unit Parity',
+        title: 'Each Added Bit Doubles Unsigned Range',
         explanation:
-          'Bit `b₀` alone decides whether an unsigned integer is odd (`1`) or even (`0`), while `b₇` contributes `+128`.',
+          'An `N`-bit unsigned register represents `2ᴺ` integers spanning `0` through `2ᴺ − 1`.',
       },
       {
-        title: 'N Parallel Wires Carry `2ᴺ` Distinct Patterns',
+        title: 'Four Binary Bits Equal Exactly One Hex Digit',
         explanation:
-          '4 wires represent `0..15` (`16` states); 8 wires (1 byte) represent `0..255` (`256` states); 16 wires reach `65,535`.',
+          'Splitting bytes into upper and lower 4-bit nibbles converts binary ↔ hex on sight with zero long division.',
       },
       {
-        title: 'All-Ones Equals One Less Than the Next Power of Two',
+        title: 'Hex Preserves Bit Boundaries That Decimal Hides',
         explanation:
-          '`11111111₂` never needs long addition—it always equals `2⁸ − 1 = 255` because adding `+1` rolls cleanly to `256`.',
+          'Bitmasks (`0x80`, `0x0F`) and power-of-two alignments remain immediately visible in base-16.',
       },
     ],
     storyResolution:
-      'Once MSB and LSB weights are labeled, eight parallel copper traces stop looking like blinkenlights and read as clear numbers.',
+      'Positional powers of two let wires count exponentially, while hexadecimal packs every 4 wires into one crisp symbol.',
   },
-  'ce-c-2-2': {
-    storyTitle: 'Why Engineers Write `0xFF` Instead of Counting Eight Ones in a Row',
+
+  'ce-m2-2': {
+    storyTitle: 'How Rolling an Odometer Backward Solved Negative Numbers',
     storyHook:
-      'Stare at a 32-bit memory address `11011010011111110000110010100101` during a late-night hardware debug session and try dictating it aloud to a lab partner without dropping a `1`! Grouping every 4 bits into a single base-16 hexadecimal digit shrinks 32 blurry bits into `0xDA7F0CA5`—crisp, compact, and error-free.',
+      'Early computer pioneers tried representing `−5` by sticking a `1` sign bit in front of `5` (`1101₂` in sign-magnitude)—and discovered two headaches: `1000₂` wasted a code on `"negative zero"`, and ordinary adders computed `(+5) + (−5) ≠ 0`! Then engineers noticed a car odometer at `0000`: roll it one click backward and `9999 + 0001` wraps right back to `0000`!',
     contextWhyItMatters:
-      'Memory dumps, MAC network addresses, CSS color codes (`#D95826`), and machine-code opcodes all use hexadecimal because `16 = 2⁴` aligns on exact 4-bit nibbles.',
+      'Every modern CPU (`x86-64`, `ARM64`, `RISC-V`) uses **Two’s Complement** for signed integers so one adder handles positives, negatives, and subtraction identically.',
     basicsPlainLanguage:
-      'Decimal doesn’t line up cleanly with binary (`10` is not a power of `2`), but `16 = 2⁴` fits FOUR bits per hex digit with zero spillover! Hex uses `0–9` for zero through nine, and `A, B, C, D, E, F` for `10, 11, 12, 13, 14, 15` (`1111₂ = F`). Best of all, you NEVER need whole-number division to convert binary ↔ hex: just slice bits into 4-bit nibbles from the right and translate each nibble independently!',
+      'In `N`-bit **Two’s Complement**, keep all lower bit weights positive (`1, 2, 4...`) and make ONLY the leftmost bit weight **negative (`−2ᴺ⁻¹`)**—so in 4 bits, `1000₂ = −8` and `1111₂ = −8 + 4 + 2 + 1 = −1`! To negate any number (`+5 → −5`), simply **invert every bit and add 1** (`0101₂ → 1010₂ + 1 = 1011₂ = −5`).',
     foundationalPrinciples: [
       {
-        title: 'One Hex Digit Equals Exactly One Four-Bit Nibble',
+        title: 'Most-Significant Bit Carries Negative Weight',
         explanation:
-          'Two hex digits (`0x00` to `0xFF`) always describe exactly 1 eight-bit byte—no more, no less.',
+          'Giving bit `N−1` weight `−2ᴺ⁻¹` spans `−2ᴺ⁻¹` to `+(2ᴺ⁻¹ − 1)` with a single unique `0000₂` zero.',
       },
       {
-        title: 'Letters A Through F Stand for 10 Through 15',
+        title: 'Bitwise Invert Plus One Negates Any Value',
         explanation:
-          'Memorizing three anchors—`A = 10 (1010₂)`, `C = 12 (1100₂)`, `F = 15 (1111₂)`—lets you read any nibble in a split second.',
+          'Because `x + (~x) = 1111₂ = −1`, rearranging gives `−x = (~x) + 1` in hardware.',
       },
       {
-        title: 'Hex Changes Human Display Only, Never Silicon Bits',
+        title: 'Sign Extension Preserves Value When Widening Registers',
         explanation:
-          'Inside the chip, `255`, `0b11111111`, and `0xFF` turn on the exact same eight high wires.',
+          'Copying the sign bit into upper slots (`1011₂ → 1111_1011₂`) keeps `−5` equal to `−5` across wider buses.',
       },
     ],
     storyResolution:
-      'Chunking `1111_0000₂` straight into `0xF0` saves your eyes and makes reading raw hardware registers effortless.',
+      'Two’s complement turns modular wraparound into seamless signed arithmetic with zero extra adder circuitry.',
   },
-  'ce-c-2-3': {
-    storyTitle: 'Rolling a Car Odometer Backward One Mile Past `0000`',
+
+  'exp-ce-vault-lock': {
+    storyTitle: 'Two Museum Keys, One Laser Beam, Zero Software Crashes',
     storyHook:
-      'Roll a 4-digit mechanical counter backward 1 click from `0000`: it wraps to `9999`! Notice something magical: add `0003 + 9999` on that 4-digit wheel and the overflow `1` drops off the left edge, leaving `0002`—meaning `9999` naturally behaved like `-1`! Hardware engineers use that exact binary wrap-around—Two’s Complement—so CPUs don’t need a separate subtractor.',
+      'A national museum vault must unlock ONLY when Curator A turns her keycard AND Chief B scans his fingerprint—AND ONLY while the infrared laser alarm beam is completely undisturbed (`0`)! Instead of relying on software that could freeze or crash, engineers wire physical logic gates so the steel bolt obeys that rule at the speed of electricity.',
     contextWhyItMatters:
-      'Fixed-width signed integers (`int8`, `int32`) in C, Rust, Java, and every CPU ALU use Two’s Complement to represent negative numbers with zero duplicate `-0` waste.',
+      'Hardware combinational interlocks guard medical radiation beams, elevator doors, spacecraft thrusters, and CPU safety checks with mathematical certainty.',
     basicsPlainLanguage:
-      'With 4 unsigned bits you count `0..15`. In 4-bit TWO’S COMPLEMENT, keep `0..7` (`0000..0111`) positive, and give the leftmost bit NEGATIVE weight (`−8` instead of `+8`!), covering `−8` (`1000`) up to `+7` (`0111`). Shortcut to negate any number: flip all bits (`0↔1`) and add `1`! Why does everyone love it? Because `+3 + (−1)` is `0011 + 1111 = (1)0010 = +2` using the EXACT same unsigned adder!',
+      'Three elementary gates act as decision bricks: **AND** outputs `1` only when ALL inputs are `1`; **OR** outputs `1` when AT LEAST ONE input is `1`; and **NOT** flips `0 ↔ 1`. Passing quiet Laser `C = 0` through a NOT gate turns "no danger" into `1`, so `(A AND B) AND (NOT C)` unlocks the vault in exactly 1 of the 8 truth-table rows!',
     foundationalPrinciples: [
       {
-        title: 'Sign Bit Carries Negative Place Weight `−2ᴺ⁻¹`',
+        title: 'AND Enforces Simultaneous Security Credentials',
         explanation:
-          'In 8-bit two’s complement, `11111111₂` equals `−128 + 64 + … + 1 = −1`, giving an asymmetric range `−128..+127`.',
+          'Any `0` input to an AND gate vetoes the output immediately, forcing every required condition to hold at once.',
       },
       {
-        title: 'Invert All Bits Plus One Negates Cleanly',
+        title: 'NOT Converts Safe Quiet Lines Into Active Permits',
         explanation:
-          'Because `x + (~x) = 1111₂ = −1`, adding `1` gives `x + (~x + 1) = 0`, proving `~x + 1` is the exact additive inverse `−x`.',
+          'Inverting `Alarm = 0` into `Safe = 1` lets safety-clear signals gate downstream AND logic cleanly.',
       },
       {
-        title: 'One Hardware Adder Handles Both Positive and Negative',
+        title: 'Exhaustive Truth Tables Prove Every Edge Case',
         explanation:
-          'Unlike naive sign-magnitude (which had both `+0` and `−0`), two’s complement adds signed values with zero special sign gates.',
+          'Checking all `2³ = 8` binary rows proves 100% that no unexpected switch combination unlocks during an alarm.',
       },
     ],
     storyResolution:
-      'Letting `1111₂` act as `−1` via odometer wrap-around means every CPU subtracts using the exact adder it already built.',
+      'Three humble gates wired as `(A · B) · C′` enforce an unbreakable hardware safety contract across every possible input state.',
   },
-  'ce-c-2-4': {
-    storyTitle: 'Exhaustively Proving a Circuit Across Every Possible Universe',
+
+  'ce-m2-4': {
+    storyTitle: 'Cracking Mystery Silicon & Catching Cosmic-Ray Bit Flips',
     storyHook:
-      'In software, testing `add(x, y)` on every 64-bit pair would take centuries. On a 3-input combinational gate network, though, there are only `2³ = 8` possible input patterns in the entire universe—so an 8-row truth table proves 100% mathematically how the circuit behaves under every condition!',
+      'High above Earth, an energetic cosmic ray slams into a satellite’s memory chip and silently flips a `0` bit into a `1`. How can simple hardware catch that single invisible error out of billions of bits instantly? The hero is **XOR (`Exclusive-OR`)**—the gate that shouts `1` whenever two bits disagree and cancels identical bits to `0`!',
     contextWhyItMatters:
-      'AND, OR, NOT, and truth tables form the exact specification language for digital hardware, FPGA logic, and safety interlocks.',
+      'Truth-table probing verifies unknown logic blocks, while XOR gates power binary addition, ECC server memory, RAID disk recovery, and encryption.',
     basicsPlainLanguage:
-      'Count rows systematically in binary (`000, 001, 010, …, 111`) so you never miss a case! Evaluate multi-gate diagrams from left (inputs) to right (output) one wire at a time: `AND` outputs `1` only if all its inputs are `1` (multiplication-like); `OR` outputs `1` if at least one input is `1`; and `NOT` flips a wire’s state. Two circuits with identical output columns across all rows are logically equivalent!',
+      'A 2-input circuit has `2² = 4` input rows (`00, 01, 10, 11`), so testing all 4 rows unmasks any mystery gate completely. While **OR** outputs `1` on `(1,1)`, **XOR (`A ⊕ B`)** outputs `1` ONLY when its inputs **differ** (`01` and `10`)—making it both a **1-bit parity checker** and a **programmable inverter** (`x ⊕ 0 = x`, `x ⊕ 1 = ~x`)!',
     foundationalPrinciples: [
       {
-        title: '`N` Inputs Produce Exactly `2ᴺ` Truth-Table Rows',
+        title: 'Exhaustive Row Probing Uniquely Identifies Combinational Gates',
         explanation:
-          'Counting inputs in binary order guarantees every combination appears once without omissions.',
+          'Testing partial inputs can confuse OR with XOR; checking all `2ᴺ` rows leaves zero ambiguity.',
       },
       {
-        title: 'Intermediate Wire Columns Eliminate Mental Tangles',
+        title: 'XOR Computes Odd Parity and Bitwise Difference',
         explanation:
-          'Labeling internal wires `w₁ = A AND B` before computing `Out = w₁ OR (NOT C)` makes multi-gate tracing foolproof.',
+          'Chaining XOR across a word outputs `1` whenever an odd number of bits are `1`, catching any single-bit flip.',
       },
       {
-        title: 'Identical Truth Columns Prove Circuit Equivalence',
+        title: 'Control Bit Plus XOR Creates a Switchable Inverter',
         explanation:
-          'De Morgan’s laws—`NOT(A AND B) ≡ (NOT A) OR (NOT B)`—let engineers swap gate types without changing behavior.',
+          'Holding control `SUB = 0` passes `B` unchanged; flipping `SUB = 1` inverts `B` into `~B` on demand.',
       },
     ],
     storyResolution:
-      'Filling out those `2ᴺ` rows gives hardware designers something software rarely enjoys: complete, airtight proof before etching silicon.',
+      'Complete truth tables remove all guesswork, and XOR’s difference-detecting symmetry unlocks arithmetic, parity, and cryptography.',
   },
-  'ce-c-2-5': {
-    storyTitle: 'Two Staircase Switches Controlling One Upstairs Hall Light',
+
+  'ce-m2-5': {
+    storyTitle: 'Flying Apollo 11 to the Moon Using Only One Kind of Gate',
     storyHook:
-      'Stand at the bottom of your stairs: flipping the downstairs switch toggles the hall light ON or OFF, AND flipping the upstairs switch ALSO toggles that exact same light! Neither `AND` nor `OR` works here—that everyday hallway puzzle is literally an Exclusive-OR (`XOR`) gate on your wall!',
+      'When MIT engineers built the Apollo Guidance Computer that steered Neil Armstrong and Buzz Aldrin onto the lunar surface in 1969, integrated circuits were brand-new and risky. Rather than gambling on ten fragile chip types, they built the ENTIRE spacecraft computer out of **5,600 identical 3-input NOR gates**—proving one universal gate can compute anything!',
     contextWhyItMatters:
-      'XOR is the secret weapon of digital engineering—simultaneously acting as a difference detector, controllable inverter, parity error checker, cipher mixer, and binary sum bit.',
+      'De Morgan’s laws let chip factories optimize one tiny 4-transistor **NAND** cell to perfection and tile billions of copies into any processor.',
     basicsPlainLanguage:
-      'Inclusive `OR` says “one or the other OR BOTH.” Exclusive `XOR` (`A ⊕ B`) says “one or the other, NOT BOTH!”—outputting `1` when `A` and `B` DIFFER (`0⊕1=1`, `1⊕0=1`) and `0` when they MATCH (`0⊕0=0`, `1⊕1=0`). Even cooler: hold control wire `C = 0` and `A ⊕ 0 = A` passes `A` straight through; flip `C = 1` and `A ⊕ 1 = NOT A` inverts `A` on command!',
+      '**NAND** (`NOT-AND`) is **functionally complete**: tie both inputs of a NAND together to get **NOT** (`1` gate); follow NAND with that NOT to get **AND** (`2` gates); or invert both inputs *before* a NAND to get **OR** (`3` gates)! Why does inverting inputs turn NAND into OR? Because **De Morgan’s Law** guarantees `(A′ · B′)′ = A + B`!',
     foundationalPrinciples: [
       {
-        title: 'XOR Detects Inequality and Odd Parity',
+        title: 'NAND Alone Can Synthesize Every Boolean Function',
         explanation:
-          '`A ⊕ B = 1` whenever the two bits disagree—and chaining `XOR` across a byte outputs `1` whenever an odd number of `1`s is present.',
+          'Constructing NOT, AND, and OR from 2-input NANDs proves `{NAND}` (and `{NOR}`) is universally complete.',
       },
       {
-        title: 'Controllable Inverter Unifies Add and Subtract',
+        title: 'De Morgan’s Law Swaps AND With OR Under Inversion',
         explanation:
-          'Feeding `Sub = 1` into `B ⊕ Sub` flips every bit of `B` automatically whenever an ALU switches from addition to subtraction!',
+          'Breaking an inversion bar flips `·` to `+` (and `+` to `·`): `(A · B)′ = A′ + B′` and `(A + B)′ = A′ · B′`.',
       },
       {
-        title: 'XORing Twice With the Same Key Restores Original Bits',
+        title: 'Two-Level AND-OR Converts Directly Into NAND-NAND',
         explanation:
-          'Because `(M ⊕ K) ⊕ K = M ⊕ (K ⊕ K) = M ⊕ 0 = M`, XOR drives stream ciphers and RAID parity recovery.',
+          'Double-negating any Sum-of-Products circuit turns both the AND layer and the OR layer into fast 4-transistor NANDs.',
       },
     ],
     storyResolution:
-      'From hallway light switches to ALU subtractors and cryptographic streams, `XOR` packs five hardware superpowers into one 4-row gate.',
+      'De Morgan’s duality lets one humble 4-transistor NAND brick build everything from lunar landers to modern GPUs.',
   },
-  'ce-c-2-6': {
-    storyTitle: 'How Apollo’s Moon Guidance Computer Was Built From One Single Gate Type',
+
+  'ce-m2-6': {
+    storyTitle: 'The Guaranteed Recipe From Any Truth Table to Working Silicon',
     storyHook:
-      'When MIT engineers designed the Apollo Guidance Computer that landed astronauts on the Moon in 1969, they didn’t stock ten different chip varieties that could each fail in different ways—they built the ENTIRE computer out of thousands of identical 3-input NOR gates! How can one single gate type build NOT, AND, OR, XOR, adders, and memory?',
+      'When SpaceX’s Dragon spacecraft hurtles through Earth’s radiation belts, three identical flight computers calculate every thruster burn and feed a hardware **Majority Voter** (`output 1 whenever at least 2 of 3 computers output 1`). You don’t need a flash of genius to invent that voter circuit—there is a mechanical recipe that turns *any* truth table into gates on the first try!',
     contextWhyItMatters:
-      'Functional completeness (“universal gates” NAND and NOR) explains why modern flash memory (“NAND Flash”!) and standard-cell ASICs manufacture uniform arrays of one gate.',
+      'Canonical Sum-of-Products (`SOP`) synthesis is the algorithmic bridge from behavioral truth-table specs to physical gate netlists and FPGA lookup tables.',
     basicsPlainLanguage:
-      'Plain `AND` and `OR` alone can NEVER invert `1 → 0`, so they aren’t universal. Take `NAND`, though: tie both inputs together (`A NAND A`) and you immediately get `NOT A`! Feed `A NAND B` into that NAND-inverter and double negation cancels out to give `A AND B`! Invert `A` and `B` first before feeding a NAND and De Morgan’s law gives `A OR B`! Once you have NOT, AND, and OR, you can build any circuit imaginable.',
+      'Scan down your truth table and circle every row where `Output = 1`. Build one AND **minterm** detector for each circled row (writing `A` where `A = 1` and `A′` where `A = 0` so that AND gate fires *exclusively* on its own row), then wire all those AND outputs into one final **OR gate**! The circuit matches your truth table 100% guaranteed.',
     foundationalPrinciples: [
       {
-        title: 'Tying Inputs Together Turns NAND Into NOT',
+        title: 'Each Minterm Detects One Exact Input Combination',
         explanation:
-          'Since `1 AND 1 = 1` and `0 AND 0 = 0`, `NOT(A AND A)` equals `NOT A` using a single 2-input NAND.',
+          'Complementing `0`-valued inputs makes minterm `mₖ` output `1` on row `k` and `0` on all other `2ᴺ − 1` rows.',
       },
       {
-        title: 'De Morgan’s Law Builds OR From Three NANDs',
+        title: 'ORing Active Minterms Reproduces Any Truth Table',
         explanation:
-          '`(NOT A) NAND (NOT B) = NOT((NOT A) AND (NOT B)) = A OR B`—turning inverted inputs into clean inclusive OR.',
+          'Summing all `1`-rows builds a complete two-level (`AND → OR`) circuit with predictable two-stage gate delay.',
       },
       {
-        title: 'Uniform Silicon Cells Simplify Chip Manufacturing',
+        title: 'Canonical Synthesis Decouples Specification From Optimization',
         explanation:
-          'Perfecting and mass-repeating one tiny CMOS NAND cell across billions of sites maximizes yield and reliability.',
+          'First prove correctness via canonical minterms, then shrink redundant gates systematically in the minimization pass.',
       },
     ],
     storyResolution:
-      'One humble four-transistor NAND brick—wired to itself in three patterns—is rich enough to construct an entire spacecraft computer.',
+      'Truth Table → Row Minterms → Sum-of-Products guarantees that any finite Boolean rule compiles straight into two levels of hardware.',
   },
-  'ce-c-2-7': {
-    storyTitle: 'Diagnosing a Sealed Mystery Chip in Two Clever Probes',
+
+  'ce-m2-7': {
+    storyTitle: 'Maurice Karnaugh’s 1953 Folding Map That Shrinks Circuits on Sight',
     storyHook:
-      'A technician hands you a black 2-input logic chip whose painted part label rubbed off—it could be `AND`, `OR`, `XOR`, `NAND`, or `NOR`—and your test rig charges battery budget for every probe vector you apply. Instead of blindly testing all 4 rows (`00, 01, 10, 11`), which first input slices the suspect list cleanest?',
+      'In 1953 at Bell Labs, physicist Maurice Karnaugh grew tired of pages of error-prone Boolean algebra just to shave expensive switches out of telephone exchanges. He rearranged truth-table rows onto a clever 2D grid where neighboring squares differ by *only one bit*—turning messy algebra into a visual game of spotting power-of-two rectangles!',
     contextWhyItMatters:
-      'Diagnostic test-vector selection is how factory wafer testers verify billions of chips per day in milliseconds and how engineers isolate board faults.',
+      'Gate minimization slashes silicon area, input capacitance, dynamic power, and manufacturing cost across billions of standard cells.',
     basicsPlainLanguage:
-      'Look at what each input vector distinguishes across `(AND, OR, XOR, NAND, NOR)`: probing `00` immediately splits positive-default gates (`0, 0, 0`) from inverted-zero gates (`NAND=1, NOR=1`)! Next probe `11` (`1, 1, 0` vs `0, 0`), and `01` separates `AND (0)` from `OR/XOR (1)`! Choosing the probe whose `0` vs `1` outcomes split remaining suspects most evenly minimizes total measurements.',
+      'Whenever two adjacent cells like `A·B·C` and `A·B·C′` both equal `1`, variable `C` changed (`1` vs `0`) without changing the answer—meaning **`C` doesn’t matter** (`A·B·(C + C′) = A·B`)! Ordering **Karnaugh Map** columns in **Gray code (`00, 01, 11, 10`)** puts every 1-bit neighbor side-by-side (even wrapping around the edges!) so pairs cancel 1 variable and quads cancel 2!',
     foundationalPrinciples: [
       {
-        title: 'Pick Probes That Partition Remaining Suspects Evenly',
+        title: 'Gray-Code Ordering Places One-Bit Neighbors Side-by-Side',
         explanation:
-          'Just like binary search, an input where half the candidate gates output `0` and half output `1` yields maximum diagnostic info.',
+          'Labeling columns `00, 01, 11, 10` ensures horizontal, vertical, and wraparound neighbors differ in strictly 1 variable.',
       },
       {
-        title: 'Symmetric Gates Give Zero New Clues Between `01` and `10`',
+        title: 'Power-of-Two Rectangles Cancel Changing Variables',
         explanation:
-          'Because standard 2-input gates are symmetric, testing `10` right after `01` repeats the exact same signature unless hunting a stuck pin.',
+          'Grouping `2ᵏ` adjacent `1`s (`1, 2, 4, 8`) eliminates all `k` variables that flip inside the loop, keeping only fixed literals.',
       },
       {
-        title: 'Stuck-At Faults Show Up on Opposite-Value Tests',
+        title: 'Largest Overlapping Groups Yield Smallest Hardware Gates',
         explanation:
-          'To prove a wire isn’t shorted permanently to `0`, drive a pattern guaranteed to force that wire to `1` and observe the output.',
+          'Sharing `1` cells across maximal prime-implicant rectangles minimizes both gate count and inputs per gate.',
       },
     ],
     storyResolution:
-      'Three targeted probes—`00`, `11`, and `01`—unmask all five 2-input gates cleanly without a single wasted measurement.',
+      'Karnaugh maps turn algebraic factoring `X·Y + X·Y′ = X` into instant geometric intuition for lean, fast silicon.',
   },
-  'ce-c-2-8': {
-    storyTitle: 'Turning Any English Rulebook Straight Into Gate Schematic',
+
+  // ===================== CE3: ADDERS, MULTIPLEXERS & ALU DESIGN =====================
+  'ce-half-adder': {
+    storyTitle: 'Teaching Dumb Silicon Switches How to Add One Plus One',
     storyHook:
-      'Suppose a greenhouse fan must turn ON whenever “(Temp High AND Window Closed) OR Manual Override = 1.” Does designing a custom circuit require waiting for a flash of artistic inspiration? Never! Sum-of-Products synthesis turns ANY truth table mechanically into a working two-level gate circuit.',
+      'Crack open a calculator or processor chip under an electron microscope and you won’t find a tiny mathematician scribbling sums—only silent switches that know `0 V` and `0.8 V`. Yet in 1937, 21-year-old MIT graduate student Claude Shannon showed that wiring just **two logic gates** to the same pair of input wires makes `1 + 1` light up `10₂` (`two`) automatically!',
     contextWhyItMatters:
-      'Canonical truth-table synthesis is the foundation of hardware description compilers (Verilog/VHDL) that automatically turn human rules into millions of gates.',
+      'The 1-bit Half-Adder is the exact genesis point where Boolean logic becomes real arithmetic inside every CPU, GPU, and neural engine.',
     basicsPlainLanguage:
-      'Follow a foolproof 3-step recipe on any truth table: (1) circle ONLY the rows where the desired output is `1`; (2) for each circled row, write an `AND` term (“minterm”) that turns ON for that exact row by leaving `1`-inputs plain and putting `NOT` on `0`-inputs (e.g., row `A=1, B=0` becomes `A · B̄`); (3) join all those row detectors together into one big `OR` gate! Afterward, merge neighbor terms (`AB + AB̄ = A`) to trim extra gates.',
+      'Write out all four 1-bit sums: `0+0=00`, `0+1=01`, `1+0=01`, and `1+1=10₂` (`Carry = 1` in the twos place, `Sum = 0` in the ones place). Look at the `Sum` column (`0, 1, 1, 0`)—that’s an **XOR** gate! Look at the `Carry` column (`0, 0, 0, 1`)—that’s an **AND** gate! Put XOR and AND side-by-side on wires `A` and `B`, and physical voltage obeys arithmetic.',
     foundationalPrinciples: [
       {
-        title: 'One AND Detector per Output-One Row',
+        title: 'XOR Computes Ones-Place Addition Modulo Two',
         explanation:
-          'Inverting the `0` variables in a row creates an AND term that fires `1` on that exact input row and `0` on every other row.',
+          'Unlike OR (which stays `1` on `1+1`), `A ⊕ B` wraps cleanly back to `0` when both inputs are `1`.',
       },
       {
-        title: 'OR Combines All Winning Rows Into One Output',
+        title: 'AND Detects Overflow Into the Twos Column',
         explanation:
-          'Because at most one minterm fires at a time, ORing them together reproduces every `1` in the truth table faithfully.',
+          '`Carry = A · B` fires `1` exclusively when `1 + 1` spills a two (`2¹`) into the next place column.',
       },
       {
-        title: 'Boolean Simplification Cuts Area and Power',
+        title: 'Higher Columns Require a Third Carry-In Wire',
         explanation:
-          'Combining `A·B + A·(NOT B)` into plain `A` drops three gates down to a single wire while preserving identical behavior.',
+          'Bit 0 needs only two inputs (`Half-Adder`), while bits `1..N−1` must also add incoming carries (`Full-Adder`).',
       },
     ],
     storyResolution:
-      'That mechanical `truth table → minterms → OR → simplify` pipeline guarantees you can turn any specification into working logic gates on demand.',
+      'One XOR gate plus one AND gate bridge logic and arithmetic forever—computing `2·Carry + Sum = A + B` in picoseconds.',
   },
-  'ce-c-3-1': {
-    storyTitle: 'A Railroad Track Switch for Digital Wires',
+
+  'ce-m3-2': {
+    storyTitle: 'Chaining Domino Carries Across 64 Bits of Math',
     storyHook:
-      'Inside a CPU, the ALU might compute `A + B`, `A AND B`, and `A XOR B` all at the exact same instant—so how does ONLY the chosen instruction’s result reach the destination register without wires fighting each other? A MULTIPLEXER (`MUX`) acts like an electronic railroad switch controlled by a selector wire!',
+      'Remember adding `79 + 1` on paper in elementary school? `9 + 1` writes `0` and carries `1` into the tens column, where `7 + 0 + 1` becomes `8` (`80`). To scale our 1-bit Half-Adder up to a 64-bit supercomputer adder, every column after the ones place needs a third front door to welcome carries arriving from its neighbor on the right!',
     contextWhyItMatters:
-      'Multiplexers steer operands, select ALU results, choose `PC + 1` vs jump targets, and implement lookup tables inside FPGAs.',
+      'Chained Full-Adders (and their logarithmic Carry-Lookahead cousins) perform every integer addition, memory address calculation, and PC increment in a CPU.',
     basicsPlainLanguage:
-      'A 2-to-1 MUX takes two data inputs (`D₀`, `D₁`), one select wire (`S`), and outputs `Y`: when `S = 0`, `Y` connects to `D₀`; when `S = 1`, `Y` connects to `D₁`! Under the hood it’s just three gates: `Y = (NOT S · D₀) OR (S · D₁)`. Scale up to `K` select bits and a `2ᴷ`-to-1 MUX picks cleanly among `4`, `8`, or `16` multi-bit buses at once!',
+      'A **Full-Adder** sums three single bits (`A`, `B`, and `C_in`) into `Sum = A ⊕ B ⊕ C_in` (odd parity: `1` when one OR all three inputs are `1`) and `C_out = A·B + C_in·(A ⊕ B)` (majority vote: `1` whenever at least TWO inputs are `1`). Wiring `C_out` of column `i` into `C_in` of column `i+1` builds an `N`-bit **Ripple-Carry Adder**!',
     foundationalPrinciples: [
       {
-        title: 'Select Bits Address `2ᴷ` Input Channels',
+        title: 'Full-Adders Sum Three Bits Into Two Weighted Wires',
         explanation:
-          '1 select bit picks between 2 inputs; 2 select bits (`00..11`) steer among 4 inputs; 3 select bits steer among 8.',
+          'Two Half-Adders and an OR gate evaluate `A + B + C_in ∈ {0, 1, 2, 3}` as `00₂, 01₂, 10₂, 11₂`.',
       },
       {
-        title: 'AND-Mask Plus OR Prevents Bus Collisions',
+        title: 'Columns Either Generate, Propagate, or Kill Carries',
         explanation:
-          'Zeroing out unselected channels via `AND 0` ensures two drivers never short `3.3 V` directly against `0 V` on one shared wire.',
+          '`A·B = 1` generates a brand-new carry; `A ⊕ B = 1` propagates an incoming `C_in` onward; `0,0` kills carries.',
       },
       {
-        title: 'Bus-Wide MUXes Switch Whole Bytes in Lockstep',
+        title: 'Ripple Delay Scales With Bit Width Unless Lookahead Steps In',
         explanation:
-          'Eight parallel 2-to-1 MUXes sharing one `S` line steer an entire 8-bit register bus in a single gate delay.',
+          'Worst-case ripple traverses all `N` stages (`O(N)`), motivating `O(log₂ N)` parallel-prefix trees in gigahertz CPUs.',
       },
     ],
     storyResolution:
-      'Whenever a CPU chooses between two paths—branch taken or not, register or immediate—a multiplexer throws the track switch.',
+      'Tiling identical 3-input Full-Adders turns 1-bit switch logic into 8-, 32-, and 64-bit arithmetic engines.',
   },
-  'ce-c-3-2': {
-    storyTitle: 'Dialing One Apartment Buzzer Out of Two Hundred Fifty-Six',
-    storyHook:
-      'Walk up to an apartment intercom and punch `010` (apartment #2): out of eight apartments in the building, ONLY apartment #2’s bell rings while the other seven stay silent (`00100000`)! In hardware, that address-to-one-hot translator is a DECODER—and no memory chip could find a byte without one.',
-    contextWhyItMatters:
-      'Decoders wake up the exact addressed word line in RAM, enable the destination register in a register file, and decode CPU opcodes into control signals.',
-    basicsPlainLanguage:
-      'A `K`-to-`2ᴷ` decoder takes a compact `K`-bit binary number on its input and drives EXACTLY ONE of its `2ᴷ` output wires HIGH (“one-hot” encoding), keeping all other `2ᴷ − 1` outputs LOW! Add an `Enable` pin (`EN`): when `EN = 0`, ALL outputs stay quietly `0`—so you don’t accidentally overwrite a register during clock steps when writing is disabled!',
-    foundationalPrinciples: [
-      {
-        title: 'Binary In Produces One-Hot Out',
-        explanation:
-          '3 address wires select among `2³ = 8` distinct lines; 10 address wires wake 1 row out of `1,024`.',
-      },
-      {
-        title: 'Enable Pin Gates When Selection Takes Effect',
-        explanation:
-          'ANDing `RegWrite` into the decoder’s Enable ensures registers update ONLY during instructions meant to write.',
-      },
-      {
-        title: 'Decoders and MUXes Are Complementary Twins',
-        explanation:
-          'A decoder activates 1 destination out of `2ᴷ` to write to; a MUX funnels 1 source out of `2ᴷ` to read from.',
-      },
-    ],
-    storyResolution:
-      'Pairing a decoder on write lines with a MUX on read lines gives us the exact addressing skeleton of RAM and CPU register files.',
-  },
-  'ce-c-3-3': {
-    storyTitle: 'Why `1 + 1` Needs Two Output Wires Instead of One',
-    storyHook:
-      'Try building a 1-bit adder with just a single output wire: `0+0=0`, `0+1=1`, `1+0=1`, and then `1+1 = ???`—a single wire can only show `0` or `1`, never `2`! The instant we add a second wire for the `2`s place (`Carry`), `1 + 1` writes `10₂` cleanly and arithmetic comes alive.',
-    contextWhyItMatters:
-      'Inspecting the Half Adder up close shows how multi-output combinational blocks compute two distinct Boolean functions from shared inputs simultaneously.',
-    basicsPlainLanguage:
-      'Feed single bits `A` and `B` into two gates side by side: `Sum = A ⊕ B` (ones column, weight `1`) and `Carry = A · B` (twos column, weight `2`). Notice that the numeric equation `2·Carry + Sum = A + B` holds across ALL FOUR rows (`0, 1, 1, 2`)! Its only limitation? It has no third input pin for an incoming carry from a column to its right—setting up the Full Adder next.',
-    foundationalPrinciples: [
-      {
-        title: 'Weighted Outputs Satisfy `2·Carry + Sum = A + B`',
-        explanation:
-          'Checking arithmetic weights verifies that two Boolean wires represent exact integer sums `0, 1, 1, 2`.',
-      },
-      {
-        title: 'Shared Inputs Fan Out to Parallel Gates',
-        explanation:
-          'Wires `A` and `B` split cleanly into both the `XOR` and `AND` inputs so Sum and Carry compute at the exact same instant.',
-      },
-      {
-        title: 'Rightmost Bit Column Needs Zero Incoming Carry',
-        explanation:
-          'Column 0 has no lower column to receive a carry from, making a Half Adder sufficient for bit 0 of unsigned addition.',
-      },
-    ],
-    storyResolution:
-      'Understanding why the Half Adder shines on column 0—and lacks a `C_in` pin for column 1—leads straight to chaining multi-bit adders.',
-  },
-  'ce-c-3-4': {
-    storyTitle: 'Passing the Baton Across Multi-Digit Binary Columns',
-    storyHook:
-      'Add `011 + 001` in binary: column 0 computes `1 + 1 = 0` carry `1`; now column 1 must add THREE bits at once—`A₁ (1) + B₁ (0) + C_in (1)`! A Half Adder only has two front doors, so engineers snap two Half Adders and an OR gate together to build the universal column brick: the FULL ADDER.',
-    contextWhyItMatters:
-      'Once you have one 1-bit Full Adder, you can snap 8, 32, or 64 of them side-by-side like LEGO bricks to add numbers of any width!',
-    basicsPlainLanguage:
-      'A Full Adder counts how many of its THREE 1-bit inputs (`A, B, C_in`) equal `1` (total `0, 1, 2, or 3`): `Sum = A ⊕ B ⊕ C_in` turns ON for odd counts (`1` or `3`), while `C_out` turns ON whenever AT LEAST TWO inputs are `1` (`2` or `3`—a majority vote!). Snap two Half Adders in sequence (`A+B` first, then `+ C_in` second) and OR their two carries together—done!',
-    foundationalPrinciples: [
-      {
-        title: 'Sum Computes 3-Bit Odd Parity (`A ⊕ B ⊕ C_in`)',
-        explanation:
-          'Totals `1` (`01₂`) and `3` (`11₂`) both have a `1` in the ones place, captured cleanly by chained XOR.',
-      },
-      {
-        title: 'Carry-Out Acts as a Two-of-Three Majority Gate',
-        explanation:
-          'Whenever two or all three inputs are `1`, total ≥ 2 (`10₂` or `11₂`), asserting `C_out = 1` for the next column left.',
-      },
-      {
-        title: 'Modular Composition Builds Bigger Bricks From Smaller Ones',
-        explanation:
-          'Instead of designing a giant 8-bit truth table (`65,536` rows!), chaining 1-bit Full Adders scales linearly with bit width.',
-      },
-    ],
-    storyResolution:
-      'That 3-input Full Adder brick turns multi-bit addition from an exponential nightmare into a simple daisy-chain of identical cells.',
-  },
+
   'ce-c-3-5': {
-    storyTitle: 'Adding `3 + 1` on Two Wires and Watching the `4` Fall Off a Cliff',
+    storyTitle: 'Where Did the 4 Go? The $370 Million Ariane 5 Overflow Lesson',
     storyHook:
-      'Chain two Full Adders to build a 2-bit unsigned adder (`max = 3`) and feed in `3 + 1` (`11₂ + 01₂`): the two Sum LEDs go pitch dark (`00₂ = 0`) while the final `Carry_out` wire lights up! Ignore that overflow wire in software and adding `+1` to your rocket’s speed suddenly resets speed to ZERO!',
+      'On June 4, 1996, Europe’s brand-new Ariane 5 rocket roared skyward—and veer-exploded 37 seconds later because software squeezed a 64-bit sideways velocity number into a **16-bit signed register** (max `+32,767`), wrapping `+32,768` into a giant negative number that yanked the rocket nozzles sideways! On our 2-bit bench, `3 + 1` (`11₂ + 01₂`) similarly reads `00₂` when the `4`s bit spills out the top!',
     contextWhyItMatters:
-      'Arithmetic overflow bugs have crashed real rockets (Ariane 5, 1996) and opened security vulnerabilities; CPU hardware sets separate Carry (`C`) and signed Overflow (`V`) flags to catch both.',
+      'Hardware overflow flags (`C` and `V`) and logarithmic bit-width sizing (`⌈log₂ M⌉`) prevent silent wraparound bugs in rockets, medical pumps, and bank ledgers.',
     basicsPlainLanguage:
-      'Fixed `N`-bit registers hold only the lowest `N` sum bits (`mod 2ᴺ`). Hardware tracks TWO distinct overflow alarms because unsigned and signed math interpret the top bit differently! UNSIGNED overflow (`Carry` flag `C = 1`) happens whenever `C_out` spills past the top bit (`255 + 1 → 0`). SIGNED two’s-complement overflow (`V = 1`) happens ONLY when two same-sign numbers add to produce the OPPOSITE sign (`+7 + +1 = 0111 + 0001 = 1000₂ = −8`)!',
+      'An `N`-bit register only has `N` flip-flops—any bit `N+1` falls off the cliff unless caught! Hardware raises **Carry (`C = C_N`)** when *unsigned* math wraps past `2ᴺ − 1`, and raises **Overflow (`V = C_(N−1) ⊕ C_N`)** when two same-sign *two’s complement* numbers wrap into the opposite sign (`+7 + +1 = −8` in 4 bits). To hold `0..Max` safely, size `N = ⌈log₂(Max + 1)⌉` bits!',
     foundationalPrinciples: [
       {
-        title: 'Fixed Bit Widths Wrap Modulo `2ᴺ`',
+        title: 'Fixed-Width Registers Compute Modulo Two-to-the-N',
         explanation:
-          'A 4-bit unsigned bus drops the `16`s bit, turning `15 + 2 = 17` into `17 mod 16 = 1` alongside `Carry = 1`.',
+          'When `3 + 1 = 100₂` meets a 2-bit register, the `4`s bit exits on `Carry-Out`, leaving `00₂` in the sum wires.',
       },
       {
-        title: 'Unsigned Overflow Watches Carry-Out, Signed Watches Sign Flip',
+        title: 'Unsigned Carry Differs From Signed Overflow',
         explanation:
-          'Adding `−1 + 1` (`1111 + 0001 = (1)0000 = 0`) sets `Carry = 1` yet has ZERO signed overflow (`V = 0`)—proving `C` and `V` differ!',
+          'In 4 bits, `1111₂ + 0001₂` overflows unsigned (`15+1→0, C=1`) while succeeding cleanly as signed (`−1+1=0, V=0`)!',
       },
       {
-        title: 'Opposite-Sign Signed Addition Can Never Overflow',
+        title: 'Ceiling Base-Two Logarithms Size Safe Registers',
         explanation:
-          'Adding a positive and a negative always lands safely between the two operands, never exceeding signed range.',
+          'Counting `M` states without rollover requires `N` bits satisfying `2ᴺ ≥ M` (e.g., counting `0..20` needs `5` bits, `2⁵ = 32`).',
       },
     ],
     storyResolution:
-      'Watching `C` for unsigned math and `V` for signed sign-flips ensures overflow never silently corrupts a calculation.',
+      'Watching `C` and `V` flags—and sizing registers with `2ᴺ ≥ M`—ensures no carried bit ever vanishes silently again.',
   },
-  'ce-c-3-6': {
-    storyTitle: 'Getting Subtraction for Free Out of an Adder Plus Four XOR Gates',
+
+  'ce-m3-4': {
+    storyTitle: 'Four XOR Gates Turn an Adder Into a Subtractor for Free',
     storyHook:
-      'Early chip designers wondered if they had to spend double the silicon area building a separate 32-bit subtractor beside their 32-bit adder. Then someone smiled: since `A − B = A + (~B + 1)`, wire `XOR` gates onto `B` AND feed the `Sub` control pin straight into the rightmost Full Adder’s `C_in` pin—and ONE circuit does both!',
+      'Suppose your boss asks you to add subtraction (`A − B`) to a 64-bit adder chip. Building a whole second 64-bit "borrow-subtractor" circuit next to the adder would double silicon area! Then you remember `A − B = A + (−B) = A + (~B + 1)`—and spot an unused `Carry-In` wire sitting right on bit 0 of your existing adder!',
     contextWhyItMatters:
-      'This `B ⊕ Sub` + `C_in = Sub` trick is one of the most elegant, universal hardware optimizations inside every microprocessor ever made.',
+      'Unified adder-subtractors power every CPU’s `ADD`, `SUB`, `NEG`, `CMP`, and `SLT` instructions inside one shared arithmetic block.',
     basicsPlainLanguage:
-      'Trace both settings of the single `Sub` control wire! When `Sub = 0` (ADD mode): `B ⊕ 0 = B` passes `B` unchanged and `C_in = 0`, so the adder computes `A + B + 0 = A + B`. Flip `Sub = 1` (SUBTRACT mode): `B ⊕ 1 = ~B` inverts every bit of `B` AND `C_in = 1` injects the `+ 1` for free into column 0, computing `A + ~B + 1 = A − B` in the exact same hardware!',
+      'Pass each bit of `B` through a 2-input **XOR gate** controlled by wire `SUB`, and tie the adder’s rightmost `C₀` wire to `SUB` as well! When `SUB = 0`, `B ⊕ 0 = B` and `C₀ = 0`, computing **`A + B`**. Flip `SUB = 1`, and the XORs invert `B` into `~B` while `C₀ = 1` injects the `+ 1`—computing **`A + (~B) + 1 = A − B`** in the exact same Full-Adders!',
     foundationalPrinciples: [
       {
-        title: 'Unused `C_in` on Bit Zero Supplies the Free `+ 1`',
+        title: 'Subtraction Rewrites Into Two’s Complement Addition',
         explanation:
-          'Instead of building a second adder just to compute `~B + 1`, feeding `Sub = 1` into `C₀` completes two’s-complement negation instantly.',
+          'Computing `A + (~B) + 1` eliminates dedicated borrow chains completely.',
       },
       {
-        title: 'XOR Array Toggles Pass-Through vs Bitwise Invert',
+        title: 'XOR Plus Initial Carry-In Reconfigures Hardware Live',
         explanation:
-          'Four XOR gates on a 4-bit `B` bus switch cleanly between `+ B` (`Sub = 0`) and `+ ~B` (`Sub = 1`).',
+          'One control bit `SUB` flips all `N` bits of `B` AND supplies `+1` on `C₀` with zero extra adder delay stages.',
       },
       {
-        title: 'Subtraction Powers Hardware Comparisons (`A < B`)',
+        title: 'Hardware Comparisons Reuse Subtraction Flags',
         explanation:
-          'CPUs evaluate `if A == B` and `if A < B` simply by running `A − B` and inspecting the Zero and Sign/Overflow flags!',
+          'Instructions like `CMP` and `BEQ/BLT` simply subtract `A − B` and inspect `Zero`, `Negative`, and `Overflow` flags.',
       },
     ],
     storyResolution:
-      'Four tiny XOR gates and one clever wire to `C_in` cut arithmetic silicon nearly in half while giving us hardware comparisons too.',
+      'Pairing XOR controllable inverters with `C₀ = SUB` gives one adder circuit mastery over addition, subtraction, and comparison.',
   },
-  'ce-c-3-7': {
-    storyTitle: 'Inside the CPU’s Calculator Engine: The Arithmetic Logic Unit',
+
+  'ce-m3-5': {
+    storyTitle: 'The Digital Railroad Switch Steering Traffic at Gigahertz Speed',
     storyHook:
-      'Every clock cycle, a processor might add two pointers, mask bits with `AND`, toggle flags with `XOR`, or subtract to test a loop counter. How do all those operations live inside one neat triangle symbol on a CPU diagram? Meet the ALU: parallel functional units feeding one shared output MUX!',
+      'Inside a CPU, the adder computes `A + B`, the AND bank computes `A & B`, and the XOR bank computes `A ^ B` *all at the exact same picosecond*! How does only the ONE result your instruction asked for reach the destination register? Meet the **Multiplexer (`MUX`)**—the railroad track switch of digital hardware.',
     contextWhyItMatters:
-      'Assembling a 4-bit ALU unites everything from Modules 2 and 3—bitwise gates, add/subtract hardware, multiplexers, and status flags—into the computational heart of a processor.',
+      'Multiplexers steer register reads, immediate constants, ALU outputs, memory writebacks, and branch targets across every datapath.',
     basicsPlainLanguage:
-      'Feed buses `A` and `B` into your Add/Sub block, bitwise `AND` block, `OR` block, and `XOR` block all in parallel! A 2-or-3-bit `ALUOp` control code drives an output MUX that selects WHICH result goes onto the `Result` bus. Alongside `Result`, simple flag gates report `Zero` (`Result == 0000`, a big NOR gate!), `Negative` (top sign bit `Result[3]`), `Carry`, and `Overflow`.',
+      'A `2-to-1 MUX` takes two data wires (`D₀`, `D₁`) and one **Select** wire (`S`): when `S = 0`, output `Y` mirrors `D₀`; when `S = 1`, output `Y` mirrors `D₁` (`Y = S′·D₀ + S·D₁`). Scale it up and **`n` select bits choose 1 winner out of `2ⁿ` inputs** (`5` select bits pick `1` register out of `32`!), while `64` MUXes side-by-side switch an entire 64-bit highway at once.',
     foundationalPrinciples: [
       {
-        title: 'Compute Parallel Candidates, Select One via `ALUOp`',
+        title: 'Select Bits Exponentially Scale Input Channels',
         explanation:
-          'Combinational blocks evaluate together; the output MUX cleanly steers the requested operation’s answer onto the bus.',
+          'Just `n` binary select wires steer `2ⁿ` input channels (`2` bits → `4` channels, `5` bits → `32` channels).',
       },
       {
-        title: 'NOR Across All Result Bits Generates the `Zero` Flag',
+        title: 'Hardware Computes Candidates in Parallel Then Selects',
         explanation:
-          '`Z = NOT(R₃ + R₂ + R₁ + R₀)` outputs `1` if and only if every single result bit is `0`—driving `BEQ` (`if a == b`) branches!',
+          'Functional units run concurrently while a fast output MUX picks the active opcode’s bus.',
       },
       {
-        title: 'Pure Combinational ALUs Still Have Zero Memory',
+        title: 'Fixed-Input MUXes Double as Programmable Lookup Tables',
         explanation:
-          'Change `A` or `B` and `Result` changes nanoseconds later; holding answers across steps requires sequential registers next.',
+          'Wiring truth-table `0/1` bits to `D₀..D_(2ⁿ−1)` turns a `2ⁿ-to-1` MUX into an FPGA Lookup Table (`LUT`).',
       },
     ],
     storyResolution:
-      'With `Result` and status flags `Z, N, C, V` working together, your combinational ALU is ready to compute and compare for a real CPU.',
+      'Multiplexers turn rigid point-to-point wires into reconfigurable gigahertz data highways.',
   },
-  'ce-c-3-8': {
-    storyTitle: 'The Domino Speed Limit That Caps Gigahertz Clock Rates',
+
+  'ce-m3-6': {
+    storyTitle: 'Waking Up Mailbox #638 While a Million Neighbors Stay Asleep',
     storyHook:
-      'Add `0111 + 0001` on a 4-bit ripple-carry adder in super-slow motion: bit 0’s carry takes `2 ns` to wake bit 1, which takes `2 ns` to wake bit 2, which takes `2 ns` to flip bit 3—so for the first `6 nanoseconds`, the output wires flash transient garbage numbers before settling on `1000`!',
+      'Imagine a post office wall with `1,024` locked mailboxes: when the CPU asks to read Mailbox #638 (`1001111110₂`), if even *two* doors swung open onto the shared hallway wire at once, their contents would smash together! Somehow just `10` binary address wires must unlock Door #638 and keep all `1,023` other doors bolted shut.',
     contextWhyItMatters:
-      'Propagation delay along the longest gate chain (“critical path”) sets your processor’s maximum clock speed (`f_max`), and combinational amnesia explains why Module 4 must invent memory!',
+      'Binary `n-to-2ⁿ` decoders drive every SRAM/DRAM memory wordline, CPU opcode table, and memory-mapped peripheral chip-select.',
     basicsPlainLanguage:
-      'Real transistors charge tiny wire capacitances, so every gate takes a non-zero propagation delay `t_pd` to settle. A circuit’s speed is limited by its CRITICAL PATH—the slowest chain of dependent gates from any input to any output (like carry rippling across all `N` Full Adders). And notice: unplug the inputs from a combinational ALU and its output vanishes instantly—combinational circuits CANNOT remember!',
+      'An **`n-to-2ⁿ` Decoder** is the exact structural mirror of a MUX: feed in an `n`-bit binary number `k`, and output wire `Yₖ` turns **`1`** while all other `2ⁿ − 1` output wires stay strictly **`0`** (**one-hot encoding**)! Inside, a decoder is simply all `2ⁿ` canonical AND minterms standing side-by-side.',
     foundationalPrinciples: [
       {
-        title: 'Longest Gate Chain Sets Minimum Settling Time',
+        title: 'One-Hot Outputs Guarantee Mutual Exclusion',
         explanation:
-          'Parallel gates finish together, whereas chained series stages add delays (`N × t_carry`), capping safe clock frequency.',
+          'When enabled, strictly ONE output wire `Yₖ` asserts `1`, preventing multi-row collisions in memory and buses.',
       },
       {
-        title: 'Transient Glitches Appear Before Signals Settle',
+        title: 'Decoders Expand Compact Addresses Exponentially',
         explanation:
-          'Reading a bus before critical-path delay finishes captures half-baked intermediate bits—why synchronous clocks wait first!',
+          '`10` binary wires drive `1,024` wordlines; `2D` row+column decoders scale effortlessly to gigabyte RAM arrays.',
       },
       {
-        title: 'Memoryless Logic Cannot Count `x = x + 1` Alone',
+        title: 'Upper Address Decoders Partition System Memory Maps',
         explanation:
-          'Wiring an adder’s output straight back to its own input without a clocked latch races out of control instead of counting cleanly.',
+          'Decoding high address bits selects *which* chip (Flash, RAM, or GPIO) wakes up while low bits pick the internal offset.',
       },
     ],
     storyResolution:
-      'Seeing both ripple delay and combinational amnesia sets the stage for Module 4: feedback latches and edge-triggered clocks that freeze clean results in time.',
+      'One-hot binary decoders turn compact binary indices into laser-precise hardware enable lines.',
   },
+
+  'ce-m3-7': {
+    storyTitle: 'Snapping Adders, Logic & MUXes Into One Thinking ALU',
+    storyHook:
+      'Every piece of combinational math and logic is now sitting on your workbench: a unified two’s complement adder-subtractor, bitwise `AND / OR / XOR` banks, comparison logic, and a multi-channel output MUX. Bolt them into one V-shaped silicon block controlled by `ALUOp`, and you have forged the **Arithmetic Logic Unit (`ALU`)**—the calculating heart of every processor!',
+    contextWhyItMatters:
+      'Every math expression, array index, bitmask, and conditional `if` test in software passes straight through the CPU’s ALU and status flags.',
+    basicsPlainLanguage:
+      'Operands `A` and `B` enter the **ALU** and feed arithmetic and bitwise units in parallel; `ALUOp` steers the output **MUX** to pick the requested `Result` (`ADD, SUB, AND, OR, XOR, SLT`). Simultaneously, a wide **NOR gate** checks all result wires (`Z = 1` iff every bit of `Result` is `0`), alongside Sign (`N`), Carry (`C`), and Overflow (`V`) flags!',
+    foundationalPrinciples: [
+      {
+        title: 'Opcode-Driven Multiplexing Unifies Arithmetic and Logic',
+        explanation:
+          'One clean `ALUOp` control bus selects among addition, subtraction, bitwise ops, shifts, and comparisons.',
+      },
+      {
+        title: 'Wide NOR Reduction Computes the Zero Status Flag',
+        explanation:
+          '`Z = (R_(N−1) + ··· + R₀)′` outputs `1` if and only if all `N` result bits equal `0`.',
+      },
+      {
+        title: 'Combinational ALUs Still Need External Memory to Sequence Steps',
+        explanation:
+          'Because ALU outputs vanish the instant inputs change, sequential registers (Subtopic 4) are needed to hold results.',
+      },
+    ],
+    storyResolution:
+      'The ALU crowns combinational logic—ready to team up with clocked memory to become a programmable computer.',
+  },
+
+  // ===================== CE4: FLIP-FLOPS, TIMING PATHS & STATE MACHINES =====================
   'ce-c-4-1': {
-    storyTitle: 'Two Inverters Holding Hands to Remember a Bit Forever',
+    storyTitle: 'Teaching Forgetful Logic Gates How to Remember Forever',
     storyHook:
-      'How do you make forgetful logic gates REMEMBER whether a button was pressed ten minutes ago after your finger leaves the button? Wire two inverters (or two NOR/NAND gates) in a tiny circle so Gate 1’s output feeds Gate 2’s input and Gate 2’s output feeds Gate 1’s input—creating a bistable seesaw that locks onto `0` or `1` indefinitely!',
+      'Every circuit in Subtopics 1–3 had total amnesia: release the input switch and the output forgets instantly! How can memoryless gates remember whether you pressed `"Start"` ten minutes ago? Wire two NOT gates in a tight circle—Output 1 into Input 2, and Output 2 right back into Input 1—and suddenly the loop locks itself into one of two stable memories!',
     contextWhyItMatters:
-      'Cross-coupled feedback loops (SR latches and 6-transistor SRAM cells) are the physical basis of CPU caches, registers, and hardware state.',
+      'Cross-coupled bistable feedback is the physical mechanism behind every CPU register, L1/L2/L3 SRAM cache cell, and hardware status latch.',
     basicsPlainLanguage:
-      'Follow the loop: if `Q = 1`, Inverter 1 outputs `0`, which makes Inverter 2 output `1` right back into `Q`—reinforcing `Q = 1` forever as long as power stays on! Swap the inverters for two cross-coupled NOR gates to add `Set (S)` and `Reset (R)` pushbuttons: pulsing `S = 1` tips the seesaw to `Q = 1`; returning `S = 0, R = 0` HOLDS `Q = 1` from memory; and pulsing `R = 1` clears `Q = 0`!',
+      'Two inverters biting each other’s tails have TWO self-reinforcing states: `(Q=1, Q̄=0)` and `(Q=0, Q̄=1)`. Replacing plain NOT gates with 2-input **NOR** gates adds `Set (S)` and `Reset (R)` handles: pulse `S = 1` briefly to tip the loop into `Q = 1`, return `(S=0, R=0)`, and feedback holds `Q = 1` indefinitely while power stays on!',
     foundationalPrinciples: [
       {
-        title: 'Positive Feedback Creates Two Stable Equilibrium States',
+        title: 'Closed Inverting Feedback Creates Two Stable Equilibria',
         explanation:
-          'An even number of inversions around a loop locks steadily into either `(Q=1, Q̄=0)` or `(Q=0, Q̄=1)`.',
+          'Even-numbered inverter loops reinforce `0 → 1 → 0` or `1 → 0 → 1`, storing `1` bit of state continuously.',
       },
       {
-        title: 'Hold State `(S=0, R=0)` Proves Genuine Memory',
+        title: 'Set and Reset Pulses Tip the Bistable Loop',
         explanation:
-          'For identical inputs `S=0, R=0`, output `Q` can be `0` OR `1` depending on past history—the hallmark of sequential logic!',
+          '`S=1, R=0` writes `1`; `S=0, R=1` writes `0`; `S=0, R=0` remembers the prior state.',
       },
       {
-        title: 'Avoid Forbidden `(S=1, R=1)` Simultaneous Commands',
+        title: 'Asserting Set and Reset Together Triggers a Race Hazard',
         explanation:
-          'Telling a latch to Set and Reset at once forces both outputs to `0` and triggers an unpredictable race if released together.',
+          'Driving `S=1, R=1` on a NOR latch forces both outputs to `0` and races unpredictably upon release—cured by gated D inputs.',
       },
     ],
     storyResolution:
-      'Closing one tiny feedback loop transforms forgetful gates into persistent 1-bit memory cells.',
+      'Looping an output wire back to an earlier input crosses the historic boundary from memoryless logic into sequential memory.',
   },
-  'ce-c-4-2': {
-    storyTitle: 'A Camera Shutter That Snaps Only on the Conductor’s Downbeat',
+
+  'ce-m4-2': {
+    storyTitle: 'Why a Revolving Door Fails Where a Spaceship Airlock Succeeds',
     storyHook:
-      'If registers stayed transparent throughout an entire `HIGH` clock half-cycle, `x = x + 1` would race around the loop dozens of times during a single pulse! Instead, CPUs use EDGE-TRIGGERED D Flip-Flops—acting like a high-speed camera shutter that samples input `D` ONLY at the razor-thin instant the clock rises `0 → 1` (`↑`).',
+      'Suppose you wire a counter `x ← x + 1` through a simple level-sensitive latch that stays wide open for the entire 5-nanosecond HIGH half of the clock: `x` races around the adder `0 → 1 → 2 → 3...` twenty-five times in a single pulse! To tame feedback loops, engineers placed TWO opposite-phase latches back-to-back like a **spaceship double airlock**.',
     contextWhyItMatters:
-      'Edge-triggered D flip-flops tame combinational glitches and feedback races, letting billions of transistors march in clean, discrete clock-tick steps.',
+      'Edge-triggered **D Flip-Flops** synchronize billions of transistors across every CPU, GPU, and FPGA so state advances cleanly one step per clock edge.',
     basicsPlainLanguage:
-      'A D Flip-Flop eliminates the forbidden `S=R=1` state by taking ONE data wire `D` plus a `CLK` wire: right at the rising clock edge (`↑`), whatever value (`0` or `1`) is sitting calmly on `D` gets copied onto output `Q`—and for the ENTIRE rest of the cycle (`CLK = 1`, falling edge, `CLK = 0`), `Q` ignores `D` completely! Just hold `D` steady for tiny Setup/Hold windows around the edge.',
+      'While `CLK = 0`, the front **Leader** door is open (watching `D`) while the back **Follower** door is bolted shut (holding old `Q`). At the exact instant `CLK` rises `0 → 1`, the Leader slams shut—freezing a crisp snapshot of `D`—right as the Follower opens to display it! Wiggling `D` between rising edges does nothing at all.',
     foundationalPrinciples: [
       {
-        title: 'Sample on the Rising Edge, Hold Steady Everywhere Else',
+        title: 'Transparent Latches Pass Signals Throughout a Clock Level',
         explanation:
-          '`Q(next) = D` updates once per period at `CLK ↑`, blocking noisy mid-cycle ALU glitches from ever sneaking into state.',
+          'Level-sensitive latches act like open windows while enabled, allowing multi-hop race-through inside feedback loops.',
       },
       {
-        title: 'Break Continuous Loops Into Discrete Time Steps',
+        title: 'Leader–Follower Airlocks Capture State Only on Clock Edges',
         explanation:
-          'Putting a D flip-flop between `Q` and `Q + 1` ensures each clock tick advances the sum by EXACTLY `+1`, never racing.',
+          'Opposite-phase latches ensure no continuous path ever connects `D` straight through to `Q`.',
       },
       {
-        title: 'Clock Period Must Exceed Logic Delay Plus Setup Time',
+        title: 'Edge Triggering Slices Continuous Time Into Discrete Cycles',
         explanation:
-          '`T_clk ≥ t_clk-to-Q + t_logic + t_setup` guarantees new data arrives and stabilizes at `D` before the next shutter snap.',
+          'Every rising `0 → 1` edge cleanly advances `State_k → State_(k+1)` regardless of mid-cycle combinational glitches.',
       },
     ],
     storyResolution:
-      'That rising-edge shutter turns messy continuous physics into crisp, step-by-step digital time.',
+      'The rising-edge D flip-flop acts like a picosecond camera shutter, turning chaotic analog time into orderly digital clock cycles.',
   },
-  'ce-c-4-3': {
-    storyTitle: 'Keeping `R1` Safe While `R2` Updates on Every Clock Tick',
+
+  'ce-m4-3': {
+    storyTitle: 'Keeping One Clean Heartbeat Across Billions of Flip-Flops',
     storyHook:
-      'Inside a CPU, the crystal clock ticks nonstop 3 billion times a second on EVERY register simultaneously! If `R1` holds your loop limit `100` while ten other instructions run, how do you stop `R1` from overwriting `100` on the next clock edge WITHOUT dangerously gating the clock wire itself?',
+      'Inside a 4 GHz processor, the master clock beats 4 billion times a second on EVERY register—yet register `R5` might need to hold your game score untouched for ten million cycles before updating! Beginners try putting an AND switch on `R5`’s clock wire—and accidentally create phantom glitch ticks that corrupt `R5`!',
     contextWhyItMatters:
-      'Multi-bit registers with synchronous `Load Enable` MUXes are the architectural registers (`R0..R7`, `PC`, `IR`) holding all live variables inside a CPU.',
+      'Load-enabled multi-bit registers (`PC, IR, SP, R0..R31`) form the synchronous storage backbone of every processor datapath.',
     basicsPlainLanguage:
-      'Line up 8 D Flip-Flops side-by-side sharing one clean `CLK` wire to form an 8-bit REGISTER. In front of each flip-flop’s `D` input, place a 2-to-1 MUX controlled by `Load`: when `Load = 1`, the MUX feeds `Data_In` into `D` (capturing the new byte at `CLK ↑`); when `Load = 0`, the MUX recycles the register’s OWN current output `Q` back into `D`—cleanly re-saving its existing value on every tick!',
+      'Line up `N` D flip-flops on the **exact same clean `CLK` wire**, and place a **2-to-1 MUX** right in front of each `D` input controlled by `Load`: when `Load = 0`, the MUX loops old `Q` right back into `D` (`recirculating hold`); when `Load = 1`, the MUX feeds `Data_In` into `D` to capture fresh bits on the next rising clock edge!',
     foundationalPrinciples: [
       {
-        title: 'Recycle `Q → D` via MUX Instead of Gating the Clock',
+        title: 'Parallel Flip-Flops Bundle Bits Into Word Registers',
         explanation:
-          'Putting logic gates on `CLK` adds dangerous clock skew; MUXing `Q` vs `In` keeps every flip-flop on one synchronous beat.',
+          '`N` edge-triggered D flip-flops clocked together store and output an entire `N`-bit word simultaneously.',
       },
       {
-        title: 'Parallel Bits Capture Whole Bytes Atomically',
+        title: 'Recirculating Input MUXes Enable Selective Updates',
         explanation:
-          'All 8 or 64 bits snap together on the exact same rising edge, preventing half-old / half-new torn values.',
+          '`D = Load ? Data_In : Q` holds stored bits across millions of clock edges until `Load = 1`.',
       },
       {
-        title: 'Asynchronous Reset Forces a Known Power-On State',
+        title: 'Keeping Clock Trees Pure Prevents Skew and False Edges',
         explanation:
-          'A `Reset` line initializes `PC = 0x00` cleanly at startup rather than waking up in random power-on states.',
+          'Routing `Load` to the D-input MUX rather than gating `CLK` with raw AND logic eliminates glitch-induced corruption.',
       },
     ],
     storyResolution:
-      'One `Load`-controlled MUX in front of parallel D flip-flops gives software rock-solid registers that hold values until explicitly written.',
+      'Pairing D flip-flops with recirculating MUXes lets every register dance to one synchronized clock while updating strictly on command.',
   },
-  'ce-c-4-4': {
-    storyTitle: 'How the Program Counter Steps Automatically From Line to Line',
+
+  'ce-m4-4': {
+    storyTitle: 'Why Your Laptop Runs at 4 GHz Instead of 400 GHz',
     storyHook:
-      'When your CPU runs instructions at addresses `0, 1, 2, 3…`, nobody sits inside pushing a button for each line—an N-bit BINARY COUNTER wires a register’s output through a `+ 1` incrementer right back to its own input, stepping forward one count on every rising clock edge!',
+      'Think of two relay runners (`Register A` and `Register B`) snapping batons on every click of a metronome: when the metronome clicks, Runner A has to react (`t_clk-q`), sprint across the longest obstacle course of logic gates (`t_logic,max`), and plant the baton firmly in Runner B’s hand (`t_setup`) *before* the next click! Click the metronome too fast, and Runner B grabs empty air!',
     contextWhyItMatters:
-      'Binary counters drive the CPU Program Counter (`PC`), hardware millisecond timers, PWM motor controllers, and frequency dividers (watch crystals!).',
+      'Static Timing Analysis (`STA`) and critical-path optimization determine the maximum safe clock frequency (`f_max`) of every commercial chip.',
     basicsPlainLanguage:
-      'Connect `NextCount = Count + 1` across an `N`-bit register: on consecutive clock ticks a 4-bit counter marches `0000 → 0001 → 0010 … → 1111 (15)`, and on the next tick ROLLS OVER cleanly back to `0000`! Look closely at the bit columns during counting: `b₀` toggles EVERY tick (`÷2` frequency), `b₁` toggles every 2 ticks (`÷4`), and `b₂` toggles every 4 ticks (`÷8`)—halving clock frequency automatically!',
+      'Signals aren’t infinitely fast—charging each CMOS gate takes picoseconds (**propagation delay**). Between consecutive rising clock edges (`T_clk = 1 / f`), the **single slowest path** on the entire chip (**Critical Path**) must satisfy `T_clk ≥ t_clk-q + t_logic,max + t_setup`. Any leftover cushion (`T_clk − T_min`) is positive **Timing Slack**!',
     foundationalPrinciples: [
       {
-        title: 'Register Plus Incrementer Steps Modulo `2ᴺ`',
+        title: 'Slowest Register-to-Register Path Dictates Max Clock Rate',
         explanation:
-          'Adding `+1` synchronously advances state once per rising clock edge and wraps `2ᴺ − 1 → 0` deterministically.',
+          'Speeding up already-fast paths never raises `f_max`; only shortening the critical path shrinks `T_min`.',
       },
       {
-        title: 'Each Higher Bit Divides Clock Frequency by Two',
+        title: 'Three Delays Sum Into Minimum Clock Period',
         explanation:
-          'A `32,768 Hz` (`2¹⁵ Hz`) quartz watch crystal divided through a 15-bit counter ticks the final bit at an exact `1 Hz` second!',
+          'Launch `t_clk-q`, worst-case combinational `t_logic,max`, and capture `t_setup` must all fit inside `T_clk`.',
       },
       {
-        title: 'Load Override Unlocks Jumps and Loops',
+        title: 'Positive Timing Slack Guards Against Heat and Voltage Droop',
         explanation:
-          'Adding a `Load` input lets a Program Counter march `PC + 1` normally OR jump immediately to `TargetAddr` on a branch.',
+          'Production silicon requires `Slack ≥ 0` across worst-case hot temperature and low-voltage operating corners.',
       },
     ],
     storyResolution:
-      'With `+1` stepping and `Load` jump override, you have built the exact Program Counter that drives stored-program execution.',
+      'Every gigahertz rating on a CPU box is ultimately `1 / T_min` along that chip’s tightest critical path.',
   },
-  'ce-c-4-5': {
-    storyTitle: 'Why Random-Access Memory Reaches Address `#250` as Fast as `#0`',
+
+  'ce-m4-5': {
+    storyTitle: 'The Bug That Fails Even at 1 Hz—and Balancing on a Razor’s Edge',
     storyHook:
-      'Rewinding an old magnetic tape to reach song #12 took thirty seconds of whirring spools (“sequential access”). In RAM (“Random-Access Memory”), feeding address `0xFA` into the address decoder wakes row `#250` in the exact same single nanosecond as row `#0`!',
+      'Imagine celebrating when your newly fabricated $5 million test chip arrives from the foundry—only to see it glitch at `1 GHz`. You dial the lab clock down to `100 MHz`, then `1 MHz`, then `1 click per second`... and it STILL fails! Meanwhile, what happens when an outside human button press flips at the *exact picosecond* the clock shutter clicks?',
     contextWhyItMatters:
-      'Understanding address width (`2ᴬ` locations) × data width (`W` bits per location) explains memory capacity limits (like why 32-bit PCs maxed out at `4 GB` RAM!).',
+      'Hold-time closure prevents silicon spin failures, and two-flip-flop synchronizers prevent asynchronous inputs from crashing multi-clock systems.',
     basicsPlainLanguage:
-      'Picture RAM as a tall grid of `2ᴬ` numbered mail slots, each holding `W` bits (typically `W = 8` bits = 1 byte): `A` address wires feed a decoder to select ONE slot; when `WriteEnable = 0`, an output selector puts `Mem[Addr]` onto `DataOut` cleanly; when `WriteEnable = 1`, the next rising clock edge stores `DataIn` into `Mem[Addr]` while every other slot stays untouched!',
+      '**Setup** checks the *slowest* path to the *next* clock edge (so slowing `T_clk` fixes setup bugs), whereas **Hold (`t_ccq + t_cd,min ≥ t_hold + t_skew`)** checks that a *super-fast* wire doesn’t overwrite a neighbor on the **SAME** clock edge (`T_clk` isn’t even in the equation—fixed by adding tiny delay buffers!). For asynchronous external pins that inevitably violate setup/hold (`metastability`), **two flip-flops in series** give a full cycle to settle cleanly!',
     foundationalPrinciples: [
       {
-        title: '`A` Address Bits Index `2ᴬ` Locations (`Capacity = 2ᴬ × W`)',
+        title: 'Hold Constraints Guard Same-Edge Fast Paths Independently of Clock Speed',
         explanation:
-          '10 address bits reach `1,024` (`1 KiB`) bytes; 20 reach `1 MiB`; 32 address bits reach `2³² = 4 GiB`.',
+          'Because `T_clk` cancels out on the same edge, lowering frequency never cures a hold violation—silicon delay buffers do.',
       },
       {
-        title: 'Reads Observe Nondestructively, Writes Require Enable + Clock',
+        title: 'Violating Setup or Hold Can Trap a Latch Halfway (Metastability)',
         explanation:
-          'Reading `Mem[5]` copies its bits onto `DataOut` without erasing slot 5; writing mutates ONLY slot `Addr` when `WE = 1`.',
+          'Asynchronous inputs occasionally land right on the unstable midpoint voltage `V_M`, lingering briefly undecided.',
       },
       {
-        title: 'Volatile RAM Needs Power, Non-Volatile Flash Persists',
+        title: 'Two-Flip-Flop Synchronizers Boost Reliability Exponentially',
         explanation:
-          'SRAM/DRAM lose state when unplugged, whereas Flash/ROM keep boot code intact across power cycles.',
+          'Giving `FF1` one full clock period before `FF2` samples raises Mean Time Between Failures (`exp(T_clk/τ)`) to billions of years.',
       },
     ],
     storyResolution:
-      'Combining decoders, registers, and MUXes builds addressable RAM—giving our processor a spacious library for both data and code.',
+      'Closing both slow setup paths and fast hold paths—while quarantining outside signals through 2-FF synchronizers—makes synchronous chips bulletproof.',
   },
-  'ce-c-4-6': {
-    storyTitle: 'The Traffic Light Controller With Only Four Brain States',
+
+  'ce-m4-6': {
+    storyTitle: 'Why Every Quartz Wristwatch Vibrates at Exactly 32,768 Hz',
     storyHook:
-      'How does an intersection controller cycle `North-Green → North-Yellow → East-Green → East-Yellow` smoothly—and skip East if no car waits on the loop sensor—without a full operating system? It uses a 2-bit register and a handful of gates arranged as a FINITE STATE MACHINE (`FSM`)!',
+      'Pop the back off a $15 digital watch or check your laptop’s motherboard Real-Time Clock crystal and you’ll find a tiny quartz tuning fork vibrating at a weirdly specific number: **32,768 times per second**! Why not a neat round `10,000` or `50,000`? Because `32,768 = 2¹⁵`—and every bit of a binary counter cuts frequency cleanly in half!',
     contextWhyItMatters:
-      'FSMs are the control brains inside elevator controllers, network protocol parsers, vending machines, and multi-cycle CPU control units.',
+      'Synchronous binary counters generate precision clock prescalers, stopwatch timers, PWM waveforms, and sequential memory addresses (`PC + 1`).',
     basicsPlainLanguage:
-      'Every FSM splits cleanly into three parts: (1) a STATE REGISTER (`k` flip-flops remembering which named state we are in right now); (2) combinational NEXT-STATE LOGIC computing `NextState = f(State, Inputs)` ready for the next `CLK ↑`; and (3) combinational OUTPUT LOGIC driving lights or control wires `Outputs = g(State)`! Draw circles for states and labeled arrows for transitions, then encode states in binary.',
+      'Loop an `N`-bit register’s output `Q` through a `+1` adder back to `D` (`Q_next = (Q + 1) mod 2ᴺ`). Watch each bit column as it counts `0000 → 0001 → 0010...`: `Q₀` toggles at `f / 2`, `Q₁` at `f / 4`, `Q₂` at `f / 8`, and bit `14` of a 15-bit counter divides `32,768 Hz` down to an exact **`1.000 Hz`** once-per-second tick!',
     foundationalPrinciples: [
       {
-        title: 'Separate State Memory From Combinational Transition Logic',
+        title: 'Feedback Incrementers Count Modulo Two-to-the-N',
         explanation:
-          'Flip-flops hold current state; pure truth-table gates decide both next state and active control outputs.',
+          'All `N` flip-flops share one master clock so `0111₂ → 1000₂` and `1111₂ → 0000₂` transition simultaneously without ripple glitches.',
       },
       {
-        title: '`k` Flip-Flops Encode Up to `2ᵏ` Distinct States',
+        title: 'Each Counter Bit Halves Signal Frequency',
         explanation:
-          '4 traffic phases need just `2` flip-flops (`00, 01, 10, 11`); 8 CPU micro-steps need just `3` flip-flops.',
+          'Output bit `Qₖ` completes one cycle every `2ᵏ⁺¹` clocks, acting as an ultra-low-power hardware frequency divider.',
       },
       {
-        title: 'Moore Outputs Depend Only on State for Glitch-Free Signals',
+        title: 'Terminal-Count Clear MUXes Build Custom Moduli',
         explanation:
-          'Tying outputs strictly to registered state (`Moore`) keeps control lines rock-steady between clock edges.',
+          'Detecting state `M − 1` (like `9 = 1001₂`) and synchronously loading `0` creates exact base-10 or custom-period timers.',
       },
     ],
     storyResolution:
-      'Once any step-by-step recipe can be drawn as bubbles and arrows, FSM synthesis turns recipes directly into synchronous silicon.',
+      'One register plus a `+1` loop keeps perfect time from sub-nanosecond CPU cycles all the way up to calendar seconds.',
   },
-  'ce-c-4-7': {
-    storyTitle: 'Workbench vs Warehouse Across the Street: Registers vs RAM',
+
+  'ce-m4-7': {
+    storyTitle: 'A Brain With Zero Software: Hardware Finite State Machines',
     storyHook:
-      'A carpenter keeps 8 favorite chisels right on her workbench (`1 second` reach) and 10,000 spare boards in a huge warehouse down the block (`5 minute` walk). Why doesn’t a CPU just build 16 gigabytes of ultra-fast registers right inside the ALU? Because physics forces an inescapable trade-off between SIZE and SPEED!',
+      'Before a CPU can run its very first instruction, *something* has to sequence `Step 1: Fetch → Step 2: Decode → Step 3: Execute`! If that controller needed a smaller CPU inside it, you’d have infinite turtles all the way down! Instead, sequential controllers are pure **Hardware Finite State Machines (`FSMs`)** built from one State Register and two blocks of gates.',
     contextWhyItMatters:
-      'Memory hierarchy (Registers → L1/L2 Cache → DRAM → SSD) shapes both CPU architecture (`LOAD`/`STORE` designs) and high-performance software.',
+      'Hardware FSMs orchestrate traffic lights, USB/PCIe link handshakes, DDR memory controllers, cache coherence engines, and CPU control units.',
     basicsPlainLanguage:
-      'Bigger memory arrays mean longer copper wires, heavier capacitance, and larger decoders—making giant RAM physically slower per access than a tiny 8-or-32-register file sitting millimeters from the ALU! So CPUs keep hot loop variables in fast REGISTERS (~0.3 ns), stage active blocks in SRAM caches (~1–4 ns), and hold gigabytes in dense 1-transistor-1-capacitor DRAM (~50 ns)—always respecting setup time on the slowest path.',
+      'Any `M`-state hardware controller splits into three clean pieces: (1) a clocked **State Register** holding current state `S_t` (`⌈log₂ M⌉` flip-flops), (2) **Next-State gates** computing `S_(t+1) = δ(S_t, Inputs)`, and (3) **Output gates** (`Moore`: outputs depend ONLY on `S_t`, glitch-free; `Mealy`: outputs depend on `S_t` and live `Inputs`, reacting 1 cycle faster)!',
     foundationalPrinciples: [
       {
-        title: 'Smaller and Closer Always Beats Huge and Distant on Latency',
+        title: 'State Registers Decouple Past History Into Finite Codes',
         explanation:
-          'Wire capacitance and decoder fan-out ensure no single technology can be simultaneously tiny-fast, multi-gigabyte, and cheap.',
+          'Instead of remembering infinite input history, `K` flip-flops summarize everything needed into one of `2ᴷ` states.',
       },
       {
-        title: 'Locality Lets Small Caches Hit 95%+ at Register-Like Speed',
+        title: 'Next-State and Output Blocks Are Pure Combinational Truth Tables',
         explanation:
-          'Programs reuse recent variables (temporal locality) and neighbor array slots (spatial locality), hiding slow DRAM latency.',
+          'Once state codes are assigned, both logic clouds synthesize mechanically via Sum-of-Products and K-maps.',
       },
       {
-        title: 'Load-Store Discipline Keeps ALU Paths Fast',
+        title: 'Moore Trades Latency for Glitch-Free Synchronous Outputs',
         explanation:
-          'Fetching operands from RAM into registers once, computing ten fast register ops, and storing back maximizes clock rate.',
+          'Moore outputs change cleanly only on clock edges, whereas Mealy outputs respond immediately to input changes.',
       },
     ],
     storyResolution:
-      'Pairing a nimble register file with spacious RAM sets every piece on the board to assemble a complete working processor in Module 5.',
+      'Combining a clocked State Register with K-map logic builds self-sequencing hardware controllers with zero software required.',
   },
-  'ce-c-5-1': {
-    storyTitle: 'Rewiring Patch Cables for Days vs Loading a New Program in a Blink',
+
+  // ===================== CE5: MEMORY ARRAYS, BUSES & INSTRUCTION SETS =====================
+  'ce-m5-1': {
+    storyTitle: 'Why Slot #1,000,000 Is Just as Fast to Reach as Slot #0',
     storyHook:
-      'To make the 1945 ENIAC calculate a new physics problem, operators spent DAYS unplugging hundreds of heavy patch cords by hand! Then the von Neumann stored-program breakthrough changed history: encode instructions themselves as ordinary BINARY NUMBERS in the exact same RAM that holds data—so changing the machine’s job is just loading new bytes!',
+      'In 1950s computer rooms, spinning reels of magnetic tape took 45 seconds of loud rewinding to reach a record at the far end of the reel! Engineers dreamed of a memory grid where jumping to address `#999,999` took the *exact same nanosecond* as reading address `#0`—giving birth to **Random-Access Memory (`RAM`)**.',
     contextWhyItMatters:
-      'Stored-program encoding (`Opcode | Rd | Rs | Imm`) is why one smartphone chip can be a camera at 9:01, a synthesizer at 9:02, and a Python interpreter at 9:03.',
+      'Every array lookup, variable read, stack frame, and pixel framebuffer relies on `O(1)` matrix-decoded Random-Access Memory.',
     basicsPlainLanguage:
-      'Every machine instruction is just a fixed-width bit word split into clean bit-fields: e.g., top 4 bits = OPCODE (`0001 = ADD`, `0010 = SUB`, `0100 = LOAD`), next 2 bits = destination register `Rd`, and bottom bits = source register `Rs` or immediate constant! In memory, `0x19` looks identical to the integer `25`—only the fact that the Program Counter (`PC`) fetches it into the Instruction Register makes it execute as code!',
+      'Arrange memory cells in `2ᴬ` horizontal rows of `W`-bit words. Feed an `A`-bit **Address** into a one-hot decoder to raise ONE horizontal **wordline**, connecting that single row’s `W` cells onto `W` vertical **bitlines** for reading or writing! Adding just `1` extra wire to the address bus **doubles** total rows (`10` wires = `1K`, `20` = `1M`, `30` = `1G`).',
     foundationalPrinciples: [
       {
-        title: 'Code and Data Are Identical Bits Until Fetched via `PC`',
+        title: 'Address Decoders Deliver Constant-Time Random Access',
         explanation:
-          'This unity lets compilers output binary programs as ordinary data files that the OS then jumps into and executes!',
+          'Any address `0 .. 2ᴬ − 1` activates its wordline in identical gate delay regardless of numeric position.',
       },
       {
-        title: 'Fixed Bit-Fields Let Simple Wires Slice Out Meaning',
+        title: 'Address Width Scales Exponentially While Word Width Scales Linearly',
         explanation:
-          'Routing `IR[7:4]` to the Control Decoder and `IR[3:2]` to the Register MUX requires zero complex string parsing—just wire splits!',
+          'Total bits equal `2ᴬ × W`—each added address pin doubles capacity, while data pins set parallel transfer width.',
       },
       {
-        title: 'Assembly Mnemonics Map One-to-One Onto Machine Words',
+        title: 'Addresses Name Locations Whereas Data Holds Contents',
         explanation:
-          'Human-readable `ADD R1, R2` is simply a friendly nickname for the exact bit pattern `0001_01_10₂`.',
+          'Keeping pointer indices (`Addr`) distinct from stored values (`Mem[Addr]`) underpins all low-level programming.',
       },
     ],
     storyResolution:
-      'Treating instructions as binary words in RAM unlocked general-purpose computing—turning fixed calculators into programmable computers.',
+      'Wordline decoders intersecting vertical bitlines turn dense silicon grids into instant-access numbered mailboxes.',
   },
-  'ce-c-5-2': {
-    storyTitle: 'Connecting Five Hardware Neighborhoods Into One Working Datapath',
+
+  'ce-m5-2': {
+    storyTitle: 'Flip-Flops, Leaky Buckets, and Quantum Vaults: Why Computers Need Three Memories',
     storyHook:
-      'Look inside our CPU and you’ll recognize EVERY single part from earlier modules! Nothing mystical was added: a Program Counter (`PC`), Instruction Register (`IR`), Register File (`R0..R3`), `ALU`, and `RAM` connected by shared highways (buses) and steered by multiplexers.',
+      'Students always ask a brilliant question: *"If CPU cache SRAM answers in 1 nanosecond while main DRAM takes 60 nanoseconds, why not build all 16 GB of laptop RAM out of SRAM?"* Do the transistor math (`824 billion` SRAM transistors!) and you’d have a $5,000 chip the size of a dinner plate—and unplugging it would STILL erase your files!',
     contextWhyItMatters:
-      'Tracing which MUX and which `WriteEnable` wire lights up for an instruction demystifies processor schematics completely.',
+      'Understanding **6T SRAM**, **1T1C DRAM**, and **3D NAND Flash** explains why every phone and server combines L1/L2/L3 caches, DDR RAM, and NVMe SSDs.',
     basicsPlainLanguage:
-      'Think of the DATAPATH as the highways and workshops where data moves (`PC` holds next instruction address, `IR` holds current instruction bits, `Register File` feeds operands `A` and `B` into the `ALU`, and `Writeback MUX` picks between ALU output vs RAM data), while the CONTROL UNIT acts as the traffic conductor reading `Opcode` bits and raising exact `MUX` select and `WriteEnable` wires!',
+      'Three physical cell designs split the job: **6-Transistor SRAM** locks bits in fast cross-coupled inverters (`~1 ns`, bulky—used for on-chip **Caches**); **1-Transistor-1-Capacitor DRAM** stores charge in tiny deep trenches (`~10×` denser for **Main RAM**, though reading drains the bucket and leakage needs refresh every `64 ms`); and **NAND Flash** tunnels electrons into insulated traps that survive years with power OFF (**SSDs**)!',
     foundationalPrinciples: [
       {
-        title: 'Datapath Moves Bits, Control Unit Steers Switches',
+        title: 'Six-Transistor SRAM Wins Speed Without Refresh Overhead',
         explanation:
-          'Separating brawn (registers, ALU, RAM) from brain (opcode decoder) keeps CPU design modular and clean.',
+          'Active bistable feedback delivers sub-nanosecond L1/L2 cache hits as long as supply voltage stays applied.',
       },
       {
-        title: 'Multiplexers Prevent Multiple Sources Colliding on Buses',
+        title: 'One-Capacitor DRAM Packs Gigabyte Density via Periodic Refresh',
         explanation:
-          '`ALUSrc` picks Register `B` vs Immediate constant; `MemToReg` picks ALU result vs RAM read data for register writeback.',
+          'Shrinking each bit to `1T + 1C` enables affordable 16–128 GB main memory, managed by sense-amp writeback and 64 ms refresh.',
       },
       {
-        title: 'Only Enabled Destinations Capture State on the Clock Edge',
+        title: 'Floating-Gate NAND Flash Retains Terabytes With Zero Power',
         explanation:
-          'Even if ALU results sit on the writeback bus, RAM stays untouched unless `MemWrite = 1`, and registers stay safe unless `RegWrite = 1`.',
+          'Quantum-tunneled trapped charge stores OS and user files non-volatilely across microsecond block accesses.',
       },
     ],
     storyResolution:
-      'Every block you built in Modules 2–4 snaps together on one clean blueprint—ready to step through live instructions.',
+      'Layering fast SRAM caches in front of dense DRAM and non-volatile Flash gives computers the illusion of memory that is simultaneously fast, huge, cheap, and permanent.',
   },
-  'ce-c-5-3': {
-    storyTitle: 'The Three-Beat Heartbeat Running Three Billion Times a Second',
+
+  'ce-m5-3': {
+    storyTitle: 'Walkie-Talkie Etiquette on Copper Wires & Multi-Port Register Hubs',
     storyHook:
-      'Freeze time inside a running processor and step forward one micro-beat at a time: FETCH the instruction at `Mem[PC]` and bump `PC ← PC + 1`; DECODE its opcode fields and read source registers; EXECUTE in the ALU (or RAM) and WRITE BACK the result! Every app you have ever used is just that heartbeat repeating.',
+      'Give eight kids walkie-talkies tuned to Channel 1 and have two kids hold down `TALK` at the exact same time—all anyone hears is screeching static! Worse, on a circuit board, if Chip A drives a shared wire to `3.3 V` while Chip B drives that same wire to `0 V`, a direct short circuit roasts both output transistors!',
     contextWhyItMatters:
-      'Single-stepping Fetch–Decode–Execute (`F–D–E`) links assembly code directly to hardware bus waveforms and lays the foundation for CPU pipelining.',
+      'Tri-state (`Hi-Z`) arbitration protects external I/O buses, while dual-read / single-write **Register Files** feed two operands into a CPU’s ALU every single clock tick.',
     basicsPlainLanguage:
-      'Watch `ADD R1, R2` travel through all beats: (1) FETCH sends `PC` to instruction memory, loads the machine word into `IR`, and computes `PC + 1`; (2) DECODE slices `IR` fields to read `R1` and `R2` onto the ALU’s `A` and `B` inputs while setting `ALUOp = ADD`; (3) EXECUTE/WRITEBACK computes `R1 + R2` and latches that sum back into `R1` on the rising clock edge!',
+      'External shared buses use **Tri-State Buffers** with THREE modes: `1`, `0`, and **`Hi-Z` (`High-Impedance` = electrically unplugged!)** so all listeners stay unplugged while ONE talker drives the bus. Inside the CPU core, the **Register File** uses two independent **MUX trees** to read `Rs1` and `Rs2` simultaneously in ~150 ps, plus a one-hot decoder to write `Rd` on the clock edge!',
     foundationalPrinciples: [
       {
-        title: '`PC ← PC + 1` Prepares the Next Sequential Line Automatically',
+        title: 'High-Impedance Disconnects Idle Drivers From Shared Buses',
         explanation:
-          'Incrementing `PC` during Fetch means straight-line programs flow forward with zero extra jump instructions.',
+          'Turning off both PMOS and NMOS output switches (`Hi-Z`) lets multiple chips time-share external pins without shorting.',
       },
       {
-        title: 'Each Instruction Activates a Unique Subset of Control Wires',
+        title: 'One-Hot Arbitration Prevents Destructive Bus Contention',
         explanation:
-          '`ADD` asserts `RegWrite=1, MemWrite=0`, whereas `STORE` asserts `MemWrite=1, RegWrite=0` on the exact same datapath!',
+          'Guaranteeing at most one active `OutputEnable` at every instant avoids `VDD`-to-`Ground` shoot-through.',
       },
       {
-        title: 'Overlapping F–D–E Across Instructions Births Pipelining',
+        title: 'Multi-Port Register Files Support Simultaneous Dual Reads and Writes',
         explanation:
-          'Like an assembly line washing, drying, and folding three loads at once, pipelining boosts throughput dramatically.',
+          'Combinational dual-MUX read ports supply two ALU inputs immediately while clocked `Load` logic commits `Rd`.',
       },
     ],
     storyResolution:
-      'Stepping one instruction end-to-end removes the final curtain between software lines and physical transistor switches.',
+      'Clean bus arbitration outside the core and multi-port MUX fabrics inside the core keep data flowing at full clock speed without collisions.',
   },
-  'ce-c-5-4': {
-    storyTitle: 'How Silicon Decides an `if` Statement Without Thinking',
+
+  'ce-m5-4': {
+    storyTitle: 'Rewiring ENIAC Took Three Days—Until Recipes Became Numbers in RAM',
     storyHook:
-      'Without conditional jumps, even a 10-GHz processor is just a glorified music box playing the exact same tune from start to finish! Add ONE tiny AND gate combining the ALU’s `Zero` (`Z`) flag with a `Branch` opcode wire to steer the `PC` input MUX—and suddenly silicon can make decisions!',
+      'In 1945, programming the room-sized ENIAC meant engineers stood in front of giant black switchboards for **three exhausting days** unplugging and replugging hundreds of physical patch cables just to solve one new equation! Then Turing, von Neumann, Eckert, and Mauchly sparked a revolution: what if the *program instructions themselves* were stored as binary numbers inside fast memory?',
     contextWhyItMatters:
-      'Status flags (`Z, N, C, V`) + conditional branches (`BEQ`, `BNE`, `BLT`) are how every `if / elif / else` in Python, C, and JavaScript runs on real hardware.',
+      'The stored-program concept lets one mass-produced chip switch from editing video to flying a drone or running Python in microseconds without touching a screwdriver.',
     basicsPlainLanguage:
-      'To compile `if R1 == R2:`, the CPU first runs `CMP R1, R2`—which simply tells the ALU to compute `R1 − R2`, throw away the numeric difference, and save the `Zero` flag (`Z = 1` if `R1 − R2 == 0`, else `0`) in a 1-bit flag register! Next instruction: `BEQ target` checks `BranchTaken = Branch AND Z`. If `1`, the `PC` MUX loads `target`; if `0`, `PC` calmly advances to `PC + 1`!',
+      'In a **Von Neumann stored-program** computer, instructions (`ADD, LOAD, JZ`) are encoded as ordinary binary numbers sitting in numbered RAM mailboxes right alongside your data! A register called the **Program Counter (`PC`)** points to the current instruction mailbox, fetches it into the **Instruction Register (`IR`)**, and executes it—while modern CPUs split L1 into separate Instruction and Data caches (**Modified Harvard**) so fetches never wait on data loads!',
     foundationalPrinciples: [
       {
-        title: 'Compare Instructions Are Subtractions That Save Only Flags',
+        title: 'Instructions and Data Are Both Binary Numbers in Memory',
         explanation:
-          '`R1 == R2` iff `R1 − R2 == 0` (`Z = 1`), reusing our existing subtractor to answer equality and `<` checks.',
+          'Hardware distinguishes code from data purely by context: fetches via `PC` decode as instructions, `LOAD/STORE` addresses treat bytes as data.',
       },
       {
-        title: 'One `AND` Gate Decides `PC + 1` vs `BranchTarget`',
+        title: 'Stored Programs Enable Compilers and Operating Systems',
         explanation:
-          '`PCSrc = isBranch AND conditionMet` switches the `PC` MUX cleanly on the next rising clock edge.',
+          'Because code is data, a compiler program can write brand-new machine-code bytes into RAM and jump `PC` to run them.',
       },
       {
-        title: 'Skipping the `then` Block Compiles `if` Forward',
+        title: 'Split L1 Harvard Caches Cure the Single-Port Bottleneck',
         explanation:
-          'Compilers invert high-level `if x == 0:` into `BNE skip_label` so false conditions hop cleanly past the guarded body.',
+          'Separate L1 Instruction and Data caches let pipelined cores fetch the next instruction on the exact same cycle a `LOAD` reads data.',
       },
     ],
     storyResolution:
-      'Linking ALU subtraction flags to the Program Counter MUX gives dumb silicon the power of conditional choice.',
+      'Turning hardware wiring into replaceable numbers in memory transformed fixed calculators into universal computers.',
   },
-  'ce-c-5-5': {
-    storyTitle: 'Jumping Backward in Memory to Spin a Million-Step Loop',
+
+  'ce-m5-5': {
+    storyTitle: 'The Sacred Treaty Between Software Compilers and Silicon Hardware',
     storyHook:
-      'How can a program only 6 instructions long process a million sensor readings without filling a million bytes of RAM with code? By pointing a branch instruction BACKWARD to an earlier address (`PC ← PC − 4`)—re-executing those exact same 4 instructions until a counter hits zero!',
+      'How can a game compiled in 2019 run flawlessly on both an Intel laptop and an AMD desktop whose internal transistor layouts look completely different—or an iPhone app run 3× faster on a brand-new Apple M-series chip without changing a single byte of the app? Both sides honor computing’s most important treaty: the **Instruction Set Architecture (`ISA`)**!',
     contextWhyItMatters:
-      'Backward branches turn finite program memory into arbitrarily long computations (Turing completeness)—while illustrating why missing counter updates freeze hardware too.',
+      'Understanding ISAs (`RISC-V`, `ARM64`, `x86-64`) vs. microarchitecture explains binary compatibility, bitfield limits, and hardware/software co-design.',
     basicsPlainLanguage:
-      'Watch a hardware `while (R1 > 0)` loop run in 4 instructions at address `0x04`: check `CMP R1, 0`; forward-exit `BEQ exit_0x10` if already zero; do useful body work (`ADD total, R1`, `SUB R1, 1`); and unconditional backward `JMP 0x04` back to the top! Every pass decrements `R1` closer to `0`, until `Z = 1` triggers the forward exit cleanly.',
+      'The **ISA** defines the exact binary dictionary between compilers and silicon: how many registers exist, how memory addresses work, and which exact bit slices inside a 32-bit instruction word hold the **Opcode** (what to do), **`Rd` / `Rs1` / `Rs2`** (which registers), and **Immediate** (small built-in constant). Hardware wires peel those bit slices straight into decoders—zero text parsing required!',
     foundationalPrinciples: [
       {
-        title: 'Forward Branch Exits, Backward Jump Repeats',
+        title: 'ISAs Decouple Binary Software From Internal Microarchitecture',
         explanation:
-          'Pairing a top guard (`BEQ done`) with a bottom backward jump (`JMP loop_top`) implements `while` cleanly in four lines.',
+          'Chipmakers can redesign pipelines, caches, and transistor nodes freely as long as every ISA opcode preserves its contract.',
       },
       {
-        title: 'Signed Negative Offsets Step `PC` Backward',
+        title: 'Fixed Bitfield Positions Wire Straight Into Hardware MUXes',
         explanation:
-          'Adding a two’s-complement negative offset like `−4` to `PC` reuses the exact same adder to jump earlier in memory!',
+          'Keeping `Rd`, `Rs1`, and `Rs2` in consistent bit slots lets the Register File begin reading operands in parallel with opcode decoding.',
       },
       {
-        title: 'Cycle Count Scales Linearly With Iterations',
+        title: 'Finite Instruction Widths Trade Off Opcodes, Registers, and Immediates',
         explanation:
-          '`k` loop iterations × `m` instructions per pass + loop overhead predicts exact execution microseconds on embedded chips.',
+          'In a 32-bit RISC word, spending 5 bits each on 32 registers plus opcode bits leaves 12–20 bits for immediate constants.',
       },
     ],
     storyResolution:
-      'Seeing a `while` loop as four bytes of machine code jumping backward connects Python loops straight down to clock cycles.',
+      'A crisp binary ISA contract lets software last for decades while silicon microarchitectures reinvent themselves every year.',
   },
-  'ce-c-5-6': {
-    storyTitle: 'Peeling the Hood Off One Line of Python: `total += scores[i]`',
+
+  'ce-m5-6': {
+    storyTitle: 'Cash in Hand (`#5`) vs. Key to Locker #5 (`[5]`)',
     storyHook:
-      'In Python, `total += scores[i]` looks like a single effortless step. Peek under the compiler/interpreter hood, though, and watch the CPU run a crisp choreography of address math (`base + i`), a RAM `LOAD`, an ALU `ADD`, and register writeback—explaining instantly why clean loops run fast and sloppy inner lookups lag!',
+      'Every assembly programmer remembers their first hilarious bug: writing `LOAD R1, [5]` when they meant `MOVI R1, #5`, and wondering why `R1` suddenly held `247` instead of `5`! One instruction handed `R1` a literal `$5` bill right out of the instruction word; the other handed RAM the *key to Mailbox #5* and grabbed whatever mystery number was parked inside!',
     contextWhyItMatters:
-      'Tracing high-level expressions down to assembly (`LOAD / ALU / STORE / BRANCH`) bridges computer science and computer engineering into one unified mental picture.',
+      'Addressing modes—especially `Base + Offset` (`Mem[Rs1 + Offset]`)—are how C pointers, Python lists, object fields, and stack variables work in silicon.',
     basicsPlainLanguage:
-      'Variables that fit in CPU registers (`total`, `i`) compute in single-cycle `ADD` instructions. Array elements live out in RAM, so `scores[i]` computes effective address `Addr = base_scores + i`, executes `LOAD R_val, [Addr]` to copy that byte into a temporary register, and then runs `ADD R_total, R_val`! Every Python construct—variables, lists, `if`, `while`—lowers cleanly onto our tiny instruction set.',
+      'Modern RISC **Load/Store** machines keep operand rules super clean: **Immediate** packs small constants right inside the instruction (`#5`); **Register** uses fast CPU registers (`R2`); and ONLY `LOAD` and `STORE` touch RAM using **Base + Offset (`Mem[Rs1 + Offset]`)**, where the ALU adds pointer register `Rs1` plus byte `Offset` (`index × sizeof(item)`)!',
     foundationalPrinciples: [
       {
-        title: 'One High-Level Statement Expands Into Several Machine Ops',
+        title: 'Immediate Mode Embeds Small Constants With Zero RAM Traffic',
         explanation:
-          'Compound expressions unpack into explicit temporary registers, memory loads, ALU steps, and stores.',
+          'Constants like `+1` or `+4` ride inside the instruction word itself, saving a separate data-memory fetch.',
       },
       {
-        title: 'Base-Plus-Index Addressing Walks Arrays Cleanly',
+        title: 'Load/Store Discipline Restricts ALU Math to Fast Registers',
         explanation:
-          'Adding loop index `i` (scaled by element byte size) to array start address `Base` locates `scores[i]` in one addition.',
+          'Keeping arithmetic register-to-register while isolating RAM access to `LOAD/STORE` streamlines pipelined execution.',
       },
       {
-        title: 'Keeping Loop Totals in Registers Saves RAM Traffic',
+        title: 'Base Plus Byte Offset Powers Every Array and Struct',
         explanation:
-          'Accumulating `total` in a register and writing to RAM once after the loop finishes runs dramatically faster than storing every turn.',
+          'Computing `EffectiveAddr = Reg[Rs1] + Offset` in the ALU accesses `struct.field` and `array[i]` (scaled by byte size!) cleanly.',
       },
     ],
     storyResolution:
-      'Nothing between your Python keyboard and glowing MOSFET gates is a black box anymore—you can trace the entire stack top to bottom!',
+      'Immediate, Register, and Base+Offset addressing modes give machine instructions effortless reach across constants, registers, and gigabytes of RAM.',
   },
-  'ce-c-5-7': {
-    storyTitle: 'How Writing to Magic Address `0xFF` Turns On a Physical Real-World LED',
+
+  'ce-m5-7': {
+    storyTitle: 'Leaving a Trail of Breadcrumb Return Addresses in RAM',
     storyHook:
-      'Our CPU only knows how to `LOAD` and `STORE` memory addresses—it doesn’t even have a special `TURN_ON_MOTOR` instruction! So how does software blink an LED, spin a drone propeller, or read a thermometer? Through a brilliant hardware illusion called MEMORY-MAPPED I/O (`MMIO`)!',
+      'When `main()` calls `drawScene()`, which calls `drawTree()`, which calls `drawBranch()` recursively 8 levels deep, the CPU only has **one** `Program Counter` and **one** set of registers! How does `drawBranch()` know the exact line inside its parent `drawBranch()`—and eventually `main()`—to jump back to without getting hopelessly lost?',
     contextWhyItMatters:
-      'Almost every modern ARM, RISC-V, and embedded microcontroller controls pins, timers, UART serial ports, and displays via special reserved memory addresses.',
+      'The hardware **Stack Pointer (`SP`)** makes nested function calls, local variables, interrupt handlers, and recursion physically possible.',
     basicsPlainLanguage:
-      'Reserve the top slice of the address map—say `0xF0..0xFF`—for physical hardware peripherals instead of normal RAM! An address decoder watches the address bus: addresses `0x00..0xEF` route to normal RAM, while `STORE 0xFF, 1` routes straight to an output latch wired to a real LED pin, and `LOAD R1, [0xFE]` reads live sensor switches straight onto the data bus!',
+      'Hardware reserves one register—the **Stack Pointer (`SP`)**, starting near the top of RAM and growing **downward**—to manage a Last-In, First-Out (`LIFO`) pile of **stack frames**! Before making a nested `CALL`, a function **PUSHes** (`SP ← SP − 4; Mem[SP] ← ReturnAddr`) its return bookmark and saved registers onto RAM; when finished, it **POPs** them back in reverse order and executes **`RET`**!',
     foundationalPrinciples: [
       {
-        title: 'Address Decoders Carve One Map Into RAM vs Peripherals',
+        title: 'LIFO Stack Ordering Matches Nested Call-and-Return Perfectly',
         explanation:
-          'High address bits (`Addr >= 0xF0`) steer reads and writes to I/O registers using standard `LOAD` and `STORE` instructions.',
+          'Because the most recently called inner function is always the first to finish, a LIFO stack unwinds arbitrarily deep calls cleanly.',
       },
       {
-        title: 'Output Latches Hold Pin State Steady Between Writes',
+        title: 'Private Stack Frames Enable Arbitrary Recursion',
         explanation:
-          'Writing `1` to LED register `0xFF` latches into a D flip-flop so the LED stays lit while the CPU goes off doing other math.',
+          'Decrementing `SP` gives every recursive activation its own isolated RAM slice for arguments, locals, and return address.',
       },
       {
-        title: 'Hardware Registers Can Change Without CPU Writes (`volatile`)',
+        title: 'Unbounded Growth Collides Into Stack Overflow Guards',
         explanation:
-          'Unlike normal RAM, sensor input `0xFE` changes whenever the outside world changes—so compilers must never cache away live reads!',
+          'Missing base cases march `SP` downward until hitting an unmapped OS guard page or heap boundary.',
       },
     ],
     storyResolution:
-      'With Memory-Mapped I/O, our stored-program CPU breaks out of silicon isolation to sense and control the physical world!',
+      'One register (`SP`) plus `Base+Offset` RAM turns flat linear memory into a recursive call tree of unlimited depth.',
   },
-  'ce-c-6-1': {
-    storyTitle: 'Slicing Smooth Lake Temperature Into 256 Digital Stairsteps',
+
+  // ===================== CE6: BUILDING & PROGRAMMING A SINGLE-CYCLE CPU =====================
+  'ce-m6-1': {
+    storyTitle: 'Connecting Five Familiar Bricks Into a Thinking Processor',
     storyHook:
-      'A lake thermistor outputs a smooth analog voltage anywhere between `0.000 V` and `3.300 V`—say `1.654321… V`—yet an 8-bit CPU register can only hold integers `0` through `255`! An Analog-to-Digital Converter (`ADC`) acts as the border translator, snapping smooth voltage onto the nearest integer rung of a 256-step ladder.',
+      'Take a step back and look at your workbench: you already built an Adder/ALU, Multiplexers, Flip-Flop Registers, Decoders, and RAM! None of them is "smart" alone—yet connect those exact five bricks in one clocked circle steered by three 2-to-1 MUXes, and the circuit wakes up able to run **any computable program in the universe**!',
     contextWhyItMatters:
-      'ADC resolution (`2ᴺ` levels) and quantization step size (`ΔV = V_ref / 2ᴺ`) govern digital microphones, cameras, medical ECGs, and environmental sensors.',
+      'Seeing the entire CPU datapath on one diagram demystifies processors forever—from tiny $0.50 microcontrollers to 16-core workstation chips.',
     basicsPlainLanguage:
-      'An `N`-bit ADC divides reference range `[0, V_ref]` into `2ᴺ` steps of height `LSB = V_ref / 2ᴺ` (for 8 bits on `3.3 V`, about `12.9 mV` per step!). An input voltage converts to integer code `Code = floor((V_in / V_ref) × 2ᴺ)` (clamped at `2ᴺ − 1`). Every extra bit of ADC resolution cuts step rounding error in half—upgrading from 8-bit (`256` steps) to 12-bit (`4,096` steps) shrinks steps down below `1 mV`!',
+      '`PC` feeds **Instruction Memory** → instruction bits land in `IR` → register fields select operands from the **Register File** → **ALU** computes the math or RAM address → **Data Memory** reads/writes on loads/stores → and a **Writeback MUX** loops either the ALU answer or RAM data right back into the Register File while `PC` advances!',
     foundationalPrinciples: [
       {
-        title: '`N` Bits Partition `V_ref` Into `2ᴺ` Discrete Codes',
+        title: 'Closed Datapath Loops Feed Results Back Into Registers',
         explanation:
-          '8 bits yield codes `0..255`; 10 bits yield `0..1023`; 12 bits yield `0..4095`.',
+          'Routing ALU and Data Memory outputs back to the Register File write port lets each instruction build on prior steps.',
       },
       {
-        title: 'Quantization Error Lives Within One Step Size',
+        title: 'Three Strategic Multiplexers Reconfigure One Shared Highway',
         explanation:
-          'Rounding continuous voltage onto discrete codes introduces an unavoidable tiny rounding gap bounded by step size `ΔV`.',
+          '`ALUSrc` (`Rs2` vs `Imm`), `MemToReg` (`ALU` vs `RAM`), and `PCSrc` (`PC+1` vs `Target`) let one datapath run every instruction.',
       },
       {
-        title: 'Voltages Above `V_ref` Saturate (Clip) at Max Code',
+        title: 'Datapath Provides Muscle While Control Provides Direction',
         explanation:
-          'Feeding `4.0 V` into a `3.3 V` 8-bit ADC pins the output flat at `255`, losing peak detail unless scaled beforehand.',
+          'Separating data-carrying buses/registers from control enable wires keeps processor design modular and verifiable.',
       },
     ],
     storyResolution:
-      'Translating `V_in` cleanly into `0..255` digital codes brings live analog sensor readings right onto our CPU’s memory-mapped bus.',
+      'Five hardware blocks linked by three MUXes transform humble gates and flip-flops into a complete general-purpose CPU.',
   },
-  'ce-c-6-2': {
-    storyTitle: 'Why Counting Busy-Wait Loops Drift While Hardware Timers Stay Metronome-True',
+
+  'ce-m6-2': {
+    storyTitle: 'Slowing a Gigahertz Heartbeat Down to Three Human Steps',
     storyHook:
-      'Try sampling a sensor “once per second” by writing a software delay loop `for i in range(1000000): pass`: the moment an `if` branch takes longer on a hot sample, your 1-second spacing drifts out of rhythm! Dedicated HARDWARE TIMERS count crystal clock ticks independently in silicon so sampling stays dead-accurate while the CPU sleeps.',
+      'At `3 GHz`, your CPU completes three billion instruction cycles in the single second it takes you to blink! Slow that blur down a billion-fold with a lab microscope, and every single instruction—from adding two numbers to rendering a 3D frame—beats in the exact same calm, three-step rhythm: **Fetch, Decode, Execute**.',
     contextWhyItMatters:
-      'Hardware prescalers and auto-reload period registers keep pacemakers, audio codecs (`48 kHz`), motor loops, and field loggers locked to exact wall-clock intervals while saving 99% battery.',
+      'Register-Transfer Level (`RTL`) micro-stepping is how chip architects write SystemVerilog/VHDL and verify processor correctness cycle by cycle.',
     basicsPlainLanguage:
-      'A hardware timer feeds the fast system clock (`f_clk`, say `1 MHz`) through a PRESCALER divider (`÷P`) into an up-counter compared against a target `Reload` register (`ARR`). Every `(P × (ARR + 1)) / f_clk` seconds, the counter hits target, resets automatically to `0` on the very next tick, and raises a `TimerTick` flag (or wakes the sleeping CPU) with zero cumulative drift!',
+      '1. **FETCH (`IR ← Mem[PC]; PC ← PC + 1`)**: grab the instruction at `PC` and bump the bookmark to the next line. 2. **DECODE**: peel the Opcode and read `Rs1, Rs2` out of the Register File. 3. **EXECUTE & WRITEBACK**: compute inside the ALU, touch Data RAM if needed, and latch the result into `Rd` (or jump `PC`) on the active clock edge!',
     foundationalPrinciples: [
       {
-        title: 'Prescaler Times Reload Period Sets Exact Cadence',
+        title: 'Instruction Fetch Runs Identically Before Decoding Exists',
         explanation:
-          'Dividing `1,000,000 Hz` by prescaler `1,000` gives a `1 kHz` (`1 ms`) tick; counting `1,000` ticks triggers at an exact `1.000 s`!',
+          'Every cycle begins with `IR ← Mem[PC]` and speculative `PC + 1` before hardware even knows which opcode arrived.',
       },
       {
-        title: 'Hardware Auto-Reload Eliminates Software Jitter',
+        title: 'Register-Transfer Notation Captures Exact Clocked Updates',
         explanation:
-          'Because the counter wraps in silicon regardless of what code branch the CPU is running, sample timestamps never drift.',
+          'Expressions like `Reg[rd] ← ALU(A, B)` specify both the combinational source path and the edge-triggered destination register.',
       },
       {
-        title: 'Sleep-Between-Ticks Slashes Embedded Battery Drain',
+        title: 'Architectural State Commits Cleanly at Cycle Boundaries',
         explanation:
-          'Waking for `0.2 ms` each second and sleeping `999.8 ms` lets a coin-cell sensor run for months instead of hours.',
+          'Intermediate wires settle mid-cycle while `PC`, Registers, and RAM commit deterministically on the clock edge.',
       },
     ],
     storyResolution:
-      'Handing timekeeping to a hardware counter gives our Field Station Swiss-watch sampling precision at a tiny fraction of active power.',
+      'Micro-stepping `FETCH → DECODE → EXECUTE` reveals that every software program is an orderly parade of register transfers.',
   },
-  'ce-c-6-3': {
-    storyTitle: 'Dashcams That Record All Day Inside a Tiny Memory Card',
+
+  'ce-m6-3': {
+    storyTitle: 'Pulling Back the Curtain on the Wizard Inside the Control Unit',
     storyHook:
-      'A car dashcam or an embedded sensor with only `64 bytes` of RAM runs nonstop for six months—where do a million readings go without crashing `OutOfMemory`? Into a RING BUFFER (circular buffer) that wraps its write pointer modulo `N`, smoothly overwriting the oldest history with the newest!',
+      'When students first see `RegWrite`, `MemWrite`, `ALUSrc`, and `PCSrc` lighting up in exact choreography for every instruction, they often suspect a tiny hidden program is running inside the **Control Unit**. Pull back the curtain like Dorothy in Oz—and you discover the "wizard" is just a plain **combinational truth table** made of AND and OR gates!',
     contextWhyItMatters:
-      'Fixed-size power-of-two ring buffers are universal in UART serial drivers, audio streaming, flight data recorders (“black boxes”), and embedded telemetry.',
+      'Synthesizing hardwired Control Units proves there is zero circular magic in computing—pure gates decode binary opcodes into datapath control lines.',
     basicsPlainLanguage:
-      'Allocate a fixed array `buf[0..N-1]` plus `head` (write index) and `tail` (read index) or `count`. Every write stores at `buf[head]` and advances `head = (head + 1) mod N`! Pick `N` as a power of two—like `N = 8` or `64`—and `(head + 1) mod 8` simplifies in hardware to a single zero-delay bitwise mask: `(head + 1) & 0b0111`!',
+      'Make a table with one row per instruction type (`R-Type, LOAD, STORE, BRANCH`) and one column per control wire (`RegWrite, ALUSrc, MemWrite, MemToReg, Branch`). Fill in `1`, `0`, or `X` (`Don’t Care`, like `MemToReg` during `STORE` since `RegWrite = 0` anyway!), then wire simple OR/AND equations like `RegWrite = IsRType + IsLoad` and `MemWrite = IsStore`!',
     foundationalPrinciples: [
       {
-        title: 'Modulo Wrap-Around Bounds Memory Strictly at `O(N)`',
+        title: 'Control Units Are Combinational Decoders From Opcode to Enables',
         explanation:
-          'Whether running for ten seconds or ten years, a circular buffer never allocates a single extra byte of RAM.',
+          'Opcode bitfields feed AND/OR logic directly to assert MUX selects and write-enable strobes.',
       },
       {
-        title: 'Power-of-Two Sizes Turn Modulo Into Bitwise `AND`',
+        title: 'Strict Write-Enable Discipline Protects Registers and RAM',
         explanation:
-          '`x mod 2ᵏ` equals `x & (2ᵏ − 1)`, replacing an expensive multi-cycle divider circuit with simple wire masking!',
+          '`MemWrite` asserts ONLY on `STORE`, and `RegWrite` asserts ONLY on register-producing instructions (`ALU` / `LOAD`).',
       },
       {
-        title: 'Track `count` to Distinguish Completely Empty From Full',
+        title: 'Don’t-Care Entries Shrink Control Gate Complexity',
         explanation:
-          'Because `head == tail` occurs both when empty (`count = 0`) and completely full (`count = N`), maintaining `count` removes ambiguity.',
+          'Whenever a write-enable is `0`, upstream MUX selects become `X` don’t-cares that simplify K-map equations.',
       },
     ],
     storyResolution:
-      'One tiny circular array keeps the freshest `N` lake readings ready at all times without ever overflowing microcontroller RAM.',
+      'A handful of minterm gates turns binary opcodes into the conductor’s baton orchestrating the entire CPU datapath.',
   },
-  'ce-c-6-4': {
-    storyTitle: 'Catching a Microsecond Lightning Spike While the CPU Naps',
+
+  'ce-m6-4': {
+    storyTitle: 'Why LOAD Is the Marathon Runner Holding Back the Whole Single-Cycle Team',
     storyHook:
-      'Suppose our timer wakes the CPU once per second—and at `t = 0.412 s`, a dangerous `2-millisecond` voltage spike hits the probe and vanishes before `t = 1.000 s`! Software polling misses it completely! A hardware COMPARATOR feeding a Set-Reset INTERRUPT LATCH catches the transient in nanoseconds and holds the alarm flag raised until software checks in.',
+      'Watch a `LOAD` instruction sprint across a single-cycle CPU: it has to fetch from Instruction Memory, read base register `Rs1`, add `Base + Offset` in the ALU, wait on Data Memory, AND steer the loaded word back into `Rd`—touching **every single major block on the chip** in series! Meanwhile, poor fast `ADD` finishes early and taps its foot waiting for `LOAD`’s slow clock!',
     contextWhyItMatters:
-      'Hardware comparators + sticky interrupt latches power smoke detectors, overcurrent breakers, airbag triggers, and wake-on-threshold IoT sensors.',
+      'Analyzing `LOAD` vs. `STORE` vs. `ADD` paths reveals why non-pipelined single-cycle CPUs suffer low `f_max` and directly motivates 5-stage pipelining (`CE7.2`).',
     basicsPlainLanguage:
-      'An analog/digital COMPARATOR continuously watches `Signal > Threshold` with zero software CPU involvement. Wire its output into the `Set` input of an SR Latch (`AlertFlag`): even if `Signal` spikes above `Threshold` for a single microsecond and drops right back down, `AlertFlag` snaps to `1` and STAYS `1` (“sticky latch”) until the CPU reads the event and writes `1` to `ClearAlert`!',
+      'In a single-cycle CPU (`CPI = 1`), the clock period `T_clk` cannot speed up on `ADD` cycles and stretch on `LOAD` cycles—one crystal oscillator sets `T_clk` for *all* instructions! Because `LOAD` traverses all 5 sequential delays (`IMem + RegRead + ALU + DMem + RegWriteSetup`), `LOAD` dictates `T_min` for the entire processor.',
     foundationalPrinciples: [
       {
-        title: 'Continuous Hardware Watch Catches Between-Sample Spikes',
+        title: 'LOAD Traverses All Five Datapath Blocks in Series',
         explanation:
-          'Unlike periodic software polling, a comparator monitors the wire continuously so sub-millisecond transients never slip by.',
+          'Fetching the instruction, reading `Rs1`, computing `EA`, reading Data RAM, and setting up `Rd` sum into worst-case `T_LOAD`.',
       },
       {
-        title: 'Sticky Latch Remembers Brief Events Until Cleared',
+        title: 'STORE Uses Both Register Read Ports and Skips Writeback',
         explanation:
-          'Latching `Set` decouples fast physical event duration from slower software response and radio reporting schedules.',
+          '`STORE` reads `Rs1` (address base) and `Rs2` (payload to write) in parallel while holding `RegWrite = 0`.',
       },
       {
-        title: 'Interrupt Wakeup Combines Deep Sleep With Instant Reflex',
+        title: 'Fixed Single-Cycle Clocks Penalize Fast Instructions',
         explanation:
-          'Routing `AlertFlag` to the CPU’s interrupt wakeup pin lets the system sleep at microwatts and wake within microseconds of an emergency.',
+          'Every `ADD` and `BEQ` pays the full `T_LOAD` clock period until pipelining slices those 5 blocks apart.',
       },
     ],
     storyResolution:
-      'Pairing a continuous comparator with a sticky latch guarantees no fleeting hazard ever escapes while the processor conserves power.',
+      'Tracing `LOAD` and `STORE` completes data movement across RAM—and spotlights the exact critical-path bottleneck that pipelining will shatter.',
   },
-  'ce-c-6-5': {
-    storyTitle: 'Why the Screen Reads Zero When Four Stages Sit in Between',
+
+  'ce-m6-5': {
+    storyTitle: 'How One Tiny AND Gate Gives Silicon the Power to Choose',
     storyHook:
-      'Your embedded readout suddenly displays `0x00` regardless of water temperature! Five stages sit in the chain: `Sensor → Voltage Divider → ADC → MMIO Bus → CPU Firmware`. Replacing parts at random wastes hours—probing the midpoint boundary (`ADC Output`) slices the entire hardware+software chain in half on Probe #1!',
+      'In 1843, Ada Lovelace realized what separated Charles Babbage’s Analytical Engine from every mechanical calculator before it: the machine could *change which card it read next based on the result of its own math*! Inside a modern CPU, that world-changing leap—every `if`, `else`, and game collision check—boils down to **one 2-input AND gate** wired to the `PC` MUX!',
     contextWhyItMatters:
-      'Cross-boundary hardware/firmware fault isolation is the daily superpower of embedded systems, robotics, and spacecraft engineers.',
+      'Conditional branching (`BEQ, BNE, JZ, BLT`) turns straight-line calculators into Turing-complete decision-making computers.',
     basicsPlainLanguage:
-      'Treat `Sensor → Analog Wire → ADC Code → MMIO Read → Display` as a 5-stage pipeline where signals must match physics at each boundary! Probe right at the Analog/Digital border first: if `V_analog = 1.65 V` is healthy going INTO the ADC while `ADC_code = 0x00` coming OUT, you just exonerated the sensor, wires, AND CPU firmware in one check—the fault lives inside the ADC (like missing `CLK` or `V_ref`)!',
+      'To test `if (R1 == R2)`, the ALU subtracts `R1 − R2`: if they match, the difference is `0` and the ALU’s **`Zero` flag (`Z`)** jumps to `1`! Wire `PCSrc = Branch AND Zero` into the 2-to-1 MUX feeding `PC`: when `PCSrc = 1`, `PC` loads `BranchTarget` instead of `PC + 1`, leaping straight to the chosen code path!',
     foundationalPrinciples: [
       {
-        title: 'Midpoint Boundary Probes Halve Hardware+Software Chains',
+        title: 'Subtraction Plus Zero Detection Evaluates Equality in Hardware',
         explanation:
-          'Checking the ADC boundary immediately tells you whether to grab a voltmeter (analog upstream) or a debugger (digital downstream).',
+          '`R1 − R2 == 0` raises `Zero = 1` in one ALU pass without needing separate equality circuitry.',
       },
       {
-        title: 'Known Test Injections Isolate Broken Sensors From Broken Code',
+        title: 'One AND Gate Steers the Program Counter Multiplexer',
         explanation:
-          'Feeding a known `1.65 V` test source into the ADC proves whether downstream digitization and software scale `128` properly.',
+          '`PCSrc = Branch · Condition` chooses cleanly between sequential `PC + step` and `PC + Offset`.',
       },
       {
-        title: 'Verify Power, Ground, Clock, and Enable Before Blaming Logic',
+        title: 'Compilers Invert High-Level Conditions to Hop Over Skipped Blocks',
         explanation:
-          'In real labs, 80% of “dead stage” mysteries trace back to `Enable = 0`, an unclocked register, or an unshared ground return.',
+          'High-level `if (a == b)` compiles to `BNE a, b, SkipIf` so true cases fall straight into the body.',
       },
     ],
     storyResolution:
-      'Two calm boundary probes pinpoint hardware-versus-firmware faults in seconds instead of swapping boards in the dark.',
+      'Feeding the ALU’s Zero/Sign flags back into the `PC` MUX gives pure silicon the power to make decisions.',
   },
-  'ce-c-6-6': {
-    storyTitle: 'Why No Engineer Gets Infinite Speed, Infinite Battery, and $1 Cost at Once',
+
+  'ce-m6-6': {
+    storyTitle: 'Six Instructions in RAM Performing a Billion Calculations',
     storyHook:
-      'A wildlife team asks for an Odyssey buoy sensor that samples 100,000 times a second at 16-bit precision, stores a year of uncompressed RAM logs, costs under $5, and runs two years on a coin cell! Do the quick power-and-memory math and the coin cell dies before lunchtime on Day 1!',
+      'If a CPU could only jump *forward*, a 1,000-line program could execute at most 1,000 instructions before hitting the bottom and halting! Flip the branch offset **negative** so `PC` jumps **backward** to an earlier address (`Target < PC`), and just 3 tiny instructions in RAM can sum a million pixels, search a database, or simulate a galaxy!',
     contextWhyItMatters:
-      'Real computer engineering isn’t just “making circuits work”—it is balancing four coupled budgets: Power (`mW`), Memory (`bytes`), Latency (`ms`), and Cost (`$`).',
+      'Backward conditional branches implement every `while`, `for`, and array scan in machine code—and exhibit `99%+` predictability exploited by hardware branch predictors.',
     basicsPlainLanguage:
-      'CMOS dynamic power scales linearly with clock frequency AND quadratically with supply voltage (`P_dyn ∝ C · V² · f`)! Lowering clock rate when idle, duty-cycling active time (`P_avg = D · P_on + (1 − D) · P_sleep`), picking right-sized ADC bit width + ring buffers, and offloading threshold watches to hardware comparators lets you meet every scientific requirement inside real battery and RAM ceilings.',
+      'A machine-code loop initializes a counter/pointer register, runs the body instructions, updates the counter (`SUBI R1, R1, #1`), and executes a backward branch (`JNZ LoopTop`). As long as `R1 ≠ 0` (`Z = 0`), `PC` rewinds to `LoopTop`; the exact cycle `R1` hits `0` (`Z = 1`), `JNZ` falls through and exits cleanly!',
     foundationalPrinciples: [
       {
-        title: 'Duty-Cycling Multiplies Battery Life Dramatically',
+        title: 'Negative Branch Offsets Create Repeating Hardware Loops',
         explanation:
-          'Running `10 mW` for `1%` of each second and sleeping at `10 µW` for `99%` drops average draw nearly 100× down to `~0.11 mW`!',
+          'Rewinding `PC` to `LoopTop` lets compact static code execute millions of dynamic instructions.',
       },
       {
-        title: 'Voltage Squared Dominates Dynamic Silicon Power',
+        title: 'Dynamic Instruction Count Multiplies Body Size by Iterations',
         explanation:
-          'Dropping core logic from `5.0 V` to `1.8 V` slashes switching energy per transition by nearly `(1.8 / 5.0)² ≈ 87%`!',
+          'Performance depends on total dynamic instructions executed (`Setup + N × Body`), not static file length.',
       },
       {
-        title: 'Hardware Offload Beats High-Speed Software Polling',
+        title: 'Loop-Closing Branches Are Taken Almost Every Time',
         explanation:
-          'Letting a microwatt comparator watch for spikes while the CPU sleeps at `1 Hz` beats keeping a `50 MHz` core awake nonstop.',
+          'An `N`-iteration loop takes its backward branch `N − 1` times and falls through only once (`(N−1)/N` taken rate).',
       },
     ],
     storyResolution:
-      'Quantifying power, RAM, and latency budgets turns impossible wishlists into balanced, buildable engineering designs.',
+      'Backward conditional branches unleash boundless repetitive computation from tiny footprints of instruction memory.',
   },
+
+  'ce-m6-7': {
+    storyTitle: 'From Human Python & C Down to Raw Hex Bytes—Zero Black Boxes Left',
+    storyHook:
+      'When you type `while n > 0: total += n; n -= 1`, there are NO variable names like `total` and NO `while` keywords anywhere inside silicon! How does human prose become voltages flipping `R0` and `PC`? A **Compiler, Assembler, and Linker** relay-team lowers your thoughts step-by-step down into the exact binary opcodes your CPU executes.',
+    contextWhyItMatters:
+      'Tracing code through compilation, register allocation, and label resolution unites Computer Science software with Computer Engineering silicon.',
+    basicsPlainLanguage:
+      '1. The **Compiler** translates expressions and control flow into assembly instructions while assigning hot variables to fast CPU registers (`total → R0, n → R1`, spilling extras onto `[SP]`). 2. A two-pass **Assembler** records label addresses (`Loop: → 0x08`) in a symbol table and packs opcodes + PC-relative byte offsets into binary `.o` files. 3. The **Linker** stitches libraries into your final executable!',
+    foundationalPrinciples: [
+      {
+        title: 'Register Allocation Maps Named Variables Onto Hardware Registers',
+        explanation:
+          'Keeping active loop variables inside `R0..R31` avoids slow RAM traffic, spilling onto `[SP + offset]` only when registers fill.',
+      },
+      {
+        title: 'Two-Pass Assemblers Turn Human Labels Into Numeric Offsets',
+        explanation:
+          'Pass 1 measures byte addresses of all labels (including forward jumps); Pass 2 encodes `Target − PC` into bitfields.',
+      },
+      {
+        title: 'One ISA Supports Every Programming Language Equally',
+        explanation:
+          'Once compiled or JIT-translated to machine hex, C, Rust, Swift, and Python loops execute on the exact same ALU and registers.',
+      },
+    ],
+    storyResolution:
+      'You have bridged the entire chasm from a 3.3 V battery loop to compiled software running on a processor you understand wire-by-wire.',
+  },
+
+  // ===================== CE7: PIPELINING, CACHES, VIRTUAL MEMORY & PARALLELISM =====================
+  'ce-m7-1': {
+    storyTitle: 'Bursting the "Megahertz Myth" With the Iron Law of Performance',
+    storyHook:
+      'Around 2002, shoppers stared baffled as a `1.6 GHz` laptop finished video renders faster than a rival `2.4 GHz` desktop! How could fewer clock ticks per second win the race? Because clock rate (`GHz`) is only how fast a runner’s feet patter—you ALSO have to measure how far each stride carries them (`CPI`) and how many strides the route takes (`Instructions`)!',
+    contextWhyItMatters:
+      'The **Iron Law (`Time = IC × CPI × T_clk`)** is the master compass used by every CPU, GPU, and compiler team to evaluate real-world speedups.',
+    basicsPlainLanguage:
+      'True execution time in seconds equals **Dynamic Instructions (`IC`) × Cycles Per Instruction (`CPI`) × Seconds Per Cycle (`T_clk = 1 / f`)**. Better algorithms and compilers shrink `IC`; pipelining, branch predictors, and caches shrink `CPI`; and faster circuits/transistors shrink `T_clk`—only their **product** tells the truth!',
+    foundationalPrinciples: [
+      {
+        title: 'Three Multiplicative Knobs Govern Total Execution Time',
+        explanation:
+          '`Time = IC × CPI × T_clk` proves that improving one factor fails if it inflates another factor by more.',
+      },
+      {
+        title: 'Clock Frequency Alone Never Measures Processor Speed',
+        explanation:
+          'Comparing `GHz` across different microarchitectures ignores massive differences in `CPI` and `IC`.',
+      },
+      {
+        title: 'Workload Instruction Mix Determines Weighted Average CPI',
+        explanation:
+          'Overall `CPI = ∑ (Fractionᵢ × CPIᵢ)` weights ALU, memory-stall, and branch penalties by how often each runs.',
+      },
+    ],
+    storyResolution:
+      'Every architectural invention in Subtopic 7 targets a specific term of the Iron Law to slash wall-clock execution time.',
+  },
+
+  'ce-m7-2': {
+    storyTitle: 'Henry Ford’s Laundry Room Inside a 5-Stage RISC Processor',
+    storyHook:
+      'Suppose you have 4 loads of laundry (`Wash 30m → Dry 30m → Fold 30m`): waiting for Load 1 to be completely folded before putting Load 2 in the washer wastes **6 hours**! Start Load 2 washing the instant Load 1 moves to the dryer, and clean folded laundry emerges **every 30 minutes**! That exact assembly line—**Pipelining**—multiplies CPU throughput nearly five-fold.',
+    contextWhyItMatters:
+      'Every modern microprocessor—from $1 Cortex-M chips to supercomputers—uses instruction pipelining to achieve gigahertz clock speeds at `CPI ≈ 1`.',
+    basicsPlainLanguage:
+      'Stand four clocked pipeline register walls (`IF/ID`, `ID/EX`, `EX/MEM`, `MEM/WB`) between our 5 CPU blocks (**`IF` Fetch · `ID` Decode · `EX` Execute · `MEM` Data Access · `WB` Writeback**). Now `T_clk` shrinks from the sum of all 5 blocks down to just the **slowest single stage** (`+ t_reg`), while **5 consecutive instructions fly in overlap**—graduating 1 finished instruction per short tick!',
+    foundationalPrinciples: [
+      {
+        title: 'Pipelining Multiplies Throughput Rather Than Single-Op Latency',
+        explanation:
+          'One isolated instruction still takes 5 stages, yet overlapping 5 instructions finishes 1 instruction every `T_pipe`.',
+      },
+      {
+        title: 'Slowest Pipeline Stage Plus Register Overhead Sets T_pipe',
+        explanation:
+          'Balanced stage delays maximize speedup; one slow unbalanced stage bottlenecks every stage’s shared clock.',
+      },
+      {
+        title: 'Control Signals and Destination IDs Travel Alongside Data',
+        explanation:
+          '`ID/EX → EX/MEM → MEM/WB` carry each instruction’s `Rd` and `RegWrite` tags so Cycle 5 writes to the right register.',
+      },
+    ],
+    storyResolution:
+      'Slicing a single-cycle datapath into 5 overlapped stages achieves both a multi-gigahertz clock (`T_pipe`) and `1` completion per cycle.',
+  },
+
+  'ce-m7-3': {
+    storyTitle: 'Passing the Baton Straight Across the Track: Hardware Forwarding',
+    storyHook:
+      'Our 5-stage assembly line hits an urgent snag on `ADD R1, R2, R3` followed immediately by `SUB R4, R1, R5`: `SUB` reaches the ALU in Cycle 4, while `ADD` won’t write the new `R1` into the Register File until Cycle 5! Must `SUB` slam on the brakes for 2 wasted bubble cycles? Look closer: `ADD` ALREADY computed the exact sum at the end of Cycle 3—sitting right in `EX/MEM`!',
+    contextWhyItMatters:
+      'Hardware **Forwarding (Bypassing)** eliminates the vast majority of Read-After-Write (`RAW`) stalls, preserving near-ideal `CPI` on real dependent code.',
+    basicsPlainLanguage:
+      'Instead of waiting for `R1` to trek all the way to `WB` and back, **Bypass Wires + MUXes** route fresh results directly from `EX/MEM` (or `MEM/WB`) straight back into the ALU’s front doors—giving **0 stall cycles** on back-to-back math! Only **`LW R1` immediately followed by `ADD ..., R1`** (**Load-Use Hazard**) still needs **1 bubble** (because `LW`’s data leaves RAM at the end of Cycle 4), which compilers fill by reordering an independent instruction!',
+    foundationalPrinciples: [
+      {
+        title: 'EX-to-EX and MEM-to-EX Bypassing Cure ALU Data Hazards',
+        explanation:
+          'Forwarding MUXes hand freshly computed values straight to the next instruction’s `EX` stage with zero stall cycles.',
+      },
+      {
+        title: 'Youngest In-Flight Producer Wins Forwarding Priority',
+        explanation:
+          'If both `EX/MEM` and `MEM/WB` target `R1`, `EX/MEM` forwards because it holds the most recent update.',
+      },
+      {
+        title: 'Immediate Load-Use Dependencies Require One Stall Bubble',
+        explanation:
+          'Because `LW` produces data at the end of `MEM`, hardware inserts 1 `NOP` bubble (unless compiler scheduling separates them).',
+      },
+    ],
+    storyResolution:
+      'Teaming a 1-cycle Load-Use Hazard Unit with EX/MEM bypass MUXes keeps pipelined execution both 100% accurate and blazingly fast.',
+  },
+
+  'ce-m7-4': {
+    storyTitle: 'Crystal-Ball Silicon: Guessing 98% of Forks in the Road Before Arriving',
+    storyHook:
+      'Imagine driving a bullet train at 200 mph into a fork in the tracks where the dispatcher won’t tell you `"Left or Right"` until 3 seconds AFTER you pass the switch! Stop at every fork (`1 out of every 5 instructions` is a branch!) and your bullet train crawls. Guess the right track **98% of the time**—with an instant rewind button for the rare 2% wrong guesses—and you fly full speed!',
+    contextWhyItMatters:
+      'Dynamic **Branch Prediction** (`BTB + 2-bit counters + TAGE`) is essential for keeping modern 14-to-20-stage superscalar pipelines fed.',
+    basicsPlainLanguage:
+      'During `IF`, a **Branch Target Buffer (`BTB`)** + **2-Bit Saturating Counter** guesses immediately whether a branch will jump and where. When the guess is **right** (`95–99%` of the time!), the pipeline loses **0 cycles**! When `EX` catches a **misprediction**, hardware simply **flushes** the wrong-path instructions in `IF/ID` into harmless `NOP` bubbles (safe because they haven’t touched `MEM` or `WB` yet!) and redirects `PC`.',
+    foundationalPrinciples: [
+      {
+        title: 'Early Pipeline Speculation Is Safe Before State Commit',
+        explanation:
+          'Because `MEM` and `WB` sit at the end of the pipeline, wrong-path instructions in `IF/ID` vanish cleanly by zeroing their write enables.',
+      },
+      {
+        title: 'Two-Bit Hysteresis Counters Resist Single-Exit Loop Glitches',
+        explanation:
+          'Requiring two consecutive misses to flip prediction cuts nested-loop boundary mispredictions in half compared to 1-bit memory.',
+      },
+      {
+        title: 'Branch CPI Penalty Multiplies Frequency, Miss Rate, and Depth',
+        explanation:
+          '`ΔCPI = f_br × m_br × Penalty` explains why deeper pipelines invest heavily in >98%-accurate predictors.',
+      },
+    ],
+    storyResolution:
+      'Speculative execution backed by clean pipeline flushes turns control-flow forks from constant roadblocks into rare hiccups.',
+  },
+
+  'ce-m7-5': {
+    storyTitle: 'Keeping the 20 Books You Actually Read Right on Your Desk',
+    storyHook:
+      'If a 4 GHz CPU (`0.25 ns` per tick) had to walk out to main DDR5 RAM (`~50 ns` = **200 clock ticks**!) for every single instruction and variable, your powerhouse chip would spend **99.5% of its life frozen waiting on RAM**! Yet programs have a wonderful habit: they re-read what they just touched (**temporal locality**) and read neighboring array items next (**spatial locality**).',
+    contextWhyItMatters:
+      'CPU **Caches (`Tag · Index · Offset`)** and **Average Memory Access Time (`AMAT`)** are often the #1 factor separating fast production code from slow code.',
+    basicsPlainLanguage:
+      'Park a small, 1-cycle `32–64 KiB` **L1 SRAM Cache** right beside the ALU that fetches 64-byte **cache lines** at a time! Hardware slices every memory address into three fields: **Byte Offset** (*which byte inside the 64B line*), **Index** (*which shelf row in L1 to check*), and **Tag** (*is the right RAM block sitting on that shelf?*). At `97%` hits (`1` cycle) and `3%` misses (`100` cycles), **`AMAT = 1 + 0.03 × 100 = 4` cycles** instead of `100`!',
+    foundationalPrinciples: [
+      {
+        title: 'Multi-Byte Cache Lines Harvest Spatial Locality Automatically',
+        explanation:
+          'One cold miss on `array[0]` pulls all 64 contiguous bytes into L1, turning `array[1..15]` into instant 1-cycle hits.',
+      },
+      {
+        title: 'Offset, Index, and Tag Partition Every Physical Address',
+        explanation:
+          '`Index` selects one SRAM row in `O(1)`, `Tag` verifies block identity, and `Offset` picks the exact byte.',
+      },
+      {
+        title: 'High Hit Rates Collapse Average Memory Access Time',
+        explanation:
+          'Lowering `MissRate` in `AMAT = t_hit + MissRate × t_penalty` bridges the 200× speed chasm between CPU cores and DRAM.',
+      },
+    ],
+    storyResolution:
+      'Exploiting temporal and spatial locality in hardware SRAM lets gigabytes of slow DRAM feel almost as fast as registers.',
+  },
+
+  'ce-m7-6': {
+    storyTitle: 'Curing Cache Ping-Pong & Giving Every App Its Own Private Universe',
+    storyHook:
+      'Two mysteries puzzle every systems student: First, how can alternating between *just two variables* (`A` and `B`) get a **0% cache hit rate** inside an almost empty direct-mapped cache? Second, open a debugger on Chrome and Spotify simultaneously—both apps use memory address `0x0040_1000`, yet neither overwrites the other! Two sister hardware tables solve both.',
+    contextWhyItMatters:
+      '**Set-Associative Caches** eliminate conflict thrashing, while **Virtual Memory (`Page Tables + TLB`)** powers process security, multitasking OSes, and cloud isolation.',
+    basicsPlainLanguage:
+      '1. **N-Way Set Associativity** gives each cache `Set` **`N` side-by-side parking spots** (evicting the Least Recently Used, `LRU`) so two variables sharing the same `Index` stop kicking each other out! 2. **Virtual Memory** lets every app use clean private **Virtual Page Numbers (`VPN`)**, which the CPU’s **TLB** translates in ~1 cycle into isolated **Physical RAM Frames (`PFN`)** while passing the 12-bit `Page Offset` straight through!',
+    foundationalPrinciples: [
+      {
+        title: 'Set Associativity Eliminates Ping-Pong Conflict Misses',
+        explanation:
+          'Providing `N` parallel ways per set lets up to `N` addresses with identical `Set Index` coexist without thrashing.',
+      },
+      {
+        title: 'Page Tables Isolate Processes Into Private Address Spaces',
+        explanation:
+          'Unmapped or read-only pages trigger immediate hardware Page Faults, preventing buggy apps from corrupting neighbors or the OS.',
+      },
+      {
+        title: 'Translation Lookaside Buffers Cache Hot Page Mappings',
+        explanation:
+          'Because page tables live in RAM, an on-chip set-associative **TLB** caches recent `VPN → PFN` translations at 1-cycle speed.',
+      },
+    ],
+    storyResolution:
+      'Set-associative ways cure cache collisions while hardware MMU/TLB translation gives every program safe, isolated memory.',
+  },
+
+  'ce-m7-7': {
+    storyTitle: 'Why 100 Painters Still Have to Wait Two Hours for the Primer to Dry',
+    storyHook:
+      'At a 1967 conference, mainframe architect Gene Amdahl wrote down a one-line fraction that stunned supercomputer optimists: if **10%** of your program has to run step-by-step in sequence (`1 − p = 0.10`), then even if you buy **10,000 processor cores** that finish the other 90% in zero seconds, your program STILL takes 10% of its old time—capping speedup forever below **10×**!',
+    contextWhyItMatters:
+      '**Amdahl’s Law**, **SIMD vector lanes**, and **Big.LITTLE multicore** architecture govern modern CPU, GPU, and supercomputer scaling.',
+    basicsPlainLanguage:
+      'Modern chips parallelize `p` two ways: **SIMD** (1 instruction driving 4–16 math lanes in lockstep on pixel/audio vectors) and **Multicore** (independent cores with hardware **cache coherence**). Either way, **Amdahl’s Law** sets overall speedup at `S = 1 / ((1 − p) + p / N)`: as core count `N` grows huge, `p / N → 0` and the unparallelized serial bottleneck `1 − p` rules everything!',
+    foundationalPrinciples: [
+      {
+        title: 'Unparallelized Serial Fractions Bound Maximum Speedup',
+        explanation:
+          'No matter how large `N` grows, `S ≤ 1 / (1 − p)`—so shrinking `1 − p` unlocks far more gain than blindly doubling cores.',
+      },
+      {
+        title: 'SIMD Amortizes Instruction Fetch Across Wide Data Vectors',
+        explanation:
+          'One decoded vector instruction drives 4, 8, or 16 ALU lanes simultaneously on contiguous array data.',
+      },
+      {
+        title: 'Heterogeneous Big.LITTLE Designs Attack Both Terms Together',
+        explanation:
+          'High-IPC Performance cores crush the `(1 − p)` serial tail while dense Efficiency/GPU cores crush parallel `p / N` workloads.',
+      },
+    ],
+    storyResolution:
+      'Amdahl’s Law teaches every computer engineer where to spend transistors: accelerate the common case and relentlessly shrink serial bottlenecks.',
+  },
+
+  // ===================== CE8: EMBEDDED I/O, POWER WALL & HARDWARE CAPSTONE =====================
+  'ce-m8-1': {
+    storyTitle: 'Secret Trapdoor Addresses That Flip Real-World Pins and Motors',
+    storyHook:
+      'Search the entire ARM64 or RISC-V instruction manual from cover to cover and you won’t find a single `BLINK_LED`, `SPIN_DRONE_PROP`, or `READ_THERMOMETER` opcode! How does software locked inside a silicon core reach out and touch the physical world? Hardware engineers wire **secret trapdoor addresses** into the memory map!',
+    contextWhyItMatters:
+      '**Memory-Mapped I/O (`MMIO`)** and serial buses (`I²C, SPI, UART`) connect every microcontroller and SoC to cameras, screens, sensors, Wi-Fi, and SSDs.',
+    basicsPlainLanguage:
+      'When the CPU executes `STORE` to normal address `0x2000_0000`, the address decoder routes the byte to **SRAM**. When it executes the exact same `STORE` to **`0x4002_0014` (`MMIO`)**, the decoder routes the bits to a **GPIO output register** wired to physical package pins! For external sensor chips, shift registers serialize bytes onto 2-wire **I²C** or 4-wire **SPI** buses.',
+    foundationalPrinciples: [
+      {
+        title: 'Address Decoders Unify Memory and Peripheral Control',
+        explanation:
+          'Mapping hardware control/status registers into reserved addresses lets standard `LOAD/STORE` instructions drive any peripheral.',
+      },
+      {
+        title: 'MMIO Registers Require Volatile and Uncacheable Access',
+        explanation:
+          'Because external hardware changes status bits asynchronously, compilers (`volatile`) and caches must never elide live MMIO reads.',
+      },
+      {
+        title: 'Serial Buses Trade Wire Count for High-Speed Shift Framing',
+        explanation:
+          'I²C shares 2 open-drain wires across addressed sensors while SPI streams full-duplex megabits over 4 wires.',
+      },
+    ],
+    storyResolution:
+      'Memory-Mapped I/O and serial shift buses let a tiny RISC instruction set command everything from a single LED to a Mars rover.',
+  },
+
+  'ce-m8-2': {
+    storyTitle: 'Why Helicopter Blades Spin Backward on Video—and Slicing Reality Into Bits',
+    storyHook:
+      'Film a spinning helicopter rotor at 30 frames per second and watch a weird illusion: as the blades speed up, they appear on screen to slow down, freeze, and spin **backward**! If a medical heart monitor or aircraft wing sensor makes that exact sampling mistake (**aliasing**), software can NEVER tell the fake slow wave apart from reality!',
+    contextWhyItMatters:
+      'Every microphone, camera, ECG monitor, SDR radio, and weather station relies on **N-bit ADC quantization** and **Nyquist–Shannon anti-aliased sampling**.',
+    basicsPlainLanguage:
+      'Turning smooth analog voltage into digital numbers crosses two bridges: 1. **Quantization (`N` bits)**: an ADC slices `0 .. V_ref` into `2ᴺ` rungs of height `ΔV = V_ref / 2ᴺ` (using hardware binary search in a SAR ADC!). 2. **Sampling (`f_s` Hz)**: **Nyquist’s Theorem** proves you MUST sample strictly faster than **twice the highest signal frequency (`f_s > 2 · f_max`)**—with an analog low-pass filter blocking higher noise beforehand!',
+    foundationalPrinciples: [
+      {
+        title: 'Bit Depth Sets Voltage Step Precision Exponentially',
+        explanation:
+          'Each added ADC bit doubles rungs (`2ᴺ`) and halves quantization rounding step `ΔV = V_ref / 2ᴺ`.',
+      },
+      {
+        title: 'Sampling Above Twice Max Frequency Prevents Aliasing',
+        explanation:
+          'Violating `f_s > 2 · f_max` folds high-frequency waves down into indistinguishable false low-frequency aliases.',
+      },
+      {
+        title: 'Analog Anti-Aliasing Filters Must Precede Digital Sampling',
+        explanation:
+          'Once aliased into discrete numbers, folded frequencies cannot be separated in software—filtering must happen in analog first.',
+      },
+    ],
+    storyResolution:
+      'Pairing an analog anti-aliasing filter with `f_s > 2·f_max` and `2ᴺ` quantization rungs captures continuous nature faithfully in binary.',
+  },
+
+  'ce-m8-3': {
+    storyTitle: 'Flickering 20,000 Times a Second to Dim Lights Coolly & Endless Ring Buffers',
+    storyHook:
+      'Try dimming a bright 10-watt bike headlight to 50% using a series resistor and the resistor gets burning hot wasting half your battery as heat! Instead, flip a digital MOSFET switch `100% ON` and `100% OFF` **20,000 times a second** (`50%` of each cycle ON): your eye sees smooth 50% brightness while the cool switch wastes almost **zero watts**!',
+    contextWhyItMatters:
+      'Hardware **PWM timers** drive every EV motor, drone rotor, and OLED dimmer, while **power-of-two Ring Buffers** log sensor streams indefinitely in tiny SRAM.',
+    basicsPlainLanguage:
+      '1. **Pulse-Width Modulation (`PWM`)**: a hardware counter compares `Count < Duty` on every tick to synthesize `V_avg = Duty × V_DD` efficiently. 2. **Circular Ring Buffers**: instead of crashing tight embedded SRAM with growing lists, write incoming samples into a fixed `2ᵏ`-slot array and wrap the index in 1 ALU cycle using bitwise AND: **`head = (head + 1) & (2ᵏ − 1)`**!',
+    foundationalPrinciples: [
+      {
+        title: 'Rapid Full-Rail Switching Synthesizes Efficient Analog Averages',
+        explanation:
+          'Because an ideal switch burns `0 W` when OFF (`I=0`) and ~`0 W` when ON (`V≈0`), PWM controls power without resistive heat.',
+      },
+      {
+        title: 'Circular Ring Buffers Bound Streaming Memory to O(1) Space',
+        explanation:
+          'Overwriting oldest history (or handing off via `head/tail`) lets microcontrollers run non-stop for years without heap fragmentation.',
+      },
+      {
+        title: 'Power-of-Two Capacities Turn Modulo Into One-Cycle Bitmasks',
+        explanation:
+          'Sizing buffers to `2ᵏ` (`64, 256, 1024`) replaces multi-cycle integer division `% 2ᵏ` with `(idx + 1) & (2ᵏ − 1)`.',
+      },
+    ],
+    storyResolution:
+      'Hardware timer PWM and bitmasked ring buffers let lean digital chips control smooth analog power and log endless streams effortlessly.',
+  },
+
+  'ce-m8-4': {
+    storyTitle: 'Stop Asking "Are We There Yet?" 10,000 Times a Second—Use a Doorbell!',
+    storyHook:
+      'Imagine expecting a package delivery and sprinting to open your front door every 2 seconds all day long—you get zero homework done, collapse exhausted by noon, and STILL miss a courier who knocked while you tied your shoe! Installing a **doorbell** lets you sleep peacefully until the exact instant someone presses the button. In silicon, that doorbell is a **Hardware Interrupt (`IRQ`)**!',
+    contextWhyItMatters:
+      'Interrupt-driven sleep turns 2-day battery drains into **10-year coin-cell sensors** while guaranteeing microsecond reaction to urgent safety faults.',
+    basicsPlainLanguage:
+      'Instead of burning 100% CPU power spinning in a `while(!ready)` **polling** loop, the processor executes `WFI` (*Wait For Interrupt* deep sleep at ~`2 μA`). When a sensor crosses a threshold, an edge flip-flop latches `IRQ = 1`: in ~12 clock cycles, hardware pushes `PC` + flags onto the Stack, jumps via the **Vector Table** to your short **ISR**, clears the pending latch, and goes right back to sleep!',
+    foundationalPrinciples: [
+      {
+        title: 'Edge Latches Catch Microsecond Events Between Instructions',
+        explanation:
+          'Hardware pending flip-flops capture brief spikes that periodic software polling loops would miss.',
+      },
+      {
+        title: 'Interrupt Vectoring Injects Atomic Hardware Context Saves',
+        explanation:
+          'Saving `PC` and flags automatically lets an ISR preempt `main()` cleanly between any two instructions and return seamlessly.',
+      },
+      {
+        title: 'ISRs Must Stay Short and Clear Their Pending Latch',
+        explanation:
+          'Forgetting to clear the peripheral’s pending bit re-triggers the ISR immediately on return in an infinite interrupt storm.',
+      },
+    ],
+    storyResolution:
+      'Hardware interrupts let embedded processors sleep 99.99% of the time yet spring into action within nanoseconds of a real-world event.',
+  },
+
+  'ce-m8-5': {
+    storyTitle: 'Finding One Broken Link in an 8-Stage Board With Just Three Touches',
+    storyHook:
+      'Every hardware engineer knows the sinking feeling: you power up a brand-new prototype board for the first time, heat up the temperature sensor... and the output display stays stone-dead! Rookies start randomly unsoldering parts for six hours; veteran engineers touch a voltmeter/scope probe to **three Test Points** and point straight at the broken chip in 90 seconds!',
+    contextWhyItMatters:
+      'Half-splitting PCB test points (`TPs`) and silicon JTAG scan chains turn intimidating multi-stage hardware mysteries into deterministic `O(log₂ N)` science.',
+    basicsPlainLanguage:
+      'First run **Rule 0** (`Power rails good? Ground connected? Reset released? Clock ticking?`). Then treat your signal chain (`Sensor → Divider → Filter → ADC → CPU → Bus → Driver → LED`) like a sorted array and **probe the middle Test Point (`TP4`) first**! Good signal at `TP4`? Stages `1..4` are innocent—jump to `TP6`! Bad signal at `TP4`? Jump to `TP2`! `⌈log₂ N⌉` probes isolate the exact culprit.',
+    foundationalPrinciples: [
+      {
+        title: 'Verify Power, Ground, Reset, and Clock Before Anything Else',
+        explanation:
+          'Checking baseline rails and oscillators in 30 seconds resolves half of all dead-board bring-up mysteries immediately.',
+      },
+      {
+        title: 'Midpoint Probing Halves Suspect Hardware Stages Each Step',
+        explanation:
+          'Binary half-splitting across `N` causal stages pinpoints the failing boundary (`TP_(k−1)` good, `TP_k` bad) in `⌈log₂ N⌉` probes.',
+      },
+      {
+        title: 'Design-for-Testability Builds Observability In Upfront',
+        explanation:
+          'Placing PCB test pads and internal JTAG scan chains turns invisible internal nodes into measurable checkpoints.',
+      },
+    ],
+    storyResolution:
+      'Observability plus binary half-splitting makes debugging real circuit boards calm, fast, and surgical.',
+  },
+
+  'ce-m8-6': {
+    storyTitle: 'The 2005 Day Clock Speeds Hit a Wall of Fire—and AI Silicon Was Born',
+    storyHook:
+      'In 2001, chipmakers confidently predicted `10 GHz` single-core laptop CPUs by 2006! Instead, Intel abruptly canceled its 4 GHz flagship in 2004 because power density inside the chip approached a **nuclear reactor core** (`>100 W/cm²`)! **Dennard voltage scaling had hit quantum leakage limits**—triggering the Multicore, Dark Silicon, and AI Accelerator revolution we live in today.',
+    contextWhyItMatters:
+      'Cubic DVFS power (`P ∝ V²·f ≈ f³`) and wire-movement energy explain why modern Apple/NVIDIA/Google chips surround CPUs with GPUs, NPUs, and Systolic Arrays.',
+    basicsPlainLanguage:
+      'Below ~`0.7 V`, MOSFETs leak current even when OFF, freezing voltage drops. Pushing clock `f` higher now requires raising `V_DD` too—making power explode **cubically (`1.5×` speed ≈ `3.4×` heat!)**, while running **2 cores at `0.8×` clock/voltage** cuts heat in **half**! Even bigger: fetching a number from DRAM costs **1,000× more energy** than multiplying it, so **AI Systolic Arrays** pass numbers neighbor-to-neighbor with zero instruction-fetch waste!',
+    foundationalPrinciples: [
+      {
+        title: 'Ending Voltage Scaling Created the Gigahertz Power Wall',
+        explanation:
+          'Once subthreshold leakage halted `V_DD` reductions, cranking `f` drove `P = α·C·V²·f` past air- and pocket-cooling limits.',
+      },
+      {
+        title: 'Voltage-Frequency Scaling Rewards Parallelism Over Turbo Clocks',
+        explanation:
+          'Lowering `V` and `f` by `20%` cuts dynamic watts nearly in half (`0.8³ = 0.512`), letting parallel cores do more work per joule.',
+      },
+      {
+        title: 'Domain-Specific Accelerators Slash Data-Movement Overhead',
+        explanation:
+          'Video blocks and AI systolic arrays eliminate per-op instruction decode and DRAM round-trips for `20×–100×` energy efficiency.',
+      },
+    ],
+    storyResolution:
+      'Understanding `P = α·C·V²·f` and data-movement energy reveals why 21st-century chips evolve into symphony orchestras of specialized silicon accelerators.',
+  },
+
   'ce-c-6-7': {
-    storyTitle: 'Deploying the Complete Odyssey Field Station Hardware From Silicon Up',
+    storyTitle: 'Your Hardware Engineering Sign-Off: The Autonomous Odyssey Field Station',
     storyHook:
-      'From a dark single-wire bulb in CE1.1, you built MOSFET switches, NAND/XOR gates, two’s-complement ALUs, clocked flip-flops, RAM, a Fetch–Decode–Execute CPU, an ADC, a hardware timer, a ring buffer, and a spike latch! Now all of them unite on one live board at Odyssey Lake.',
+      'Helicopter crews drop your solar-powered Odyssey Field Station onto a remote mountain ridge 80 miles from the nearest wall outlet: through freezing nights and summer wildfire smoke, its thermistors, ADC, CPU core, SRAM ring buffer, interrupt latch, and watchdog timer must collaborate autonomously without losing a single critical alert!',
     contextWhyItMatters:
-      'This capstone integrates analog sensing, ADC quantization, timer scheduling, circular RAM buffering, hardware threshold interrupts, and CPU firmware inside strict engineering budgets.',
+      'Co-designing analog sensing, digital logic, computer architecture, memory budgets, and fault verification is the crowning skill of a university computer engineer.',
     basicsPlainLanguage:
-      'Configure and verify the full end-to-end embedded architecture: scale the probe’s voltage divider into the ADC’s `[0, V_ref]` window, set timer prescaler/reload to sample on schedule while sleeping between ticks, log fresh codes into a power-of-two ring buffer, latch fast anomalies in hardware so zero spikes are missed, and verify battery endurance + RAM usage pass mission specs!',
+      'Watch every subtopic snap into one living machine: **Subtopic 1**’s sensor divider feeds **Subtopic 8**’s anti-aliased **ADC** → **Subtopics 2–6**’s **CPU & ALU** compare readings against thresholds and index a power-of-two **SRAM ring buffer** → **Subtopic 4 & 8**’s **edge interrupt latch** wakes the radio instantly on hazards while `WFI` sleep and **Subtopic 7**’s fast memory hierarchy keep average power in microwatts!',
     foundationalPrinciples: [
       {
-        title: 'Every Abstraction Layer Rests on the Layer Beneath It',
+        title: 'End-to-End Co-Design Balances Precision, Memory, and Watts',
         explanation:
-          'Firmware loops run on instructions, which steer datapath MUXes, clocked flip-flops, Boolean gates, and MOSFET voltages.',
+          'ADC bit width, sampling cadence, power-of-two SRAM capacity, and sleep duty cycle must close simultaneously with safety margin.',
       },
       {
-        title: 'Match Periodic Logging With Asynchronous Event Latches',
+        title: 'Interrupts Plus Static Ring Buffers Guarantee Field Reliability',
         explanation:
-          'Low-rate timer sampling captures steady trends frugally while the hardware comparator latch catches sudden spikes instantly.',
+          'Fixed-size circular buffers prevent out-of-memory crashes while latched hardware IRQs catch spikes during microamp sleep.',
       },
       {
-        title: 'Verify Both Functional Accuracy and Budget Margins',
+        title: 'Layered Verification Proves Every Boundary From Volts to Code',
         explanation:
-          'A qualified embedded design hits detection deadlines AND stays safely inside milliwatt power and byte-level RAM limits.',
+          'Test-point half-splitting, ECC parity, and hardware watchdog timers keep autonomous systems trustworthy in harsh environments.',
       },
     ],
     storyResolution:
-      'You can now look at any smartphone, rover, or sensor station and see not a mysterious black slab, but clear layers of switches, clocks, memory, and code working in harmony.',
+      'From a single closed battery loop to pipelined caches, virtual memory, and an autonomous Field Station—you now see the entire computer from sand to software.',
   },
 };

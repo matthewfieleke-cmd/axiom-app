@@ -16,7 +16,7 @@ import {
 } from './lessonSlides';
 import { parseHashRoute, routeToHash } from '../hooks/useHashRoute';
 
-test('All 8 subjects have an even 6 or 8 subtopics and cover all 397 lessons without duplicates', () => {
+test('All 8 subjects have an even 6 or 8 subtopics, Math, CS & CE cap every subtopic at 6–8 lessons, and all 406 lessons are covered without duplicates', () => {
   assert.equal(SUBJECTS.length, 8);
   const seenLessonIds = new Set<string>();
 
@@ -29,6 +29,12 @@ test('All 8 subjects have an even 6 or 8 subtopics and cover all 397 lessons wit
 
     for (const sub of subtopics) {
       assert.ok(sub.lessons.length >= 2, `Subtopic ${sub.id} should have at least 2 lessons`);
+      if (subject.id === 'math' || subject.id === 'cs' || subject.id === 'ce') {
+        assert.ok(
+          sub.lessons.length >= 6 && sub.lessons.length <= 8,
+          `${subject.id} subtopic ${sub.id} must have 6–8 lessons so 3D rooms never pan, got ${sub.lessons.length}`
+        );
+      }
       for (const lesson of sub.lessons) {
         assert.ok(!seenLessonIds.has(lesson.id), `Duplicate lesson ${lesson.id} in catalog`);
         seenLessonIds.add(lesson.id);
@@ -42,6 +48,21 @@ test('All 8 subjects have an even 6 or 8 subtopics and cover all 397 lessons wit
     assert.ok(loc, `Lesson ${lesson.id} must belong to a subtopic`);
     assert.equal(loc.subjectId, lesson.subjectId);
   }
+
+  const mathAll = getSubjectAllLessons('math');
+  assert.equal(mathAll.length, 60);
+  assert.equal(mathAll[0].id, 'math-c-1-1');
+  assert.equal(mathAll[mathAll.length - 1].id, 'math-m8-8');
+
+  const csAll = getSubjectAllLessons('cs');
+  assert.equal(csAll.length, 56);
+  assert.equal(csAll[0].id, 'cs-c-1-1');
+  assert.equal(csAll[csAll.length - 1].id, 'cs-c-5-9');
+
+  const ceAll = getSubjectAllLessons('ce');
+  assert.equal(ceAll.length, 56);
+  assert.equal(ceAll[0].id, 'ce-c-1-1');
+  assert.equal(ceAll[ceAll.length - 1].id, 'ce-c-6-7');
 });
 
 test('paginateItems clamps page bounds and slices items cleanly', () => {
@@ -85,7 +106,7 @@ test('Hash routing round-trips home, subject, subtopic, and lesson routes cleanl
   );
 });
 
-test('buildLessonSlides produces bounded intro, interactive step, and summary slides for all 397 lessons', () => {
+test('buildLessonSlides produces 1 storytelling+plain-words opener, interactive step slides, and 1 crisp Takeaway slide for all 406 lessons', () => {
   for (const lesson of ALL_LESSONS) {
     const subject = SUBJECTS.find((s) => s.id === lesson.subjectId)!;
     const briefing = buildLessonBriefing(lesson, subject);
@@ -95,18 +116,11 @@ test('buildLessonSlides produces bounded intro, interactive step, and summary sl
     const stepSlides = slides.filter((s) => s.phase === 'step');
     const summarySlides = slides.filter((s) => s.phase === 'summary');
 
-    assert.ok(introSlides.length >= 2, `${lesson.id}: expected >= 2 intro slides`);
+    assert.equal(introSlides.length, 1, `${lesson.id}: expected exactly 1 opening intro slide`);
     assert.ok(stepSlides.length >= 1, `${lesson.id}: expected >= 1 step slide`);
-    assert.ok(summarySlides.length >= 2, `${lesson.id}: expected >= 2 summary slides`);
+    assert.equal(summarySlides.length, 1, `${lesson.id}: expected exactly 1 crisp Takeaway summary slide`);
 
-    // Every paginated slide must stay cleanly bounded for zero-scroll phones
     for (const s of slides) {
-      if (s.kind === 'intro-terms') {
-        assert.ok(s.terms.length <= 3, `${lesson.id}: intro-terms slide has >3 terms`);
-      }
-      if (s.kind === 'summary-principles') {
-        assert.ok(s.concepts.length <= 3, `${lesson.id}: summary-principles slide has >3 principles`);
-      }
       if (s.kind === 'step-worked') {
         assert.ok(s.workedSteps.length <= 2, `${lesson.id}: step-worked slide has >2 steps`);
       }
@@ -127,6 +141,5 @@ test('buildLessonSlides produces bounded intro, interactive step, and summary sl
   assert.equal(slides[resumed].phase, 'step');
   assert.equal(getStepIndexForSlide(slides[resumed], eeDivider.steps.length), 2);
 
-  // Verify subject total matches catalog
   assert.equal(getSubjectAllLessons('ee').length, 50);
 });

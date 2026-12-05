@@ -1,4 +1,4 @@
-import type { Lesson, LessonStep, WorkedExample } from '../../types/curriculum';
+import type { Lesson, LessonStep, QuizOption, WorkedExample } from '../../types/curriculum';
 import { MATH_SCHOLARLY_ENRICHMENT } from './mathEnrichment';
 import { CS_SCHOLARLY_ENRICHMENT } from './csEnrichment';
 import { CE_SCHOLARLY_ENRICHMENT } from './ceEnrichment';
@@ -136,7 +136,49 @@ function normalizeWorkedExample(we: WorkedExample): WorkedExample {
   };
 }
 
-function normalizeStepText(step: LessonStep): LessonStep {
+function hashSeed(seed: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Deterministically permutes quiz options using `lessonId::stepId` so that `isCorrect`
+ * is balanced evenly across A/B/C/D across all subjects rather than defaulting to Option A.
+ * Preserves original order if any option references positional wording ("All of the above", "Both A and B").
+ */
+export function balanceQuizOptions(options: QuizOption[], seedKey: string): QuizOption[] {
+  if (options.length <= 1) return options;
+  const hasPositionalRef = options.some((opt) =>
+    /\b(?:all of the above|none of the above|both [a-d] and [a-d]|options? [a-d])\b/i.test(
+      `${opt.label} ${opt.feedback}`
+    )
+  );
+  if (hasPositionalRef) return options;
+
+  const copy = [...options];
+  let state = hashSeed(seedKey) || 1;
+  const nextUint = () => {
+    // xorshift32
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return state >>> 0;
+  };
+
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = nextUint() % (i + 1);
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function normalizeStepText(step: LessonStep, lessonId = ''): LessonStep {
   return {
     ...step,
     title: normalizeMathTypography(step.title),
@@ -161,12 +203,15 @@ function normalizeStepText(step: LessonStep): LessonStep {
       ? {
           ...step.quiz,
           prompt: normalizeMathTypography(step.quiz.prompt),
-          options: step.quiz.options.map((opt) => ({
-            ...opt,
-            label: normalizeMathTypography(opt.label),
-            sublabel: opt.sublabel ? normalizeMathTypography(opt.sublabel) : undefined,
-            feedback: normalizeMathTypography(opt.feedback),
-          })),
+          options: balanceQuizOptions(
+            step.quiz.options.map((opt) => ({
+              ...opt,
+              label: normalizeMathTypography(opt.label),
+              sublabel: opt.sublabel ? normalizeMathTypography(opt.sublabel) : undefined,
+              feedback: normalizeMathTypography(opt.feedback),
+            })),
+            `${lessonId}::${step.id}`
+          ),
         }
       : undefined,
     mathInput: step.mathInput
@@ -207,15 +252,14 @@ function pickPrimaryTheoryStepIndex(steps: LessonStep[]): number {
 function applyEntryToLesson(lesson: Lesson, entry: ScholarlyEntry): Lesson {
   const targetIdx = pickPrimaryTheoryStepIndex(lesson.steps);
   const steps = lesson.steps.map((rawStep, idx) => {
-    const step = normalizeStepText(rawStep);
-    if (idx !== targetIdx) return step;
+    if (idx !== targetIdx) return normalizeStepText(rawStep, lesson.id);
 
-    const existingFormula = step.formulaReveal ?? entry.formulaReveal;
+    const existingFormula = rawStep.formulaReveal ?? entry.formulaReveal;
     const existingWorkedExample =
-      step.workedExample && step.workedExample.steps.length >= 2
-        ? step.workedExample
-        : entry.workedExample ?? step.workedExample;
-    const prevNote = step.professorNote;
+      rawStep.workedExample && rawStep.workedExample.steps.length >= 2
+        ? rawStep.workedExample
+        : entry.workedExample ?? rawStep.workedExample;
+    const prevNote = rawStep.professorNote;
 
     // Preserve concise domain context from the original note when distinct, then layer PhD seminar depth.
     const prevBody = prevNote?.body?.trim() ?? '';
@@ -237,17 +281,20 @@ function applyEntryToLesson(lesson: Lesson, entry: ScholarlyEntry): Lesson {
         ? `${entry.validityNote} ${prevNote.dimensionalOrEngineeringNote}`
         : entry.validityNote;
 
-    return normalizeStepText({
-      ...step,
-      formulaReveal: existingFormula,
-      workedExample: existingWorkedExample,
-      professorNote: {
-        title: entry.seminarTitle,
-        formula: formalFormula,
-        body: mergedBody,
-        dimensionalOrEngineeringNote: mergedValidity,
+    return normalizeStepText(
+      {
+        ...rawStep,
+        formulaReveal: existingFormula,
+        workedExample: existingWorkedExample,
+        professorNote: {
+          title: entry.seminarTitle,
+          formula: formalFormula,
+          body: mergedBody,
+          dimensionalOrEngineeringNote: mergedValidity,
+        },
       },
-    });
+      lesson.id
+    );
   });
 
   return {
@@ -293,7 +340,7 @@ export function applyScholarlyEnrichment(lessons: Lesson[]): Lesson[] {
       ? applyEntryToLesson(lesson, entry)
       : {
           ...lesson,
-          steps: lesson.steps.map(normalizeStepText),
+          steps: lesson.steps.map((s) => normalizeStepText(s, lesson.id)),
         };
     return normalizeLessonMetadata(enriched);
   });

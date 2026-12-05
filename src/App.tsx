@@ -13,7 +13,11 @@ import {
   saveProgressToStorage,
 } from './engine/progress';
 import type { RectBox } from './engine/birdFlightMath';
-import type { PerchRingSpot } from './engine/odieCuriosity';
+import {
+  PERCH_RING_ANCHORS,
+  type PerchOriginSnapshot,
+  type PerchRingSpot,
+} from './engine/odieCuriosity';
 import {
   loadFlightSoundMuted,
   playOdieChirp,
@@ -38,6 +42,7 @@ interface PendingFlightState {
   pendingRoute: AppRoute;
   launchingSubjectId?: SubjectId;
   launchingSubtopicId?: string;
+  launchingLessonId?: string;
 }
 
 function measureActivePerchRect(fallbackSide: 'center' | 'right'): RectBox {
@@ -54,9 +59,19 @@ function measureActivePerchRect(fallbackSide: 'center' | 'right'): RectBox {
     : { left: vw - 52, top: 10, width: 38, height: 38 };
 }
 
-function readActivePerchSpot(): PerchRingSpot {
+function readActivePerchOrigin(): PerchOriginSnapshot {
   const el = document.querySelector<HTMLElement>('[data-odyssey-perch="active"]');
-  return el?.dataset.perchSpot === 'lower' ? 'lower' : 'upper';
+  const spot: PerchRingSpot = el?.dataset.perchSpot === 'lower' ? 'lower' : 'upper';
+  const fallback = PERCH_RING_ANCHORS[spot];
+  const parsedNx = el?.dataset.perchNx ? Number.parseFloat(el.dataset.perchNx) : Number.NaN;
+  const parsedNy = el?.dataset.perchNy ? Number.parseFloat(el.dataset.perchNy) : Number.NaN;
+  const facing: 1 | -1 = el?.dataset.perchFacing === '-1' ? -1 : 1;
+  return {
+    spot,
+    nx: Number.isFinite(parsedNx) ? parsedNx : fallback.nx,
+    ny: Number.isFinite(parsedNy) ? parsedNy : fallback.ny,
+    facing,
+  };
 }
 
 export default function App() {
@@ -85,6 +100,7 @@ export default function App() {
     el.style.transform = '';
     el.style.transformOrigin = '';
     el.style.opacity = '';
+    el.style.filter = '';
     el.style.willChange = '';
   }, []);
 
@@ -192,7 +208,7 @@ export default function App() {
       const fromSide = route.view === 'home' ? 'center' : 'right';
       const fallbackDestSide = next.view === 'home' ? 'center' : 'right';
       const fromPerch = measureActivePerchRect(fromSide);
-      const fromSpot = readActivePerchSpot();
+      const fromOrigin = readActivePerchOrigin();
       const id = ++flightCounterRef.current;
 
       setPerchEmpty(true);
@@ -201,7 +217,8 @@ export default function App() {
           id,
           mode: 'swoop',
           fromPerch,
-          fromSpot,
+          fromSpot: fromOrigin.spot,
+          fromOrigin,
           targetCard: fromPerch,
           fallbackDestSide,
           soundMuted,
@@ -232,7 +249,7 @@ export default function App() {
     }
 
     const fromPerch = measureActivePerchRect('center');
-    const fromSpot = readActivePerchSpot();
+    const fromOrigin = readActivePerchOrigin();
     const id = ++flightCounterRef.current;
 
     setPerchEmpty(true);
@@ -241,7 +258,8 @@ export default function App() {
         id,
         mode: 'scout',
         fromPerch,
-        fromSpot,
+        fromSpot: fromOrigin.spot,
+        fromOrigin,
         targetCard: fromPerch,
         fallbackDestSide: 'center',
         soundMuted,
@@ -262,7 +280,7 @@ export default function App() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const fromPerch = measureActivePerchRect('center');
-      const fromSpot = readActivePerchSpot();
+      const fromOrigin = readActivePerchOrigin();
       const targetCard: RectBox = cardRect ?? {
         left: vw * 0.5 - 90,
         top: vh * 0.5 - 70,
@@ -277,10 +295,15 @@ export default function App() {
           id,
           mode: 'portal',
           fromPerch,
-          fromSpot,
+          fromSpot: fromOrigin.spot,
+          fromOrigin,
           targetCard,
           fallbackDestSide: 'right',
           soundMuted,
+          destIsSpatialRoom: true,
+          destSpatialVariant: 'subtopics',
+          vortexTheme: 'parchment',
+          subjectId,
         },
         pendingRoute: { view: 'subject', subjectId },
         launchingSubjectId: subjectId,
@@ -301,7 +324,7 @@ export default function App() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const fromPerch = measureActivePerchRect('right');
-      const fromSpot = readActivePerchSpot();
+      const fromOrigin = readActivePerchOrigin();
       const targetCard: RectBox = cardRect ?? {
         left: vw * 0.5 - 90,
         top: vh * 0.5 - 70,
@@ -316,10 +339,16 @@ export default function App() {
           id,
           mode: 'portal',
           fromPerch,
-          fromSpot,
+          fromSpot: fromOrigin.spot,
+          fromOrigin,
           targetCard,
           fallbackDestSide: 'right',
           soundMuted,
+          destIsSpatialRoom: true,
+          destSpatialVariant: 'lessons',
+          sourceIsSpatialRoom: true,
+          vortexTheme: 'cosmic',
+          subjectId,
         },
         pendingRoute: { view: 'subtopic', subjectId, subtopicId },
         launchingSubtopicId: subtopicId,
@@ -361,9 +390,58 @@ export default function App() {
     return { left: r.left, top: r.top, width: r.width, height: r.height };
   }, []);
 
+  // Entering a 2D Lesson from the 3D Lessons room: Odie launches off the perch and
+  // visibly dives straight into the tapped Lesson card as the 3D world softly blurs
+  // and cross-fades into the warm-parchment 2D LessonPlayer!
   const handleOpenLesson = useCallback(
-    (lessonId: string) => navigateWithSwoop({ view: 'lesson', lessonId }),
-    [navigateWithSwoop]
+    (lessonId: string, cardRect?: RectBox) => {
+      if (flightStateRef.current) return;
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        navigateDirect({ view: 'lesson', lessonId });
+        return;
+      }
+
+      if (!soundMuted) {
+        unlockFlightAudio();
+      }
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const fromPerch = measureActivePerchRect('right');
+      const fromOrigin = readActivePerchOrigin();
+      const targetCard: RectBox = cardRect ?? {
+        left: vw * 0.5 - 88,
+        top: vh * 0.5 - 64,
+        width: 176,
+        height: 128,
+      };
+      const lesson = getLessonById(lessonId);
+      const id = ++flightCounterRef.current;
+
+      setPerchEmpty(true);
+      setFlightState({
+        request: {
+          id,
+          mode: 'lesson-dive',
+          fromPerch,
+          fromSpot: fromOrigin.spot,
+          fromOrigin,
+          targetCard,
+          fallbackDestSide: 'right',
+          soundMuted,
+          destIsSpatialRoom: false,
+          sourceIsSpatialRoom: true,
+          subjectId: lesson?.subjectId,
+        },
+        pendingRoute: { view: 'lesson', lessonId },
+        launchingLessonId: lessonId,
+      });
+    },
+    [navigateDirect, soundMuted]
   );
 
   const handleNavigateNextLesson = useCallback(
@@ -427,6 +505,7 @@ export default function App() {
 
     screen = (
       <SubtopicLessonsView
+        key={`lessons-${subject.id}-${subtopic.id}`}
         subject={subject}
         subtopic={subtopic}
         progress={progress}
@@ -436,6 +515,7 @@ export default function App() {
         onGoHome={handleGoHome}
         onOpenLesson={handleOpenLesson}
         perchEmpty={perchEmpty}
+        launchingLessonId={flightState?.launchingLessonId ?? null}
         soundMuted={soundMuted}
         onToggleSound={handleToggleSound}
       />
@@ -444,6 +524,7 @@ export default function App() {
     const subject = getSubjectById(route.subjectId) ?? getSubjectById('math')!;
     screen = (
       <SubtopicGridView
+        key={`subtopics-${subject.id}`}
         subject={subject}
         progress={progress}
         onBack={handleGoHome}
@@ -471,8 +552,17 @@ export default function App() {
     );
   }
 
+  const isNocturnalStage =
+    route.view === 'subject' ||
+    route.view === 'subtopic' ||
+    Boolean(flightState?.request.destIsSpatialRoom);
+
   return (
-    <div className="h-dvh w-full overflow-hidden bg-[#F4ECE0]">
+    <div
+      className={`h-dvh w-full overflow-hidden ${
+        isNocturnalStage ? 'bg-[#050B16]' : 'bg-[#F4ECE0]'
+      }`}
+    >
       <div
         ref={stageRef}
         data-testid="odyssey-camera-stage"

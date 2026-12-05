@@ -1,6 +1,7 @@
 import type {
   CrossConnection,
   Lesson,
+  LessonStep,
   MathInputQuestion,
   ProfessorNote,
   QuizQuestion,
@@ -21,7 +22,7 @@ export interface MathCourseLessonSpec {
   durationMinutes?: number;
   difficulty?: 'Foundational' | 'Intermediate' | 'Honors';
   standardsTag: string;
-  tryFirst: {
+  tryFirst?: {
     title: string;
     prompt: string;
     insightCallout?: string;
@@ -62,6 +63,61 @@ export interface MathCourseLessonSpec {
 }
 
 export function buildMathCourseLesson(spec: MathCourseLessonSpec): Lesson {
+  const steps: LessonStep[] = [];
+
+  if (spec.tryFirst) {
+    steps.push({
+      id: `${spec.id}-s0`,
+      phase: 'Try First',
+      title: spec.tryFirst.title,
+      prompt: spec.tryFirst.prompt,
+      insightCallout: spec.tryFirst.insightCallout,
+      widget: spec.tryFirst.widget,
+      quiz: spec.tryFirst.quiz,
+      mathInput: spec.tryFirst.mathInput,
+    });
+  }
+
+  steps.push(
+    {
+      id: `${spec.id}-s1`,
+      phase: 'Build & Discover',
+      title: spec.buildDiscover.title,
+      prompt: spec.buildDiscover.prompt,
+      widget: spec.buildDiscover.widget,
+      insightCallout: spec.buildDiscover.insightCallout,
+      professorNote: spec.buildDiscover.professorNote,
+    },
+    {
+      id: `${spec.id}-s2`,
+      phase: 'Why It Works',
+      title: spec.whyItWorks.title,
+      prompt: spec.whyItWorks.prompt,
+      formulaReveal: spec.whyItWorks.formulaReveal,
+      workedExample: spec.whyItWorks.workedExample,
+      professorNote: spec.whyItWorks.goDeeper,
+    },
+    {
+      id: `${spec.id}-s3`,
+      phase: 'Your Turn',
+      title: spec.yourTurn.title,
+      prompt: spec.yourTurn.prompt,
+      widget: spec.yourTurn.widget,
+      mathInput: spec.yourTurn.mathInput,
+      quiz: spec.yourTurn.quiz,
+    },
+    {
+      id: `${spec.id}-s4`,
+      phase: 'Apply It',
+      title: spec.applyIt.title,
+      prompt: spec.applyIt.prompt,
+      widget: spec.applyIt.widget,
+      mathInput: spec.applyIt.mathInput,
+      quiz: spec.applyIt.quiz,
+      professorNote: spec.applyIt.goDeeper,
+    }
+  );
+
   return {
     id: spec.id,
     subjectId: 'math',
@@ -74,7 +130,7 @@ export function buildMathCourseLesson(spec: MathCourseLessonSpec): Lesson {
     prerequisiteIds: spec.prerequisiteIds,
     title: spec.title,
     subtitle: spec.centralQuestion,
-    durationMinutes: spec.durationMinutes ?? 7,
+    durationMinutes: spec.durationMinutes ?? 6,
     difficulty: spec.difficulty ?? 'Foundational',
     standardsTag: spec.standardsTag,
     prerequisites: spec.prerequisites,
@@ -82,55 +138,7 @@ export function buildMathCourseLesson(spec: MathCourseLessonSpec): Lesson {
       spec.observableOutcome,
       `Answer: ${spec.centralQuestion}`,
     ],
-    steps: [
-      {
-        id: `${spec.id}-s1`,
-        phase: 'Try First',
-        title: spec.tryFirst.title,
-        prompt: spec.tryFirst.prompt,
-        insightCallout: spec.tryFirst.insightCallout,
-        widget: spec.tryFirst.widget,
-        quiz: spec.tryFirst.quiz,
-        mathInput: spec.tryFirst.mathInput,
-      },
-      {
-        id: `${spec.id}-s2`,
-        phase: 'Build & Discover',
-        title: spec.buildDiscover.title,
-        prompt: spec.buildDiscover.prompt,
-        widget: spec.buildDiscover.widget,
-        insightCallout: spec.buildDiscover.insightCallout,
-        professorNote: spec.buildDiscover.professorNote,
-      },
-      {
-        id: `${spec.id}-s3`,
-        phase: 'Why It Works',
-        title: spec.whyItWorks.title,
-        prompt: spec.whyItWorks.prompt,
-        formulaReveal: spec.whyItWorks.formulaReveal,
-        workedExample: spec.whyItWorks.workedExample,
-        professorNote: spec.whyItWorks.goDeeper,
-      },
-      {
-        id: `${spec.id}-s4`,
-        phase: 'Your Turn',
-        title: spec.yourTurn.title,
-        prompt: spec.yourTurn.prompt,
-        widget: spec.yourTurn.widget,
-        mathInput: spec.yourTurn.mathInput,
-        quiz: spec.yourTurn.quiz,
-      },
-      {
-        id: `${spec.id}-s5`,
-        phase: 'Apply It',
-        title: spec.applyIt.title,
-        prompt: spec.applyIt.prompt,
-        widget: spec.applyIt.widget,
-        mathInput: spec.applyIt.mathInput,
-        quiz: spec.applyIt.quiz,
-        professorNote: spec.applyIt.goDeeper,
-      },
-    ],
+    steps,
     connections: spec.connections,
   };
 }

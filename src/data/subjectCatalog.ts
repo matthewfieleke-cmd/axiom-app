@@ -106,37 +106,12 @@ function mapModules(
 
 /**
  * Every subject is cleanly organized into an even 6 or 8 subtopics
- * (fitting a symmetric 2x3 or 2x4 no-scroll grid) covering all 397 lessons.
+ * (fitting a symmetric 2x3 or 2x4 no-scroll grid) covering all 406 lessons.
  */
 export const SUBJECT_SUBTOPICS: Record<SubjectId, SubtopicMeta[]> = {
-  math: mapModules(
-    'math',
-    MATH_COURSE_MODULES,
-    {},
-    {
-      id: 'math-m8-discovery',
-      shortLabel: 'Calculus & Missions',
-      title: 'Visual Calculus & Discovery Labs',
-      summary: 'Zoom into curved lines to discover derivatives and fold paper exponentially to reach the Moon.',
-      lessonIds: ['math-derivative', 'exp-math-paper-fold'],
-    }
-  ),
-  cs: mapModules(
-    'cs',
-    CS_COURSE_MODULES,
-    {},
-    {
-      id: 'cs-m6-discovery',
-      shortLabel: 'Search & Ciphers',
-      title: 'Algorithmic Labs & Missions',
-      summary: 'Trace logarithmic binary search and crack shifted alphabets in focused standalone labs.',
-      lessonIds: ['cs-binary-search', 'exp-cs-caesar-cipher'],
-    }
-  ),
-  ce: mapModules('ce', CE_COURSE_MODULES, {
-    'ce-m2': ['exp-ce-vault-lock'],
-    'ce-m3': ['ce-half-adder'],
-  }),
+  math: mapModules('math', MATH_COURSE_MODULES),
+  cs: mapModules('cs', CS_COURSE_MODULES),
+  ce: mapModules('ce', CE_COURSE_MODULES),
   ee: mapModules('ee', EE_COURSE_MODULES, {
     'ee-m1': ['ee-ohms-law'],
     'ee-m5': ['exp-ee-led-circuit'],
