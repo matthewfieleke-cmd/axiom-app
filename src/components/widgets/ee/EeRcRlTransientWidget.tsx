@@ -42,15 +42,15 @@ export const EeRcRlTransientWidget: React.FC<EeRcRlTransientWidgetProps> = ({ co
 
   return (
     <div
-      className="rounded-xl border border-amber-300/70 bg-amber-50/35 p-4 dark:border-amber-800/60 dark:bg-amber-950/15"
+      className="rounded-xl border border-amber-300/70 bg-amber-50/35 p-3 sm:p-4 dark:border-amber-800/60 dark:bg-amber-950/15"
       data-testid="ee-rc-rl-transient-widget"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5 sm:mb-3 sm:gap-2">
         <div>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+          <div className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-amber-800 sm:text-[11px] dark:text-amber-300">
             Virtual Oscilloscope · Time-Domain Transients ({isRc ? 'τ = R·C' : 'τ = L/R'})
           </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">
+          <p className="hidden text-xs text-zinc-600 sm:block dark:text-zinc-400">
             {config.promptHint ??
               'Predict the waveform shape BEFORE revealing the scope trace, then adjust R and C/L to reconcile τ.'}
           </p>
@@ -58,7 +58,7 @@ export const EeRcRlTransientWidget: React.FC<EeRcRlTransientWidgetProps> = ({ co
       </div>
 
       {/* Predict the Trace Shape First */}
-      <div className="mb-3 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
+      <div className="mb-2.5 rounded-lg border border-[#E6E4DD] bg-white p-2.5 sm:mb-3 sm:p-3 dark:border-[#28303D] dark:bg-[#161B22]">
         <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
           Predict Trace Shape First: When a 5.0 V switch closes at t = 0, how does{' '}
           {isRc ? (charging ? 'capacitor voltage V_C(t)' : 'discharging V_C(t)') : 'inductor current I_L(t)'} respond?
@@ -120,7 +120,7 @@ export const EeRcRlTransientWidget: React.FC<EeRcRlTransientWidgetProps> = ({ co
             </span>
           </div>
 
-          <svg viewBox="0 0 320 156" className="mt-2 h-40 w-full rounded bg-[#0E1117]">
+          <svg viewBox="0 0 320 156" className="mt-1.5 h-32 w-full rounded bg-[#0E1117] sm:mt-2 sm:h-40">
             {/* Grid lines */}
             {[1, 2, 3, 4, 5].map((k) => {
               const gx = 36 + (k / 5) * 268;
@@ -183,58 +183,60 @@ export const EeRcRlTransientWidget: React.FC<EeRcRlTransientWidgetProps> = ({ co
         </div>
 
         {/* Component Knobs + Energy / Flyback Readout */}
-        <div className="min-w-0 space-y-2.5 rounded-lg border border-[#E6E4DD] bg-white p-3 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
-          <label className="block">
-            <div className="flex justify-between font-medium">
-              <span>Series Resistor R</span>
-              <span className="font-mono font-bold text-amber-800 dark:text-amber-300">
-                {rOhm >= 1000 ? `${(rOhm / 1000).toFixed(1)} kΩ` : `${rOhm} Ω`}
-              </span>
-            </div>
-            <input
-              type="range"
-              min={isRc ? 1000 : 25}
-              max={isRc ? 20000 : 250}
-              step={isRc ? 1000 : 25}
-              value={rOhm}
-              onChange={(e) => setROhm(Number(e.target.value))}
-              className="mt-1 w-full accent-amber-600"
-            />
-          </label>
+        <div className="min-w-0 space-y-2 rounded-lg border border-[#E6E4DD] bg-white p-2.5 text-xs sm:p-3 dark:border-[#28303D] dark:bg-[#161B22]">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
+            <label className="block">
+              <div className="flex justify-between font-medium">
+                <span>Resistor R</span>
+                <span className="font-mono font-bold text-amber-800 dark:text-amber-300">
+                  {rOhm >= 1000 ? `${(rOhm / 1000).toFixed(1)} kΩ` : `${rOhm} Ω`}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={isRc ? 1000 : 25}
+                max={isRc ? 20000 : 250}
+                step={isRc ? 1000 : 25}
+                value={rOhm}
+                onChange={(e) => setROhm(Number(e.target.value))}
+                className="mt-1 w-full accent-amber-600"
+              />
+            </label>
 
-          {isRc ? (
-            <label className="block">
-              <div className="flex justify-between font-medium">
-                <span>Capacitor C</span>
-                <span className="font-mono font-bold text-amber-800 dark:text-amber-300">{cUf} µF</span>
-              </div>
-              <input
-                type="range"
-                min={10}
-                max={470}
-                step={10}
-                value={cUf}
-                onChange={(e) => setCUf(Number(e.target.value))}
-                className="mt-1 w-full accent-amber-600"
-              />
-            </label>
-          ) : (
-            <label className="block">
-              <div className="flex justify-between font-medium">
-                <span>Inductor L</span>
-                <span className="font-mono font-bold text-amber-800 dark:text-amber-300">{lMh} mH</span>
-              </div>
-              <input
-                type="range"
-                min={20}
-                max={500}
-                step={20}
-                value={lMh}
-                onChange={(e) => setLMh(Number(e.target.value))}
-                className="mt-1 w-full accent-amber-600"
-              />
-            </label>
-          )}
+            {isRc ? (
+              <label className="block">
+                <div className="flex justify-between font-medium">
+                  <span>Capacitor C</span>
+                  <span className="font-mono font-bold text-amber-800 dark:text-amber-300">{cUf} µF</span>
+                </div>
+                <input
+                  type="range"
+                  min={10}
+                  max={470}
+                  step={10}
+                  value={cUf}
+                  onChange={(e) => setCUf(Number(e.target.value))}
+                  className="mt-1 w-full accent-amber-600"
+                />
+              </label>
+            ) : (
+              <label className="block">
+                <div className="flex justify-between font-medium">
+                  <span>Inductor L</span>
+                  <span className="font-mono font-bold text-amber-800 dark:text-amber-300">{lMh} mH</span>
+                </div>
+                <input
+                  type="range"
+                  min={20}
+                  max={500}
+                  step={20}
+                  value={lMh}
+                  onChange={(e) => setLMh(Number(e.target.value))}
+                  className="mt-1 w-full accent-amber-600"
+                />
+              </label>
+            )}
+          </div>
 
           <div className="rounded-lg bg-[#FAF9F6] p-2.5 font-mono text-[11px] dark:bg-[#0E1117]">
             <div>Time Constant τ = {isRc ? `${rc.tauMs} ms` : `${rl.tauMs} ms`}</div>

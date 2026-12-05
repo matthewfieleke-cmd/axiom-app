@@ -252,11 +252,15 @@ test('Module 5 & 6: SHM springs, wave interference, Snell TIR, circuits, inducti
   assert.deepEqual(vegaMissing.missing, ['He']);
 });
 
-test('Physics Curriculum DAG integrity: 48 lessons across 6 modules, acyclic prerequisites, clean titles, and registry sync', () => {
+test('Physics Curriculum DAG integrity: 48 lessons across 6 modules, acyclic prerequisites, clean titles, blank mathInputs, and registry sync', () => {
   assert.equal(PHYSICS_COURSE_MODULES.length, 6);
   assert.equal(PHYSICS_COURSE_LESSONS.length, 48);
   assert.equal(CORE_DISCOVERY_LESSONS.length, 16);
-  assert.equal(ALL_LESSONS.length, 406);
+  assert.equal(ALL_LESSONS.length, 402);
+
+  for (const mod of PHYSICS_COURSE_MODULES) {
+    assert.equal(mod.lessons.length, 8, `Module ${mod.id} must have 8 lessons`);
+  }
 
   const seenIds = new Set<string>();
   const indexById = new Map<string, number>();
@@ -268,7 +272,11 @@ test('Physics Curriculum DAG integrity: 48 lessons across 6 modules, acyclic pre
     assert.equal(lesson.subjectId, 'physics');
     assert.ok(LESSONS_BY_ID[lesson.id], `Missing ${lesson.id} in LESSONS_BY_ID`);
     assert.equal(lesson.title.includes('`'), false, `Raw backtick in lesson title: ${lesson.title}`);
-    assert.ok(lesson.steps.length >= 4, `Lesson ${lesson.id} must have >= 4 steps`);
+    assert.equal(lesson.steps.length, 4, `Lesson ${lesson.id} must have 4 streamlined steps`);
+    assert.ok(lesson.steps[0].widget, `Lesson ${lesson.id} step 1 must have an interactive widget`);
+    assert.ok(lesson.steps[2].mathInput, `Lesson ${lesson.id} step 3 must have a numeric mathInput`);
+    assert.equal(lesson.steps[2].mathInput?.placeholder, undefined, `Lesson ${lesson.id} mathInput must start blank`);
+    assert.equal(lesson.steps[3].quiz?.options.length, 4, `Lesson ${lesson.id} step 4 must have a 4-option quiz`);
     assert.ok(lesson.centralQuestion && lesson.centralQuestion.length > 10);
     assert.ok(lesson.interactionSummary && lesson.interactionSummary.length > 10);
     assert.ok(lesson.observableOutcome && lesson.observableOutcome.length > 10);
@@ -286,7 +294,11 @@ test('Physics Curriculum DAG integrity: 48 lessons across 6 modules, acyclic pre
     }
   });
 
-  // Model Lesson P2.4 & Course Capstone P6.8 verified in registry
+  // Model Lesson P2.3, integrated Mars Lander P2.6, Flagship Orbit P2.8 & Course Capstone P6.8 verified
   assert.equal(PHYSICS_COURSE_BY_ID['phys-c-2-4']?.badgeLabel, 'Model Lesson');
+  assert.equal(PHYSICS_COURSE_BY_ID['phys-c-2-4']?.courseCode, 'P2.3');
+  assert.equal(PHYSICS_COURSE_BY_ID['exp-physics-mars-lander']?.courseCode, 'P2.6');
+  assert.equal(PHYSICS_COURSE_BY_ID['physics-orbit']?.courseCode, 'P2.8');
   assert.equal(PHYSICS_COURSE_BY_ID['phys-c-6-8']?.badgeLabel, 'Course Capstone');
 });
+

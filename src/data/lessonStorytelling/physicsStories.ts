@@ -254,32 +254,32 @@ export const PHYSICS_LESSON_STORIES: LessonNarrativeRegistry = {
       'Kinematics formulas aren’t arbitrary algebra to memorize—they are just rectangles and triangles shaded underneath a velocity graph.',
   },
   'phys-c-1-8': {
-    storyTitle: 'A Hammer and a Falcon Feather Dropped on the Moon',
+    storyTitle: 'A Hammer and a Feather on the Moon—and a Sideways Bullet',
     storyHook:
-      'In August 1971, Apollo 15 Commander David Scott stood in his bulky white spacesuit on the airless lunar plains, held a geological hammer in his right glove and a falcon feather in his left, and opened both hands at once. Millions watching grainy television gasped as feather and hammer struck lunar dust at the exact same instant.',
+      'In 1971, Apollo 15 Commander David Scott opened both gloves on the airless Moon—and a falcon feather struck lunar dust at the exact same instant as a heavy geological hammer! Even wilder: fire a ball horizontally across a gym while dropping a second ball straight down from the same height, and both hit the floor with a single simultaneous *clack*!',
     contextWhyItMatters:
-      'Separating pure gravitational free fall from air drag clarifies ballistic trajectories, sports physics, and skydiving terminal speed.',
+      'Separating free fall, air drag, and independent horizontal/vertical motion unlocks sports arcs, skydiving, and ballistic trajectories.',
     basicsPlainLanguage:
-      'On Earth, a flat feather flutters slowly only because ocean-thick air pushes upward against its light weight. Pump the air out of a vacuum tube—or stand on the Moon—and gravity accelerates every falling object downward at the exact same rate regardless of whether it weighs a gram or a ton!',
+      'In vacuum, gravity accelerates every mass downward at g ≈ 9.8 m/s² because heavier pull mg divides by proportionally heavier inertia m. Better still, sideways motion and vertical falling ignore each other completely: horizontal speed stays steady while gravity bends vertical motion into a parabola!',
     foundationalPrinciples: [
       {
-        title: 'Mass-Independent Free-Fall Acceleration',
+        title: 'Mass-Independent Free Fall (a_y = −g)',
         explanation:
-          'Because gravitational pull F_g = mg grows with mass while inertia m resists acceleration equally, m cancels in a = mg / m = g.',
+          'Gravitational force mg grows with mass while inertia m resists equally, canceling m cleanly in vacuum.',
       },
       {
-        title: 'Constant Downward g Through the Entire Arc',
+        title: 'Orthogonal 2D Projectile Independence',
         explanation:
-          'Near Earth’s surface without drag, vertical velocity shifts steadily by −9.8 m/s every second on the way up, right at the peak, and on the way down.',
+          'Horizontal coasting (x = v_x t) and vertical free fall (Δy = v_y0 t − ½gt²) evolve simultaneously without interfering.',
       },
       {
         title: 'Air Drag Creates Terminal Velocity',
         explanation:
-          'In atmosphere, upward drag grows with speed until F_drag balances mg, zeroing net force so the skydiver settles at constant terminal speed.',
+          'In atmosphere, upward drag grows with speed until F_drag balances mg, settling skydivers at steady terminal speed.',
       },
     ],
     storyResolution:
-      'Galileo reasoned it and Apollo 15 filmed it live: strip away air resistance and a feather falls stride-for-stride with steel.',
+      'Strip away air drag and both Galileo’s Moon drop and 2D parabolic arcs follow one universal downward beat of 9.8 m/s².',
   },
   'phys-c-2-1': {
     storyTitle: 'Why Unbelted Coffee Slides Forward When You Brake',
@@ -310,60 +310,32 @@ export const PHYSICS_LESSON_STORIES: LessonNarrativeRegistry = {
       'Nothing threw the coffee forward: the car braked backward underneath it while the mug calmly kept doing what moving objects naturally do—coasting straight ahead.',
   },
   'phys-c-2-2': {
-    storyTitle: 'Drawing Only What Actually Touches (Plus Gravity)',
+    storyTitle: 'One Tugboat, Two Hulls, and Drawing Only Real Forces',
     storyHook:
-      'Ask ten students to draw the forces on a soccer ball flying mid-air long after the striker’s boot kicked it, and eight will draw a big forward arrow labeled "Force of the Kick." That phantom arrow is the single biggest trap in mechanics!',
+      'Ask ten students to draw the forces on a soccer ball flying mid-air long after the kick, and eight draw a phantom forward "Force of the Kick." Meanwhile, watch one harbor tugboat throttle full ahead against a light skiff versus a 5,000-ton gravel barge: same engine push, wildly different pickup!',
     contextWhyItMatters:
-      'Clean Free-Body Diagrams (FBDs) turn tangled ropes, ramps, and trusses into straightforward vector addition.',
+      'Free-Body Diagrams paired with Newton’s Second Law (a = ΣF / m) form the master predictive engine of classical mechanics.',
     basicsPlainLanguage:
-      'A force is never a memory carried inside a flying ball—it is a live push or pull happening *right now* from another physical agent! Isolate one object as a dot, ask "What touches it right now, and what long-range field (like gravity) pulls it?", and add those real arrows tip-to-tail by horizontal and vertical components.',
+      'Isolate one object as a dot and draw *only* real pushes or pulls acting on it right now (gravity plus live contacts—never past kicks or velocity!). Sum those arrows into net force ΣF, divide by mass m, and out pops exact instantaneous acceleration!',
     foundationalPrinciples: [
       {
-        title: 'Every Force Needs a Live Physical Agent',
+        title: 'Every Force Requires a Live Physical Agent',
         explanation:
-          'Include only real interactions acting on the chosen body *at this instant* (gravity, normal contact, tension, friction, drag)—never velocity or past kicks!',
+          'Include only real interactions acting on the chosen body right now (gravity, normal, tension, friction, thrust)—never velocity.',
       },
       {
-        title: 'Isolate One Body Only',
+        title: 'Net Force Divided by Mass Sets Acceleration',
         explanation:
-          'Draw forces acting *on* the target object, omitting forces that the object exerts outward onto floors or ropes.',
+          'Vector acceleration obeys a = ΣF / m (1 N = 1 kg·m/s²): doubling net force doubles a, while doubling mass halves a.',
       },
       {
-        title: 'Orthogonal Component Independence',
+        title: 'Independent Horizontal & Vertical Sums',
         explanation:
-          'Perpendicular x and y force components sum independently (ΣF_x and ΣF_y), making tilted-axis choice along a ramp super clean.',
+          'Splitting into a_x = ΣF_x / m and a_y = ΣF_y / m lets vertical balance (a_y = 0) solve normal support while horizontal motion accelerates.',
       },
     ],
     storyResolution:
-      'Once the striker’s boot stops touching leather, only gravity and air drag remain—erasing phantom "kick" arrows makes Newton’s laws crystal clear.',
-  },
-  'phys-c-2-3': {
-    storyTitle: 'One Tugboat Pushing an Empty Skiff vs. a Loaded Barge',
-    storyHook:
-      'Picture the exact same harbor tugboat throttling full ahead first against a light fiberglass skiff and then against a 5,000-ton gravel barge. Same roaring engine thrust, wildly different pickup!',
-    contextWhyItMatters:
-      'Newton’s Second Law (a = ΣF / m) is the predictive engine behind structural engineering, vehicle dynamics, and orbital trajectories.',
-    basicsPlainLanguage:
-      'Add up every force arrow acting on an object to find the single leftover *net* force ΣF. Acceleration points in the exact direction of that net force, grows proportionally when net push doubles, and shrinks inversely when mass doubles.',
-    foundationalPrinciples: [
-      {
-        title: 'Net Force—Never One Force Alone—Sets Acceleration',
-        explanation:
-          'Vector acceleration obeys a = ΣF / m (1 N = 1 kg·m/s²); a huge push canceled by an equal opposing push produces zero acceleration.',
-      },
-      {
-        title: 'Axis-by-Axis Predictive Power',
-        explanation:
-          'Splitting into a_x = ΣF_x / m and a_y = ΣF_y / m lets equilibrium in one direction (a_y = 0) solve normal force while motion accelerates along x.',
-      },
-      {
-        title: 'Instantaneous Cause and Effect',
-        explanation:
-          'The instant ΣF changes, acceleration changes immediately in lockstep, whereas velocity takes time to accumulate.',
-      },
-    ],
-    storyResolution:
-      'Sum the real forces, divide by inertia m, and Newton’s Second Law hands you the exact instantaneous acceleration every single time.',
+      'Erase phantom arrows, sum the real forces on one isolated body, divide by m, and Newton’s Second Law predicts motion every time.',
   },
   'phys-c-2-4': {
     storyTitle: 'Sliding Right Across Ice While Wind Pushes Left',
@@ -476,34 +448,6 @@ export const PHYSICS_LESSON_STORIES: LessonNarrativeRegistry = {
     ],
     storyResolution:
       'ABS wins emergency stops because rolling tires harness taller static peaks (μ_s N) instead of surrendering to weaker skidding grip (μ_k N).',
-  },
-  'phys-c-2-8': {
-    storyTitle: 'Why Door Handles Never Sit Next to the Hinges',
-    storyHook:
-      'Try pushing a heavy oak library door open with one finger pressed two centimeters away from the brass hinges—your finger turns white and the door barely budges! Move that exact same gentle push out to the brass handle and the door swings effortlessly. Meanwhile, whirl a bucket on a rope: let go and does it fly *straight outward* from center? Never—it flies tangent!',
-    contextWhyItMatters:
-      'Centripetal acceleration and rotational torque govern banked highways, wrenches, cranes, gears, and human joints.',
-    basicsPlainLanguage:
-      'Bending a moving object into a circle requires a real *inward* force (tension, gravity, or road grip) pulling toward the center at v²/r—"centrifugal" outward pull is just your own straight-line inertia! And twisting a rigid beam depends not just on how hard you push, but on *lever arm* distance from the pivot: torque τ = r · F⊥.',
-    foundationalPrinciples: [
-      {
-        title: 'Centripetal Force Is a Job, Not a New Force',
-        explanation:
-          'Circular motion needs real inward net force ΣF_in = mv² / r supplied by tension, friction, or gravity—never draw an extra "centripetal" arrow beside them!',
-      },
-      {
-        title: 'Torque Multiplies Lever Arm by Perpendicular Push',
-        explanation:
-          'Rotational twist τ = r F sin θ vanishes when pushing straight through the hinge (r = 0 or sin θ = 0) and peaks pushing 90° far out.',
-      },
-      {
-        title: 'Static Equilibrium Requires Both Balances',
-        explanation:
-          'A bridge or crane boom stays still only when net force vanishes (ΣF = 0) *and* net torque vanishes about every pivot (Στ = 0).',
-      },
-    ],
-    storyResolution:
-      'Long wrenches multiply torque effortlessly while inward road grip bends highway curves at mv²/r—completing the toolkit of Newtonian forces.',
   },
   'phys-c-3-1': {
     storyTitle: 'Drawing the Fence Around Your Bank Account',
@@ -702,32 +646,32 @@ export const PHYSICS_LESSON_STORIES: LessonNarrativeRegistry = {
       'Momentum is the ironclad collision law that never flinches even when clay squishes—telling you final speeds first and letting ½mv² tally the heat.',
   },
   'phys-c-3-8': {
-    storyTitle: 'How Rockets Accelerate in Empty Space With Nothing to Push Against',
+    storyTitle: 'Long Wrenches, Spinning Skaters, and Rockets in Vacuum',
     storyHook:
-      'In 1920, a famous newspaper editorial mocked rocket pioneer Robert Goddard, claiming a rocket could never work in the vacuum of space because "there is no air to push against!" Half a century later, using the exact principle Goddard defended, Apollo astronauts steered effortlessly across airless void.',
+      'Push a heavy oak door right next to its hinges and it barely budges; push at the handle and it swings easily! Meanwhile, an Olympic figure skater pulls her outstretched arms inward and blurs into a triple-speed spin without touching the ice—just as a deep-space rocket accelerates in pure vacuum with zero air to push against!',
     contextWhyItMatters:
-      'Knowing *when* to reach for momentum versus energy—and chaining both in multi-stage problems—marks complete mastery of mechanics.',
+      'Torque, angular momentum conservation, and rocket recoil complete our mechanics toolkit from wrenches and cranes to spacecraft.',
     basicsPlainLanguage:
-      'Stand on frictionless ice holding a heavy bowling ball at total momentum zero, then hurl the ball *west*: to keep total system momentum equal to zero, you glide *east*! A rocket needs zero outside air—it simply hurls hot exhaust gas backward at blistering speed and recoils forward by pure momentum conservation.',
+      'Twisting leverage—torque τ = r F sin θ—multiplies perpendicular force by distance from the pivot. When zero external torque acts, rotational angular momentum L = Iω stays locked constant: tucking mass inward shrinks rotational inertia I so spin speed ω jumps up! And rockets recoil forward in vacuum simply by hurling exhaust momentum backward.',
     foundationalPrinciples: [
       {
-        title: 'Zero-Momentum Recoil & Rocket Thrust',
+        title: 'Torque Multiplies Lever Arm by Perpendicular Force',
         explanation:
-          'Starting from rest (p_total = 0), expelling exhaust backward with −m_gas v_gas gives the ship forward momentum +M_ship v_ship in pure vacuum.',
+          'τ = r F sin θ vanishes when pushing through the hinge (r = 0 or θ = 0°) and balances seesaws and cranes when Στ = 0.',
       },
       {
-        title: 'Choose the Right Conservation Tool Per Stage',
+        title: 'Conservation of Angular Momentum (I₁ω₁ = I₂ω₂)',
         explanation:
-          'Use *momentum* across sudden collisions/explosions (where internal heat steals K), and *mechanical energy* across smooth post-impact swings or ramps!',
+          'With zero external torque, pulling mass closer to the spin axis lowers I and proportionally speeds up rotation ω.',
       },
       {
-        title: 'Center-of-Mass Motion Stays Unperturbed',
+        title: 'Zero-Momentum Vacuum Rocket Recoil',
         explanation:
-          'Internal explosions split fragments wildly, yet their combined center of mass continues along the exact smooth parabola of an unexploded shell.',
+          'Expelling fast exhaust backward (−m_gas v_gas) propels a spacecraft forward (+M_ship v_ship) with no outside air required.',
       },
     ],
     storyResolution:
-      'Spacecraft push off their own departing exhaust—and pairing collision momentum with ramp energy lets you solve multi-stage puzzles cleanly.',
+      'Lever arms govern twist, pulling arms inward speeds up spin via Iω, and departing exhaust propels rockets across empty space.',
   },
   'phys-c-4-1': {
     storyTitle: 'Archimedes, the Suspected Crown, and the Overflowing Tub',
@@ -926,32 +870,32 @@ export const PHYSICS_LESSON_STORIES: LessonNarrativeRegistry = {
       'Water’s huge specific heat c = 4,184 J/(kg·°C) makes both ocean surf refreshing at noon and radiator coolant unbeatable under your car’s hood.',
   },
   'phys-c-4-8': {
-    storyTitle: 'Why Turning Up the Stove Flame Never Makes Boiling Pasta Water Hotter',
+    storyTitle: 'Boiling Pasta Plateaus, Entropy, and Why Heat Never Runs Uphill',
     storyHook:
-      'Once a pot of sea-level pasta water reaches a rolling boil at 100 °C, an impatient cook cranks the gas burner from medium all the way to roaring high—expecting the water to climb to 120 °C and cook spaghetti faster. Dip a thermometer in: the water stays stubbornly pinned at 100.0 °C until the pot boils dry!',
+      'Once sea-level pasta water hits a rolling boil at 100 °C, cranking the stove burner higher never makes the water hotter—it stays pinned at 100.0 °C until boiled dry! And why does a melted ice cube in warm tea *never* spontaneously refreeze itself while making the tea hotter, even though total energy would stay conserved?',
     contextWhyItMatters:
-      'Latent heat of phase transitions powers sweat cooling, hurricane engines, refrigeration loops, and ice-pack cold chains.',
+      'Latent phase-change heat and the Second Law of Thermodynamics govern weather, sweat cooling, refrigerators, and power-plant efficiency.',
     basicsPlainLanguage:
-      'During melting or boiling, every single joule pouring in from the flame stops speeding molecules up (so temperature plateaus dead flat!) and instead pays the steep energy toll required to *pull intermolecular attractions apart* from liquid into free steam. Reversing that phase change—steam condensing on skin—dumps all that hidden ("latent") energy right back out!',
+      'During melting or boiling, incoming heat Q = mL breaks intermolecular bonds instead of speeding molecules up, holding temperature flat! Meanwhile, nature’s Second Law states total entropy (microscopic disorder) never decreases in an isolated system—fixing the arrow of time and capping every heat engine below Carnot’s limit η_max = 1 − T_C/T_H.',
     foundationalPrinciples: [
       {
         title: 'Flat-Temperature Latent Heat Plateaus (Q = m · L)',
         explanation:
-          'Melting ice at 0 °C absorbs L_f ≈ 334 kJ/kg and boiling water at 100 °C absorbs a colossal L_v ≈ 2,260 kJ/kg with *zero* temperature change until phase conversion finishes.',
+          'Melting ice (334 kJ/kg) and boiling water (2,260 kJ/kg) absorb huge latent energy at constant temperature until phase change completes.',
       },
       {
-        title: 'Piecewise Multi-Stage Energy Sums',
+        title: 'Second Law & Rising Entropy (ΔS_total ≥ 0)',
         explanation:
-          'Warming −10 °C ice into 110 °C steam adds alternate sloped mcΔT warming stages and flat mL phase-change plateaus.',
+          'Thermal energy spreads spontaneously from hot to cold because dispersed energy states vastly outnumber concentrated ones.',
       },
       {
-        title: 'Evaporative Cooling & Severe Steam Burns',
+        title: 'Carnot Heat-Engine Efficiency Ceiling',
         explanation:
-          'Sweat evaporating steals 2,260 J per gram from your skin, whereas 100 °C steam condensing dumps that extra latent burst atop 100 °C liquid scalding.',
+          'Even a frictionless engine operating between Kelvin reservoirs T_H and T_C must reject waste heat, capping efficiency at 1 − T_C / T_H.',
       },
     ],
     storyResolution:
-      'Cranking the flame boils water away *faster*, never *hotter*—once at 100 °C, every joule goes straight into paying steam’s latent escape ticket.',
+      'Latent heat explains flat boiling plateaus, while rising entropy explains why time—and heat—always flow forward.',
   },
   'phys-c-5-1': {
     storyTitle: 'Robert Hooke’s Secret Anagram Inside Pocket Watches',
@@ -1374,31 +1318,31 @@ export const PHYSICS_LESSON_STORIES: LessonNarrativeRegistry = {
       'Comte underestimated light: quantized atomic staircases turn every beam of starlight into a chemical passport and speedometer across the cosmos.',
   },
   'phys-c-6-8': {
-    storyTitle: 'Keeping the Odyssey Floating Research Station Alive in Icy Seas',
+    storyTitle: 'Engineering the Floating Odyssey Field Station Before Launch',
     storyHook:
-      'Picture an autonomous ocean research platform bobbing in cold subarctic swells: storm cargo wants to sink its hull, icy water drains cabin warmth, wave-driven generators spin variable coils, and solar batteries ration watts through long winter nights. Mechanics, fluids, heat, waves, and electromagnetism all meet on one deck!',
+      'Picture lowering an expensive autonomous Odyssey sensor buoy into a choppy mountain lake—only to watch storm waves wash right over the solar electronics because someone guessed the waterline by eye! Real naval engineers predict exact draft before steel ever touches water, and know why two equal-mass hulls of different widths displace the exact same liters of water.',
     contextWhyItMatters:
-      'Real-world physics problems never arrive labeled "Chapter 4 Only"—engineering synthesis weaves buoyancy, thermal balance, and power budgets together.',
+      'Capstone engineering unites Archimedes’ buoyancy, freshwater vs. ocean density, deck freeboard margins, and sensor payload budgets.',
     basicsPlainLanguage:
-      'Keeping the Odyssey station safe relies on four linked balances: Archimedes buoyancy must support hull + instrument mass with safe wave freeboard; cabin heaters must replace conductive heat leaking out through cold hull walls; ocean swell motion drives Faraday induction coils; and battery watt-hours must carry critical sensors across calm, dark stretches.',
+      'Floating equilibrium demands upward buoyant lift match total shell-plus-payload weight: V_sub = m_total / ρ_water. Dividing that submerged volume by hull footprint area (L × W) predicts exact draft depth d—leaving wall height H − d as your protective freeboard above waves!',
     foundationalPrinciples: [
       {
-        title: 'Hydrostatic & Dynamic Sea-State Margin',
+        title: 'Predictive Waterline Formula d = m_total / (ρ · L · W)',
         explanation:
-          'Payload additions raise draft d = M_total / (ρ_sea · A_hull) while wave amplitude demands adequate reserve freeboard and low-CG stability.',
+          'Total mass and water density fix displaced volume V_sub; wider beam W spreads that volume shallower for safer freeboard H − d ≥ 0.25 m.',
       },
       {
-        title: 'Steady-State Thermal Power Balance',
+        title: 'Equal-Mass Dual-Hull Law',
         explanation:
-          'Maintaining warm interior temperature T_in against icy water T_out requires continuous heating watts matching conductive/convective hull loss.',
+          'Any two floating hulls of equal total mass displace the *exact same* volume of water, even though the narrower hull rides deeper.',
       },
       {
-        title: 'Closed-Loop Energy Harvesting & Storage Ledger',
+        title: 'Freshwater Worst-Case Margin',
         explanation:
-          'Average wave-generator + solar harvest multiplied by conversion efficiency must exceed continuous sensor, radio, and thermal load watts.',
+          'Because freshwater (1000 kg/m³) is less dense than ocean seawater (1025 kg/m³), passing freeboard spec in freshwater guarantees safety at sea.',
       },
     ],
     storyResolution:
-      'From Newton’s forces and Archimedes’ hull draft to Fourier heat loss and Faraday’s coils, the entire arc of physics works as one seamless language.',
+      'Predict first with Archimedes’ law, verify safe freeboard across lakes and seas, and your Odyssey Field Station is ready to power hardware and software.',
   },
 };

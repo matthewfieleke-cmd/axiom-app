@@ -22,25 +22,25 @@ export const PHYSICS_COURSE_MODULES: PhysicsCourseModule[] = [
     title: 'Measurement & Motion',
     shortLabel: 'M1 Motion',
     summary:
-      'Master SI units, estimation, uncertainty intervals, reference frames, position/velocity/acceleration graphs, area-under-v(t), and free fall with air drag.',
+      'Master SI units, Fermi estimation, ± uncertainty, reference frames, distance vs. displacement, x(t)/v(t)/a(t) slopes and areas, and free fall with 2D projectiles.',
     lessons: MODULE_1_MEASUREMENT_MOTION,
   },
   {
     id: 'phys-m2',
     number: 2,
-    title: 'Forces & Interactions',
+    title: 'Forces, Thrust & Orbits',
     shortLabel: 'M2 Forces',
     summary:
-      'Investigate Newton’s three laws, free-body diagrams, reversing-cart dynamics (Model Lesson P2.4), weight vs. normal force, friction, circular motion, and torque.',
+      'Explore inertia, free-body diagrams & F = ma, the reversing cart (Model Lesson P2.3), Newton’s Third Law, ramps, Mars Lander descent (P2.6), friction, and orbits (P2.8).',
     lessons: MODULE_2_FORCES_INTERACTIONS,
   },
   {
     id: 'phys-m3',
     number: 3,
-    title: 'Energy & Momentum',
+    title: 'Energy, Momentum & Rotation',
     shortLabel: 'M3 Energy',
     summary:
-      'Choose clean system boundaries, link mechanical work to v² kinetic energy, apply gravitational conservation and power, and solve impulse, recoil, and collisions.',
+      'Draw clean system boundaries, link mechanical work to ½mv² kinetic energy, conserve roller-coaster energy, size power, and master impulse, collisions, torque, and angular momentum.',
     lessons: MODULE_3_ENERGY_MOMENTUM,
   },
   {
@@ -49,7 +49,7 @@ export const PHYSICS_COURSE_MODULES: PhysicsCourseModule[] = [
     title: 'Fluids & Thermal Physics',
     shortLabel: 'M4 Fluids',
     summary:
-      'Explore density, hydrostatic pressure P = P₀ + ρgh, Archimedes’ principle, hull draft and freeboard, temperature vs. thermal energy, mixing, and phase-change plateaus.',
+      'Investigate density, hydrostatic pressure P = P₀ + ρgh, Archimedes’ principle, naval hull freeboard, molecular temperature, heat transfer, calorimetry, and entropy.',
     lessons: MODULE_4_FLUIDS_THERMAL,
   },
   {
@@ -58,7 +58,7 @@ export const PHYSICS_COURSE_MODULES: PhysicsCourseModule[] = [
     title: 'Oscillations, Waves & Light',
     shortLabel: 'M5 Waves',
     summary:
-      'Connect Hooke’s Law springs and SHM rhythm to traveling waves v = fλ, sound and Doppler shifts, interference cancellation, reflection, Snell’s Law, and the EM spectrum.',
+      'Connect Hooke’s Law springs and SHM clocks to traveling waves v = fλ, decibels and Doppler shifts, interference, mirror reflection, Snell’s Law fibers, and photons.',
     lessons: MODULE_5_OSCILLATIONS_WAVES_LIGHT,
   },
   {
@@ -67,7 +67,7 @@ export const PHYSICS_COURSE_MODULES: PhysicsCourseModule[] = [
     title: 'Electricity, Magnetism, Atoms & Capstone',
     shortLabel: 'M6 E&M/Atoms',
     summary:
-      'Build from Coulomb’s Law, electric fields, circuits, magnetism, and induction to decoding starlight spectra (P6.7) and engineering a floating Field Station (Capstone P6.8).',
+      'Build from Coulomb’s Law, electric fields, Ohm’s Law, and parallel circuits to motors, Faraday induction, quantum starlight spectra (P6.7), and the Floating Station Capstone (P6.8).',
     lessons: MODULE_6_EM_ATOMS_CAPSTONE,
   },
 ];

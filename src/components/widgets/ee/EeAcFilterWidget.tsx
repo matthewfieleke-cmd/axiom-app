@@ -95,15 +95,15 @@ export const EeAcFilterWidget: React.FC<EeAcFilterWidgetProps> = ({ config }) =>
 
   return (
     <div
-      className="rounded-xl border border-amber-300/70 bg-amber-50/35 p-4 dark:border-amber-800/60 dark:bg-amber-950/15"
+      className="rounded-xl border border-amber-300/70 bg-amber-50/35 p-3 sm:p-4 dark:border-amber-800/60 dark:bg-amber-950/15"
       data-testid="ee-ac-filter-widget"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5 sm:mb-3 sm:gap-2">
         <div>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+          <div className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-amber-800 sm:text-[11px] dark:text-amber-300">
             Virtual Signal &amp; Filter Workbench · Dual-Domain Analysis
           </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">
+          <p className="hidden text-xs text-zinc-600 sm:block dark:text-zinc-400">
             {config.promptHint ??
               'Drive the exact same RC filter with a sudden voltage step AND sine waves across frequencies to unite τ and f_c.'}
           </p>
@@ -171,7 +171,7 @@ export const EeAcFilterWidget: React.FC<EeAcFilterWidgetProps> = ({ config }) =>
                   f_c = {ac.cutoffHz} Hz
                 </span>
               </div>
-              <svg viewBox="0 0 320 144" className="mt-2 h-36 w-full rounded bg-[#0E1117]">
+              <svg viewBox="0 0 320 144" className="mt-1.5 h-28 w-full rounded bg-[#0E1117] sm:mt-2 sm:h-36">
                 <line x1="24" y1="74" x2="300" y2="74" stroke="#334155" strokeDasharray="3 3" />
                 {inputMode === 'sine' ? (
                   <>
@@ -201,12 +201,12 @@ export const EeAcFilterWidget: React.FC<EeAcFilterWidgetProps> = ({ config }) =>
             </div>
 
             {/* Frequency-Domain Magnitude + Knobs */}
-            <div className="min-w-0 space-y-2.5 rounded-lg border border-[#E6E4DD] bg-white p-3 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="min-w-0 space-y-2 rounded-lg border border-[#E6E4DD] bg-white p-2.5 text-xs sm:p-3 dark:border-[#28303D] dark:bg-[#161B22]">
               <div className="flex items-center justify-between text-[11px] font-bold text-zinc-500">
                 <span>Frequency Response |H(f)| (0.1·f_c to 10·f_c)</span>
                 <span className="font-mono text-sky-700 dark:text-sky-300">X_C = {ac.xcOhm} Ω</span>
               </div>
-              <svg viewBox="0 0 320 140" className="h-28 w-full rounded bg-[#0E1117]">
+              <svg viewBox="0 0 320 140" className="h-24 w-full rounded bg-[#0E1117] sm:h-28">
                 <line x1="24" y1="54" x2="300" y2="54" stroke="#1E293B" strokeDasharray="3 3" />
                 <text x="296" y="50" textAnchor="end" fontSize="8.5" fill="#94A3B8" fontFamily="monospace">
                   −3 dB (0.707)

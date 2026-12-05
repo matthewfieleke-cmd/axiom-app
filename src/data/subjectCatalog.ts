@@ -105,20 +105,15 @@ function mapModules(
 }
 
 /**
- * Every subject is cleanly organized into an even 6 or 8 subtopics
- * (fitting a symmetric 2x3 or 2x4 no-scroll grid) covering all 406 lessons.
+ * Every subject is cleanly organized into an even 6, 7, or 8 subtopics
+ * covering all 402 lessons with integrated Flagship and Explorer labs.
  */
 export const SUBJECT_SUBTOPICS: Record<SubjectId, SubtopicMeta[]> = {
   math: mapModules('math', MATH_COURSE_MODULES),
   cs: mapModules('cs', CS_COURSE_MODULES),
   ce: mapModules('ce', CE_COURSE_MODULES),
-  ee: mapModules('ee', EE_COURSE_MODULES, {
-    'ee-m1': ['ee-ohms-law'],
-    'ee-m5': ['exp-ee-led-circuit'],
-  }),
-  physics: mapModules('physics', PHYSICS_COURSE_MODULES, {
-    'phys-m2': ['physics-orbit', 'exp-physics-mars-lander'],
-  }),
+  ee: mapModules('ee', EE_COURSE_MODULES),
+  physics: mapModules('physics', PHYSICS_COURSE_MODULES),
   chemistry: mapModules('chemistry', CHEMISTRY_COURSE_MODULES, {
     'chem-m1': ['exp-chem-ice-floats'],
     'chem-m3': ['chem-bonding'],

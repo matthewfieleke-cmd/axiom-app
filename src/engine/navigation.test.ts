@@ -16,7 +16,7 @@ import {
 } from './lessonSlides';
 import { parseHashRoute, routeToHash } from '../hooks/useHashRoute';
 
-test('All 8 subjects have an even 6 or 8 subtopics, Math, CS & CE cap every subtopic at 6–8 lessons, and all 406 lessons are covered without duplicates', () => {
+test('All 8 subjects have an even 6 or 8 subtopics, Math, CS, CE, EE & Physics cap every subtopic at 6–8 lessons, and all 402 lessons are covered without duplicates', () => {
   assert.equal(SUBJECTS.length, 8);
   const seenLessonIds = new Set<string>();
 
@@ -29,7 +29,13 @@ test('All 8 subjects have an even 6 or 8 subtopics, Math, CS & CE cap every subt
 
     for (const sub of subtopics) {
       assert.ok(sub.lessons.length >= 2, `Subtopic ${sub.id} should have at least 2 lessons`);
-      if (subject.id === 'math' || subject.id === 'cs' || subject.id === 'ce') {
+      if (
+        subject.id === 'math' ||
+        subject.id === 'cs' ||
+        subject.id === 'ce' ||
+        subject.id === 'ee' ||
+        subject.id === 'physics'
+      ) {
         assert.ok(
           sub.lessons.length >= 6 && sub.lessons.length <= 8,
           `${subject.id} subtopic ${sub.id} must have 6–8 lessons so 3D rooms never pan, got ${sub.lessons.length}`
@@ -63,6 +69,16 @@ test('All 8 subjects have an even 6 or 8 subtopics, Math, CS & CE cap every subt
   assert.equal(ceAll.length, 56);
   assert.equal(ceAll[0].id, 'ce-c-1-1');
   assert.equal(ceAll[ceAll.length - 1].id, 'ce-c-6-7');
+
+  const eeAll = getSubjectAllLessons('ee');
+  assert.equal(eeAll.length, 48);
+  assert.equal(eeAll[0].id, 'ee-c-1-1');
+  assert.equal(eeAll[eeAll.length - 1].id, 'ee-c-6-8');
+
+  const physAll = getSubjectAllLessons('physics');
+  assert.equal(physAll.length, 48);
+  assert.equal(physAll[0].id, 'phys-c-1-1');
+  assert.equal(physAll[physAll.length - 1].id, 'phys-c-6-8');
 });
 
 test('paginateItems clamps page bounds and slices items cleanly', () => {
@@ -106,7 +122,7 @@ test('Hash routing round-trips home, subject, subtopic, and lesson routes cleanl
   );
 });
 
-test('buildLessonSlides produces 1 storytelling+plain-words opener, interactive step slides, and 1 crisp Takeaway slide for all 406 lessons', () => {
+test('buildLessonSlides produces 1 storytelling+plain-words opener, interactive step slides, and 1 crisp Takeaway slide for all 402 lessons', () => {
   for (const lesson of ALL_LESSONS) {
     const subject = SUBJECTS.find((s) => s.id === lesson.subjectId)!;
     const briefing = buildLessonBriefing(lesson, subject);
@@ -141,5 +157,5 @@ test('buildLessonSlides produces 1 storytelling+plain-words opener, interactive 
   assert.equal(slides[resumed].phase, 'step');
   assert.equal(getStepIndexForSlide(slides[resumed], eeDivider.steps.length), 2);
 
-  assert.equal(getSubjectAllLessons('ee').length, 50);
+  assert.equal(getSubjectAllLessons('ee').length, 48);
 });

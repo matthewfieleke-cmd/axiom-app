@@ -711,7 +711,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             : 'max-w-4xl'
         }
         fillHeight={activeSlide.kind !== 'step-explore'}
-        fillWidth={activeSlide.kind !== 'step-explore'}
+        fillWidth={true}
         animationClass={animClass}
       >
         <main

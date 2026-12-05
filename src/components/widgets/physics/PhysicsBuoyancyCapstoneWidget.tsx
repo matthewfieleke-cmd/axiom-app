@@ -92,7 +92,7 @@ export const PhysicsBuoyancyCapstoneWidget: React.FC<Props> = ({ config }) => {
     const cx = 110;
 
     return (
-      <svg viewBox="0 0 220 170" className="h-40 w-full rounded-lg bg-sky-50/70 dark:bg-[#0B1420]" role="img" aria-label={`${label} buoyancy cross-section`}>
+      <svg viewBox="0 0 220 170" className="h-28 w-full rounded-lg bg-sky-50/70 sm:h-36 dark:bg-[#0B1420]" role="img" aria-label={`${label} buoyancy cross-section`}>
         {/* Water fill */}
         <rect x="0" y={waterY} width="220" height={170 - waterY} fill="#0284C7" fillOpacity="0.22" />
         <line x1="0" y1={waterY} x2="220" y2={waterY} stroke="#0284C7" strokeWidth="2" strokeDasharray="5 3" />
@@ -163,35 +163,35 @@ export const PhysicsBuoyancyCapstoneWidget: React.FC<Props> = ({ config }) => {
 
   return (
     <div
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#28303D] dark:bg-[#161B22]"
+      className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 dark:border-[#28303D] dark:bg-[#161B22]"
       data-testid="phys-buoyancy-capstone"
     >
       {/* Top Tabs */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-[#242B37]">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-100 pb-2 sm:mb-3 dark:border-[#242B37]">
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => setActiveTab('design-test')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
               activeTab === 'design-test'
                 ? 'bg-violet-600 text-white'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#212836] dark:text-slate-300'
             }`}
             data-testid="tab-buoyancy-design"
           >
-            1. Design &amp; Predict Waterline
+            1. Design &amp; Predict
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('dual-hull')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
               activeTab === 'dual-hull'
                 ? 'bg-violet-600 text-white'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#212836] dark:text-slate-300'
             }`}
             data-testid="tab-buoyancy-dual"
           >
-            2. Equal-Mass Dual-Hull Challenge
+            2. Dual-Hull Challenge
           </button>
         </div>
         <button
@@ -207,7 +207,7 @@ export const PhysicsBuoyancyCapstoneWidget: React.FC<Props> = ({ config }) => {
             setWidthB(1.2);
             setPayloadB(200);
           }}
-          className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200 dark:bg-[#212836] dark:text-slate-300"
+          className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200 dark:bg-[#212836] dark:text-slate-300"
         >
           <RotateCcw className="h-3.5 w-3.5" /> Reset
         </button>
@@ -215,11 +215,11 @@ export const PhysicsBuoyancyCapstoneWidget: React.FC<Props> = ({ config }) => {
 
       {activeTab === 'design-test' ? (
         <div>
-          <div className="mb-3 grid gap-3 sm:grid-cols-2">
+          <div className="mb-2.5 grid gap-2.5 sm:grid-cols-2">
             {/* Design Controls */}
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-[#2C3546] dark:bg-[#0E1117]">
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs sm:space-y-2.5 sm:p-3 dark:border-[#2C3546] dark:bg-[#0E1117]">
               <div className="font-bold text-slate-800 dark:text-slate-100">
-                Hull Dimensions (L = {hullLengthM.toFixed(1)} m, H = {hullHeightM.toFixed(2)} m, Shell = {hullShellMassKg} kg)
+                Hull Spec: L = {hullLengthM.toFixed(1)} m · H = {hullHeightM.toFixed(2)} m · Shell = {hullShellMassKg} kg
               </div>
 
               <div>
@@ -371,16 +371,16 @@ export const PhysicsBuoyancyCapstoneWidget: React.FC<Props> = ({ config }) => {
       ) : (
         /* Tab 2: Equal-Mass Dual-Hull Challenge */
         <div>
-          <div className="mb-3 rounded-lg border border-violet-200 bg-violet-50/70 p-3 text-xs text-violet-950 dark:border-violet-800/50 dark:bg-violet-950/30 dark:text-violet-200">
+          <div className="mb-2 rounded-lg border border-violet-200 bg-violet-50/70 p-2 text-xs text-violet-950 dark:border-violet-800/50 dark:bg-violet-950/30 dark:text-violet-200">
             <div className="flex items-center gap-1.5 font-bold">
-              <Scale className="h-4 w-4" />
-              Challenge: Build two floating hulls of EQUAL total mass that float at DIFFERENT depths!
+              <Scale className="h-4 w-4 shrink-0" />
+              Build two hulls of EQUAL total mass that float at DIFFERENT depths!
             </div>
           </div>
 
-          <div className="mb-3 grid gap-3 sm:grid-cols-2">
+          <div className="mb-2 grid grid-cols-2 gap-2 sm:gap-3">
             {/* Hull A */}
-            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-[#2C3546] dark:bg-[#0E1117]">
+            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-2 text-xs sm:p-3 dark:border-[#2C3546] dark:bg-[#0E1117]">
               <div className="flex justify-between font-bold text-slate-800 dark:text-slate-100">
                 <span>Hull A (Narrow)</span>
                 <span className="font-mono text-violet-700 dark:text-violet-300" data-testid="hull-a-summary">
@@ -425,7 +425,7 @@ export const PhysicsBuoyancyCapstoneWidget: React.FC<Props> = ({ config }) => {
             </div>
 
             {/* Hull B */}
-            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-[#2C3546] dark:bg-[#0E1117]">
+            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-2 text-xs sm:p-3 dark:border-[#2C3546] dark:bg-[#0E1117]">
               <div className="flex justify-between font-bold text-slate-800 dark:text-slate-100">
                 <span>Hull B (Wide)</span>
                 <span className="font-mono text-violet-700 dark:text-violet-300" data-testid="hull-b-summary">

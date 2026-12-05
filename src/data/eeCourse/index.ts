@@ -19,55 +19,55 @@ export const EE_COURSE_MODULES: EeCourseModule[] = [
   {
     id: 'ee-m1',
     number: 1,
-    shortLabel: 'M1 Quantities',
-    title: 'Electrical Quantities & Measurement',
+    shortLabel: 'M1 Foundations',
+    title: 'Charge, Voltage, Ohm’s Law & Safe Probing',
     summary:
-      'Build physical intuition for charge, current, voltage between two points, resistance, power, energy, SI prefixes, reference nodes, and safe voltmeter/ammeter placement.',
+      'Start from closed battery loops, why birds perch safely on high-voltage lines, wire geometry, Ohm’s Law & drift speed, resistor wattage, Wh battery runtime, prefixes & ground references, and safe multimeter probing.',
     lessons: EE_MODULE_1_LESSONS,
   },
   {
     id: 'ee-m2',
     number: 2,
-    shortLabel: 'M2 DC & Loading',
-    title: 'DC Circuits, Loading & Diagnosis',
+    shortLabel: 'M2 DC Networks',
+    title: 'DC Networks, Nodal Analysis & Loading',
     summary:
-      'Master Ohm’s law, series and parallel networks, KCL, KVL, voltage dividers, Model Lesson E2.6 (why a 3 V divider falls to 2 V under load), Thevenin equivalents, and fault diagnosis.',
+      'Master series/parallel reductions, KCL, KVL, nodal analysis & superposition, unloaded vs. loaded voltage dividers (Model Lesson E2.6), Thévenin equivalents, and systematic DC fault diagnosis.',
     lessons: EE_MODULE_2_LESSONS,
   },
   {
     id: 'ee-m3',
     number: 3,
-    shortLabel: 'M3 Time Circuits',
-    title: 'Circuits That Change Over Time',
+    shortLabel: 'M3 Transients',
+    title: 'Capacitors, Inductors & Time Transients',
     summary:
-      'Investigate capacitors, inductors, stored electric and magnetic energy, RC and RL time constants, predicting trace shapes before calculating, inductive kickback, and switching transients.',
+      'Build intuition for electric and magnetic energy storage (½CV², ½LI²), RC and RL time constants, t = 0⁺ to ∞ switching continuity, inductive kickback flyback diodes, debouncing, and rail decoupling.',
     lessons: EE_MODULE_3_LESSONS,
   },
   {
     id: 'ee-m4',
     number: 4,
     shortLabel: 'M4 AC & Filters',
-    title: 'AC, Signals & Dual-Domain Filters',
+    title: 'AC Signals, Impedance & Frequency Filters',
     summary:
-      'Measure amplitude, frequency, RMS power, phase shift, reactance, and impedance. Explore the exact same RC filter with both a sudden voltage step and sine waves across frequencies, plus RLC resonance.',
+      'Read sinusoids, RMS wall power, phase shifts, and complex impedance—then test RC low-pass and high-pass filters across time steps and frequency sweeps, culminating in RLC radio resonance.',
     lessons: EE_MODULE_4_LESSONS,
   },
   {
     id: 'ee-m5',
     number: 5,
-    shortLabel: 'M5 Devices',
-    title: 'Devices & Energy Conversion',
+    shortLabel: 'M5 Electronics',
+    title: 'Semiconductors, Op-Amps & Power Conversion',
     summary:
-      'Use diodes, rectifiers, transistors as switches and amplifiers, op-amp buffers and feedback (solving E2.6 loading cleanly), transformers, and DC motors/generators with back-EMF.',
+      'Design with silicon diodes, LED ballast circuits, bridge rectifiers, cool MOSFET switches, biased amplifiers, op-amp feedback buffers (solving E2.6 loading), grid transformers, and DC motor back-EMF.',
     lessons: EE_MODULE_5_LESSONS,
   },
   {
     id: 'ee-m6',
     number: 6,
-    shortLabel: 'M6 Lake Capstone',
-    title: 'Measurement Systems & Lake Station Capstone',
+    shortLabel: 'M6 Instrumentation',
+    title: 'Mixed-Signal Systems & Lake Station Capstone',
     summary:
-      'Design complete sensor-to-digital chains covering transduction, analog conditioning, noise rejection, Nyquist sampling, ADC quantization, multi-constraint tradeoffs, and the Odyssey Lake Station Readout Capstone (E6.8).',
+      'Engineer sensor transfer curves, op-amp front ends, decibel SNR & spike rejection, Nyquist anti-aliasing, 2^N ADC quantization, log₂(N) half-split debugging, and the Odyssey Lake Station Capstone (E6.8).',
     lessons: EE_MODULE_6_LESSONS,
   },
 ];

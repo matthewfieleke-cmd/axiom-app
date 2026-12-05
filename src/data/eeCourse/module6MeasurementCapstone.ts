@@ -6,90 +6,123 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     id: 'ee-c-6-1',
     courseCode: 'E6.1',
     unitId: 'ee-m6',
-    title: 'Sensors & Transduction: Turning Physical Reality Into Voltage',
-    subtitle: 'Reading sensor datasheets, transfer curves, sensitivity, and offset',
-    durationMinutes: 13,
+    title: 'Sensors, Transfer Curves & Live-Zero Calibration',
+    subtitle: 'Translating water conductivity, heat, and pressure into honest, self-checking voltages',
+    durationMinutes: 6,
     difficulty: 'Foundational',
-    standardsTag: 'EE-6.1 Sensor Transfer Functions & Calibration',
+    standardsTag: 'EE-6.1 Sensor Transfer Functions & Live-Zero Offset',
     prerequisiteIds: ['ee-c-2-5', 'ee-c-5-5'],
     prerequisites: ['Voltage dividers and op-amp buffering'],
-    centralQuestion: 'A water-quality probe does not hand a computer a number—it outputs a voltage. How does a documented transfer equation convert measured volts back into physical units?',
-    interactionSummary: 'Inspect a linear conductivity sensor module (V = V_offset + S · κ) on the measurement bench and invert voltage readings back into physical conductivity.',
-    observableOutcome: 'Convert between physical measurements and sensor voltages using sensitivity S (V per unit) and zero-offset V_offset.',
-    tryFirst: {
-      title: 'Calibrate a Sensor Transfer Curve',
-      prompt: 'Adjust the physical input on the Sensor Conditioning workbench and observe how zero-offset and sensitivity map physical units cleanly onto volts.',
+    centralQuestion:
+      'A water-quality probe outputs volts, not numbers—how does a linear transfer curve convert volts back into physical units while catching snapped cables automatically?',
+    interactionSummary:
+      'Explore a calibrated sensor transfer curve V = V_offset + S · κ on the measurement bench and invert measured volts into conductivity.',
+    observableOutcome:
+      'Invert linear sensor equations x = (V_sensor − V_offset) / S and explain live-zero open-wire fault detection.',
+    buildDiscover: {
+      title: 'Map Physical Units Onto Sensor Volts',
+      prompt:
+        'Vary physical input on the Sensor Conditioning bench (`V_sensor = 0.20 V + 0.25 · κ`). Check how sensitivity `S` sets slope, while the `0.20 V` baseline offset guarantees a healthy probe never reads `0.00 V`!',
       widget: {
         type: 'ee-measurement-adc',
         mode: 'sensor-conditioning',
-        promptHint: 'Check both endpoints of the sensor range: does it stay inside the ADC’s 0–3.3 V input window without clipping?',
+        promptHint:
+          'Verify both ends of the measurement window stay cleanly inside 0 V to 3.30 V without saturating the ADC!',
       },
-      insightCallout: 'A nonzero baseline offset (like 0.20 V at 0 mS/cm) is a smart diagnostic trick: if the readout ever drops to 0.00 V, the station knows immediately that a wire broke!',
-    },
-    buildDiscover: {
-      title: 'Invert a Documented Sensor Equation',
-      prompt: 'The Odyssey Lake Station conductivity module has datasheet equation V_sensor = 0.20 V + (0.25 V / (mS/cm)) · κ. Your voltmeter reads 1.70 V.',
-      quizPrompt: 'What is the water’s conductivity κ?',
-      options: [
-        {
-          id: 'a',
-          label: '6.0 mS/cm',
-          isCorrect: true,
-          feedback: 'Exact! Subtract the 0.20 V offset first: 1.70 − 0.20 = 1.50 V, then divide by 0.25 V/(mS/cm) to get κ = 6.0 mS/cm.',
-        },
-        {
-          id: 'b',
-          label: '6.8 mS/cm',
-          isCorrect: false,
-          feedback: 'You divided 1.70 V by 0.25 without subtracting the 0.20 V zero-offset first.',
-        },
-        {
-          id: 'c',
-          label: '0.625 mS/cm',
-          isCorrect: false,
-          feedback: 'Check the inverse formula: κ = (V_sensor − 0.20) / 0.25 = 1.50 / 0.25 = 6.0 mS/cm.',
-        },
-      ],
+      insightCallout:
+        'Setting 0 mS/cm to 0.20 V (“live zero”) is a classic safety trick: if a fish bites through the cable and V drops to 0.00 V, software flags a hardware fault immediately!',
     },
     whyItWorks: {
-      title: 'Sensitivity, Offset & Two-Point Calibration',
-      prompt: 'Real sensors drift slightly with age and temperature. Measuring two known reference standards (like clean buffer water and a calibrated NaCl standard from Chemistry C6.8!) fixes both offset and slope.',
-      equation: 'V_sensor = V_offset + S · x   ⇔   x = (V_sensor − V_offset) / S',
-      equationCaption: 'Linear sensor transfer curve and inverse measurement conversion',
+      title: 'Offset + Slope Calibration & Inverse Readout',
+      prompt:
+        'Two-point calibration against known chemical standards fixes zero offset `V_offset` and sensitivity `S`, letting firmware invert every voltage sample cleanly.',
+      equation: 'V_sensor = V_offset + S · κ     ⇔     κ = (V_sensor − V_offset) / S',
+      equationCaption: 'Forward transduction equation and inverse physical readout formula',
       workedExample: {
-        title: 'Checking Baseline vs Event Voltage for the Lake Station',
-        problem: 'Using V_sensor = 0.20 + 0.25·κ, find V_sensor at normal lake baseline (2.0 mS/cm) and during a salt-runoff surge (6.0 mS/cm).',
+        title: 'Baseline vs. Salt-Runoff Surge on the Odyssey Lake Probe',
+        problem:
+          'Using V_sensor = 0.20 V + (0.25 V per mS/cm) · κ, compute probe output at calm lake baseline (2.0 mS/cm) and storm salt surge (6.0 mS/cm).',
         steps: [
-          { expression: 'Baseline (2.0 mS/cm): V = 0.20 + 0.25(2.0) = 0.70 V', explanation: 'Steady normal lake output.' },
-          { expression: 'Surge (6.0 mS/cm): V = 0.20 + 0.25(6.0) = 1.70 V', explanation: 'Clear +1.00 V step for the station to detect!' },
+          {
+            expression: 'Calm baseline (2.0 mS/cm): V = 0.20 + 0.25(2.0) = 0.70 V',
+            explanation: 'Steady healthy lake voltage well above the 0.20 V live-zero floor.',
+          },
+          {
+            expression: 'Runoff surge (6.0 mS/cm): V = 0.20 + 0.25(6.0) = 1.70 V  (+1.00 V step!)',
+            explanation: 'Produces a crisp +1.00 V step that you will qualify in Capstone E6.8!',
+          },
         ],
-        takeaway: 'Every measurement chain starts with a documented physical-to-electrical model—never guess what a voltage means without its transfer curve.',
+        takeaway:
+          'Never guess what a sensor voltage means—write down its transfer curve, units of S, and valid voltage window first.',
       },
-      professorBody: 'That exact 0.20 V + 0.25·κ conductivity sensor module returns in your Capstone E6.8, linking this Electrical Engineering course straight to Odyssey’s Chemistry lake-calibration lab.',
-      engineeringNote: 'Industrial 4–20 mA current-loop sensors use the same “live-zero” principle: 4 mA means zero reading, while 0 mA flags a severed cable.',
+      goDeeper: {
+        title: 'Two-Point Calibration & Industrial 4–20 mA Current Loops',
+        formula: 'S = (V₂ − V₁) / (κ₂ − κ₁),     I_loop = 4 mA + 16 mA · (x / x_max)',
+        body: 'In factories and dams where cables stretch hundreds of meters, engineers transmit sensor readings as a regulated current between 4 mA (0% reading) and 20 mA (100% reading) instead of voltage! By KCL, current is identical at both ends of a long resistive cable regardless of I·R wire drop—and 0 mA instantly announces a broken wire.',
+        dimensionalOrEngineeringNote:
+          'Unit check: Subtracting V_offset [V] leaves volts, and dividing [V] by sensitivity [V / (mS/cm)] cancels volts to yield [mS/cm].',
+      },
     },
     yourTurn: {
-      title: 'Spot a Broken Sensor Cable',
-      prompt: 'The lake station logs V_sensor = 0.000 V for ten minutes straight on the V = 0.20 + 0.25·κ probe.',
-      quizPrompt: 'What should the station software report?',
+      title: 'Convert Sensor Voltage Into Lake Conductivity',
+      prompt:
+        'Invert the Odyssey Lake probe equation to decode a live voltmeter reading.',
+      mathInput: {
+        prompt:
+          'The Odyssey Lake conductivity probe obeys `V_sensor = 0.20 + 0.25 · κ` (with `V_sensor` in `V` and `κ` in `mS/cm`). When your buffered voltmeter reads `1.70 V`, what is the water’s conductivity `κ` in `mS/cm`?',
+        correctAnswer: 6,
+        acceptedAnswers: ['6', '6.0'],
+        unit: 'mS/cm',
+        hint: 'Subtract the 0.20 V zero-offset first (1.70 − 0.20 = 1.50 V), then divide by 0.25 V/(mS/cm).',
+        explanation:
+          'Exact! κ = (1.70 − 0.20) / 0.25 = 1.50 / 0.25 = 6.0 mS/cm.',
+        misconceptions: [
+          {
+            value: '6.8',
+            feedback:
+              '6.8 mS/cm divided 1.70 by 0.25 without subtracting the 0.20 V live-zero offset first!',
+          },
+          {
+            value: '0.625',
+            feedback:
+              'Check the inverse algebra: solve 0.20 + 0.25·κ = 1.70 by subtracting 0.20 and dividing by 0.25.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Catch a Severed Underwater Probe Cable',
+      prompt:
+        'At 3:00 AM during a storm, the lake station reads `V_sensor = 0.000 V` continuously on its `V = 0.20 + 0.25·κ` conductivity channel.',
+      quizPrompt: 'How should well-engineered station software interpret 0.000 V?',
       options: [
         {
           id: 'a',
-          label: 'Sensor Fault / Open Cable (0.00 V is below the live-zero 0.20 V minimum!)',
-          isCorrect: true,
-          feedback: 'Smart diagnostics! Because even pure distilled water (0 mS/cm) outputs 0.20 V, reading 0.00 V proves a wiring or power failure.',
+          label: 'Log a scientific discovery of negative water conductivity (−0.80 mS/cm)',
+          isCorrect: false,
+          feedback:
+            'Electrical conductivity of water can never be negative—blind formula plugging masks broken hardware!',
         },
         {
           id: 'b',
-          label: 'Ultra-pure lake water (−0.80 mS/cm)',
+          label: 'Report normal distilled rainwater (0.00 mS/cm)',
           isCorrect: false,
-          feedback: 'Conductivity cannot be negative—blindly applying the formula hides a physical hardware failure.',
+          feedback:
+            'Even pure 0.00 mS/cm water outputs the 0.20 V live-zero baseline when the sensor is powered and connected.',
         },
         {
           id: 'c',
-          label: 'Normal baseline water (2.0 mS/cm)',
+          label: 'Flag a Sensor / Open-Wire Hardware Fault because 0.00 V falls below the 0.20 V live-zero minimum',
+          isCorrect: true,
+          feedback:
+            'Smart engineering! Reserving 0.00–0.15 V as an out-of-range fault band separates broken wires from clean water automatically.',
+        },
+        {
+          id: 'd',
+          label: 'Trigger a high-salinity chemical spill alarm immediately',
           isCorrect: false,
-          feedback: 'Baseline water outputs 0.70 V, not 0.00 V.',
+          feedback:
+            'High salinity drives V_sensor UP toward 1.70–2.70 V, not down to 0.00 V.',
         },
       ],
     },
@@ -97,8 +130,9 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
       {
         targetSubjectId: 'chemistry',
         targetConcept: 'Ion Concentration & Lake Water Calibration',
-        bridgeTitle: 'Same Lake Station, Two Scientific Lenses',
-        explanation: 'Chemistry explains why dissolved ions carry current in lake water (C6.8); Electrical Engineering conditions, filters, and digitizes that probe voltage reliably.',
+        bridgeTitle: 'Same Lake Probe, Two Scientific Lenses',
+        explanation:
+          'Chemistry C6.8 explains why dissolved ions carry charge in water; EE E6.1–E6.8 builds the analog and digital instrument that measures it reliably.',
         targetLessonId: 'chem-c-6-8',
       },
     ],
@@ -108,90 +142,122 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     id: 'ee-c-6-2',
     courseCode: 'E6.2',
     unitId: 'ee-m6',
-    title: 'Analog Conditioning: Scaling Signals to Fit Your ADC',
-    subtitle: 'Using offset removal, gain, and buffering so weak signals fill the full dynamic range',
-    durationMinutes: 14,
+    title: 'Analog Front-End Conditioning & Dynamic Range',
+    subtitle: 'Scaling weak sensor spans to fill your ADC’s voltage window without clipping the ceiling',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
-    standardsTag: 'EE-6.2 Signal Conditioning & Dynamic Range',
+    standardsTag: 'EE-6.2 Signal Conditioning, Span Scaling & Rail Headroom',
     prerequisiteIds: ['ee-c-6-1', 'ee-c-5-5'],
-    prerequisites: ['Sensors and op-amp amplifiers'],
-    centralQuestion: 'If a delicate sensor only varies between 0.00 V and 0.30 V, why waste 90% of a 0–3.3 V digitizer’s range when analog conditioning can stretch it cleanly?',
-    interactionSummary: 'Tune conditioning gain and offset on the measurement workbench so the signal uses ~80% of the ADC input span without clipping.',
-    observableOutcome: 'Select conditioning gain and verify both minimum and maximum conditioned voltages remain safely within ADC rails.',
-    tryFirst: {
-      title: 'Match a Weak Sensor to a 3.3 V ADC Span',
-      prompt: 'Use the Sensor Conditioning workbench to adjust amplifier gain and offset until the conditioned signal fills most of the 0–3.3 V ADC range without hitting the top or bottom rail.',
+    prerequisites: ['Sensor curves and op-amp feedback'],
+    centralQuestion:
+      'If a temperature probe varies only from 0.10 V to 0.50 V, why throw away 85% of a 3.30 V digitizer’s resolution when an op-amp front end can stretch it cleanly?',
+    interactionSummary:
+      'Tune gain and offset on the Sensor Conditioning bench so weak sensor signals span ~85–90% of the 3.30 V ADC window with safe anti-clipping margin.',
+    observableOutcome:
+      'Select Analog Front-End (AFE) gain G so conditioned signals maximize ADC dynamic range while respecting V_ref headroom.',
+    buildDiscover: {
+      title: 'Stretch Weak Signals Without Hitting the 3.30 V Ceiling',
+      prompt:
+        'Use the Sensor Conditioning bench to scale a narrow sensor output with an {{term:op-amp-feedback|op-amp front end}}. Watch how higher gain unlocks finer digital detail—right up until excessive gain slams flat against the `3.30 V` ADC ceiling!',
       widget: {
         type: 'ee-measurement-adc',
         mode: 'sensor-conditioning',
-        promptHint: 'Leave a modest safety margin (e.g., 5–10%) below 3.3 V so an unexpectedly strong reading never clips flat.',
+        promptHint:
+          'Aim to use ~85–90% of the 0–3.30 V span so extreme field readings still have ~0.30 V of anti-clipping headroom.',
       },
-      insightCallout: 'Conditioning before digitization boosts effective resolution: stretching a 0.3 V signal by 10× makes it span 10× more ADC steps!',
-    },
-    buildDiscover: {
-      title: 'Choose Safe Conditioning Gain',
-      prompt: 'A temperature sensor outputs 0.10 V to 0.50 V across its full operating range. Your ADC accepts 0.00 V to 3.30 V.',
-      quizPrompt: 'Which non-inverting gain uses the most ADC range WITHOUT clipping at 0.50 V?',
-      options: [
-        {
-          id: 'a',
-          label: 'Gain = 6.0× (output spans 0.60 V to 3.00 V)',
-          isCorrect: true,
-          feedback: 'Well chosen! 6.0× brings the top reading to 3.00 V—using >90% of the 3.30 V span while leaving 0.30 V of anti-clipping headroom.',
-        },
-        {
-          id: 'b',
-          label: 'Gain = 10.0× (tries to reach 5.00 V)',
-          isCorrect: false,
-          feedback: 'Anything above 0.33 V input would clip flat at the 3.30 V ADC ceiling, losing all high-temperature measurements!',
-        },
-        {
-          id: 'c',
-          label: 'Gain = 1.0× (leaves output at 0.10–0.50 V)',
-          isCorrect: false,
-          feedback: 'It avoids clipping, but throws away 85% of the ADC’s digital resolution.',
-        },
-      ],
+      insightCallout:
+        'Stretching a 0.40 V sensor span by 6× before digitization gives you 6× more ADC staircase codes—equivalent to adding ~2.6 free bits of precision!',
     },
     whyItWorks: {
-      title: 'The Four Jobs of an Analog Front End (AFE)',
-      prompt: 'Before a sensor wire ever touches a microcontroller pin, a good Analog Front End (1) buffers high source impedance, (2) amplifies/shifts the span to match V_ref, (3) low-pass filters out-of-band noise, and (4) clamps overvoltage spikes.',
-      equation: 'V_cond = G · (V_sensor − V_shift),   0 < V_cond < V_ref',
-      equationCaption: 'Conditioned voltage mapping safely inside the ADC reference window',
+      title: 'Four Jobs of an Analog Front End (AFE)',
+      prompt:
+        'Between raw cable and microcontroller pin, an AFE **(1)** buffers high sensor impedance, **(2)** shifts/scales voltage into `[0, V_ref]`, **(3)** low-pass filters noise, and **(4)** clamps ESD voltage spikes.',
+      equation: 'V_ADC_in = G · (V_sensor − V_shift),     0 V < V_min ≤ V_max < V_ref',
+      equationCaption: 'Linear AFE conditioning mapped strictly inside the ADC reference window',
       workedExample: {
-        title: 'Headroom Check on a 3.3 V ADC',
-        problem: 'Our lake sensor outputs 0.20 V to 2.70 V (for 0–10 mS/cm). Should we apply a 2× gain stage before a 3.3 V ADC?',
+        title: 'Checking Gain Headroom on Our 0.20–2.70 V Lake Probe (V_ref = 3.30 V)',
+        problem:
+          'Across 0–10 mS/cm, the lake probe outputs 0.20 V to 2.70 V. Compare Gain = 2.0× versus a Gain = 1.0× unity buffer.',
         steps: [
-          { expression: '2.70 V × 2 = 5.40 V > 3.30 V', explanation: 'Gain = 2× would clip every reading above 5.8 mS/cm!' },
-          { expression: 'Gain = 1.0× (buffered) maps 0.20–2.70 V cleanly inside 0–3.30 V', explanation: 'Unity buffer preserves full 0–10 mS/cm range with 0.60 V spike headroom.' },
+          {
+            expression: 'Gain = 2.0×: V_max = 2 × 2.70 V = 5.40 V > 3.30 V  →  clips everything above 5.8 mS/cm!',
+            explanation: 'Blind amplification blinds the instrument during strong runoff events.',
+          },
+          {
+            expression: 'Gain = 1.0× buffer: spans 0.20 V to 2.70 V cleanly inside 3.30 V (0.60 V margin)',
+            explanation: 'Zero loading error and full 0–10 mS/cm range preserved!',
+          },
         ],
-        takeaway: 'More gain is only better up to the headroom limit—always check the worst-case maximum sensor output!',
+        takeaway:
+          'More gain helps ONLY while worst-case peak signal plus tolerance stays safely below V_ref.',
       },
-      professorBody: 'Think of an Analog Front End like framing a photograph: zoom in enough to capture fine detail, yet not so close that the subject gets cropped off the edge.',
-      engineeringNote: 'Never forget input protection diodes (or series resistors) on outdoor cables—static discharge and nearby lightning can induce tens of volts on long sensor leads.',
+      goDeeper: {
+        title: 'Instrumentation Amplifiers & Common-Mode Rejection (CMRR)',
+        formula: 'V_out = G · (V₊ − V₋) + A_cm · V_cm,     CMRR_dB = 20 · log₁₀(G / |A_cm|)',
+        body: 'Precision bridges (strain gauges, ECG leads) output microvolt differences riding on several volts of shared 60 Hz hum. A 3-op-amp Instrumentation Amplifier buffers both wires with gigohm impedance and rejects shared common-mode hum by 80–120 dB (10,000× to 1,000,000×) while amplifying only the true differential sensor signal!',
+        dimensionalOrEngineeringNote:
+          'Outdoor cable protection: Clamp diodes to 3.3 V and GND plus a series resistor prevent static sparks from punching through thin CMOS ADC gates.',
+      },
     },
     yourTurn: {
-      title: 'Catch a Clipped Field Reading',
-      prompt: 'A weather station’s wind-speed readout climbs smoothly up to 3.30 V and then flatlines at exactly 3.300 V during every gust.',
-      quizPrompt: 'What is the most likely engineering issue?',
+      title: 'Pick Conditioning Gain With 0.30 V Safety Margin',
+      prompt:
+        'Calculate the clean integer gain that fills a 3.30 V ADC up to 3.00 V at full scale.',
+      mathInput: {
+        prompt:
+          'A temperature sensor outputs `0.10 V` to `0.50 V`. Using `V_cond = G · V_sensor` into a `3.30 V` ADC, what gain `G` brings the `0.50 V` maximum cleanly up to `3.00 V` (leaving `0.30 V` anti-clipping headroom)?',
+        correctAnswer: 6,
+        acceptedAnswers: ['6', '6.0'],
+        hint: 'Solve G × 0.50 V = 3.00 V.',
+        explanation:
+          'Exact! Gain G = 3.00 V / 0.50 V = 6.0× maps [0.10 V, 0.50 V] onto [0.60 V, 3.00 V]—using >90% of the ADC range safely!',
+        misconceptions: [
+          {
+            value: '6.6',
+            feedback:
+              '6.6× hits 3.30 V with zero headroom—we targeted 3.00 V at 0.50 V input so component tolerances never clip.',
+          },
+          {
+            value: '10',
+            feedback:
+              '10× tries to reach 5.00 V and clips flat at 3.30 V for every reading above 0.33 V!',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Spot Ceiling Saturation in Storm Telemetry',
+      prompt:
+        'A coastal anemometer climbs smoothly during rising winds (`1.8 V`, `2.6 V`, `3.2 V`), then draws a razor-flat horizontal line at `3.300 V` for ten minutes during peak gusts before dropping back down.',
+      quizPrompt: 'What caused that razor-flat 3.300 V plateau?',
       options: [
         {
           id: 'a',
-          label: 'The analog conditioning gain is too high, saturating the 3.3 V ADC ceiling during gusts',
-          isCorrect: true,
-          feedback: 'Exact! A dead-flat ceiling right at V_ref is the classic signature of analog or ADC saturation.',
+          label: 'Hurricane gusts held an exact constant wind speed to three decimal places for ten minutes',
+          isCorrect: false,
+          feedback:
+            'Natural turbulent wind always fluctuates; a dead-flat ceiling right at V_ref is an unmistakable electrical saturation signature.',
         },
         {
           id: 'b',
-          label: 'The wind stopped blowing during every gust',
-          isCorrect: false,
-          feedback: 'Real wind fluctuates; hitting a razor-flat horizontal line at V_ref proves electrical clipping.',
+          label: 'The analog conditioning gain is too high for peak gusts, saturating the 3.30 V ADC full-scale ceiling',
+          isCorrect: true,
+          feedback:
+            'Exact! Lowering AFE gain slightly (or raising V_ref where supported) restores visibility into peak storm gusts.',
         },
         {
           id: 'c',
-          label: 'The ADC has too many bits of resolution',
+          label: 'The ADC bit depth is too high',
           isCorrect: false,
-          feedback: 'More ADC bits refine step size; they never cause ceiling flatlining.',
+          feedback:
+            'Higher bit depth makes voltage steps finer; it never caps the maximum measurable voltage.',
+        },
+        {
+          id: 'd',
+          label: 'An anti-aliasing capacitor disconnected ground',
+          isCorrect: false,
+          feedback:
+            'An open shunt capacitor removes filtering rather than clamping peak gusts smoothly at 3.300 V.',
         },
       ],
     },
@@ -202,89 +268,122 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     courseCode: 'E6.3',
     unitId: 'ee-m6',
     title: 'Electrical Noise, Glitches & Signal-to-Noise Ratio (SNR)',
-    subtitle: 'Distinguishing brief interference spikes from genuine physical changes',
-    durationMinutes: 14,
+    subtitle: 'Using timescale separation and decibel SNR to squash brief motor spikes while catching real events',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
-    standardsTag: 'EE-6.3 Noise Sources, Spikes & Filtering',
+    standardsTag: 'EE-6.3 SNR in Decibels & Impulsive Glitch Filtering',
     prerequisiteIds: ['ee-c-4-7', 'ee-c-6-2'],
-    prerequisites: ['Dual-domain RC filters and signal conditioning'],
-    centralQuestion: 'A motor nearby switches on and injects a brief +1.5 V, 0.15 s glitch onto our lake sensor wire. Why does a simple voltage threshold fail—and how do filters and confirmation logic defeat it?',
-    interactionSummary: 'Compare signal step duration against glitch width on the measurement bench and calculate how an RC time constant suppresses short spikes.',
-    observableOutcome: 'Explain how timescale separation lets an RC low-pass filter attenuate short spikes far more than sustained steps.',
-    tryFirst: {
-      title: 'Separate a Brief Glitch From a Real Step',
-      prompt: 'Examine how noise amplitude and filter cutoff interact on the measurement workbench. Notice how narrowing filter bandwidth slashes high-frequency noise while slowing genuine step edges.',
+    prerequisites: ['Dual-domain RC filters and AFE conditioning'],
+    centralQuestion:
+      'When a nearby bilge pump injects a +1.50 V, 0.15 s spike onto your sensor wire, why does raw thresholding trigger false alarms—and how does an RC time constant defeat it?',
+    interactionSummary:
+      'Compare brief interference pulses against sustained physical steps on the tradeoffs bench and quantify RC spike attenuation and SNR.',
+    observableOutcome:
+      'Compute SNR_dB = 20·log₁₀(V_sig / V_noise) and filtered pulse peak ΔV_out = ΔV_in · (1 − e^(−t_p/τ)).',
+    buildDiscover: {
+      title: 'Separate Brief Glitches From Sustained Steps',
+      prompt:
+        'Explore noise amplitude and {{term:time-constant|RC time constant}} `τ` on the System Tradeoffs bench. Watch how raising `τ` boosts {{term:signal-to-noise|signal-to-noise ratio (SNR)}} and crushes brief `0.15 s` spikes while letting sustained water-quality steps climb cleanly past threshold!',
       widget: {
         type: 'ee-measurement-adc',
         mode: 'system-tradeoffs',
-        promptHint: 'Compare the peak height of a brief 0.15 s spike after filtering when τ is 0.05 s vs 0.50 s!',
+        promptHint:
+          'Compare τ = 0.05 s (spike blasts past threshold!) against τ = 0.50 s (spike gets squashed by 74%!).',
       },
-      insightCallout: 'A pulse of width t_p entering an RC low-pass filter only rises to (1 − e^(−t_p/τ)) of its raw height! When τ = 3·t_p, the spike is slashed by more than 70%.',
-    },
-    buildDiscover: {
-      title: 'Calculate How Much an RC Filter Squashes a Spike',
-      prompt: 'A +1.50 V interference spike lasts t_p = 0.15 s. It passes through an RC low-pass filter with τ = 0.50 s (so t_p / τ = 0.30, and 1 − e^(−0.30) ≈ 0.26).',
-      quizPrompt: 'How tall is the spike at the filter’s output?',
-      options: [
-        {
-          id: 'a',
-          label: 'Only +0.39 V (cut by 74% from +1.50 V!)',
-          isCorrect: true,
-          feedback: 'Exact! 1.50 V × 0.26 = 0.39 V. Added onto a 0.70 V baseline, the filtered glitch peaks at just 1.09 V—safely below a 1.30 V alarm threshold!',
-        },
-        {
-          id: 'b',
-          label: '+1.50 V (unchanged)',
-          isCorrect: false,
-          feedback: 'The capacitor takes ~5τ (2.5 s) to reach full height, so a 0.15 s glitch ends long before the capacitor charges up.',
-        },
-        {
-          id: 'c',
-          label: '+0.00 V (completely vanished)',
-          isCorrect: false,
-          feedback: 'An RC filter strongly attenuates the spike to 26% of its height, leaving a harmless +0.39 V bump rather than exact zero.',
-        },
-      ],
+      insightCallout:
+        'A spike of duration t_p only charges an RC filter to (1 − e^(−t_p/τ)) of its raw height—when τ = 0.50 s and t_p = 0.15 s, only 26% of the spike gets through!',
     },
     whyItWorks: {
-      title: 'SNR & Two-Layer Spike Defense',
-      prompt: 'Signal-to-Noise Ratio compares desired signal power to noise power: SNR_dB = 20·log₁₀(V_signal / V_noise). Combining analog RC low-pass filtering (hardware) with consecutive-sample confirmation (firmware) gives rock-solid immunity against false alarms.',
-      equation: 'ΔV_spike,out = ΔV_spike,in · (1 − e^(−t_pulse / τ)),   SNR_dB = 20 · log₁₀(V_sig / V_noise)',
-      equationCaption: 'Filtered pulse peak amplitude and decibel signal-to-noise ratio',
+      title: 'Decibel SNR & Two-Layer Glitch Immunity',
+      prompt:
+        'Amplifying a noisy wire boosts signal and in-band noise equally! True clarity comes from raising `SNR_dB` via analog RC filtering (`τ > t_spike`) paired with multi-sample digital confirmation.',
+      equation: 'SNR_dB = 20 · log₁₀(V_sig / V_noise),     ΔV_spike,out = ΔV_in · (1 − e^(−t_p / τ))',
+      equationCaption: 'Voltage signal-to-noise ratio in decibels and RC attenuation of a rectangular glitch',
       workedExample: {
-        title: 'Why Hardware Filtering + Confirmation Works Together',
-        problem: 'Suppose a 0.15 s glitch is filtered down by τ = 0.50 s, and sampled every 0.20 s with 2-sample confirmation.',
+        title: 'Crushing a +1.50 V, 0.15 s Pump Glitch With τ = 0.50 s',
+        problem:
+          'On a 0.70 V baseline with a 1.25 V alarm threshold, a pump injects +1.50 V for t_p = 0.15 s (raw peak = 2.20 V!). Check the peak after an RC filter with τ = 0.50 s.',
         steps: [
-          { expression: 'Hardware layer: 0.70 V + 0.39 V = 1.09 V peak < 1.30 V threshold', explanation: 'Never even crosses the threshold once!' },
-          { expression: 'Firmware layer: even a freak taller spike lasting <0.20 s fails 2-sample confirmation', explanation: 'Defense in depth prevents false alarms.' },
+          {
+            expression: 'ΔV_out = 1.50 V × (1 − e^(−0.15 / 0.50)) = 1.50 × 0.259 = +0.39 V',
+            explanation: '74% of the spike height is shaved off before reaching the ADC!',
+          },
+          {
+            expression: 'V_peak,filtered = 0.70 V + 0.39 V = 1.09 V < 1.25 V alarm threshold',
+            explanation: 'Zero false alarms—while a sustained +1.00 V step still reaches 1.70 V cleanly!',
+          },
         ],
-        takeaway: 'Never rely on a single unbuffered threshold when false alarms carry real cost—filter out-of-band noise first, then verify persistence.',
+        takeaway:
+          'Pick τ long compared to interference glitches, yet short compared to your required event detection deadline.',
       },
-      professorBody: 'Common real-world noise culprits include 50/60 Hz mains hum, switching power supplies, brush sparks from motors, and radio transmitters. Shielded twisted-pair cables and RC input filters stop most of them at the door.',
-      engineeringNote: 'Do not confuse broadband random noise (hiss) with impulsive glitches (spikes): spikes are time-localized and especially vulnerable to RC smoothing + median/confirmation filtering.',
+      goDeeper: {
+        title: 'Johnson–Nyquist Thermal Noise & √N Averaging',
+        formula: 'v_n,rms = √(4 · k_B · T · R · Δf),     σ_avg = σ_sample / √N',
+        body: 'Even inside a shielded vault with zero motors nearby, thermal agitation of electrons inside any resistor R generates white hiss proportional to √(R · Δf) (for 10 kΩ across 10 kHz at 300 K, v_n ≈ 1.3 µV_rms). Narrowing analog filter bandwidth Δf shrinks noise in hardware, and averaging N independent ADC samples shrinks uncorrelated random noise by √N in firmware!',
+        dimensionalOrEngineeringNote:
+          'Why 20·log₁₀ instead of 10·log₁₀? Power scales as V², so 10·log₁₀(P_sig / P_noise) = 10·log₁₀((V_sig / V_noise)²) = 20·log₁₀(V_sig / V_noise)!',
+      },
     },
     yourTurn: {
-      title: 'Predict What Happens If τ Is Too Small',
-      prompt: 'On the lake sensor (baseline 0.70 V, threshold 1.30 V, +1.50 V spike for 0.15 s), a designer picks a tiny τ = 0.05 s (R = 5 kΩ, C = 10 µF).',
-      quizPrompt: 'Will the filtered spike trigger a false alarm?',
+      title: 'Compute Signal-to-Noise Ratio in Decibels',
+      prompt:
+        'Convert a 10-to-1 voltage signal-to-noise ratio into decibels.',
+      mathInput: {
+        prompt:
+          'Your conditioned sensor signal measures `V_sig = 0.50 V_rms`, while residual background noise on the wire measures `V_noise = 0.05 V_rms` (`V_sig / V_noise = 10`). What is `SNR_dB = 20 · log₁₀(V_sig / V_noise)` in `dB`?',
+        correctAnswer: 20,
+        acceptedAnswers: ['20', '20.0'],
+        unit: 'dB',
+        hint: 'Since V_sig / V_noise = 0.50 / 0.05 = 10 and log₁₀(10) = 1, multiply 20 × 1.',
+        explanation:
+          'Exact! A 10× voltage ratio (100× power ratio) equals 20 × log₁₀(10) = 20 dB SNR (and 100× voltage ratio equals 40 dB).',
+        misconceptions: [
+          {
+            value: '10',
+            feedback:
+              '10 dB used 10·log₁₀—because electrical power scales with V², voltage ratios always use 20·log₁₀(V_sig / V_noise) = 20 dB!',
+          },
+          {
+            value: '200',
+            feedback:
+              'Take log₁₀(10) = 1 before multiplying by 20: 20 × 1 = 20 dB.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Diagnose Why Baseline τ = 0.05 s Fails on the Lake Buoy',
+      prompt:
+        'A rushed prototype uses `R = 5 kΩ` and `C = 10 µF` (`τ = 0.05 s`) on the `0.70 V` lake probe (`1.25 V` alarm threshold). Every time a nearby pump creates a `+1.50 V`, `0.15 s` spike, a false salinity alarm fires!',
+      quizPrompt: 'Why did τ = 0.05 s fail to stop the 0.15 s spike?',
       options: [
         {
           id: 'a',
-          label: 'Yes! Because t_p = 3τ, the capacitor charges 95% of the way up (+1.43 V → 2.13 V total), blasting right past 1.30 V',
-          isCorrect: true,
-          feedback: 'Spot on! That is the exact failing baseline you will diagnose and fix in Capstone E6.8!',
+          label: 'Because RC low-pass filters amplify positive voltage spikes',
+          isCorrect: false,
+          feedback:
+            'Passive RC filters never amplify; the failure happened because the filter charged too quickly.',
         },
         {
           id: 'b',
-          label: 'No—any RC filter blocks all spikes completely',
-          isCorrect: false,
-          feedback: 'Only when τ is comparable to or larger than the pulse width does an RC filter squash the peak significantly.',
+          label: 'Because t_p = 0.15 s equals 3τ (3 × 0.05 s), giving the capacitor time to charge 95% of the way up (+1.43 V → 2.13 V total, blasting past 1.25 V!)',
+          isCorrect: true,
+          feedback:
+            'Pinpoint quantitative diagnosis! When τ is shorter than the glitch width, the filter tracks the glitch almost to full height—raising τ to ~0.50 s cures it!',
         },
         {
           id: 'c',
-          label: 'No—0.05 s is much longer than 0.15 s',
+          label: 'Because 10 µF capacitors block DC baseline voltage',
           isCorrect: false,
-          feedback: '0.05 s is three times SHORTER than 0.15 s, so the filter follows the spike almost to full height.',
+          feedback:
+            'In a low-pass filter C connects to ground, passing the 0.70 V DC baseline undisturbed.',
+        },
+        {
+          id: 'd',
+          label: 'Because SNR_dB is independent of filter bandwidth',
+          isCorrect: false,
+          feedback:
+            'Narrowing filter bandwidth (increasing τ) directly reduces high-frequency noise and spike amplitude.',
         },
       ],
     },
@@ -294,91 +393,125 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     id: 'ee-c-6-4',
     courseCode: 'E6.4',
     unitId: 'ee-m6',
-    title: 'Sampling & Aliasing: The Nyquist Speed Limit',
-    subtitle: 'Why sampling too slowly turns a fast signal into a convincing fake slow wave',
-    durationMinutes: 15,
+    title: 'Sampling, Nyquist’s Speed Limit & Anti-Aliasing',
+    subtitle: 'Why slow digital snapshots turn a fast vibration into an irreversible phantom slow wave',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
-    standardsTag: 'EE-6.4 Nyquist Theorem f_s > 2·f_max & Aliasing',
+    standardsTag: 'EE-6.4 Nyquist Theorem f_s > 2·f_max & Anti-Aliasing',
     prerequisiteIds: ['ee-c-4-1', 'ee-c-4-5'],
-    prerequisites: ['Sine waves and low-pass filters'],
-    centralQuestion: 'What happens when a digital station takes snapshots of a sine wave slower than twice the wave’s frequency?',
-    interactionSummary: 'Lower the sampling rate f_s below 2·f_signal on the sampling bench and watch the reconstructed dots trace a completely false low-frequency alias wave!',
-    observableOutcome: 'Apply the Nyquist criterion (f_s > 2·f_max), predict alias frequencies, and explain why an analog anti-aliasing filter MUST sit BEFORE the sampler.',
-    tryFirst: {
-      title: 'Create & Eliminate an Alias Wave',
-      prompt: 'Open the Sampling & Aliasing workbench. Start with a high sampling rate, then drag f_s down below twice the signal frequency and watch a phantom slow sine wave emerge from the exact same dots!',
+    prerequisites: ['Sinusoids and RC low-pass filters'],
+    centralQuestion:
+      'What happens when an ADC takes snapshots of a sine wave slower than twice per cycle—and why is software powerless to fix it afterward?',
+    interactionSummary:
+      'Drag sampling rate f_s below 2·f_signal on the Sampling & Aliasing bench to watch high-frequency waves masquerade as slow phantom waves.',
+    observableOutcome:
+      'Apply Nyquist’s criterion (f_s > 2·f_max), compute folded alias frequencies, and place analog anti-aliasing filters ahead of the ADC.',
+    buildDiscover: {
+      title: 'Catch a Fast Wave Wearing a Slow Disguise',
+      prompt:
+        'Open the Sampling & Aliasing bench (`f_s = 12 Hz`). Lower {{term:adc-sampling|sampling rate}} `f_s` below `2 · f_signal` and watch the sampled dots trace a convincing fake low-frequency wave—just like wagon wheels spinning backward on film!',
       widget: {
         type: 'ee-measurement-adc',
         mode: 'sampling-aliasing',
         initialSampleHz: 12,
-        promptHint: 'Once a high frequency aliases into a fake slow wave inside the digital samples, NO software filter can tell it apart from a real slow wave!',
+        promptHint:
+          'Notice that once digitized, the aliased dots are 100% identical to samples of a true slow wave—only an analog filter BEFORE the sampler prevents aliasing!',
       },
-      insightCallout: 'Think of wagon wheels looking like they spin backward in movies (24 frames/s): that optical illusion is literally time-domain aliasing!',
-    },
-    buildDiscover: {
-      title: 'Predict an Alias Frequency',
-      prompt: 'A 9 Hz vibration sneaks into a sensor sampled at only f_s = 10 Hz (Nyquist limit is f_s / 2 = 5 Hz).',
-      quizPrompt: 'What false frequency will the digital samples appear to show?',
-      options: [
-        {
-          id: 'a',
-          label: '1 Hz (|f_signal − f_s| = |9 − 10| = 1 Hz)',
-          isCorrect: true,
-          feedback: 'Exact! The 9 Hz wave folds across the 5 Hz Nyquist mirror down to 1 Hz—indistinguishable from a genuine 1 Hz wave in the recorded numbers!',
-        },
-        {
-          id: 'b',
-          label: '9 Hz accurately',
-          isCorrect: false,
-          feedback: 'To capture 9 Hz faithfully, you must sample strictly faster than 2 × 9 = 18 Hz.',
-        },
-        {
-          id: 'c',
-          label: '0 Hz (complete silence)',
-          isCorrect: false,
-          feedback: '0 Hz only occurs if f_signal is an exact integer multiple of f_s (like 10 Hz sampled at 10 Hz).',
-        },
-      ],
+      insightCallout:
+        'Nyquist’s Speed Limit: To reconstruct every wiggle up to f_max without phantom aliases, you MUST sample strictly faster than 2 · f_max!',
     },
     whyItWorks: {
-      title: 'Why Anti-Aliasing Filtering Must Happen in Analog First',
-      prompt: 'Nyquist’s theorem guarantees perfect reconstruction ONLY if no signal energy exists at or above f_s / 2. Therefore, an analog low-pass RC filter must attenuate frequencies above f_s / 2 BEFORE the ADC takes samples.',
-      equation: 'f_Nyquist = f_s / 2,   Require f_s > 2 · f_max  (practical: 5× to 10× f_max)',
-      equationCaption: 'Nyquist sampling criterion and practical oversampling margin',
+      title: 'Nyquist Folding & Analog Anti-Aliasing First',
+      prompt:
+        'Any tone above the Nyquist frequency `f_N = f_s / 2` folds into `[0, f_s / 2]` at `|f_sig − k·f_s|`. Therefore an analog {{term:filter-cutoff|low-pass anti-aliasing filter}} must sit *ahead* of the ADC pin.',
+      equation: 'f_Nyquist = f_s / 2,     Require f_s > 2 · f_max,     f_alias = |f_sig − round(f_sig / f_s) · f_s|',
+      equationCaption: 'Nyquist limit, minimum sampling rate, and baseband alias folding formula',
       workedExample: {
-        title: 'Why Audio CDs Sample at 44.1 kHz',
-        problem: 'Human hearing stops around 20 kHz. Why did engineers pick 44.1 kHz rather than 40.0 kHz?',
+        title: 'Why Digital Audio Chose 44.1 kHz for 20 kHz Human Hearing',
+        problem:
+          'Human ears hear up to f_max = 20 kHz. Why do audio CDs sample at 44.1 kHz instead of 20 kHz or 40.0 kHz?',
         steps: [
-          { expression: '2 × 20 kHz = 40.0 kHz theoretical minimum', explanation: 'Would demand an impossible brick-wall analog filter.' },
-          { expression: '44.1 kHz leaves a 2.05 kHz transition band (20 kHz → 22.05 kHz)', explanation: 'Gives a real analog anti-aliasing filter room to roll off.' },
+          {
+            expression: 'Nyquist floor: 2 × 20 kHz = 40.0 kHz minimum (f_N = 22.05 kHz at 44.1 kHz)',
+            explanation: 'Sampling at 20 kHz would fold 19 kHz cymbals straight into a 1 kHz whistle!',
+          },
+          {
+            expression: 'Transition margin: 20.0 kHz → 22.05 kHz gives analog filters 2.05 kHz to roll off',
+            explanation: 'Real analog RC/active filters slope gradually rather than dropping like a vertical cliff.',
+          },
         ],
-        takeaway: 'Digital processing is powerful, yet only an ANALOG filter before the sampler can prevent aliasing.',
+        takeaway:
+          'Practical engineers sample at 5×–10× f_max for control/telemetry loops so simple analog RC anti-aliasing filters have plenty of room to attenuate noise.',
       },
-      professorBody: 'For step detection (like our lake station), sampling rate also sets worst-case detection latency: if you sample only once every 2.0 s, a step can sit undetected for nearly 2.0 s before the next sample even occurs!',
-      engineeringNote: 'Higher sampling rate cuts latency and prevents aliasing, yet wakes the ADC and radio more often—raising power consumption. You will balance that exact tradeoff in E6.6 and E6.8.',
+      goDeeper: {
+        title: 'Impulse-Train Multiplication & Spectral Replicas',
+        formula: 'X_s(f) = f_s · ∑_{k=−∞}^∞ X(f − k · f_s)',
+        body: 'In Fourier analysis, multiplying a continuous signal x(t) by a comb of sampling impulses copies its entire spectrum around every integer multiple k·f_s! If X(f) extends past ±f_s/2, neighboring spectral copies overlap (“alias”) additively—destroying high and low frequencies into an inseparable sum.',
+        dimensionalOrEngineeringNote:
+          'Step-latency bonus: On event detectors like our Lake Station, sampling rate f_s = 1/T_s also caps worst-case sample wait time between threshold crossing and alarm!',
+      },
     },
     yourTurn: {
-      title: 'Choose a Minimum Sampling Rate',
-      prompt: 'A biomedical ECG sensor carries meaningful waveform detail up to 150 Hz.',
-      quizPrompt: 'What is the absolute Nyquist minimum sampling rate—and what practical rate would an engineer pick?',
+      title: 'Predict the Phantom Alias Frequency',
+      prompt:
+        'Calculate the false frequency recorded when an un-filtered vibration exceeds the Nyquist limit.',
+      mathInput: {
+        prompt:
+          'A `9 Hz` pump vibration enters an ADC without an anti-aliasing filter while sampling at `f_s = 10 Hz` (Nyquist limit `5 Hz`). What phantom alias frequency (in `Hz`) appears in the digital data?',
+        correctAnswer: 1,
+        acceptedAnswers: ['1', '1.0'],
+        unit: 'Hz',
+        hint: 'Compute |f_sig − f_s| = |9 Hz − 10 Hz|.',
+        explanation:
+          'Exact! 9 Hz sampled at 10 Hz slips 36° backward each snapshot, producing an unmistakable 1 Hz phantom sine wave (|9 − 10| = 1 Hz).',
+        misconceptions: [
+          {
+            value: '9',
+            feedback:
+              'Because 9 Hz exceeds f_s / 2 = 5 Hz, 10 snapshots/second cannot represent 9 Hz—it folds below 5 Hz to |9 − 10| = 1 Hz!',
+          },
+          {
+            value: '5',
+            feedback:
+              '5 Hz is the Nyquist limit (f_s / 2); the 9 Hz tone reflects across 5 Hz down to 5 − (9 − 5) = 1 Hz.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Specify an ECG Heart-Monitor Sampling Chain',
+      prompt:
+        'A hospital ECG waveform contains diagnostic QRS heart-spike detail up to `f_max = 150 Hz`, plus stray `50 kHz` fluorescent-lamp interference in the room.',
+      quizPrompt:
+        'Which architecture captures the 150 Hz ECG faithfully without aliasing the 50 kHz room noise?',
       options: [
         {
           id: 'a',
-          label: 'Nyquist minimum is 300 Hz; practically choose 500–1000 Hz for clean filter roll-off',
-          isCorrect: true,
-          feedback: 'Spot on! 2 × 150 Hz = 300 Hz theoretical floor, and 500–1000 Hz gives crisp waveform fidelity and easy anti-aliasing.',
+          label: 'Sample straight at 150 Hz with no analog filter, then run a digital low-pass filter in Python',
+          isCorrect: false,
+          feedback:
+            '150 Hz fails Nyquist (needs > 300 Hz), and 50 kHz noise will already alias into fake heart rhythms before Python ever sees a number!',
         },
         {
           id: 'b',
-          label: 'Nyquist minimum is 75 Hz',
-          isCorrect: false,
-          feedback: 'You divided by 2 instead of multiplying by 2: f_s must exceed 2 · f_max.',
+          label: 'Place an analog low-pass filter near ~150–200 Hz BEFORE the ADC, and sample at 500–1,000 Hz',
+          isCorrect: true,
+          feedback:
+            'Spot on! Sampling at 500–1,000 Hz comfortably clears the 300 Hz Nyquist floor, while the analog filter crushes 50 kHz interference before digitization.',
         },
         {
           id: 'c',
-          label: 'Nyquist minimum is 150 Hz',
+          label: 'Sample at 75 Hz after an analog high-pass filter',
           isCorrect: false,
-          feedback: 'Sampling at 150 Hz catches only one point per cycle of a 150 Hz wave—which aliases straight to 0 Hz DC!',
+          feedback:
+            '75 Hz is half of f_max instead of > 2·f_max, and high-pass filtering passes the 50 kHz interference straight into the sampler!',
+        },
+        {
+          id: 'd',
+          label: 'Keep f_s = 100 Hz and upgrade from a 10-bit ADC to a 24-bit ADC',
+          isCorrect: false,
+          feedback:
+            'Extra voltage bits refine vertical step size; they never cure time-domain aliasing when f_s < 2·f_max.',
         },
       ],
     },
@@ -388,92 +521,129 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     id: 'ee-c-6-5',
     courseCode: 'E6.5',
     unitId: 'ee-m6',
-    title: 'ADC Bit Depth & Quantization Error',
-    subtitle: 'Turning continuous analog volts into discrete binary staircase steps',
-    durationMinutes: 14,
+    title: 'ADC Bit Depth & Quantization Staircases',
+    subtitle: 'Slicing continuous volts into 2^N binary codes—and translating millivolts into physical accuracy',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
-    standardsTag: 'EE-6.5 ADC Resolution ΔV = V_ref / 2^N',
+    standardsTag: 'EE-6.5 ADC Quantization ΔV = V_ref / 2^N',
     prerequisiteIds: ['ee-c-6-2', 'ee-c-6-4'],
-    prerequisites: ['Signal conditioning and sampling'],
-    centralQuestion: 'When an Analog-to-Digital Converter rounds a continuous voltage to the nearest binary code, how fine do the steps need to be to meet an accuracy specification?',
-    interactionSummary: 'Switch ADC resolution among 4, 6, 8, 10, and 12 bits on the ADC workbench and measure both voltage step ΔV and physical conductivity step Δκ.',
-    observableOutcome: 'Calculate ADC voltage step ΔV = V_ref / 2^N, convert it to physical units Δx = ΔV / S, and select the minimum bit depth meeting a measurement tolerance.',
-    tryFirst: {
-      title: 'See Quantization Staircase Steps Shrink With Each Extra Bit',
-      prompt: 'Step the ADC bit-depth control from 6 bits to 8, 10, and 12 bits. Watch the coarse digital staircase lock smoothly onto the analog curve as ΔV cuts in half with every single added bit!',
+    prerequisites: ['AFE span conditioning and Nyquist sampling'],
+    centralQuestion:
+      'When an ADC rounds continuous analog voltage onto a binary staircase, how many bits are needed to meet a real scientific accuracy spec?',
+    interactionSummary:
+      'Step ADC resolution across 6, 8, 10, and 12 bits on the quantization bench and watch both ΔV_LSB and physical Δκ_LSB halve with every added bit.',
+    observableOutcome:
+      'Compute 2^N levels, voltage step ΔV = V_ref / 2^N, and physical resolution Δx = ΔV / S to select minimum qualifying bit depth.',
+    buildDiscover: {
+      title: 'Watch Every Extra Bit Cut Staircase Steps in Half',
+      prompt:
+        'Open the {{term:adc-sampling|ADC Quantization}} bench at `6` bits (`64` coarse steps) and step through `8`, `10`, and `12` bits. Check why `8` bits (`0.0516 mS/cm`) *barely misses* a `≤ 0.050 mS/cm` lake spec while `10` bits (`0.0129 mS/cm`) passes cleanly!',
       widget: {
         type: 'ee-measurement-adc',
         mode: 'adc-quantization',
         initialBits: 6,
-        promptHint: 'Every +1 bit doubles the number of levels (2^N) and cuts quantization step size in half!',
+        promptHint:
+          'Every +1 binary bit doubles 2^N codes and cuts rounding error in half!',
       },
-      insightCallout: 'For our 3.30 V ADC and 0.25 V/(mS/cm) lake sensor, 6 bits gives huge 0.206 mS/cm jumps, 8 bits gives 0.052 mS/cm (just misses 0.050!), and 10 bits gives a crisp 0.013 mS/cm!',
-    },
-    buildDiscover: {
-      title: 'Meet a Physical Resolution Spec',
-      prompt: 'A 3.30 V ADC reads our lake conductivity probe (sensitivity S = 0.25 V per mS/cm). The spec requires quantization step Δκ ≤ 0.050 mS/cm.',
-      quizPrompt: 'What is the smallest standard bit depth among 6, 8, 10, and 12 bits that meets Δκ ≤ 0.050 mS/cm?',
-      options: [
-        {
-          id: 'a',
-          label: '10 bits (ΔV = 3.22 mV → Δκ = 0.0129 mS/cm ≤ 0.050)',
-          isCorrect: true,
-          feedback: 'Exact! Check 8-bit carefully: 3.30 / 256 = 12.89 mV, and 12.89 mV / 0.25 = 0.0516 mS/cm—just barely FAILS 0.050! Moving up to 10 bits passes with huge margin.',
-        },
-        {
-          id: 'b',
-          label: '8 bits',
-          isCorrect: false,
-          feedback: 'So close! 3.30 V / (2⁸ × 0.25) = 0.0516 mS/cm, which exceeds the 0.050 mS/cm limit by 0.0016 mS/cm.',
-        },
-        {
-          id: 'c',
-          label: '6 bits',
-          isCorrect: false,
-          feedback: '6 bits has only 64 levels: 3.30 / (64 × 0.25) = 0.206 mS/cm—over 4× too coarse!',
-        },
-      ],
+      insightCallout:
+        'Never guess bit depth by gut feel: convert ΔV_LSB = V_ref / 2^N all the way into °C, pascals, or mS/cm using sensor sensitivity S!',
     },
     whyItWorks: {
-      title: 'Exponential Precision & Quantization Noise',
-      prompt: 'An N-bit ADC divides [0, V_ref] into 2^N discrete codes. The step size (1 LSB) is V_ref / 2^N, and the worst-case rounding error is ±½ LSB.',
-      equation: 'ΔV_LSB = V_ref / 2^N,   Δx_LSB = ΔV_LSB / S',
-      equationCaption: 'Least-significant-bit voltage step and corresponding physical sensor resolution',
+      title: 'From Binary Codes to Physical Engineering Units',
+      prompt:
+        'An `N`-bit ADC maps `[0, V_ref]` onto `2^N` integer steps. Dividing `ΔV_LSB` by conditioned sensitivity `S` reveals the smallest physical change the computer can tell apart.',
+      equation: 'Levels = 2^N,     ΔV_LSB = V_ref / 2^N,     Δκ_LSB = ΔV_LSB / S',
+      equationCaption: 'ADC code count, voltage step size (1 LSB), and physical unit step size',
       workedExample: {
-        title: 'Comparing 8-Bit, 10-Bit, and 12-Bit ADCs at 3.30 V',
-        problem: 'Compute ΔV_LSB for 8, 10, and 12 bits with V_ref = 3.30 V.',
+        title: 'Testing 8-Bit vs. 10-Bit on the 3.30 V Lake Probe (S = 0.25 V per mS/cm)',
+        problem:
+          'Check which bit depth satisfies Δκ_LSB ≤ 0.050 mS/cm with V_ref = 3.30 V.',
         steps: [
-          { expression: '8-bit (256 levels): 3.30 / 256 = 12.89 mV', explanation: 'Coarse for precision sensors.' },
-          { expression: '10-bit (1024 levels): 3.30 / 1024 = 3.22 mV', explanation: 'Standard microcontroller ADC sweet spot.' },
-          { expression: '12-bit (4096 levels): 3.30 / 4096 = 0.81 mV', explanation: 'Sub-millivolt precision (costs slightly more power/time).' },
+          {
+            expression: '8-bit (256 codes): ΔV = 3.30 / 256 = 12.89 mV  →  Δκ = 0.01289 / 0.25 = 0.0516 mS/cm (FAILS!)',
+            explanation: 'Misses the 0.050 mS/cm requirement by 0.0016 mS/cm!',
+          },
+          {
+            expression: '10-bit (1,024 codes): ΔV = 3.30 / 1,024 = 3.22 mV  →  Δκ = 0.00322 / 0.25 = 0.0129 mS/cm (PASSES!)',
+            explanation: '4× finer than 8-bit, passing with nearly 4× accuracy margin.',
+          },
         ],
-        takeaway: 'Always translate ADC volts all the way into physical engineering units (mS/cm, °C, pascals) before signing off on bit depth!',
+        takeaway:
+          'Two extra bits shrink staircase steps by 2² = 4×—turning a borderline failure into rock-solid instrument margin.',
       },
-      professorBody: 'Adding more bits past the analog noise floor buys you nothing—a 24-bit ADC measuring a signal buried in 10 mV of noise just gives you 16 bits of finely digitized random noise.',
-      engineeringNote: 'Because rounding error is ±½ LSB, an ADC’s ideal signal-to-quantization-noise ratio grows by about +6 dB for every single bit added.',
+      goDeeper: {
+        title: 'Quantization SNR (6.02 dB/Bit) & Effective Number of Bits (ENOB)',
+        formula: 'e_q,rms = ΔV_LSB / √12,     SQNR_max = 6.02 · N + 1.76 dB',
+        body: 'Modeling uniform ±½ LSB rounding error gives RMS quantization noise ΔV_LSB / √12, so a full-scale sine wave achieves 6.02 dB higher dynamic range per added bit (98 dB for 16-bit CD audio!). Real datasheets report ENOB (Effective Number of Bits) after accounting for internal thermal noise and nonlinearity—remind yourself never to pay for 24 bits if analog board noise already swamps bit 12!',
+        dimensionalOrEngineeringNote:
+          'Reference accuracy warning: An ADC is only as accurate as V_ref—if your “3.30 V” rail sags by 5%, every 12-bit reading is still off by 5%!',
+      },
     },
     yourTurn: {
-      title: 'Check the Effect of +2 Extra Bits',
-      prompt: 'Upgrading an ADC from 10 bits to 12 bits adds 2 binary bits.',
-      quizPrompt: 'How does the voltage step size ΔV_LSB change?',
+      title: 'Count Total Codes in a 10-Bit ADC',
+      prompt:
+        'Compute the exact number of discrete staircase levels produced by a 10-bit converter.',
+      mathInput: {
+        prompt:
+          'A microcontroller’s built-in `10`-bit ADC maps `0 V` through `V_ref` onto binary integers from `0` to `2^10 − 1`. How many total discrete levels (`2^10`) does this `10`-bit ADC have?',
+        correctAnswer: 1024,
+        acceptedAnswers: ['1024'],
+        hint: 'Multiply 2 by itself 10 times (2⁸ = 256, 2⁹ = 512, 2¹⁰ = ?).',
+        explanation:
+          'Exact! 2¹⁰ = 1,024 discrete codes (numbered 0 through 1,023), slicing 3.30 V into 3.22 mV steps.',
+        misconceptions: [
+          {
+            value: '1000',
+            feedback:
+              '1,000 is 10³—binary converters double levels with each bit, so 2¹⁰ = 1,024!',
+          },
+          {
+            value: '20',
+            feedback:
+              '20 is 10 × 2—raise 2 to the 10th power (2¹⁰ = 1,024).',
+          },
+          {
+            value: '512',
+            feedback:
+              '512 is 2⁹ (9-bit)—double once more for 10 bits: 1,024!',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Compare Adding Bits vs. Lowering V_ref',
+      prompt:
+        'A low-voltage thermocouple conditioner outputs `0.00 V` to `1.00 V` max. Currently it feeds a `10`-bit ADC using `V_ref = 4.00 V` (`ΔV_LSB = 3.91 mV`).',
+      quizPrompt:
+        'Without changing the analog amplifier, how much finer does ΔV_LSB become if you upgrade to a 12-bit ADC AND switch V_ref to a precision 2.00 V reference?',
       options: [
         {
           id: 'a',
-          label: 'It becomes 4× finer (1/4 as large)',
+          label: '8× finer (0.488 mV step): +2 bits gives 4× more codes and halving V_ref cuts step size another 2×',
           isCorrect: true,
-          feedback: 'Correct! 2² = 4× more levels means steps are 4× smaller.',
+          feedback:
+            'Spot on! ΔV_new = 2.00 V / 4,096 = 0.488 mV versus 4.00 V / 1,024 = 3.906 mV—an 8× precision boost while keeping 1.00 V safely below 2.00 V!',
         },
         {
           id: 'b',
-          label: 'It becomes 2× finer',
+          label: '2× finer because 12 bits is only 20% larger than 10 bits',
           isCorrect: false,
-          feedback: 'Each single bit halves step size, so 2 extra bits divide step size by 2 × 2 = 4.',
+          feedback:
+            'Each bit doubles resolution exponentially (2² = 4×), and halving V_ref doubles resolution again (4 × 2 = 8×).',
         },
         {
           id: 'c',
-          label: 'It improves by 20%',
+          label: 'Coarser because lowering V_ref shrinks the staircase',
           isCorrect: false,
-          feedback: 'Binary bit depth scales exponentially (2^N), not linearly!',
+          feedback:
+            'Packing 4,096 steps across 2.00 V instead of 1,024 steps across 4.00 V makes every individual step 8× smaller and more precise!',
+        },
+        {
+          id: 'd',
+          label: 'Unusable because a 1.00 V max signal will clip a 2.00 V reference',
+          isCorrect: false,
+          feedback:
+            '1.00 V sits comfortably at half of the 2.00 V reference with a full 1.00 V of headroom.',
         },
       ],
     },
@@ -483,90 +653,123 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     id: 'ee-c-6-6',
     courseCode: 'E6.6',
     unitId: 'ee-m6',
-    title: 'Engineering Tradeoffs: Speed vs Accuracy vs Power',
-    subtitle: 'Why you cannot maximize every metric at once—and how to find the feasible sweet spot',
-    durationMinutes: 14,
+    title: 'Engineering Tradeoffs: Speed vs. Accuracy vs. Power',
+    subtitle: 'Locating the feasible design window where spike rejection, latency, accuracy, and milliwatts all pass',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
     standardsTag: 'EE-6.6 Multi-Constraint System Optimization',
     prerequisiteIds: ['ee-c-6-3', 'ee-c-6-4', 'ee-c-6-5'],
-    prerequisites: ['Noise filtering, sampling, and ADC quantization'],
-    centralQuestion: 'A faster sampling rate catches events sooner, a heavier filter blocks more spikes, and more ADC bits raise accuracy—yet each one pushes another spec in the wrong direction. How do engineers balance all four?',
-    interactionSummary: 'Explore coupled tradeoffs among filter τ, sample rate f_s, ADC bit depth, and milliwatt power budget on the system tradeoffs workbench.',
-    observableOutcome: 'Identify which design knobs conflict (speed vs spike rejection, sample rate vs power) and choose parameters inside a feasible multi-spec window.',
-    tryFirst: {
-      title: 'Balance All Four Specs Simultaneously',
-      prompt: 'Adjust filter time constant, sampling rate, and ADC bits on the System Tradeoffs workbench and watch how tightening one metric moves the others.',
+    prerequisites: ['Glitch filtering, sampling, and ADC resolution'],
+    centralQuestion:
+      'Heavier filtering kills spikes yet slows alarms, and faster sampling speeds alarms yet drains batteries—how do engineers satisfy four competing constraints at once?',
+    interactionSummary:
+      'Tune τ, sample rate f_s, and ADC bits simultaneously on the System Tradeoffs bench to map the feasible multi-spec sweet spot.',
+    observableOutcome:
+      'Solve coupled inequality constraints across τ, f_s, bit depth, and milliwatt power budget and defend design margins.',
+    buildDiscover: {
+      title: 'Map the Feasible Design Window',
+      prompt:
+        'Adjust filter `τ`, sample rate `f_s`, and ADC bits on the System Tradeoffs bench. Watch how cranking `f_s` sky-high blows the {{term:electric-power|power budget}}, while cranking `τ` too high misses the `1.50 s` detection deadline!',
       widget: {
         type: 'ee-measurement-adc',
         mode: 'system-tradeoffs',
-        promptHint: 'Notice how very high f_s blows the milliwatt power budget, while very large τ blows the detection deadline!',
+        promptHint:
+          'Real engineering isn’t maximizing one slider—it’s finding the sweet spot where ALL FOUR specs stay green with healthy safety margin!',
       },
-      insightCallout: 'Engineering is rarely about finding the “maximum” value—it is about locating the feasible region where EVERY requirement passes with healthy margin.',
-    },
-    buildDiscover: {
-      title: 'Trace a Coupled Tradeoff',
-      prompt: 'A solar-powered field station currently meets its detection deadline (0.9 s ≤ 1.5 s) and accuracy (10-bit), but draws 19 mW—exceeding its 15 mW battery budget.',
-      quizPrompt: 'Which adjustment best cuts power below 15 mW while keeping accuracy intact?',
-      options: [
-        {
-          id: 'a',
-          label: 'Lower the sampling rate from 25 Hz to 5 Hz (sample period 0.20 s), saving wake-up power while keeping detection well under 1.5 s',
-          isCorrect: true,
-          feedback: 'Smart tradeoff! Cutting sample rate from 25 Hz to 5 Hz slashes active ADC/CPU wake-ups while adding only ~0.16 s to detection latency.',
-        },
-        {
-          id: 'b',
-          label: 'Drop the ADC from 10 bits to 6 bits',
-          isCorrect: false,
-          feedback: 'That breaks the 0.050 mS/cm accuracy spec while barely reducing power compared with lowering f_s.',
-        },
-        {
-          id: 'c',
-          label: 'Make the RC time constant 10× slower (τ = 5 s)',
-          isCorrect: false,
-          feedback: 'A passive RC filter does not reduce active ADC sampling power—and τ = 5 s blows the 1.5 s detection deadline!',
-        },
-      ],
+      insightCallout:
+        'Spike rejection puts a FLOOR on τ (≥ 0.35 s); event latency puts a CEILING on τ (≤ 0.80 s). Inside [0.35 s, 0.80 s] lies your winning filter window!',
     },
     whyItWorks: {
-      title: 'Mapping the Feasible Design Window',
-      prompt: 'Every requirement draws a boundary fence: spike rejection sets a LOWER bound on τ; the detection deadline sets an UPPER bound on τ + sample latency; accuracy sets a LOWER bound on ADC bits; and battery life sets an UPPER bound on f_s and bits.',
-      equation: 'τ_min(spike) ≤ τ ≤ τ_max(deadline),   P_total = P_base + P_adc(bits) + k · f_s ≤ P_max',
-      equationCaption: 'Feasible design region defined by simultaneous inequality constraints',
+      title: 'Simultaneous Inequality Fences Define Valid Designs',
+      prompt:
+        'Each system requirement carves out half the parameter space. A qualified instrument lives inside the intersection of all four inequalities simultaneously.',
+      equation: 'τ_spike ≤ τ ≤ τ_deadline,     N ≥ N_accuracy,     P_base + P_adc(N) + k · f_s ≤ P_budget',
+      equationCaption: 'Coupled design window bounding time constant, bit depth, and sampling wake-up power',
       workedExample: {
-        title: 'Checking a Solar Buoy Power Budget',
-        problem: 'Using the station power model P_total = 4.50 mW + 0.85·f_s + 0.20·(bits − 6), with budget ≤ 15.0 mW, compare 5 Hz vs 12.5 Hz.',
+        title: 'Checking Buoy Power at 5 Hz vs. 12.5 Hz (15.0 mW Solar Budget)',
+        problem:
+          'Using station power P = 4.50 + 0.85·f_s + 0.20·(N − 6) mW, compare (A) 10-bit at 5 Hz against (B) 12-bit at 12.5 Hz.',
         steps: [
-          { expression: 'At 10-bit, f_s = 5 Hz: 4.50 + 0.85(5) + 0.20(4) = 9.55 mW ≤ 15.0 mW', explanation: 'Passes with 5.45 mW headroom!' },
-          { expression: 'At 12-bit, f_s = 12.5 Hz: 4.50 + 0.85(12.5) + 0.20(6) = 16.33 mW > 15.0 mW', explanation: 'Fails the battery budget—excessive wake-up rate.' },
+          {
+            expression: 'Design A (10-bit, 5 Hz): P = 4.50 + 0.85(5) + 0.20(4) = 9.55 mW ≤ 15.0 mW (PASS!)',
+            explanation: '36% power margin for cloudy winter weeks, and 0.20 s sample spacing easily beats 1.50 s!',
+          },
+          {
+            expression: 'Design B (12-bit, 12.5 Hz): P = 4.50 + 0.85(12.5) + 0.20(6) = 16.33 mW > 15.0 mW (FAIL!)',
+            explanation: 'Waking the radio/ADC 12.5 times/s drains the battery overnight.',
+          },
         ],
-        takeaway: 'Good engineers verify EVERY spec numerically after each tweak because fixing one failure can accidentally break another.',
+        takeaway:
+          'After every parameter tweak, re-verify ALL specs—fixing latency by tripling f_s can silently bankrupt your battery budget.',
       },
-      professorBody: 'This multi-constraint mindset separates textbook exercises (one formula, one answer) from real engineering design (many valid designs, and you must defend why yours is best).',
-      engineeringNote: 'Documenting your margins (e.g., “9.55 mW vs 15.0 mW limit = 36% power margin”) is how engineers prove a design will still pass on a cold or hot day in the field.',
+      goDeeper: {
+        title: 'Pareto Frontiers & Worst-Case Corner Margining',
+        formula: 'Margin_% = ((Spec_limit − Measured_value) / Spec_limit) × 100%',
+        body: 'In multi-objective optimization, designs where you cannot improve latency without worsening noise or power form the Pareto frontier. Because real capacitors vary ±10% and batteries lose capacity at −10 °C, production engineers never park right on a boundary fence (e.g., 14.99 mW vs 15.00 mW)—they center inside the feasible box with 20–40% margin on every wall!',
+        dimensionalOrEngineeringNote:
+          'Notice how k · f_s has units [mJ/sample] × [samples/s] = [mJ/s] = [mW]: every ADC/CPU wake-up costs a fixed packet of microjoules!',
+      },
     },
     yourTurn: {
-      title: 'Defend a Design Choice With Numbers',
-      prompt: 'A reviewer asks why you didn’t pick τ = 2.0 s to make the lake station “even more noise-proof.”',
+      title: 'Solve Maximum Sampling Rate Under a Power Cap',
+      prompt:
+        'Calculate the highest sampling frequency a solar sensor node can afford.',
+      mathInput: {
+        prompt:
+          'A remote sensor node’s power consumption obeys `P = 4.5 + 0.8 · f_s` (in `mW`, with `f_s` in `Hz`) and must stay `≤ 12.5 mW`. What is the maximum allowed sampling rate `f_s` in `Hz`?',
+        correctAnswer: 10,
+        acceptedAnswers: ['10', '10.0'],
+        unit: 'Hz',
+        hint: 'Subtract the 4.5 mW base sleep power from 12.5 mW first (leaving 8.0 mW for sampling), then divide by 0.8 mW/Hz.',
+        explanation:
+          'Exact! Dynamic sampling budget is 12.5 − 4.5 = 8.0 mW, and 8.0 mW / (0.8 mW/Hz) = 10 Hz max.',
+        misconceptions: [
+          {
+            value: '15.6',
+            feedback:
+              '15.6 Hz divided 12.5 by 0.8 without subtracting the 4.5 mW continuous sleep baseline first!',
+          },
+          {
+            value: '8',
+            feedback:
+              '8.0 mW is the available dynamic power—divide 8.0 mW by 0.8 mW/Hz to get 10 Hz.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Defend τ = 0.50 s In a Design Review',
+      prompt:
+        'During design sign-off, a teammate asks: *"Why stop at `τ = 0.50 s`? Wouldn’t `τ = 2.50 s` make the buoy five times more immune to electrical spikes?"*',
       quizPrompt: 'Which quantitative answer best defends τ = 0.50 s?',
       options: [
         {
           id: 'a',
-          label: 'τ = 0.50 s already suppresses the +1.50 V glitch below threshold (0 false alarms), while τ = 2.0 s would delay real step detection well past the 1.50 s deadline.',
-          isCorrect: true,
-          feedback: 'A crisp, measurement-backed engineering defense!',
+          label: 'Because τ = 2.50 s would consume 5× more battery milliwatts in the resistor',
+          isCorrect: false,
+          feedback:
+            'Passive RC low-pass filtering draws virtually zero steady DC current into a buffered ADC pin; power is not what breaks at τ = 2.50 s.',
         },
         {
           id: 'b',
-          label: 'Because capacitors cannot make τ = 2.0 s',
+          label: 'Because capacitors larger than 25 µF do not exist in electronics',
           isCorrect: false,
-          feedback: 'A 100 kΩ resistor and 20 µF capacitor easily make 2.0 s—the real objection is failing the 1.50 s detection deadline.',
+          feedback:
+            'Millifarad and farad supercapacitors exist readily; component existence is not the bottleneck.',
         },
         {
           id: 'c',
-          label: 'Because τ = 2.0 s draws 10× more battery power',
+          label: 'Because τ = 0.50 s already holds the 0.15 s glitch safely below threshold (0 false alarms), whereas τ = 2.50 s slows the real salinity step past the 1.50 s detection deadline!',
+          isCorrect: true,
+          feedback:
+            'Crisp, numbers-first engineering defense! Once false alarms hit 0 with margin, over-filtering only hurts event response time.',
+        },
+        {
+          id: 'd',
+          label: 'Because increasing τ causes high-frequency Nyquist aliasing',
           isCorrect: false,
-          feedback: 'Changing RC time constant does not raise sampling power; it slows step response beyond the deadline.',
+          feedback:
+            'Larger τ lowers cutoff frequency f_c = 1/(2πτ), which REDUCES aliasing rather than causing it—the real penalty is missing the 1.50 s step deadline.',
         },
       ],
     },
@@ -576,19 +779,23 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     id: 'ee-c-6-7',
     courseCode: 'E6.7',
     unitId: 'ee-m6',
-    title: 'System-Level Fault Diagnosis: Divide & Conquer',
-    subtitle: 'Probing midpoint test points to isolate analog, filter, power, or digital bugs in two measurements',
-    durationMinutes: 14,
+    title: 'System-Level Fault Diagnosis: Half-Split Probing',
+    subtitle: 'Using midpoint test points to corner analog, filter, rail, or digital bugs in ⌈log₂ N⌉ probes',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
-    standardsTag: 'EE-6.7 Half-Split System Troubleshooting',
+    standardsTag: 'EE-6.7 Half-Split Mixed-Signal Troubleshooting',
     prerequisiteIds: ['ee-c-2-8', 'ee-c-6-6'],
-    prerequisites: ['DC fault diagnosis and measurement systems'],
-    centralQuestion: 'A complete sensor-to-screen readout is displaying nonsense. Instead of replacing parts at random, where should you place your very first probe?',
-    interactionSummary: 'Use half-split probing across a multi-stage circuit bench to eliminate half the system per measurement and explain what each reading rules out.',
-    observableOutcome: 'Apply the half-split troubleshooting method to isolate faults between sensor, power rail, analog filter, and ADC/firmware stages.',
-    tryFirst: {
-      title: 'Isolate a Hidden Fault in Minimum Probes',
-      prompt: 'Use the Fault Diagnosis workbench to probe node voltages systematically, state what each reading rules out, and identify the broken component without guessing.',
+    prerequisites: ['DC fault signatures and multi-stage measurement chains'],
+    centralQuestion:
+      'When an 8-stage sensor-to-radio board displays garbage, how can you guarantee isolating the broken stage in at most 3 signal measurements instead of desoldering parts at random?',
+    interactionSummary:
+      'Probe midpoint nodes on the Fault Diagnosis bench, state what each reading rules out, and isolate hidden faults without guesswork.',
+    observableOutcome:
+      'Verify rails first, apply half-split probing (⌈log₂ N⌉ steps) across mixed-signal chains, and separate analog hardware faults from firmware bugs.',
+    buildDiscover: {
+      title: 'Eliminate Half the Board With Every Probe',
+      prompt:
+        'Open the Fault Diagnosis bench (`faultType: high-rsource`). Always check `V_supply` and `GND` rails first (Step 0!), then probe the **midpoint node** so a single voltmeter reading clears half the suspect chain immediately!',
       widget: {
         type: 'ee-dc-circuit',
         mode: 'fault-diagnosis',
@@ -596,75 +803,103 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
         initialR1: 1000,
         initialR2: 1000,
         faultType: 'high-rsource',
-        promptHint: 'Probe the midpoint first! A normal midpoint clears everything upstream and focuses your search downstream—and vice versa.',
+        promptHint:
+          'Notice how checking the supply terminal under load immediately catches a weak battery/regulator before you blame downstream resistors!',
       },
-      insightCallout: 'Never skip Step 0 of hardware debugging: check the power supply rails first! Half of all “mysterious” circuit bugs are dead batteries, sagging rails, or missing ground jumpers.',
-    },
-    buildDiscover: {
-      title: 'Choose the Highest-Information Probe Point',
-      prompt: 'A 4-stage readout chain is: [1. Sensor] → [2. Op-Amp Buffer] → [3. RC Filter] → [4. ADC + Firmware]. The screen is stuck at 0.00 mS/cm.',
-      quizPrompt: 'After verifying power rails are good, where does the half-split method place Probe #1?',
-      options: [
-        {
-          id: 'a',
-          label: 'Right in the middle (output of Stage 2 / input to Stage 3): a good voltage clears Stages 1–2; 0 V points straight to Stages 1–2',
-          isCorrect: true,
-          feedback: 'Textbook half-split! One probe immediately eliminates half the signal chain—just like binary search in Computer Science!',
-        },
-        {
-          id: 'b',
-          label: 'Rewrite the entire firmware before measuring any voltages',
-          isCorrect: false,
-          feedback: 'Spending hours rewriting firmware when a sensor wire is unplugged wastes time—measure hardware first!',
-        },
-        {
-          id: 'c',
-          label: 'Replace every resistor and capacitor on the board at once',
-          isCorrect: false,
-          feedback: 'Shotgun replacement rarely teaches you the root cause and often introduces new soldering bugs.',
-        },
-      ],
+      insightCallout:
+        'Half of all “baffling firmware/ADC bugs” on real lab benches turn out to be a sagging power rail, tripped current limit, or missing ground jumper!',
     },
     whyItWorks: {
-      title: 'Binary Search on a Physical Signal Chain',
-      prompt: 'Each well-chosen measurement splits the remaining suspects in half. On an 8-stage board, half-split isolates the broken block in just 3 measurements (log₂ 8 = 3).',
-      equation: 'Probes_needed ≈ ⌈log₂(N_stages)⌉  (after verifying V_CC and GND rails)',
-      equationCaption: 'Logarithmic fault isolation via midpoint test points',
+      title: 'Binary Search Applied to Physical Hardware',
+      prompt:
+        'In a linear chain `Stage 1 → Stage 2 → … → Stage N`, probing between Stage `N/2` and `N/2 + 1` tells you immediately whether the signal died upstream or downstream.',
+      equation: 'Step 0: Verify V_CC, V_ref & GND,     Max Signal Probes = ⌈log₂(N_stages)⌉',
+      equationCaption: 'Power-first rule and logarithmic half-split probe count',
       workedExample: {
-        title: 'Reading What a Test Point Rules Out',
-        problem: 'In our 4-stage chain, Probe #1 at the Op-Amp output reads a crisp 0.70 V (matching baseline). Probe #2 at the ADC pin reads 0.70 V, yet the screen shows 0.00 mS/cm.',
+        title: 'Hardware vs. Firmware Blame in Two Probes',
+        problem:
+          'Chain: [1. Lake Probe] → [2. Op-Amp Buffer] → [3. RC Filter] → [4. ADC + Firmware]. Screen stays stuck at 0.00 mS/cm in 2.0 mS/cm water (expected 0.70 V).',
         steps: [
-          { expression: 'Probe #1 = 0.70 V → rules out Sensor and Op-Amp', explanation: 'Upstream analog hardware is healthy.' },
-          { expression: 'Probe #2 = 0.70 V → rules out RC filter and wiring', explanation: 'Correct voltage physically reaches the ADC pin!' },
-          { expression: 'Fault isolated to Stage 4 (ADC config / V_ref / firmware)', explanation: 'Zero parts unsoldered unnecessarily.' },
+          {
+            expression: 'Probe #1 at Op-Amp out (middle) = 0.70 V  →  Stages 1 & 2 are 100% healthy!',
+            explanation: 'Cuts 4 suspects down to 2 without touching a soldering iron.',
+          },
+          {
+            expression: 'Probe #2 at MCU ADC pin = 0.70 V  →  RC filter is healthy; bug isolated to Stage 4!',
+            explanation: 'Proves wrong ADC pin mux or firmware math in 30 seconds!',
+          },
         ],
-        takeaway: 'Every probe measurement should answer a specific question: “If this reads X, what does it rule out?”',
+        takeaway:
+          'Before touching a probe, state aloud what a normal vs. abnormal reading will rule out.',
       },
-      professorBody: 'Professional circuit boards include labeled copper “Test Points” (TP1, TP2, TP3…) between major stages specifically so engineers can clip an oscilloscope probe and execute half-split diagnosis in seconds.',
-      engineeringNote: 'You are now ready for the Course Capstone (E6.8): building, tuning, testing, and defending the complete Odyssey Lake Station readout!',
+      goDeeper: {
+        title: 'Information Gain (1 Bit/Probe) & Design-for-Testability (DFT)',
+        formula: 'I_gain = −∑ p_i log₂(p_i) ≤ 1 bit per binary pass/fail test',
+        body: 'By Claude Shannon’s information theory, locating 1 fault among N equally likely stages requires log₂(N) bits of information—and only a 50/50 midpoint split extracts a full 1.0 bit per probe! That is why production PCBs place exposed gold Test Points (TP1, TP2, …) at every block boundary and build JTAG boundary-scan chains into dense BGA chips.',
+        dimensionalOrEngineeringNote:
+          'Watch out for feedback loops: inside a closed feedback loop, an error propagates all the way around—break the loop or inject a known DC test voltage to isolate forward vs. feedback blocks.',
+      },
     },
     yourTurn: {
-      title: 'Interpret a Surprise Midpoint Reading',
-      prompt: 'You probe the Sensor output directly and measure 0.70 V. Next you probe the Op-Amp buffer output and measure 0.00 V (even though the op-amp’s +5 V rail is present).',
-      quizPrompt: 'What have those two measurements ruled out and isolated?',
+      title: 'Count Maximum Half-Split Probes for 8 Stages',
+      prompt:
+        'Calculate how many midpoint signal probes guarantee isolating 1 faulty block in an 8-stage instrument.',
+      mathInput: {
+        prompt:
+          'After verifying power and ground rails, you troubleshoot a serial `8`-stage analog-to-telemetry chain (`S1 → S2 → … → S8`) using optimal half-split probing (`⌈log₂ 8⌉`). At most how many signal probes are needed to pinpoint the faulty stage?',
+        correctAnswer: 3,
+        acceptedAnswers: ['3'],
+        unit: 'probes',
+        hint: 'Each probe cuts the suspect list in half: 8 → 4 → 2 → 1.',
+        explanation:
+          'Exact! log₂(8) = 3 probes cut 8 suspects → 4 → 2 → 1, saving more than half the work of sequential probing.',
+        misconceptions: [
+          {
+            value: '4',
+            feedback:
+              '4 is 8 / 2—after Probe #1 narrows it to 4 stages, Probe #2 narrows 4 → 2, and Probe #3 narrows 2 → 1 (only 3 probes total!).',
+          },
+          {
+            value: '8',
+            feedback:
+              '8 probes checks every stage one by one; half-split binary search needs only log₂(8) = 3!',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Pinpoint the Broken Stage From Two Readings',
+      prompt:
+        'On our 4-stage buoy board (`[1. Probe] → [2. Op-Amp Buffer] → [3. RC Filter] → [4. ADC]`), `+5.0 V` and `GND` rails test good. You measure `0.70 V` at the Probe output, and `0.00 V` at the Op-Amp Buffer output.',
+      quizPrompt: 'What have these measurements proven?',
       options: [
         {
           id: 'a',
-          label: 'Sensor and +5 V supply are good; the fault is isolated inside the Op-Amp buffer stage (wiring, feedback, or output short)',
-          isCorrect: true,
-          feedback: 'Precise diagnosis! You ruled out both the sensor and the upstream power supply in two probes.',
+          label: 'The underwater conductivity probe is dead and needs replacement',
+          isCorrect: false,
+          feedback:
+            'Measuring a clean 0.70 V at the Probe output proved Stage 1 is working properly!',
         },
         {
           id: 'b',
-          label: 'The conductivity probe in the lake is broken',
+          label: 'The firmware calibration slope S = 0.25 is miscoded',
           isCorrect: false,
-          feedback: 'Measuring 0.70 V at the sensor output already proved the probe is working.',
+          feedback:
+            'Firmware cannot cause 0.00 V at an upstream analog op-amp output pin.',
         },
         {
           id: 'c',
-          label: 'The firmware equation is definitely wrong',
+          label: 'The fault lies at Stage 2 (open op-amp input trace, miswired feedback, damaged op-amp, or shorted Stage 2/3 node)',
+          isCorrect: true,
+          feedback:
+            'Surgical isolation! Healthy signal enters Stage 2 (0.70 V) and vanishes at Stage 2’s output (0.00 V) despite good +5 V power.',
+        },
+        {
+          id: 'd',
+          label: 'The ADC bit depth is set to 8 bits instead of 10 bits',
           isCorrect: false,
-          feedback: 'The signal already died at the Op-Amp output long before reaching the ADC and firmware.',
+          feedback:
+            'ADC resolution registers inside Stage 4 do not pull Stage 2’s analog output down to 0.00 V.',
         },
       ],
     },
@@ -674,93 +909,124 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
     id: 'ee-c-6-8',
     courseCode: 'E6.8',
     unitId: 'ee-m6',
-    title: 'Capstone: Build the Readout for an Odyssey Lake Station',
-    subtitle: 'Condition, filter, sample, and digitize a conductivity probe to reject spikes and beat the detection deadline',
-    badgeLabel: 'Course Capstone',
-    durationMinutes: 20,
+    badgeLabel: 'Course Capstone · E6.8',
+    title: 'Capstone: Qualify the Odyssey Lake Station Readout',
+    subtitle: 'Condition, filter, sample, and digitize a live conductivity buoy to crush glitches and beat the alarm deadline',
+    durationMinutes: 7,
     difficulty: 'Honors',
-    standardsTag: 'EE-6.8 Capstone: Full Sensor-to-Digital Readout Design',
+    standardsTag: 'EE-6.8 Full Mixed-Signal Instrument Qualification',
     prerequisiteIds: ['ee-c-2-6', 'ee-c-4-7', 'ee-c-5-5', 'ee-c-6-1', 'ee-c-6-3', 'ee-c-6-5', 'ee-c-6-6'],
-    prerequisites: ['Dividers, RC filters, op-amps, sensors, sampling, ADC resolution, and tradeoffs'],
-    centralQuestion: 'Can you design a complete lake-station readout that rejects a +1.50 V interference glitch, detects a genuine water-salinity step within 1.50 s, resolves ≤ 0.050 mS/cm, and stays under 15.0 mW?',
-    interactionSummary: 'Inject both a brief noise spike and a genuine conductivity step on the 3-trace Lake Station workbench, tune R, C, sample period, ADC bits, threshold, and confirmation samples, then defend your tradeoffs with live measurements.',
-    observableOutcome: 'Qualify a 4-spec measurement system (0 false alarms, detection ≤ 1.50 s, Δκ ≤ 0.050 mS/cm, power ≤ 15.0 mW) and defend the design quantitatively using simultaneous raw, filtered, and digital readout traces.',
-    tryFirst: {
-      title: 'Qualify & Defend the Odyssey Lake Station Readout',
-      prompt: 'Inspect the failing baseline readout on the 3-trace workbench (Raw Sensor, Filtered Signal, and Reported Station Readout)—notice how the +1.50 V glitch triggers a FALSE ALARM! Tune the RC filter (R and C), ADC bit depth, sampling period, threshold, and confirmation count until all 4 engineering requirements pass simultaneously, then switch to the Defend Design tab.',
+    prerequisites: ['Buffered dividers, RC filters, sensors, glitches, ADC bits, and system tradeoffs'],
+    centralQuestion:
+      'Can you tune a complete sensor-to-digital buoy readout so it rejects a +1.50 V pump glitch, catches a real salinity surge within 1.50 s, resolves ≤ 0.050 mS/cm, and draws ≤ 15.0 mW?',
+    interactionSummary:
+      'Inspect the failing baseline on the 3-trace Lake Station workbench, tune R, C, ADC bits, sample period, threshold, and confirmation count until all 4 specs turn green, and defend your margins.',
+    observableOutcome:
+      'Qualify all four Odyssey Lake Station specifications simultaneously and verify agreement between hand equations and live 3-trace waveforms.',
+    buildDiscover: {
+      title: 'Qualify All Four Specs on the 3-Trace Buoy Workbench',
+      prompt:
+        'In the baseline setup (`R = 5 kΩ`, `C = 10 µF`, `6`-bit ADC), the `t = 2.0 s` pump glitch triggers a **FALSE ALARM**! Tune `R`, `C`, `ADC bits`, `T_s`, `threshold`, and `confirmation samples` until **all 4 requirements turn green**, then test the **Defend Design** tab!',
       widget: {
         type: 'ee-lake-readout-capstone',
         initialTab: 'workbench',
-        promptHint: 'Try increasing R and C so τ ≈ 0.45–0.55 s (e.g., R = 20 kΩ, C = 25 µF → τ = 0.50 s), upgrade the ADC to 10-bit (Δκ = 0.013 mS/cm), and keep sample period near 0.20 s (5 Hz, ~9.55 mW). Verify all 4 checks turn green!',
+        promptHint:
+          'Target τ = R·C ≈ 0.50 s (e.g., R = 20 kΩ, C = 25 µF), upgrade to a 10-bit ADC (0.013 mS/cm), and sample at T_s = 0.20 s (5 Hz, ~9.55 mW)!',
       },
-      insightCallout: 'Watch all three traces simultaneously: the raw spike shoots to 2.20 V, your RC filter squashes it safely below threshold, and the reported digital station flips to ALARM cleanly within 1.50 s of the real t = 5.0 s conductivity surge!',
-    },
-    buildDiscover: {
-      title: 'Reconcile Your Bench Measurements Against the Model',
-      prompt: 'With R = 20 kΩ, C = 25 µF (τ = 0.50 s), 10-bit ADC (V_ref = 3.30 V), f_s = 5 Hz (T_s = 0.20 s), threshold = 1.30 V, and 1 or 2 confirmation samples, inspect what happens during the t = 2.0 s glitch vs the t = 5.0 s genuine step.',
-      quizPrompt: 'Why does this design pass BOTH spike rejection AND the 1.50 s detection deadline?',
-      options: [
-        {
-          id: 'a',
-          label: 'Because τ = 0.50 s is 3.3× longer than the 0.15 s glitch (holding peak filtered voltage near 1.09 V < 1.30 V) yet short enough for the sustained +1.00 V step to cross 1.30 V in ~0.46 s (well under 1.50 s)',
-          isCorrect: true,
-          feedback: 'Masterful engineering analysis! Timescale separation puts τ right between the 0.15 s glitch duration and the 1.50 s step detection deadline.',
-        },
-        {
-          id: 'b',
-          label: 'Because a 10-bit ADC automatically ignores voltage spikes',
-          isCorrect: false,
-          feedback: 'More ADC bits only refine quantization step size (0.013 mS/cm); the analog RC filter and confirmation logic are what reject the spike.',
-        },
-        {
-          id: 'c',
-          label: 'Because sampling at 5 Hz makes the filter time constant disappear',
-          isCorrect: false,
-          feedback: 'The analog RC filter shapes the signal continuously before sampling; 5 Hz keeps detection latency low while holding power near 9.55 mW.',
-        },
-      ],
+      insightCallout:
+        'Watch all three traces together: raw sensor spikes to 2.20 V, your RC filter holds it near 1.09 V (< threshold), and the real t = 5.0 s surge triggers ALARM in < 0.90 s!',
     },
     whyItWorks: {
-      title: 'Every Module Converges in One Real Instrument',
-      prompt: 'Your qualified Lake Station synthesizes the entire Electrical Engineering course: reference nodes & measurement (M1), buffered non-loading impedance matching (M2 & M5), exponential RC time constant τ = RC (M3), time-vs-frequency tradeoff f_c = 1/(2πτ) (M4), and calibrated sampling, quantization, and power budgeting (M6).',
-      equation: 'τ = R·C ≈ 0.50 s (f_c ≈ 0.32 Hz),   Δκ = 3.30 / (2¹⁰ · 0.25) = 0.0129 mS/cm,   P ≈ 9.55 mW',
-      equationCaption: 'Verified Odyssey Lake Station readout specification summary',
+      title: 'Six Modules Converging in One Field Instrument',
+      prompt:
+        'Your qualified buoy unites reference nodes & power (M1), op-amp loading isolation (M2 & M5), exponential `τ = R·C` (M3), filter bandwidth `f_c = 1/(2πτ)` (M4), and calibrated Nyquist/ADC budgeting (M6).',
+      equation: 'τ = R·C = 0.50 s,     Δκ = 3.30 / (2¹⁰ · 0.25) = 0.0129 mS/cm,     P = 9.55 mW ≤ 15.0 mW',
+      equationCaption: 'Qualified Odyssey Lake Station design equations with verified safety margins',
       workedExample: {
-        title: 'Hand-Verifying All 4 Capstone Specs',
-        problem: 'Verify R = 20 kΩ, C = 25 µF, 10-bit ADC, T_s = 0.20 s (5 Hz), threshold = 1.30 V, 1–2 confirmation samples.',
+        title: 'Hand-Verifying All Four Qualifying Margins (R = 20 kΩ, C = 25 µF, 10-Bit, 5 Hz)',
+        problem:
+          'Confirm mathematically that τ = 0.50 s, threshold = 1.25–1.30 V, 10-bit ADC, and f_s = 5 Hz pass every requirement.',
         steps: [
-          { expression: '1. Spike peak: 0.70 + 1.50·(1 − e^(−0.15/0.50)) = 1.09 V < 1.30 V → 0 false alarms', explanation: 'Spec 1 PASS.' },
-          { expression: '2. Step crossing: 0.70 + 1.00·(1 − e^(−t/0.50)) = 1.30 → t = 0.458 s (+ sample/confirm ≤ 0.90 s ≤ 1.50 s)', explanation: 'Spec 2 PASS.' },
-          { expression: '3. Quantization: 3.30 / (1024 × 0.25) = 0.0129 mS/cm ≤ 0.050 mS/cm', explanation: 'Spec 3 PASS.' },
-          { expression: '4. Power: 4.50 + 0.85(5) + 0.20(10 − 6) = 9.55 mW ≤ 15.0 mW', explanation: 'Spec 4 PASS with 36% power margin!' },
+          {
+            expression: 'Timing: Spike peaks at 0.70 + 1.50(1 − e^(−0.30)) = 1.09 V (0 false alarms); step crosses 1.25 V in ~0.40 s + sample confirm < 0.90 s ≤ 1.50 s!',
+            explanation: 'Both Spec 1 (glitch immunity) and Spec 2 (detection speed) pass with wide margin.',
+          },
+          {
+            expression: 'Precision & Power: Δκ = 3.30 / (1,024 × 0.25) = 0.0129 ≤ 0.050 mS/cm; P = 4.50 + 0.85(5) + 0.80 = 9.55 ≤ 15.0 mW!',
+            explanation: 'Both Spec 3 (accuracy) and Spec 4 (solar power budget) pass with >35% margin.',
+          },
         ],
-        takeaway: 'When hand equations and oscilloscope traces agree on all four margins, you don’t have to hope your hardware works—you know why it works.',
+        takeaway:
+          'When first-principles hand math and live oscilloscope waveforms agree across every boundary, your engineering design is field-ready.',
       },
-      professorBody: 'Congratulations on completing Odyssey’s 48-lesson Electrical Engineering course! You can now follow energy and signals from a single coulomb of charge all the way to a verified, field-ready digital measurement system.',
-      engineeringNote: 'Switch to the Defend Design tab inside the workbench to test your engineering justification against live telemetry from your own tuned circuit.',
+      goDeeper: {
+        title: 'End-to-End Error & Latency Budgeting in Mixed-Signal Systems',
+        formula: 't_detect = τ · ln(ΔV_step / (V_final − V_thresh)) + N_confirm · T_s,     σ_total = √(σ_sensor² + σ_AFE² + σ_ADC²)',
+        body: 'First-year university instrumentation courses formalize what you just built: total system latency sums analog filter rise time plus discrete confirmation delay, while total measurement uncertainty combines independent sensor calibration drift, op-amp input offset, reference tolerance, and ADC quantization in root-sum-square (RSS).',
+        dimensionalOrEngineeringNote:
+          'Congratulations on completing all 48 Electrical Engineering labs—from your first closed loop to a complete, verified environmental telemetry station!',
+      },
     },
     yourTurn: {
-      title: 'Final Engineering Design Review',
-      prompt: 'A field technician proposes cutting costs by switching your qualified station from a 10-bit ADC down to an 8-bit ADC, keeping R = 20 kΩ, C = 25 µF, and f_s = 5 Hz.',
-      quizPrompt: 'Using your bench calculations, should you approve or reject that cost reduction?',
+      title: 'Verify Your Qualifying RC Time Constant',
+      prompt:
+        'Calculate the exact time constant τ of the qualifying R = 20 kΩ, C = 25 µF anti-glitch filter.',
+      mathInput: {
+        prompt:
+          'In your qualified Odyssey Lake Station front end, `R = 20 kΩ` (`20,000 Ω`) feeds `C = 25 µF` (`0.000025 F`). What is the filter time constant `τ = R · C` in seconds (`s`)?',
+        correctAnswer: 0.5,
+        acceptedAnswers: ['0.5', '0.50', '.5', '1/2'],
+        unit: 's',
+        hint: 'Multiply 20,000 Ω × 0.000025 F (or kΩ × µF gives milliseconds: 20 × 25 = 500 ms = ? s).',
+        explanation:
+          'Exact! 20 kΩ × 25 µF = 500 ms = 0.50 s (corresponding to f_c = 1/(2π × 0.50) ≈ 0.32 Hz)—right inside the winning window!',
+        misconceptions: [
+          {
+            value: '500',
+            feedback:
+              '500 is in milliseconds (20 kΩ × 25 µF = 500 ms)—divide by 1,000 to report τ in seconds (0.5 s).',
+          },
+          {
+            value: '0.05',
+            feedback:
+              '0.05 s was the failing R = 5 kΩ, C = 10 µF baseline! 20 × 25 = 500 ms = 0.50 s.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Final Sign-Off Review: Reject or Approve an 8-Bit Downgrade?',
+      prompt:
+        'Right before manufacturing, a purchasing manager suggests swapping your `10`-bit ADC (`3.30 V` ref) down to a cheaper `8`-bit ADC while keeping `R = 20 kΩ`, `C = 25 µF`, and `f_s = 5 Hz`, claiming *"It saves 0.40 mW and still meets all four specs!"*',
+      quizPrompt: 'Using your exact bench numbers, how do you rule on this change request?',
       options: [
         {
           id: 'a',
-          label: 'Reject—an 8-bit ADC at 3.30 V yields Δκ = 0.0516 mS/cm, violating the ≤ 0.050 mS/cm accuracy requirement while saving only 0.40 mW',
-          isCorrect: true,
-          feedback: 'Outstanding engineering review! You rejected an unsafe change using exact numbers rather than guesswork.',
+          label: 'Approve—8 bits yields 0.0129 mS/cm resolution and passes all four specs',
+          isCorrect: false,
+          feedback:
+            '0.0129 mS/cm is the 10-bit resolution (1,024 codes); 8-bit has 4× fewer codes (256)!',
         },
         {
           id: 'b',
-          label: 'Approve—8 bits gives 0.013 mS/cm resolution',
+          label: 'Reject—switching to 8 bits makes the +1.50 V spike trigger false alarms',
           isCorrect: false,
-          feedback: '0.013 mS/cm is the 10-bit resolution (1024 levels). 8 bits has 4× fewer levels (256), giving 0.0516 mS/cm.',
+          feedback:
+            'Spike rejection is set by the τ = 0.50 s analog filter ahead of the ADC; 8 bits fails a different spec.',
         },
         {
           id: 'c',
-          label: 'Reject—an 8-bit ADC causes the +1.50 V spike to trigger false alarms',
+          label: 'Approve—saving 0.40 mW is required because 10-bit at 5 Hz exceeds 15.0 mW',
           isCorrect: false,
-          feedback: 'Spike rejection is handled by the RC filter (τ = 0.50 s); the reason 8 bits fails is quantization accuracy (0.0516 > 0.050 mS/cm).',
+          feedback:
+            '10-bit at 5 Hz draws only 9.55 mW—already 5.45 mW safely below the 15.0 mW budget!',
+        },
+        {
+          id: 'd',
+          label: 'Reject—an 8-bit ADC at 3.30 V has Δκ = 3.30 / (256 × 0.25) = 0.0516 mS/cm, violating the ≤ 0.050 mS/cm accuracy requirement for a trivial 0.40 mW savings',
+          isCorrect: true,
+          feedback:
+            'Masterful engineering sign-off! You defended the instrument’s scientific accuracy with exact quantitative evidence.',
         },
       ],
     },
@@ -769,14 +1035,16 @@ export const EE_MODULE_6_LESSONS: Lesson[] = [
         targetSubjectId: 'chemistry',
         targetConcept: 'Calibration Curve & Unknown Lake Water Conductivity',
         bridgeTitle: 'Complete the Odyssey Lake Station Across Disciplines',
-        explanation: 'In Chemistry C6.8 you calibrated the physical salt-to-conductivity relationship; here in EE E6.8 you built the electronics that read that probe reliably in the field.',
+        explanation:
+          'Chemistry C6.8 calibrated the dissolved-ion conductivity curve; here in EE E6.8 you engineered the mixed-signal instrument that measures it reliably in storms.',
         targetLessonId: 'chem-c-6-8',
       },
       {
         targetSubjectId: 'cs',
         targetConcept: 'Field Station Telemetry & Threshold Alerting',
-        bridgeTitle: 'Handing Clean Digital Samples to Station Software',
-        explanation: 'Once your analog front end and ADC deliver accurate, spike-free samples, Computer Science algorithms log, compress, and transmit alerts across the network.',
+        bridgeTitle: 'Handing Verified Digital Samples to Station Software',
+        explanation:
+          'Once your analog front end and 10-bit ADC deliver clean, anti-aliased samples, Computer Science telemetry pipelines log and broadcast alerts across the network.',
         targetLessonId: 'cs-c-5-9',
       },
     ],

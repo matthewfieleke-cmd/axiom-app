@@ -59,13 +59,29 @@ const enrichedExpCeVaultLock =
   CE_COURSE_LESSONS.find((l) => l.id === 'exp-ce-vault-lock') ??
   applyScholarlyEnrichment([expCeVaultLockLesson])[0];
 
+const enrichedEeOhmsLaw =
+  EE_COURSE_LESSONS.find((l) => l.id === 'ee-ohms-law') ??
+  applyScholarlyEnrichment([eeOhmsLawLesson])[0];
+
+const enrichedExpEeLedCircuit =
+  EE_COURSE_LESSONS.find((l) => l.id === 'exp-ee-led-circuit') ??
+  applyScholarlyEnrichment([expEeLedCircuitLesson])[0];
+
+const enrichedPhysicsOrbit =
+  PHYSICS_COURSE_LESSONS.find((l) => l.id === 'physics-orbit') ??
+  applyScholarlyEnrichment([physicsOrbitLesson])[0];
+
+const enrichedExpPhysicsMarsLander =
+  PHYSICS_COURSE_LESSONS.find((l) => l.id === 'exp-physics-mars-lander') ??
+  applyScholarlyEnrichment([expPhysicsMarsLanderLesson])[0];
+
 export const FLAGSHIP_LESSONS: Lesson[] = [
   enrichedMathDerivative,
   enrichedCsBinarySearch,
   enrichedCeHalfAdder,
+  enrichedEeOhmsLaw,
+  enrichedPhysicsOrbit,
   ...applyScholarlyEnrichment([
-    eeOhmsLawLesson,
-    physicsOrbitLesson,
     chemBondingLesson,
     bioCodeOfLifeLesson,
     bigHistoryStarsLesson,
@@ -76,9 +92,9 @@ export const EXPLORER_LESSONS: Lesson[] = [
   enrichedExpMathPaperFold,
   enrichedExpCsCaesarCipher,
   enrichedExpCeVaultLock,
+  enrichedExpEeLedCircuit,
+  enrichedExpPhysicsMarsLander,
   ...applyScholarlyEnrichment([
-    expEeLedCircuitLesson,
-    expPhysicsMarsLanderLesson,
     expChemIceFloatsLesson,
     expBioIceAgeCreatureLesson,
     expBigHistoryCosmicCalendarLesson,
@@ -94,15 +110,25 @@ export const ALL_LESSONS: Lesson[] = [
   ...MATH_COURSE_LESSONS,
   ...CS_COURSE_LESSONS,
   ...CE_COURSE_LESSONS,
+  ...EE_COURSE_LESSONS,
+  ...PHYSICS_COURSE_LESSONS,
   ...FLAGSHIP_LESSONS.filter(
-    (l) => l.subjectId !== 'math' && l.subjectId !== 'cs' && l.subjectId !== 'ce'
+    (l) =>
+      l.subjectId !== 'math' &&
+      l.subjectId !== 'cs' &&
+      l.subjectId !== 'ce' &&
+      l.subjectId !== 'ee' &&
+      l.subjectId !== 'physics'
   ),
   ...EXPLORER_LESSONS.filter(
-    (l) => l.subjectId !== 'math' && l.subjectId !== 'cs' && l.subjectId !== 'ce'
+    (l) =>
+      l.subjectId !== 'math' &&
+      l.subjectId !== 'cs' &&
+      l.subjectId !== 'ce' &&
+      l.subjectId !== 'ee' &&
+      l.subjectId !== 'physics'
   ),
-  ...PHYSICS_COURSE_LESSONS,
   ...CHEMISTRY_COURSE_LESSONS,
-  ...EE_COURSE_LESSONS,
   ...BIGHISTORY_COURSE_LESSONS,
   ...BIOLOGY_COURSE_LESSONS,
 ];

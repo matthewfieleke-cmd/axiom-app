@@ -45,16 +45,16 @@ export const EeDividerLoadWidget: React.FC<EeDividerLoadWidgetProps> = ({ config
 
   return (
     <div
-      className="rounded-xl border border-amber-300/80 bg-amber-50/40 p-4 dark:border-amber-800/60 dark:bg-amber-950/15"
+      className="rounded-xl border border-amber-300/80 bg-amber-50/40 p-3 sm:p-4 dark:border-amber-800/60 dark:bg-amber-950/15"
       data-testid="ee-divider-load-widget"
     >
       {/* Header & Tabs */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5 sm:mb-3 sm:gap-2">
         <div>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+          <div className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-amber-800 sm:text-[11px] dark:text-amber-300">
             Model Lesson E2.6 · Loaded Voltage Divider Workbench
           </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">
+          <p className="hidden text-xs text-zinc-600 sm:block dark:text-zinc-400">
             Ideal 6.00 V source · Ideal voltmeter (∞ Ω) · Predict before measuring, then probe all three currents.
           </p>
         </div>
@@ -65,7 +65,7 @@ export const EeDividerLoadWidget: React.FC<EeDividerLoadWidgetProps> = ({ config
             role="tab"
             aria-selected={activeTab === 'investigate-drop'}
             onClick={() => setActiveTab('investigate-drop')}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${
               activeTab === 'investigate-drop'
                 ? 'border-amber-600 bg-amber-600 text-white'
                 : 'border-[#D8D6CE] bg-white text-zinc-700 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-300'
@@ -78,7 +78,7 @@ export const EeDividerLoadWidget: React.FC<EeDividerLoadWidgetProps> = ({ config
             role="tab"
             aria-selected={activeTab === 'design-challenge'}
             onClick={() => setActiveTab('design-challenge')}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${
               activeTab === 'design-challenge'
                 ? 'border-amber-600 bg-amber-600 text-white'
                 : 'border-[#D8D6CE] bg-white text-zinc-700 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-300'
@@ -90,20 +90,20 @@ export const EeDividerLoadWidget: React.FC<EeDividerLoadWidgetProps> = ({ config
       </div>
 
       {activeTab === 'investigate-drop' ? (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {/* Interactive Schematic + Live Voltmeter */}
-          <div className="grid gap-3 md:grid-cols-[1.15fr_0.85fr]">
-            <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
+          <div className="grid gap-2.5 md:grid-cols-[1.15fr_0.85fr]">
+            <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 sm:p-3 dark:border-[#28303D] dark:bg-[#161B22]">
               <div className="flex items-center justify-between text-[11px] font-bold text-zinc-500">
-                <span>Live Schematic · 6.00 V Source + 1 kΩ / 1 kΩ Divider</span>
+                <span>6.00 V Source + 1 kΩ / 1 kΩ Divider</span>
                 <span className="font-mono text-amber-800 dark:text-amber-300">
-                  {loadConnected ? '1 kΩ Load CONNECTED' : 'Unloaded (Open)'}
+                  {loadConnected ? '1 kΩ CONNECTED' : 'Unloaded'}
                 </span>
               </div>
 
               <svg
                 viewBox="0 0 340 190"
-                className="mt-2 h-48 w-full rounded bg-slate-50 dark:bg-[#0B0E14]"
+                className="mt-1.5 h-36 w-full rounded bg-slate-50 sm:mt-2 sm:h-48 dark:bg-[#0B0E14]"
                 aria-label="Voltage divider schematic with optional 1 kilo-ohm load"
               >
                 {/* Left 6V Source rail */}
@@ -301,54 +301,54 @@ export const EeDividerLoadWidget: React.FC<EeDividerLoadWidgetProps> = ({ config
 
           {/* Step C: Probe All 3 Resistor Currents */}
           {loadConnected && (
-            <div className="rounded-lg border border-[#E6E4DD] bg-white p-3.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 sm:p-3.5 dark:border-[#28303D] dark:bg-[#161B22]">
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                 Step C · Probe All 3 Resistor Currents to Explain Why 3.00 V Fell to 2.00 V:
               </div>
-              <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              <div className="mt-2 grid grid-cols-3 gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   data-testid="probe-current-top"
                   onClick={() => setProbedTop(true)}
-                  className={`rounded-lg border p-2.5 text-left text-xs transition-colors ${
+                  className={`rounded-lg border p-2 text-left text-[11px] transition-colors sm:p-2.5 sm:text-xs ${
                     probedTop
                       ? 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/30'
                       : 'border-[#D8D6CE] bg-[#FAF9F6] hover:border-sky-400 dark:border-[#323B4B] dark:bg-[#0E1117]'
                   }`}
                 >
-                  <div className="font-semibold text-sky-800 dark:text-sky-300">Top Resistor R1 (1 kΩ)</div>
-                  <div className="mt-1 font-mono text-base font-bold text-zinc-900 dark:text-zinc-50">
-                    {probedTop ? `${part1State.iTopMa.toFixed(2)} mA` : 'Click to probe I_top'}
+                  <div className="font-semibold text-sky-800 dark:text-sky-300">R1 (1 kΩ)</div>
+                  <div className="mt-0.5 font-mono text-sm font-bold text-zinc-900 sm:text-base dark:text-zinc-50">
+                    {probedTop ? `${part1State.iTopMa.toFixed(2)} mA` : 'Probe I_top'}
                   </div>
                 </button>
                 <button
                   type="button"
                   data-testid="probe-current-bot"
                   onClick={() => setProbedBot(true)}
-                  className={`rounded-lg border p-2.5 text-left text-xs transition-colors ${
+                  className={`rounded-lg border p-2 text-left text-[11px] transition-colors sm:p-2.5 sm:text-xs ${
                     probedBot
                       ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30'
                       : 'border-[#D8D6CE] bg-[#FAF9F6] hover:border-emerald-400 dark:border-[#323B4B] dark:bg-[#0E1117]'
                   }`}
                 >
-                  <div className="font-semibold text-emerald-800 dark:text-emerald-300">Bottom Resistor R2 (1 kΩ)</div>
-                  <div className="mt-1 font-mono text-base font-bold text-zinc-900 dark:text-zinc-50">
-                    {probedBot ? `${part1State.iBotMa.toFixed(2)} mA` : 'Click to probe I_bot'}
+                  <div className="font-semibold text-emerald-800 dark:text-emerald-300">R2 (1 kΩ)</div>
+                  <div className="mt-0.5 font-mono text-sm font-bold text-zinc-900 sm:text-base dark:text-zinc-50">
+                    {probedBot ? `${part1State.iBotMa.toFixed(2)} mA` : 'Probe I_bot'}
                   </div>
                 </button>
                 <button
                   type="button"
                   data-testid="probe-current-load"
                   onClick={() => setProbedLoad(true)}
-                  className={`rounded-lg border p-2.5 text-left text-xs transition-colors ${
+                  className={`rounded-lg border p-2 text-left text-[11px] transition-colors sm:p-2.5 sm:text-xs ${
                     probedLoad
                       ? 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/30'
                       : 'border-[#D8D6CE] bg-[#FAF9F6] hover:border-rose-400 dark:border-[#323B4B] dark:bg-[#0E1117]'
                   }`}
                 >
-                  <div className="font-semibold text-rose-800 dark:text-rose-300">Load Resistor R_L (1 kΩ)</div>
-                  <div className="mt-1 font-mono text-base font-bold text-zinc-900 dark:text-zinc-50">
-                    {probedLoad ? `${part1State.iLoadMa.toFixed(2)} mA` : 'Click to probe I_load'}
+                  <div className="font-semibold text-rose-800 dark:text-rose-300">R_L (1 kΩ)</div>
+                  <div className="mt-0.5 font-mono text-sm font-bold text-zinc-900 sm:text-base dark:text-zinc-50">
+                    {probedLoad ? `${part1State.iLoadMa.toFixed(2)} mA` : 'Probe I_load'}
                   </div>
                 </button>
               </div>
@@ -356,7 +356,7 @@ export const EeDividerLoadWidget: React.FC<EeDividerLoadWidgetProps> = ({ config
               {allThreeCurrentsProbed && (
                 <div
                   data-testid="e26-kcl-explanation"
-                  className="mt-2.5 rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200"
+                  className="mt-2 rounded-lg border border-emerald-300 bg-emerald-50 p-2.5 text-xs text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200"
                 >
                   <strong>KCL + Parallel Proof Complete!</strong> All <span className="font-mono font-bold">4.00 mA</span> must flow through{' '}
                   <span className="font-mono">R1</span> before splitting evenly into <span className="font-mono font-bold">2.00 mA</span> through{' '}
@@ -372,7 +372,7 @@ export const EeDividerLoadWidget: React.FC<EeDividerLoadWidgetProps> = ({ config
         </div>
       ) : (
         /* PART 2: ENGINEERING DESIGN CHALLENGE */
-        <div className="space-y-3 rounded-lg border border-[#E6E4DD] bg-white p-3.5 dark:border-[#28303D] dark:bg-[#161B22]">
+        <div className="space-y-2.5 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
           <div>
             <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
               Engineering Requirement: Keep the 1 kΩ Loaded Output Within 5% of 3.00 V (V_out ≥ 2.85 V) Using Equal Divider Resistors
@@ -403,7 +403,7 @@ export const EeDividerLoadWidget: React.FC<EeDividerLoadWidgetProps> = ({ config
             ))}
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-4 font-mono text-xs">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 font-mono text-xs">
             <div className="rounded-lg bg-[#FAF9F6] p-2.5 dark:bg-[#0E1117]">
               <div className="text-[10.5px] text-zinc-500">Loaded V_out</div>
               <div

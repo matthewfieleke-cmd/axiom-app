@@ -31,8 +31,8 @@ test('Merged scientific glossary contains >= 185 accurate definitions with zero 
   );
 });
 
-test('Every single one of the 406 individual lessons has bespoke storytelling, clear plain-language basics, 1-slide opener, and 1-slide Takeaway', () => {
-  assert.equal(ALL_LESSONS.length, 406);
+test('Every single one of the 402 individual lessons has bespoke storytelling, clear plain-language basics, 1-slide opener, and 1-slide Takeaway', () => {
+  assert.equal(ALL_LESSONS.length, 402);
   const allLessonIds = new Set(ALL_LESSONS.map((l) => l.id));
   const failures: string[] = [];
 
@@ -118,11 +118,11 @@ test('Every single one of the 406 individual lessons has bespoke storytelling, c
     }
   }
 
-  assert.deepEqual(failures, [], `406-lesson storytelling & slide failures:\n${failures.slice(0, 20).join('\n')}`);
+  assert.deepEqual(failures, [], `402-lesson storytelling & slide failures:\n${failures.slice(0, 20).join('\n')}`);
 });
 
-test('Every one of the 406 lessons builds complete Introduction data, domain-pure Key Terms, and Summary with zero broken links', () => {
-  assert.equal(ALL_LESSONS.length, 406);
+test('Every one of the 402 lessons builds complete Introduction data, domain-pure Key Terms, and Summary with zero broken links', () => {
+  assert.equal(ALL_LESSONS.length, 402);
   const allLessonIds = new Set(ALL_LESSONS.map((l) => l.id));
   const failures: string[] = [];
 
@@ -246,16 +246,22 @@ test('Key term extraction matches domain-specific concepts accurately across sub
 });
 
 test('lessonFlow folds Ground Zero into Intro without duplication and appends Summary cleanly', () => {
-  const deriv = getLessonById('math-derivative')!;
-  const derivStages = buildLessonStages(deriv);
-  assert.equal(derivStages[0].kind, 'intro');
-  assert.equal(derivStages[0].foldedGroundZeroStepIndex, 0);
-  assert.equal(derivStages[1].kind, 'step');
-  if (derivStages[1].kind === 'step') {
-    assert.equal(derivStages[1].stepIndex, 1);
+  const chemBonding = getLessonById('chem-bonding')!;
+  const chemStages = buildLessonStages(chemBonding);
+  assert.equal(chemStages[0].kind, 'intro');
+  assert.equal(chemStages[0].foldedGroundZeroStepIndex, 0);
+  assert.equal(chemStages[1].kind, 'step');
+  if (chemStages[1].kind === 'step') {
+    assert.equal(chemStages[1].stepIndex, 1);
   }
-  assert.equal(derivStages[derivStages.length - 1].kind, 'summary');
-  assert.equal(derivStages.length, deriv.steps.length + 1);
+  assert.equal(chemStages[chemStages.length - 1].kind, 'summary');
+  assert.equal(chemStages.length, chemBonding.steps.length + 1);
+
+  const physOrbit = getLessonById('physics-orbit')!;
+  const orbitStages = buildLessonStages(physOrbit);
+  assert.equal(orbitStages[0].kind, 'intro');
+  assert.equal(orbitStages[0].foldedGroundZeroStepIndex, undefined);
+  assert.equal(orbitStages.length, physOrbit.steps.length + 2);
 
   const bioSpoon = getLessonById('bio-c-2-2')!;
   const bioStages = buildLessonStages(bioSpoon);

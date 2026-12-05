@@ -2,837 +2,944 @@ import type { Lesson } from '../../types/curriculum';
 import { buildPhysicsCourseLesson } from './lessonFactory';
 
 export const MODULE_2_FORCES_INTERACTIONS: Lesson[] = [
+  // P2.1
   buildPhysicsCourseLesson({
     id: 'phys-c-2-1',
-    unitId: 'phys-m2',
     courseCode: 'P2.1',
-    title: 'Inertia & Newton’s First Law',
-    subtitle: 'Why moving objects do NOT need a push to keep moving.',
-    centralQuestion: 'If all pushes and friction vanished from a sliding puck right now, what would it do next?',
-    interactionSummary: 'Balance left and right force arrows to zero net force and observe steady motion without any extra push.',
-    observableOutcome: 'Explain why zero net force maintains constant velocity (either at rest or gliding steadily).',
+    unitId: 'phys-m2',
+    title: 'Inertia & Newton’s First Law: Why Motion Needs Zero Force',
+    subtitle: 'Why Voyager 1 has coasted past 24 billion kilometers at 17 km/s with its main engines shut off since 1980.',
+    durationMinutes: 5,
+    difficulty: 'Foundational',
+    standardsTag: 'NGSS MS-PS2-2 · Inertia & Balanced Forces (ΣF = 0)',
     prerequisiteIds: ['phys-c-1-6'],
-    difficulty: 'Foundational',
-    standardsTag: 'P2-Newton1',
-    tryFirst: {
-      title: 'Test Zero Net Force',
-      prompt: 'Set the right push and left drag equal (`F_net = 0 N`) in the Force Lab. Notice that acceleration drops to `0 m/s²`—not velocity!',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'fbd-net-force',
-        initialMassKg: 4,
-        initialRightForceN: 6,
-        initialLeftForceN: 6,
-      },
-      insightCallout: 'Balanced forces do not force an object to stop—they preserve whatever velocity it already has.',
-    },
+    prerequisites: ['Velocity & acceleration (P1.6)'],
+    centralQuestion: 'Does keeping an object moving at steady velocity require a continuous forward push, or zero net force?',
+    interactionSummary: 'Balance rightward and leftward pushes in the Force Lab to verify that ΣF = 0 produces zero acceleration—sustaining either rest OR steady cruising.',
+    observableOutcome: 'State Newton’s First Law (ΣF = 0 ⇔ a = 0) and explain why everyday sliding objects stop only because hidden friction opposes them.',
     buildDiscover: {
-      title: 'Why Everyday Objects Seem to Need a Push',
-      prompt: 'Increase the left force slightly above the right force, then balance them again. Everyday objects only slow down because hidden friction creates an unbalanced opposing force.',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'fbd-net-force',
-        initialMassKg: 4,
-        initialRightForceN: 8,
-        initialLeftForceN: 8,
-      },
-      quizPrompt: 'A deep-space probe glides far from stars at +12,000 m/s and shuts off its engines. What happens to its velocity?',
-      options: [
-        {
-          id: 'a',
-          label: 'It continues gliding straight at +12,000 m/s indefinitely',
-          isCorrect: true,
-          feedback: 'Correct! With zero net force, Newton’s First Law says velocity stays constant—no engine push is needed to keep moving.',
-        },
-        {
-          id: 'b',
-          label: 'It gradually slows down until it stops',
-          isCorrect: false,
-          feedback: 'Slowing down requires a backward net force like friction or drag, which is absent in deep space.',
-        },
-        {
-          id: 'c',
-          label: 'It drops immediately to 0 m/s the moment the thruster shuts off',
-          isCorrect: false,
-          feedback: 'Stopping instantaneously would require an infinite backward force! Inertia resists changes in velocity.',
-        },
-      ],
-    },
-    whyItWorks: {
-      title: 'Force Causes Acceleration, Not Velocity',
-      prompt: 'Aristotle guessed that force is needed to maintain speed; Galileo and Newton proved that force is only needed to CHANGE speed or direction. Mass measures inertia—resistance to velocity change.',
-      equation: 'ΣF = 0  ⇔  a = 0  ⇔  v = constant',
-      equationCaption: 'Newton’s First Law of Motion (Equilibrium Condition)',
-      workedExample: {
-        title: 'Cruising Car at Steady Highway Speed',
-        problem: 'A car moves at a steady +25 m/s while air drag and rolling friction push backward with 900 N total.',
-        steps: [
-          { expression: 'Steady velocity ⇒ a = 0 ⇒ ΣF = 0', explanation: 'Constant speed in a straight line means balanced forces.' },
-          { expression: 'F_drive − 900 N = 0 ⇒ F_drive = 900 N forward', explanation: 'The engine only cancels drag; no extra net force is needed.' },
-        ],
-        takeaway: 'Constant speed always implies exact force balance, no matter how fast the object is moving.',
-      },
-      professorBody: 'Whenever you feel thrown forward when a bus brakes suddenly, no invisible forward force pushed you—your body simply tried to obey Newton’s First Law while the bus slowed underneath you.',
-      assumptionNote: 'Newton’s First Law holds in inertial (non-accelerating) reference frames.',
-    },
-    yourTurn: {
-      title: 'Diagnose a Parachutist’s Forces',
-      prompt: 'A skydiver descends at a steady terminal velocity of `-5 m/s` after opening the parachute. Their downward weight is `750 N`.',
-      quizPrompt: 'What is the upward air-drag force on the parachute right now?',
-      options: [
-        {
-          id: 'a',
-          label: 'Exactly 750 N upward',
-          isCorrect: true,
-          feedback: 'Spot on! Constant downward velocity means a = 0, so upward drag must exactly balance the 750 N weight.',
-        },
-        {
-          id: 'b',
-          label: 'Less than 750 N, because the skydiver is still moving downward',
-          isCorrect: false,
-          feedback: 'Moving downward does NOT require downward net force—only SPEEDING UP downward does.',
-        },
-        {
-          id: 'c',
-          label: 'More than 750 N, to hold the parachute open',
-          isCorrect: false,
-          feedback: 'If drag exceeded 750 N, net force would point upward and the skydiver would be slowing down, not moving steadily.',
-        },
-      ],
-    },
-  }),
-
-  buildPhysicsCourseLesson({
-    id: 'phys-c-2-2',
-    unitId: 'phys-m2',
-    courseCode: 'P2.2',
-    title: 'Free-Body Diagrams & Vector Sums',
-    subtitle: 'Isolating one object and drawing every real push or pull acting ON it.',
-    centralQuestion: 'How do you combine multiple opposing pushes and pulls into a single net force?',
-    interactionSummary: 'Adjust competing horizontal force arrows on an isolated block and inspect the resulting net-force vector.',
-    observableOutcome: 'Draw a clean free-body diagram and compute signed net force ΣF = F_right − F_left.',
-    prerequisiteIds: ['phys-c-2-1'],
-    difficulty: 'Foundational',
-    standardsTag: 'P2-FBD',
-    tryFirst: {
-      title: 'Isolate the Block',
-      prompt: 'Apply `+14 N` right and `-5 N` left on the block. Notice how only forces touching or pulling the block appear on its Free-Body Diagram (FBD).',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'fbd-net-force',
-        initialMassKg: 3,
-        initialRightForceN: 14,
-        initialLeftForceN: 5,
-      },
-      insightCallout: 'Never draw velocity arrows on a free-body diagram—velocity is motion, not a force!',
-    },
-    buildDiscover: {
-      title: 'Find the Resultant Vector',
-      prompt: 'Try making the left force larger than the right force (`F_right = 4 N`, `F_left = 10 N`). Check the direction of the net force arrow.',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'fbd-net-force',
-        initialMassKg: 3,
-        initialRightForceN: 4,
-        initialLeftForceN: 10,
-      },
-      quizPrompt: 'A crate experiences a +18 N push east, a −6 N friction force west, and a −4 N wind push west. What is the net horizontal force?',
-      options: [
-        {
-          id: 'a',
-          label: '+8 N east',
-          isCorrect: true,
-          feedback: 'Correct! ΣF = +18 − 6 − 4 = +8 N east.',
-        },
-        {
-          id: 'b',
-          label: '+28 N east',
-          isCorrect: false,
-          feedback: 'Forces pointing opposite to east carry negative signs and subtract from +18 N.',
-        },
-        {
-          id: 'c',
-          label: '+12 N east',
-          isCorrect: false,
-          feedback: 'Make sure to include BOTH opposing westward forces (−6 N and −4 N).',
-        },
-      ],
-    },
-    whyItWorks: {
-      title: 'The Free-Body Diagram Protocol',
-      prompt: 'Step 1: Choose one target object. Step 2: Draw arrows only for forces exerted BY the outside world ON that object (gravity, normal, tension, friction, applied). Step 3: Add components along each axis separately.',
-      equation: 'ΣF_x = F_1x + F_2x + ...   |   ΣF_y = F_1y + F_2y + ...',
-      equationCaption: 'Horizontal and vertical forces sum independently',
-      workedExample: {
-        title: 'Two-Axis Check on a Table Crate',
-        problem: 'A 50 N crate rests on a flat table while pulled right with 15 N and opposed by 5 N friction.',
-        steps: [
-          { expression: 'Vertical: ΣF_y = F_N − 50 N = 0 ⇒ F_N = 50 N', explanation: 'No vertical acceleration means normal force balances weight.' },
-          { expression: 'Horizontal: ΣF_x = +15 N − 5 N = +10 N right', explanation: 'Net force points purely horizontally.' },
-        ],
-        takeaway: 'Every real arrow on an FBD must have an identifiable physical agent (Earth, rope, floor, air).',
-      },
-      professorBody: 'If you cannot name the physical object exerting an arrow, that arrow does not belong on the diagram! That single check eliminates phantom "force of motion" mistakes.',
-      assumptionNote: 'Modeling an object as a point mass works whenever we ignore rotation (which we add later with torque in P2.8).',
-    },
-    yourTurn: {
-      title: 'Spot the Phantom Arrow',
-      prompt: 'After you toss a coin straight upward and it leaves your hand, it is still rising through the air (ignoring air drag).',
-      quizPrompt: 'Which force arrow(s) belong on the coin’s free-body diagram while it is rising?',
-      options: [
-        {
-          id: 'a',
-          label: 'Only downward gravity from Earth',
-          isCorrect: true,
-          feedback: 'Yes! Once the coin leaves your hand, your hand no longer touches it. Only gravity acts—which is why the coin slows down!',
-        },
-        {
-          id: 'b',
-          label: 'An upward "force of the throw" plus downward gravity',
-          isCorrect: false,
-          feedback: 'A hand cannot push a coin it is no longer touching. The coin moves up because of initial velocity, not an upward force.',
-        },
-        {
-          id: 'c',
-          label: 'Zero forces until it reaches the top',
-          isCorrect: false,
-          feedback: 'If gravity turned off on the way up, the coin would never slow down and would fly into space!',
-        },
-      ],
-    },
-  }),
-
-  buildPhysicsCourseLesson({
-    id: 'phys-c-2-3',
-    unitId: 'phys-m2',
-    courseCode: 'P2.3',
-    title: 'Newton’s Second Law: a = ΣF / m',
-    subtitle: 'How net force drives acceleration while mass resists it.',
-    centralQuestion: 'What happens to acceleration if you double the net force—or double the mass?',
-    interactionSummary: 'Double net force and double mass independently on the Force Lab and inspect the live a = ΣF / m readout.',
-    observableOutcome: 'Calculate acceleration, mass, or net force using a = ΣF / m with Newton units (1 N = 1 kg·m/s²).',
-    prerequisiteIds: ['phys-c-2-2'],
-    difficulty: 'Foundational',
-    standardsTag: 'P2-Newton2',
-    tryFirst: {
-      title: 'Cause Divided by Resistance',
-      prompt: 'Start with `m = 2 kg` and net force `+6 N` (`a = +3 m/s²`). Now double mass to `4 kg` without changing the push—predict `a` before dragging the slider!',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'fbd-net-force',
-        initialMassKg: 2,
-        initialRightForceN: 6,
-        initialLeftForceN: 0,
-      },
-      insightCallout: 'Writing a = ΣF / m highlights cause and effect: net force causes acceleration, mass resists it.',
-    },
-    buildDiscover: {
-      title: 'Test Scaling Relationships',
-      prompt: 'Now raise net force to `+12 N` on the `4 kg` block. Notice how doubling BOTH net force and mass keeps acceleration at `+3 m/s²`.',
+      title: 'Balance Opposing Pushes to Zero Net Force',
+      prompt:
+        'In the Force Lab, set **Push Right = `12 N`** and slide **Push Left** up to **`12 N`** so {{term:net-force|Net Force}} hits `0 N`. Notice **Accel = `0 m/s²`**: balanced forces mean **constant {{term:velocity|velocity}}**—if the block was already gliding at `5 m/s`, it keeps gliding at `5 m/s` forever!',
       widget: {
         type: 'physics-force-lab',
         mode: 'fbd-net-force',
         initialMassKg: 4,
         initialRightForceN: 12,
-        initialLeftForceN: 0,
+        initialLeftForceN: 4,
       },
-      quizPrompt: 'A shopping cart accelerates at 2.0 m/s² under a 10 N net force. You load groceries that triple its total mass while keeping the same 10 N net force. What is the new acceleration?',
-      options: [
-        {
-          id: 'a',
-          label: '0.67 m/s² (one-third as large)',
-          isCorrect: true,
-          feedback: 'Correct! Acceleration is inversely proportional to mass: 2.0 / 3 ≈ 0.67 m/s².',
-        },
-        {
-          id: 'b',
-          label: '6.0 m/s² (three times larger)',
-          isCorrect: false,
-          feedback: 'More mass means MORE inertia (harder to accelerate), not easier.',
-        },
-        {
-          id: 'c',
-          label: '2.0 m/s² (unchanged)',
-          isCorrect: false,
-          feedback: 'Acceleration only stays unchanged if you triple the net force along with the mass.',
-        },
-      ],
+      insightCallout:
+        'Aristotle thought motion naturally dies out unless pushed; Galileo rolled bronze spheres down polished ramps and realized friction—not nature—was the hidden brake!',
     },
     whyItWorks: {
-      title: 'Defining the Newton',
-      prompt: 'One Newton (`1 N`) is defined as the net force required to accelerate `1 kg` at `1 m/s²`. Because `ΣF` is a vector, acceleration ALWAYS points in the exact direction of the net force.',
-      equation: 'a = ΣF / m   ⇔   ΣF = m · a   (1 N = 1 kg·m/s²)',
-      equationCaption: 'Newton’s Second Law linking force, mass, and acceleration',
+      title: 'Forces Change Velocity—They Do Not Sustain It',
+      prompt:
+        '{{term:inertia|Inertia}} is matter’s built-in resistance to changing velocity, measured quantitatively by **mass (`m`, in `kg`)**. Whenever all external pushes and pulls cancel to zero {{term:net-force|net force}}, acceleration is identically zero:',
+      equation: 'ΣF = 0   ⇔   a = 0   ⇔   v = constant (rest OR steady straight-line cruise)',
+      equationCaption: 'Steady highway driving at 100 km/h uses engine thrust strictly to cancel 100% of backward air drag and rolling resistance.',
       workedExample: {
-        title: 'Find Required Engine Force',
-        problem: 'A 1200 kg electric car must accelerate at +2.5 m/s² against 400 N of road and air resistance.',
+        title: 'Cruising Cargo Elevator Cable Tension',
+        problem: 'A 500 kg freight elevator rises upward at a steady 2.5 m/s (g = 9.8 m/s²). How hard must the steel cable pull upward while cruising?',
         steps: [
-          { expression: 'ΣF = m · a = 1200 kg × 2.5 m/s² = 3000 N', explanation: 'Net force needed for the target acceleration.' },
-          { expression: 'F_drive − 400 N = 3000 N ⇒ F_drive = 3400 N', explanation: 'The drive wheels must supply both the net force and overcome drag.' },
+          {
+            expression: 'Steady velocity v = +2.5 m/s  ⇒  acceleration a = 0 m/s²  ⇒  ΣF_y = 0',
+            explanation: 'Constant upward velocity requires ZERO net force—NOT extra upward pull!',
+          },
+          {
+            expression: 'F_cable − m g = 0  ⇒  F_cable = (500 kg)(9.8 m/s²) = 4,900 N',
+            explanation: 'Cable tension equals downward weight (4,900 N); it only exceeds 4,900 N during the brief startup when speeding up.',
+          },
         ],
-        takeaway: 'Always remember ΣF is the NET force, not just one individual push.',
+        takeaway: 'Never confuse velocity with net force: steady motion at 1,000 m/s and sitting parked at 0 m/s both have ΣF = 0.',
       },
-      professorBody: 'That explains why heavy and light objects fall at the same `g` in vacuum: Earth pulls a 2× heavier rock with 2× more gravity, and the rock has 2× more inertia, so `a = (2mg)/(2m) = g` cancels cleanly!',
-      assumptionNote: 'Newton’s Second Law applies to constant-mass systems; rockets losing fuel mass use the momentum rate form dP/dt in Module 3.',
+      goDeeper: {
+        title: 'Newton’s First Law Defines Inertial Reference Frames',
+        formula: 'ΣF⃗ = 0  ⇒  dv⃗ / dt = 0   (holds ONLY in non-accelerating inertial frames)',
+        body: 'Why isn’t Newton’s First Law just a trivial special case of F = ma with F = 0? Because F = ma only works inside an inertial reference frame! When a bus slams its brakes, an unstrapped backpack slides forward along the aisle with zero horizontal force touching it—proving the braking bus is a non-inertial (accelerating) frame.',
+        dimensionalOrEngineeringNote:
+          'Automotive seatbelts and cargo tie-downs exist purely to supply the backward force required to decelerate passengers at the same rate as the vehicle frame.',
+      },
     },
     yourTurn: {
-      title: 'Compute Net Force from Motion',
-      prompt: 'A `0.5 kg` hockey puck speeds up from `2 m/s` to `14 m/s` in `3 s` on smooth ice.',
-      quizPrompt: 'What average net force acted on the puck?',
+      title: 'Balance Drag on a Steady-Speed Cyclist',
+      prompt: 'A cyclist and bike (total mass `75 kg`) cruise along a flat road at a **constant `9.0 m/s`** against **`45 N`** of backward wind and rolling drag. How many newtons of forward drive force must the rear tire supply?',
+      mathInput: {
+        prompt: 'Enter the forward drive force in newtons (N):',
+        correctAnswer: 45,
+        acceptedAnswers: ['45', '45.0'],
+        unit: 'N',
+        hint: 'Constant 9.0 m/s means a = 0 m/s², so ΣF = F_forward − 45 N = 0.',
+        explanation: 'Spot on! Constant velocity means ΣF = 0, so forward tire push must match backward drag at 45 N (mass 75 kg and speed 9.0 m/s are distractors!).',
+        misconceptions: [
+          {
+            value: '675',
+            feedback: '675 comes from multiplying mass 75 × speed 9.0 (that is momentum p = mv, in kg·m/s, not force!). Constant velocity needs ΣF = 0, so F = 45 N.',
+          },
+          {
+            value: '0',
+            feedback: 'NET force is 0 N, which means the cyclist’s forward push must equal the 45 N backward drag so they cancel to zero.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Deep-Space Thruster Cutoff',
+      prompt: 'In empty interstellar space far from any stars or planets, a probe fires its thruster to reach `12,000 m/s` and then shuts the engine completely OFF.',
+      quizPrompt: 'What happens to the probe’s speed after the thruster shuts off?',
       options: [
         {
           id: 'a',
-          label: '2.0 N',
-          isCorrect: true,
-          feedback: 'Spot on! First find a = (14 − 2) / 3 = 4 m/s², then ΣF = m·a = 0.5 kg × 4 m/s² = 2.0 N.',
+          label: 'It gradually coasts to a stop once the thruster push wears off',
+          isCorrect: false,
+          feedback: 'Force is not "stored fuel" inside an object—in frictionless vacuum, motion never wears off on its own.',
         },
         {
           id: 'b',
-          label: '7.0 N',
-          isCorrect: false,
-          feedback: 'Did you use v = 14 m/s instead of a = Δv/Δt? Force multiplies acceleration, not final velocity.',
+          label: 'It continues in a straight line at a constant 12,000 m/s indefinitely',
+          isCorrect: true,
+          feedback: 'Exactly! With zero external forces in empty space (ΣF = 0), inertia keeps velocity locked at 12,000 m/s forever.',
         },
         {
           id: 'c',
-          label: '4.0 N',
+          label: 'It immediately drops to 0 m/s the instant thrust vanishes',
           isCorrect: false,
-          feedback: '4 m/s² is the acceleration—remember to multiply by the 0.5 kg mass.',
+          feedback: 'Shutting off thrust drops ACCELERATION to 0 m/s², leaving the existing 12,000 m/s velocity untouched.',
+        },
+        {
+          id: 'd',
+          label: 'It keeps accelerating slowly because it already has momentum',
+          isCorrect: false,
+          feedback: 'Momentum keeps velocity steady when ΣF = 0; gaining more speed requires an ongoing net force.',
         },
       ],
     },
   }),
 
-  // MODEL LESSON P2.4 — Featured in PhysicsCourseMapView
+  // P2.2
   buildPhysicsCourseLesson({
-    id: 'phys-c-2-4',
+    id: 'phys-c-2-2',
+    courseCode: 'P2.2',
     unitId: 'phys-m2',
-    courseCode: 'P2.4',
-    badgeLabel: 'Model Lesson',
-    title: 'Can Something Move Right While Accelerating Left?',
-    subtitle: 'Predict first, pause at v = 0, separate velocity from force, and test an early release.',
-    centralQuestion: 'Can an object move to the right while a constant net force accelerates it to the left—and what happens at the exact instant v = 0?',
-    interactionSummary: 'Predict the velocity graph and turnaround time for a 2 kg cart, auto-pause at t = 3.0 s (v = 0), inspect F and v slope, toggle friction, then solve an early-release transfer.',
-    observableOutcome: 'Explain using the force arrow and v(t) slope why a cart momentarily at rest (v = 0) reverses leftward instead of staying stopped, and predict constant coasting when the force releases early.',
-    prerequisiteIds: ['phys-c-2-3'],
-    difficulty: 'Intermediate',
-    durationMinutes: 12,
-    standardsTag: 'P2-ModelLesson-Reversal',
-    tryFirst: {
-      title: 'Predict Before Running the Cart',
-      prompt: 'A `2 kg` cart on a frictionless track moves right at `+3.0 m/s` while a constant `2.0 N` force pulls **left** (`a = −1.0 m/s²`). Pick your predicted `v(t)` shape and turnaround time, click **Run & Auto-Pause at v = 0**, and answer the pause prompt at `t = 3.0 s`!',
-      widget: {
-        type: 'physics-cart-reversal',
-        initialTab: 'reversal-lab',
-        massKg: 2,
-        initialVelocityMs: 3,
-        leftForceN: 2,
-        defaultReleaseTimeS: 1.5,
-        promptHint: 'Lock in your prediction first, run to the auto-pause at t = 3.0 s, and inspect both the force arrow and the slope of v(t).',
-      },
-      insightCallout: 'At t = 3.0 s, velocity passes through zero—yet the leftward 2.0 N force and −1.0 m/s² slope NEVER turn off!',
-    },
+    title: 'Free-Body Diagrams & Newton’s Second Law (a = ΣF / m)',
+    subtitle: 'How isolating one object’s force arrows turns tangled ropes, pushes, and weights into one universal prediction engine.',
+    durationMinutes: 6,
+    difficulty: 'Foundational',
+    standardsTag: 'NGSS HS-PS2-1 · Free-Body Diagrams & F_net = m·a',
+    prerequisiteIds: ['phys-c-2-1'],
+    prerequisites: ['Inertia & balanced forces (P2.1)'],
+    centralQuestion: 'How do multiple forces combine on one object, and how does mass control the resulting acceleration?',
+    interactionSummary: 'Vary Push Right, Push Left, and Mass m on the live Free-Body Diagram bench to verify a = ΣF / m in newtons per kilogram.',
+    observableOutcome: 'Draw clean free-body diagrams including only forces acting ON the chosen object, and solve a = ΣF / m across horizontal and vertical axes.',
     buildDiscover: {
-      title: 'Test Your Assumption: What If We Add Friction?',
-      prompt: 'Resume the cart past `t = 3.0 s` to confirm it accelerates left (`v(5) = −2.0 m/s`). Then toggle **Add Track Friction** ON and compare how kinetic friction changes the turnaround time and return speed.',
+      title: 'Test Force vs. Mass in the Live FBD Lab',
+      prompt:
+        'Keep **Mass `m = 4 kg`**, **Push Right = `20 N`**, and **Push Left = `4 N`** on the {{term:free-body-diagram|Free-Body Diagram}} bench: `ΣF = +16 N` accelerates the block at **`+4.0 m/s²`**. Now double **Mass `m` to `8 kg`** and watch acceleration cut cleanly in half to **`+2.0 m/s²`**!',
       widget: {
-        type: 'physics-cart-reversal',
-        initialTab: 'reversal-lab',
-        massKg: 2,
-        initialVelocityMs: 3,
-        leftForceN: 2,
+        type: 'physics-force-lab',
+        mode: 'fbd-net-force',
+        initialMassKg: 4,
+        initialRightForceN: 20,
+        initialLeftForceN: 4,
       },
-      quizPrompt: 'At the exact turnaround instant t = 3.0 s (when v = 0.0 m/s) on the frictionless track, which statement is physically true?',
+      insightCallout:
+        'Golden FBD Rule: draw ONLY external forces acting ON your chosen object—never include "velocity" or "m·a" as extra force arrows!',
+    },
+    whyItWorks: {
+      title: 'Net Force Drives Acceleration; Mass Resists It',
+      prompt:
+        'One **newton (`1 N = 1 kg·m/s²`)** is the net push needed to accelerate `1 kg` by `1 m/s²`. Summing every external vector arrow on a {{term:free-body-diagram|free-body diagram}} gives {{term:net-force|net force}} `ΣF`, which divides by mass `m` to set {{term:acceleration|acceleration}}:',
+      equation: 'a = ΣF / m     ⇔     ΣF = m · a     (1 N = 1 kg · m/s²)',
+      equationCaption: 'Acceleration ALWAYS points in the exact direction of net force ΣF—even when velocity points the other way!',
+      workedExample: {
+        title: 'Two Tugboats Pulling a 2,000 kg Harbor Barge',
+        problem: 'Tugboat A pulls east with +5,000 N while water drag and Tugboat B pull west with −2,600 N total on a 2,000 kg barge. Find the barge’s acceleration.',
+        steps: [
+          {
+            expression: 'ΣF_x = (+5,000 N) + (−2,600 N) = +2,400 N (east)',
+            explanation: 'Sum all horizontal forces acting ON the barge using + east / − west signs.',
+          },
+          {
+            expression: 'a_x = ΣF_x / m = +2,400 N / 2,000 kg = +1.2 m/s² (east)',
+            explanation: 'Divide net force by barge mass: speed toward the east changes by +1.2 m/s every second.',
+          },
+        ],
+        takeaway: 'Vertical forces (upward buoyancy and downward gravity) cancel to ΣF_y = 0 independently while horizontal ΣF_x drives a_x.',
+      },
+      goDeeper: {
+        title: 'Component-by-Component Vector Independence & dp/dt',
+        formula: 'ΣF_x = m a_x ,   ΣF_y = m a_y     |     General form: ΣF⃗ = dp⃗ / dt',
+        body: 'Because ΣF⃗ = ma⃗ is a vector equation, perpendicular axes never mix: horizontal forces change only horizontal velocity, and vertical forces change only vertical velocity. Newton originally wrote the Second Law as ΣF⃗ = d(mv⃗)/dt, which reduces to m·a⃗ whenever system mass m stays constant—and generalizes seamlessly to rockets shedding exhaust mass!',
+        dimensionalOrEngineeringNote:
+          'Check every FBD arrow’s physical agent ("Earth pulls block", "floor pushes block", "rope pulls block"); if you cannot name the external object exerting a force, erase that arrow.',
+      },
+    },
+    yourTurn: {
+      title: 'Solve Upward Rocket Sled Acceleration',
+      prompt: 'A **`5.0 kg`** vertical test probe fires an upward thruster of **`+79 N`** against downward Earth weight **`−49 N`**. What is its upward acceleration **`a`**?',
+      mathInput: {
+        prompt: 'Enter upward acceleration a in m/s²:',
+        correctAnswer: 6,
+        acceptedAnswers: ['6', '+6', '6.0'],
+        unit: 'm/s²',
+        hint: 'First find net upward force ΣF = 79 N − 49 N = 30 N, then divide by mass 5.0 kg.',
+        explanation: 'Nailed it! ΣF = 79 − 49 = +30 N upward, so a = 30 N / 5.0 kg = +6.0 m/s².',
+        misconceptions: [
+          {
+            value: '15.8',
+            feedback: 'You divided thrust 79 N ÷ 5.0 kg without subtracting downward gravity (−49 N) on the free-body diagram first!',
+          },
+          {
+            value: '30',
+            feedback: '30 N is the upward NET FORCE (ΣF). Divide 30 N by mass m = 5.0 kg to get acceleration in m/s².',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Which Arrows Belong on a Tossed Ball’s FBD?',
+      prompt: 'After leaving a pitcher’s hand, a baseball arcs upward and rightward toward home plate (ignore air drag for this clean check).',
+      quizPrompt: 'Which free-body diagram correctly shows ALL forces acting ON the baseball mid-flight?',
       options: [
         {
           id: 'a',
-          label: 'Velocity is 0 m/s, net force is still −2.0 N left, and acceleration is still −1.0 m/s² left',
-          isCorrect: true,
-          feedback: 'Exactly right! Velocity crosses zero for a single instant, while the constant −2.0 N force keeps the v(t) slope steady at −1.0 m/s², immediately driving the cart leftward.',
+          label: 'Two arrows: a rightward "force of the throw" and downward gravity',
+          isCorrect: false,
+          feedback: 'Once fingers lose contact with the ball, the pitcher’s hand exerts ZERO force on it—rightward motion continues by pure inertia!',
         },
         {
           id: 'b',
-          label: 'Both velocity and acceleration drop to zero, so the cart stays parked at x = 4.5 m',
+          label: 'Three arrows: forward velocity v, upward lift, and downward gravity',
           isCorrect: false,
-          feedback: 'Look back at the live pause display at t = 3.0 s: the −2.0 N red force arrow is still pulling left, so a = F/m = −1.0 m/s² is NOT zero.',
+          feedback: 'Velocity v is a description of motion, NEVER a force arrow on a free-body diagram.',
         },
         {
           id: 'c',
-          label: 'The net force flips right to push the cart forward again',
+          label: 'One single arrow: downward gravitational force F_g from Earth',
+          isCorrect: true,
+          feedback: 'Masterful! With air drag neglected and the hand no longer touching the ball, Earth’s downward gravity is the ONLY force acting on it.',
+        },
+        {
+          id: 'd',
+          label: 'Zero arrows at the top of the arc because vertical velocity reaches zero',
           isCorrect: false,
-          feedback: 'Nothing changed the external pull—it stays −2.0 N left the whole time, reversing the cart’s motion to the left.',
+          feedback: 'Earth’s gravity F_g = mg pulls downward with the exact same strength throughout ascent, peak, and descent.',
         },
       ],
     },
-    whyItWorks: {
-      title: 'Velocity Shows Where It’s Going; Force Shows How Velocity Changes',
-      prompt: 'A moving object does NOT move in the direction of the net force—it ACCELERATES in the direction of the net force. When `+v` meets `−F`, the cart moves right while slowing down, touches `v = 0` at `t = 3.0 s`, and then accelerates left.',
-      equation: 'a = F_net / m = (−2 N) / (2 kg) = −1 m/s²   |   v(t) = 3 − 1·t',
-      equationCaption: 'Synchronized force, acceleration, and velocity-time law',
-      workedExample: {
-        title: 'Find Turnaround Time and Peak Position',
-        problem: 'For m = 2 kg, v₀ = +3 m/s, and F_net = −2 N (frictionless), find when and where the cart reverses.',
-        steps: [
-          { expression: 'a = (−2 N) / (2 kg) = −1.0 m/s²', explanation: 'Constant leftward acceleration.' },
-          { expression: 'v(t) = 3 − 1·t = 0  ⇒  t_turn = 3.0 s', explanation: 'Velocity crosses zero at 3.0 seconds.' },
-          { expression: 'x(3) = Area of v(t) triangle = ½ × 3 s × 3 m/s = +4.5 m', explanation: 'Peak rightward position before reversing.' },
-          { expression: 'v(5) = 3 − 1(5) = −2.0 m/s', explanation: 'Two seconds later, the cart is speeding leftward.' },
-        ],
-        takeaway: 'Never equate v = 0 with a = 0! Check the force arrow and the v(t) slope instead.',
-      },
-      professorBody: 'The exact same physics governs a ball tossed straight up: at the very peak of its flight, v = 0 for an instant, yet gravity still pulls downward at a = −9.8 m/s²—which is why it immediately falls back down.',
-      assumptionNote: 'Adding kinetic friction opposes motion BOTH ways: it helps slow the cart down while moving right (shorter turnaround time), then fights the leftward pull on the return trip (gentler leftward acceleration).',
-    },
-    yourTurn: {
-      title: 'Transfer Challenge: Release the Force Early',
-      prompt: 'Now test a fresh twist with fewer hints: suppose the leftward `2.0 N` force is **released at `t = 1.5 s`**, BEFORE the cart stops! Use the **Transfer: Release Force Early** tab to run the experiment and verify what happens after `t = 1.5 s`.',
+  }),
+
+  // P2.3 (Model Lesson: phys-c-2-4 preserved ID!)
+  buildPhysicsCourseLesson({
+    id: 'phys-c-2-4',
+    courseCode: 'P2.3',
+    badgeLabel: 'Model Lesson',
+    unitId: 'phys-m2',
+    title: 'Moving Right While Accelerating Left: The Reversing Cart',
+    subtitle: 'Run our signature 2 kg cart experiment, pause right at v = 0, and crush the #1 misconception in introductory physics.',
+    durationMinutes: 7,
+    difficulty: 'Intermediate',
+    standardsTag: 'NGSS HS-PS2-1 · Opposing Velocity and Net Force Vectors',
+    prerequisiteIds: ['phys-c-2-2'],
+    prerequisites: ['Newton’s Second Law a = ΣF/m (P2.2)', 'v(t) graph slopes (P1.6)'],
+    centralQuestion: 'How can a cart move rightward while the only horizontal force pulls it leftward—and why doesn’t it stay parked when velocity hits zero?',
+    interactionSummary: 'Sketch your v(t) prediction on the 2 kg Reversing Cart workbench, pause at t = 3.0 s (v = 0), resume into leftward reversal, and test early force release.',
+    observableOutcome: 'Predict turnaround time t_turn = v₀ / |a|, explain why v = 0 with F ≠ 0 reverses motion, and contrast continuous force with early force cutoff.',
+    buildDiscover: {
+      title: 'Predict, Pause at t = 3.0 s, & Test Early Release',
+      prompt:
+        'A **`2 kg`** cart starts moving **right at `+3.0 m/s`** while a fan pulls **left with `−2.0 N`**. Pick your `v(t)` graph prediction, click **Run Experiment** (auto-pauses at `t = 3.0 s` where `v = 0`!), then switch to **Tab 2 (Release Force Early)** to see what happens if the fan shuts off at `t = 1.5 s`!',
       widget: {
         type: 'physics-cart-reversal',
-        initialTab: 'early-release',
         massKg: 2,
         initialVelocityMs: 3,
         leftForceN: 2,
         defaultReleaseTimeS: 1.5,
       },
-      quizPrompt: 'On the frictionless track, the 2.0 N leftward force turns off at t = 1.5 s (when v = +1.5 m/s). What is the cart’s motion at t = 5.0 s?',
+      insightCallout:
+        'At t = 3.0 s, green velocity v = 0 m/s for an instant, yet red net force (−2 N) and v(t) slope (−1 m/s²) never flinch—pulling the cart smoothly into leftward motion!',
+    },
+    whyItWorks: {
+      title: 'One Unbroken Slope Straight Through v = 0',
+      prompt:
+        '{{term:net-force|Net force}} sets **how {{term:velocity|velocity}} changes (`dv/dt`)**, never which way the cart already happens to be moving. A constant `−2.0 N` pull on `2.0 kg` produces constant {{term:acceleration|acceleration}} `a = −1.0 m/s²`, subtracting `1.0 m/s` every second seamlessly through zero:',
+      equation: 'a = F_net / m = −2 N / 2 kg = −1.0 m/s²   ⇒   v(t) = +3.0 − 1.0 t',
+      equationCaption: 'From 0–3 s (v > 0, a < 0) the cart slows down rightward; past 3 s (v < 0, a < 0) the exact same force speeds it up leftward!',
+      workedExample: {
+        title: 'Turnaround Distance & Early-Cutoff Coasting Speed',
+        problem: 'For the 2 kg cart (v₀ = +3.0 m/s, F = −2.0 N), find (a) maximum rightward position x_max at turnaround, and (b) final velocity if the force shuts off early at t = 1.5 s.',
+        steps: [
+          {
+            expression: 'Turnaround (v = 0 at t = 3.0 s): x_max = (3.0)(3.0) + ½(−1.0)(3.0)² = 9.0 − 4.5 = +4.5 m',
+            explanation: 'The cart glides +4.5 m right before reversing back toward x = 0 m at t = 6.0 s.',
+          },
+          {
+            expression: 'Force shut off at t = 1.5 s: v(1.5) = +3.0 + (−1.0)(1.5) = +1.5 m/s forever!',
+            explanation: 'Once F drops to 0 N, a = 0 m/s² and the cart coasts rightward at +1.5 m/s without ever turning around.',
+          },
+        ],
+        takeaway: 'A constant force opposing initial velocity acts like an invisible spring/gravity boomerang: slow down → momentary zero → reverse!',
+      },
+      goDeeper: {
+        title: 'Phase-Space Trajectory & Non-Conservative Friction Contrast',
+        formula: 'Constant F: W = F Δx (reversible turnaround)   vs.   Kinetic Friction: f_k = −μ_k N · sgn(v)',
+        body: 'Notice the crucial difference when you toggle Track Friction ON in the lab: a fan or gravity keeps pulling −2 N even at v = 0, driving reversal; kinetic friction, by contrast, only opposes relative sliding and vanishes once v = 0 (unless an active pull exceeds static grip). Distinguishing active conservative forces from passive dissipative friction prevents endless sign errors in mechanics.',
+        dimensionalOrEngineeringNote:
+          'This exact 1D equation governs vertical ball tosses (g = −9.8 m/s²), magnetic eddy-current brakes, and spacecraft retro-burns.',
+      },
+    },
+    yourTurn: {
+      title: 'Predict Turnaround Time for a Faster Launch',
+      prompt: 'Suppose the **`2.0 kg`** frictionless cart is launched **right at `v₀ = +6.0 m/s`** against a steady **`−3.0 N` leftward fan force**. At what time **`t`** (in seconds) does the cart momentarily reach `v = 0` and reverse?',
+      mathInput: {
+        prompt: 'Enter turnaround time t in seconds (s):',
+        correctAnswer: 4,
+        acceptedAnswers: ['4', '4.0'],
+        unit: 's',
+        hint: 'First compute acceleration a = −3.0 N / 2.0 kg = −1.5 m/s², then solve 0 = +6.0 − 1.5 t.',
+        explanation: 'Exact! Acceleration is a = −3.0 / 2.0 = −1.5 m/s², taking t = 6.0 / 1.5 = 4.0 s to bleed off all +6.0 m/s of rightward velocity.',
+        misconceptions: [
+          {
+            value: '2',
+            feedback: 'You divided v₀ = 6.0 by force 3.0 N without dividing force by mass m = 2.0 kg first! Acceleration is −1.5 m/s², so t = 6.0 / 1.5 = 4.0 s.',
+          },
+          {
+            value: '3',
+            feedback: '3.0 s was for v₀ = +3 m/s and a = −1 m/s²; here a = −3.0 N / 2.0 kg = −1.5 m/s² from v₀ = +6.0 m/s, giving t = 4.0 s.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Cutting Off the Leftward Force Before Turnaround',
+      prompt: 'In our `2 kg` cart experiment (`v₀ = +3.0 m/s`, `a = −1.0 m/s²`), an experimenter switches the leftward fan **OFF at `t = 2.0 s`** on the frictionless track.',
+      quizPrompt: 'What does the cart do for all times AFTER `t = 2.0 s`?',
       options: [
         {
           id: 'a',
-          label: 'Still gliding right at a constant +1.5 m/s (flat v(t) line, a = 0)',
-          isCorrect: true,
-          feedback: 'Bravo! Once F_net drops to 0 N at t = 1.5 s, Newton’s First Law takes over—the cart never reverses and coasts right forever at +1.5 m/s.',
+          label: 'It still finishes slowing to a stop at t = 3.0 s from leftover braking',
+          isCorrect: false,
+          feedback: 'Braking stops the exact instant net force hits zero—there is no "leftover deceleration" without force!',
         },
         {
           id: 'b',
-          label: 'It still slows to a stop at t = 3.0 s and reverses left',
+          label: 'It immediately reverses and glides leftward at −1.0 m/s',
           isCorrect: false,
-          feedback: 'Without the leftward force after t = 1.5 s, nothing is left to slow the cart down—check the flat plateau on the Transfer v(t) graph!',
+          feedback: 'At t = 2.0 s, v = +3.0 − 2.0 = +1.0 m/s (still moving right!), and zero force cannot flip its sign.',
         },
         {
           id: 'c',
-          label: 'It snaps back up to its original +3.0 m/s speed',
+          label: 'It speeds back up to its original +3.0 m/s',
           isCorrect: false,
-          feedback: 'Removing a braking force stops further slowing; it does not restore lost speed (that would require a rightward push).',
+          feedback: 'Velocity has no "memory" of +3.0 m/s; with ΣF = 0, it keeps whatever velocity it had at t = 2.0 s.',
+        },
+        {
+          id: 'd',
+          label: 'It coasts rightward forever at a steady +1.0 m/s',
+          isCorrect: true,
+          feedback: 'Bullseye! At t = 2.0 s its velocity is +3.0 + (−1.0)(2.0) = +1.0 m/s, and shutting off the fan locks a = 0 m/s² thereafter.',
+        },
+      ],
+    },
+  }),
+
+  // P2.4 (phys-c-2-5 preserved ID!)
+  buildPhysicsCourseLesson({
+    id: 'phys-c-2-5',
+    courseCode: 'P2.4',
+    unitId: 'phys-m2',
+    title: 'Newton’s Third Law: Equal & Opposite Force Pairs',
+    subtitle: 'When a 90-ton locomotive bumps a tiny 1-gram June bug, which one feels the bigger impact force? Prepare for a surprise.',
+    durationMinutes: 5,
+    difficulty: 'Foundational',
+    standardsTag: 'NGSS MS-PS2-1 · Action–Reaction Interaction Pairs',
+    prerequisiteIds: ['phys-c-2-2'],
+    prerequisites: ['Free-body diagrams & a = ΣF/m (P2.2)'],
+    centralQuestion: 'If every push creates an equal and opposite push back, why don’t all forces in the universe cancel out to zero motion?',
+    interactionSummary: 'Push an 8 kg skater and a 2 kg skater apart in the Third-Law Inspector to compare equal forces against 4:1 accelerations.',
+    observableOutcome: 'Identify true Third-Law force pairs (F_AonB = −F_BonA acting on different objects) and explain why unequal masses suffer wildly unequal accelerations.',
+    buildDiscover: {
+      title: 'Compare Forces vs. Accelerations on Two Skaters',
+      prompt:
+        'Slide the **Spring Push Force** in the Third-Law Inspector from `8 N` up to `32 N`. Both the **`8 kg` Heavy Skater** and **`2 kg` Light Skater** feel the **exact same force** (`−32 N` and `+32 N`)—yet the `2 kg` skater shoots away at **`4×` the acceleration**!',
+      widget: {
+        type: 'physics-force-lab',
+        mode: 'third-law',
+      },
+      insightCallout:
+        'Why don’t F_AonB and F_BonA cancel? Because they live on TWO DIFFERENT free-body diagrams! Only forces acting on the SAME object can cancel.',
+    },
+    whyItWorks: {
+      title: 'One Interaction, Two Equal Ends, Different Masses',
+      prompt:
+        'Forces never appear alone: every force is one half of a two-body interaction (`A` pushes `B` while `B` pushes `A` back simultaneously, with identical strength and opposite direction). Dividing that shared force magnitude `F` by each object’s own mass explains the bug-vs-train puzzle:',
+      equation: 'F_A on B = −F_B on A     ⇒     |a_light| / |a_heavy| = m_heavy / m_light',
+      equationCaption: 'The June bug and locomotive feel IDENTICAL impact force F—the bug splatters because F / 0.001 kg is huge while F / 90,000 kg is tiny!',
+      workedExample: {
+        title: 'Astronaut Pushing Off a Heavy Satellite',
+        problem: 'During a spacewalk, an 80 kg astronaut pushes a 400 kg satellite eastward with +160 N. Find the force and acceleration experienced by each.',
+        steps: [
+          {
+            expression: 'F_on_satellite = +160 N (east)   ⇒   a_sat = +160 / 400 = +0.40 m/s²',
+            explanation: 'The massive 400 kg satellite accelerates gently eastward.',
+          },
+          {
+            expression: 'F_on_astronaut = −160 N (west)   ⇒   a_astro = −160 / 80 = −2.0 m/s²',
+            explanation: 'Equal −160 N reaction push accelerates the 5× lighter astronaut 5× faster (−2.0 m/s² westward)!',
+          },
+        ],
+        takeaway: 'Every swimmer, sprinter, bird wing, and rocket moves forward by pushing water, track, air, or exhaust backward!',
+      },
+      goDeeper: {
+        title: 'Third-Law Symmetry Seeds Conservation of Momentum',
+        formula: 'F_12 + F_21 = 0   ⇒   dp₁/dt + dp₂/dt = d(p₁ + p₂)/dt = 0',
+        body: 'Newton’s Third Law is far deeper than contact mechanics—it expresses translational symmetry of empty space! Because F_1on2(t) = −F_2on1(t) at every microsecond of a collision, integrating both forces over contact time Δt guarantees Δp₁ = −Δp₂, proving that isolated collisions strictly conserve total momentum (Module 3).',
+        dimensionalOrEngineeringNote:
+          'Swap-the-nouns test for true Third-Law pairs: the partner of "Earth’s gravity pulls book down" is ALWAYS "Book’s gravity pulls Earth up"—NEVER the table’s normal force!',
+      },
+    },
+    yourTurn: {
+      title: 'Compute Recoil Acceleration of a Heavy Cart',
+      prompt: 'A compressed spring between a **`10 kg` cart** and a **`2.0 kg` cart** pushes the `2.0 kg` cart rightward at **`+15 m/s²`**. What is the magnitude of the **`10 kg` cart’s** leftward acceleration?',
+      mathInput: {
+        prompt: 'Enter the 10 kg cart’s acceleration magnitude in m/s²:',
+        correctAnswer: 3,
+        acceptedAnswers: ['3', '3.0', '-3', '-3.0'],
+        unit: 'm/s²',
+        hint: 'First find the spring force F = (2.0 kg)(15 m/s²) = 30 N; by the Third Law, that exact 30 N pushes the 10 kg cart!',
+        explanation: 'Spot on! F = (2.0 kg)(15 m/s²) = 30 N on both carts, so the 10 kg cart accelerates at 30 N / 10 kg = 3.0 m/s² leftward.',
+        misconceptions: [
+          {
+            value: '15',
+            feedback: 'The FORCES (30 N) are equal, not the accelerations! A 5× heavier cart accelerates at 1/5 the rate: 15 ÷ 5 = 3.0 m/s².',
+          },
+          {
+            value: '30',
+            feedback: '30 N is the shared interaction force between the carts; divide 30 N by the heavy cart’s 10 kg mass.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Spot the True Newton’s Third-Law Partner',
+      prompt: 'A heavy physics textbook rests motionlessly on a flat wooden desk.',
+      quizPrompt: 'Earth’s gravity pulls downward on the textbook with `20 N`. What is the exact Newton’s Third-Law reaction partner to that `20 N` gravitational pull?',
+      options: [
+        {
+          id: 'a',
+          label: 'The textbook’s own gravity pulling upward on the entire planet Earth with 20 N',
+          isCorrect: true,
+          feedback: 'Bravo! Swap the two actors ("Earth pulls book down" ↔ "Book pulls Earth up"): same gravitational interaction, two different objects!',
+        },
+        {
+          id: 'b',
+          label: 'The wooden desk pushing upward on the textbook with a 20 N normal force',
+          isCorrect: false,
+          feedback: 'Classic trap! Upward normal force and downward weight both act on the SAME book (First/Second Law balance)—if you yank the desk away, gravity stays while normal force vanishes!',
+        },
+        {
+          id: 'c',
+          label: 'The textbook pressing downward on the wooden desk with 20 N',
+          isCorrect: false,
+          feedback: 'That contact push pairs with "desk pushes book up"—both are contact forces, whereas gravity pairs with gravity.',
+        },
+        {
+          id: 'd',
+          label: 'Air pressure pressing downward on the top cover of the textbook',
+          isCorrect: false,
+          feedback: 'Air pressure is a separate fluid-contact interaction with the atmosphere, unrelated to Earth–book gravitation.',
+        },
+      ],
+    },
+  }),
+
+  // P2.5 (phys-c-2-6 preserved ID!)
+  buildPhysicsCourseLesson({
+    id: 'phys-c-2-6',
+    courseCode: 'P2.5',
+    unitId: 'phys-m2',
+    title: 'Mass, Weight, Normal Force & Inclined Ramps',
+    subtitle: 'Why a bathroom scale lies whenever an elevator accelerates—and why tilting a ramp shrinks normal force while pulling downhill.',
+    durationMinutes: 6,
+    difficulty: 'Intermediate',
+    standardsTag: 'AP Physics 1 · 2.5 Apparent Weight, Normal Force & Inclines',
+    prerequisiteIds: ['phys-c-2-2'],
+    prerequisites: ['Free-body diagrams & ΣF = ma (P2.2)'],
+    centralQuestion: 'Why isn’t normal force always equal to mg—and what does a bathroom scale actually measure?',
+    interactionSummary: 'Inspect vertical F_N and F_g balance in the Force Lab and analyze elevator apparent weight plus tilted ramp components.',
+    observableOutcome: 'Distinguish invariant mass (kg) from local weight (mg), compute elevator apparent weight F_N = m(g + a_y), and resolve ramp gravity into mg sin θ and mg cos θ.',
+    buildDiscover: {
+      title: 'Inspect Normal Force & Weight on the FBD Bench',
+      prompt:
+        'Vary **Mass `m`** from `1 kg` to `10 kg` in the {{term:free-body-diagram|Force Lab}} and watch upward {{term:normal-force|Normal Force (`F_N`)}} adjust automatically to match downward Weight (`F_g = mg`) on a flat, non-accelerating floor. What happens when the floor itself accelerates upward or tilts?',
+      widget: {
+        type: 'physics-force-lab',
+        mode: 'fbd-net-force',
+        initialMassKg: 6,
+        initialRightForceN: 0,
+        initialLeftForceN: 0,
+      },
+      insightCallout:
+        'A bathroom scale NEVER reads your weight mg directly—it reads how hard its spring pushes UP on your shoes (the normal force F_N)!',
+    },
+    whyItWorks: {
+      title: 'Elevator Apparent Weight & Ramp Vector Split',
+      prompt:
+        '**Mass (`m`, kg)** counts matter and stays identical on Earth, Mars, or in orbit; **weight (`F_g = mg`, N)** is local {{term:gravity|gravitational pull}}. Applying `ΣF = ma` vertically in an elevator—or tilted along a frictionless ramp of angle `θ`—shows how {{term:normal-force|normal force}} adapts:',
+      equation: 'Elevator: F_N = m(g + a_y)     |     Ramp: F_∥ = m g sin θ ,  F_N = m g cos θ',
+      equationCaption: 'Accelerating upward (a_y > 0) makes you feel heavier; at θ = 0° cos 0° = 1 (F_N = mg), and at θ = 90° sin 90° = 1 (pure free fall!).',
+      workedExample: {
+        title: 'Scale Reading in an Upward-Accelerating Elevator',
+        problem: 'A 60 kg student stands on a scale (calibrated in newtons) as an elevator accelerates upward at a_y = +2.2 m/s² (use g = 9.8 m/s²). What does the scale read?',
+        steps: [
+          {
+            expression: 'ΣF_y = F_N − m g = m a_y   ⇒   F_N = m (g + a_y)',
+            explanation: 'Upward normal force must BOTH support weight mg AND provide +m·a_y upward acceleration!',
+          },
+          {
+            expression: 'F_N = 60 kg × (9.8 + 2.2) m/s² = 60 × 12.0 = 720 N   (vs. 588 N at rest)',
+            explanation: 'The student feels ~22% heavier during upward acceleration; if the cable snapped (a_y = −g), F_N = 0 N (weightlessness!).',
+          },
+        ],
+        takeaway: 'Check θ → 0° on every ramp problem: sin 0° = 0 (zero downhill slide) and cos 0° = 1 (F_N = mg) instantly catches swapped trig functions!',
+      },
+      goDeeper: {
+        title: 'Rotating Axes Parallel & Perpendicular to an Incline',
+        formula: 'a_downhill = F_∥ / m = (m g sin θ) / m = g sin θ   (mass m cancels!)',
+        body: 'Why rotate x and y axes to align with a tilted ramp? Because the crate is constrained to slide strictly along the ramp surface (a_⊥ = 0)! Only gravity needs to be split into sin θ and cos θ components, immediately revealing Galileo’s ramp secret: slowing free fall down to g sin θ let him time gravity with water clocks before stopwatches existed.',
+        dimensionalOrEngineeringNote:
+          'On Mars (g = 3.72 m/s²) an astronaut’s 80 kg suit has only 298 N of weight, yet still carries all 80 kg of horizontal inertia when stopping or turning corners!',
+      },
+    },
+    yourTurn: {
+      title: 'Downhill Acceleration on a 30° Ice Ramp',
+      prompt: 'A sled (`m = 40 kg`) glides down a frictionless **`30°`** icy slope where `sin 30° = 0.50` and **`g = 9.8 m/s²`**. What is its downhill acceleration in `m/s²`?',
+      mathInput: {
+        prompt: 'Enter downhill acceleration a = g sin(30°) in m/s²:',
+        correctAnswer: 4.9,
+        acceptedAnswers: ['4.9', '4.90'],
+        unit: 'm/s²',
+        hint: 'Mass cancels out: multiply g = 9.8 m/s² by sin(30°) = 0.50.',
+        explanation: 'Clean! Downhill pull mg sin(30°) divided by m leaves a = 9.8 × 0.50 = 4.9 m/s²—half of vertical free fall.',
+        misconceptions: [
+          {
+            value: '196',
+            feedback: '196 N is the downhill FORCE (40 × 9.8 × 0.5 = 196 N). Divide by mass 40 kg to get acceleration: 196 / 40 = 4.9 m/s².',
+          },
+          {
+            value: '8.5',
+            feedback: '8.5 m/s² used cos(30°) ≈ 0.866 instead of sin(30°) = 0.50! Check θ = 0°: downhill acceleration must vanish on flat ground, so use sin θ.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Braking at the Top Floor in an Elevator',
+      prompt: 'An elevator is moving **UPWARD**, and as it approaches the 20th floor it **slows down** smoothly to a stop.',
+      quizPrompt: 'While the upward-moving elevator is slowing down, how does a bathroom scale reading `F_N` compare to your normal weight `mg`?',
+      options: [
+        {
+          id: 'a',
+          label: 'F_N > mg because the elevator is still moving upward',
+          isCorrect: false,
+          feedback: 'Scale readings depend on ACCELERATION a_y, not velocity direction! Moving up while slowing down means a_y points DOWNWARD.',
+        },
+        {
+          id: 'b',
+          label: 'F_N < mg because acceleration points downward while braking upward motion',
+          isCorrect: true,
+          feedback: 'Spot on! Slowing down while moving upward gives negative a_y, so F_N = m(g + a_y) drops below mg—that brief "light stomach" feeling at the top floor!',
+        },
+        {
+          id: 'c',
+          label: 'F_N = mg because gravity g did not change',
+          isCorrect: false,
+          feedback: 'True weight mg stays fixed, but the scale reads normal force F_N, which drops whenever the floor accelerates downward underneath you.',
+        },
+        {
+          id: 'd',
+          label: 'F_N = 0 N whenever an elevator brakes',
+          isCorrect: false,
+          feedback: 'F_N hits 0 N only in pure free fall (a_y = −9.8 m/s²); gentle elevator braking (~1–2 m/s²) merely trims F_N by 10–20%.',
+        },
+      ],
+    },
+  }),
+
+  // P2.6 (Integrated Explorer Lab: exp-physics-mars-lander!)
+  buildPhysicsCourseLesson({
+    id: 'exp-physics-mars-lander',
+    courseCode: 'P2.6',
+    track: 'explorer',
+    badgeLabel: 'P2.6 · Explorer Lab',
+    unitId: 'phys-m2',
+    title: 'Powered Descent on Mars: Thrust vs. Gravity',
+    subtitle: 'Pilot a 1,000 kg spacecraft through Mars’s final 300 meters and see why matching gravity is a recipe for a 30 m/s crash.',
+    durationMinutes: 6,
+    difficulty: 'Foundational',
+    standardsTag: 'NGSS MS-PS2-2 · Net Braking Force & Retro-Burn Kinematics',
+    prerequisiteIds: ['phys-c-2-4', 'phys-c-2-6'],
+    prerequisites: ['Reversing motion & braking (P2.3)', 'Weight on planets (P2.5)'],
+    centralQuestion: 'How do rocket engines balance upward thrust against Martian gravity so a falling lander touches down gently instead of crashing?',
+    interactionSummary: 'Tune Upward Thrust and Burn Start Altitude in the Mars Lander simulator to brake a 1,000 kg capsule to ≤ 5.5 m/s without floating back into space.',
+    observableOutcome: 'Explain why upward thrust must EXCEED downward weight mg to brake a descending craft, and calculate minimum retro-burn altitude using F_net = T − mg.',
+    buildDiscover: {
+      title: 'Pilot the Mars Retro-Burn Touchdown',
+      prompt:
+        'Your `1,000 kg` lander plunges downward at `30 m/s` toward Mars (`F_g = 3,720 N`). Adjust **Upward {{term:thrust|Thrust}}** and **Burn Altitude** (try **`6,200 N`** starting near **`200 m`**), then tap **Test Descent**! Watch the Force Tug-of-War bars show why {{term:net-force|net force}} must point **UP** to brake downward {{term:velocity|velocity}}.',
+      widget: {
+        type: 'mars-lander',
+        initialThrust: 3400,
+        initialBurnAltitude: 160,
+        promptHint: 'Notice at 3,400 N (< 3,720 N) the lander still speeds UP downward! Raise thrust above 3,720 N (around 6,200 N near 200 m) for a feather-soft landing.',
+      },
+      insightCallout:
+        'If upward thrust merely EQUALS Mars weight (3,720 N), net force is ZERO—so {{term:inertia|inertia}} keeps the lander plunging at 30 m/s straight into the crater!',
+    },
+    whyItWorks: {
+      title: 'Upward Net Force Subtracts Downward Speed',
+      prompt:
+        'On Mars (`g_Mars = 3.72 m/s²`), {{term:gravity|gravity}} pulls a `1,000 kg` craft down with `3,720 N`. Firing upward {{term:thrust|thrust}} `T > 3,720 N` creates an upward {{term:net-force|net force}} and upward {{term:acceleration|acceleration}} `a` that bleeds off downward speed over burn height `h`:',
+      equation: 'F_net = T − m g_Mars = m · a     and     0 = v₀² − 2 a h',
+      equationCaption: 'At T = 6,200 N, F_net = +2,480 N gives a = +2.48 m/s² upward—needing h = 30² / (2 × 2.48) ≈ 181.5 m to stop!',
+      workedExample: {
+        title: 'Computing Exact Suicide-Burn Trigger Altitude',
+        problem: 'A 1,000 kg Mars lander falls at v₀ = 30 m/s downward. If its retro-engines deliver T = 6,720 N against Mars weight 3,720 N, find the minimum burn altitude h to reach v = 0 m/s right at the surface.',
+        steps: [
+          {
+            expression: 'F_net = 6,720 N − 3,720 N = +3,000 N   ⇒   a = 3,000 N / 1,000 kg = +3.0 m/s²',
+            explanation: 'Upward net force opposes downward motion, trimming 3.0 m/s of descent speed every second (10 s burn).',
+          },
+          {
+            expression: '0 = (30)² − 2(3.0) h   ⇒   6 h = 900   ⇒   h = 150 m',
+            explanation: 'Igniting below 150 m impacts hard; igniting right near 150–165 m lands softly at ≤ 5.5 m/s!',
+          },
+        ],
+        takeaway: 'Every automated planetary lander (Perseverance, Chang’e, Falcon 9 boosters) pairs radar altimeters with Newton’s Second Law in real time.',
+      },
+      goDeeper: {
+        title: 'Variable-Mass Dynamics & the Tsiolkovsky Rocket Equation',
+        formula: 'Δv = v_exhaust · ln( m₀ / m_f ) − g · t_burn',
+        body: 'In a real powered descent, blasting hot propellant downward continuously shrinks spacecraft mass m(t), causing upward acceleration T/m(t) to climb even at fixed thrust while gravity steals g·t_burn of "gravity loss." That is why flight computers favor late, high-thrust burns rather than hovering wastefully high above the surface.',
+        dimensionalOrEngineeringNote:
+          'Constant-mass F = ma stays accurate within ~5% when burned propellant Δm is small compared to dry lander mass m₀ and thin Martian atmospheric drag (~610 Pa) is negligible.',
+      },
+    },
+    yourTurn: {
+      title: 'Calculate Upward Braking Acceleration on Mars',
+      prompt: 'A **`1,000 kg`** Mars capsule (`F_g = 3,720 N` downward) fires its retro-rockets upward with **`5,720 N`** of thrust. What is its upward braking acceleration in `m/s²`?',
+      mathInput: {
+        prompt: 'Enter upward acceleration a = (T − F_g) / m in m/s²:',
+        correctAnswer: 2,
+        acceptedAnswers: ['2', '+2', '2.0'],
+        unit: 'm/s²',
+        hint: 'Subtract downward Mars weight 3,720 N from upward thrust 5,720 N, then divide by 1,000 kg.',
+        explanation: 'Mission ace! F_net = 5,720 − 3,720 = +2,000 N upward; dividing by 1,000 kg gives +2.0 m/s² of braking acceleration.',
+        misconceptions: [
+          {
+            value: '5.72',
+            feedback: 'Don’t forget Mars gravity pulling downward with 3,720 N! Subtract 5,720 − 3,720 = 2,000 N before dividing by 1,000 kg.',
+          },
+          {
+            value: '2000',
+            feedback: '2,000 N is the upward NET FORCE. Divide by lander mass 1,000 kg to find acceleration in m/s².',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'What If Thrust Equals Gravity Mid-Fall?',
+      prompt: 'While falling downward toward Mars at `25 m/s`, a `1,000 kg` lander throttles its engines to **exactly `3,720 N`** (matching Mars’s `3,720 N` downward pull).',
+      quizPrompt: 'What happens to the lander immediately after setting thrust to `3,720 N`?',
+      options: [
+        {
+          id: 'a',
+          label: 'It stops instantly in mid-air and hovers safely above the ground',
+          isCorrect: false,
+          feedback: 'Equal forces give ΣF = 0, which stops ACCELERATION—not existing 25 m/s downward velocity! Hovering requires reaching v = 0 FIRST.',
+        },
+        {
+          id: 'b',
+          label: 'It slows down gradually and touches down gently',
+          isCorrect: false,
+          feedback: 'Slowing downward motion requires an UPWARD net force (T > 3,720 N); at T = 3,720 N, acceleration is zero.',
+        },
+        {
+          id: 'c',
+          label: 'It keeps descending at a constant 25 m/s straight into a hard crash',
+          isCorrect: true,
+          feedback: 'Sharp physics instinct! Balanced forces (ΣF = 0) lock velocity at its current 25 m/s downward—braking demands T > 3,720 N!',
+        },
+        {
+          id: 'd',
+          label: 'It reverses upward and climbs back toward orbit',
+          isCorrect: false,
+          feedback: 'Climbing back upward would require T > 3,720 N sustained long enough to erase 25 m/s downward speed and accelerate up.',
+        },
+      ],
+    },
+    connections: [
+      {
+        targetSubjectId: 'physics',
+        targetConcept: 'Orbital Free Fall (P2.8)',
+        bridgeTitle: 'Next Stop: Stay Up Forever Without Burning Fuel',
+        explanation:
+          'Retro-thrusters fight gravity head-on using fuel; in P2.8 you will see how sideways velocity lets satellites fall around a planet forever with engines off.',
+        targetLessonId: 'physics-orbit',
+      },
+      {
+        targetSubjectId: 'ee',
+        targetConcept: 'Solar & Battery Spacecraft Power',
+        bridgeTitle: 'Powering Mars Rovers After Touchdown',
+        explanation:
+          'Once safely on Martian soil, solar arrays and lithium battery buses budget watts carefully through dusty afternoons.',
+        targetLessonId: 'ee-c-5-4',
+      },
+    ],
+  }),
+
+  // P2.7 (phys-c-2-7 preserved ID!)
+  buildPhysicsCourseLesson({
+    id: 'phys-c-2-7',
+    courseCode: 'P2.7',
+    unitId: 'phys-m2',
+    title: 'Static vs. Kinetic Friction: Grip, Thresholds & Skids',
+    subtitle: 'Why pushing a heavy couch takes a harder shove to break loose than to keep sliding—and why anti-lock brakes stop cars shorter than locked skids!',
+    durationMinutes: 6,
+    difficulty: 'Intermediate',
+    standardsTag: 'AP Physics 1 · 2.6 Static Inequality vs. Kinetic Friction',
+    prerequisiteIds: ['phys-c-2-6'],
+    prerequisites: ['Normal force F_N (P2.5)'],
+    centralQuestion: 'Why does static friction use an inequality (f_s ≤ μ_s F_N), and how does rolling tire grip actually propel a car forward?',
+    interactionSummary: 'Ramp Push Right smoothly in the Friction Lab to watch static friction match your push newton-for-newton until breaking loose into kinetic sliding.',
+    observableOutcome: 'Distinguish adaptive static friction (f_s ≤ μ_s F_N) from kinetic sliding friction (f_k = μ_k F_N) and compute breakaway vs. sliding acceleration.',
+    buildDiscover: {
+      title: 'Find the Exact Static Breakaway Threshold',
+      prompt:
+        'In the {{term:friction|Static & Kinetic Friction Lab}} (`m = 5 kg`, `F_N = 49 N`, `μ_s = 0.40`), slowly slide **Push Right** from `5 N` to `15 N` and then past **`20 N`**. Notice below `19.6 N` static friction matches your push exactly (`Net Force = 0 N`)—then above `19.6 N` the block breaks loose and accelerates!',
+      widget: {
+        type: 'physics-force-lab',
+        mode: 'friction-block',
+        initialMassKg: 5,
+        initialRightForceN: 12,
+        initialFrictionMu: 0.4,
+      },
+      insightCallout:
+        'Never plug μ_s F_N blindly into equations! If μ_s F_N = 20 N and you push gently with 8 N, static friction is ONLY 8 N—otherwise a 20 N friction push would launch the crate backward across the room!',
+    },
+    whyItWorks: {
+      title: 'Microscopic Interlocking Peaks: Static Grip Beats Sliding Skid',
+      prompt:
+        'At the atomic scale, "smooth" surfaces look like jagged mountain ranges whose contact peaks weld slightly until sheared apart. Pressing harder together (larger {{term:normal-force|normal force `F_N`}}) multiplies contact grip, with static peak `μ_s` almost always exceeding sliding `μ_k`:',
+      equation: 'Static: f_s ≤ μ_s F_N     |     Kinetic (sliding): f_k = μ_k F_N     (μ_s > μ_k)',
+      equationCaption: 'Static friction prevents relative slipping (enabling walking & rolling tires!); kinetic friction opposes active sliding.',
+      workedExample: {
+        title: 'Does the 10 kg Crate Move—and How Fast If Shoved Harder?',
+        problem: 'A 10 kg crate sits on a level warehouse floor (F_N = 98 N, μ_s = 0.50, μ_k = 0.30). Find friction for (a) a 35 N push, and (b) acceleration for a 69 N push.',
+        steps: [
+          {
+            expression: 'f_s,max = μ_s F_N = 0.50 × 98 N = 49 N  ⇒  At 35 N push (< 49 N): f_s = 35 N, a = 0 m/s²',
+            explanation: '35 N cannot break the 49 N static threshold, so static friction matches 35 N and the crate stays put.',
+          },
+          {
+            expression: 'At 69 N push (> 49 N): slides!  f_k = 0.30 × 98 = 29.4 N  ⇒  a = (69 − 29.4) / 10 = 3.96 m/s²',
+            explanation: 'Once sliding starts, friction drops to kinetic f_k = 29.4 N, giving rapid +3.96 m/s² acceleration.',
+          },
+        ],
+        takeaway: 'Anti-lock brakes (ABS) pulse brake pressure rapidly to keep tires rolling at the rolling-contact static peak μ_s rather than skidding at weaker μ_k!',
+      },
+      goDeeper: {
+        title: 'Amontons’ Area Independence & Angle of Repose tan θ_c = μ_s',
+        formula: 'Ramp breakaway angle: m g sin θ_c = μ_s (m g cos θ_c)   ⇒   tan θ_c = μ_s',
+        body: 'Why doesn’t apparent surface area A appear in f = μ F_N? Turning a brick onto its narrow edge shrinks apparent area, which increases local pressure P = F_N / A proportionally, flattening microscopic asperities until the TRUE microscopic contact area ends up nearly unchanged! Tilting a board until a block just slips gives μ_s = tan θ_c directly with zero scales needed.',
+        dimensionalOrEngineeringNote:
+          'Soft, sticky racing slicks violate strict area independence because viscoelastic rubber conforms into road texture, boosting effective μ_s above 1.2.',
+      },
+    },
+    yourTurn: {
+      title: 'Calculate Kinetic Friction Force During a Slide',
+      prompt: 'A **`20 kg`** curling stone slides across rough ice (`g = 9.8 m/s²`, so **`F_N = 196 N`**) with coefficient of kinetic friction **`μ_k = 0.10`**. What magnitude of kinetic friction force opposes its slide?',
+      mathInput: {
+        prompt: 'Enter kinetic friction f_k in newtons (N):',
+        correctAnswer: 19.6,
+        acceptedAnswers: ['19.6', '19.60'],
+        tolerance: 0.1,
+        unit: 'N',
+        hint: 'Multiply μ_k = 0.10 by normal force F_N = 196 N.',
+        explanation: 'Spot on! f_k = μ_k F_N = 0.10 × 196 N = 19.6 N (giving a gentle braking acceleration of −0.98 m/s²).',
+        misconceptions: [
+          {
+            value: '2',
+            feedback: 'You multiplied μ_k (0.10) by mass (20 kg) instead of normal force F_N = m·g = 196 N!',
+          },
+          {
+            value: '196',
+            feedback: '196 N is the vertical normal force F_N; multiply by μ_k = 0.10 to find horizontal kinetic friction.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Which Way Does Static Friction Push Your Car Tires?',
+      prompt: 'A rear-wheel-drive car accelerates **EASTWARD** away from a green stoplight without spinning or skidding its tires.',
+      quizPrompt: 'Which force actually pushes the car EASTWARD, and in what direction?',
+      options: [
+        {
+          id: 'a',
+          label: 'Kinetic friction from the road pushing westward against the car',
+          isCorrect: false,
+          feedback: 'Rolling without skidding means the bottom tire patch is momentarily stationary against the asphalt (static, not kinetic!), and a westward net force could never accelerate the car east.',
+        },
+        {
+          id: 'b',
+          label: 'The car’s internal engine pushing directly on its own chassis',
+          isCorrect: false,
+          feedback: 'Internal forces cancel by Newton’s Third Law—park the same revving car on frictionless wet ice and it goes nowhere!',
+        },
+        {
+          id: 'c',
+          label: 'Normal force from the flat road tilting eastward',
+          isCorrect: false,
+          feedback: 'On a flat horizontal road, normal force points strictly straight up (perpendicular to the pavement).',
+        },
+        {
+          id: 'd',
+          label: 'Static friction from the road pushing EASTWARD on the tire contact patch',
+          isCorrect: true,
+          feedback: 'Brilliant! Spinning tires try to shove the road pavement WESTWARD; by Newton’s Third Law, static road grip pushes the tires EASTWARD!',
+        },
+      ],
+    },
+  }),
+
+  // P2.8 (Integrated Flagship Lab: physics-orbit!)
+  buildPhysicsCourseLesson({
+    id: 'physics-orbit',
+    courseCode: 'P2.8',
+    track: 'flagship',
+    badgeLabel: 'P2.8 · Flagship Lab',
+    unitId: 'phys-m2',
+    title: 'Centripetal Force, Universal Gravitation & Orbits',
+    subtitle: 'Fire Newton’s mountain-top cannonball to discover why astronauts float in 89% gravity—falling around Earth every 92.4 minutes without fuel.',
+    durationMinutes: 7,
+    difficulty: 'Intermediate',
+    standardsTag: 'AP Physics 1 · 3.1 Centripetal Acceleration & Universal Gravitation',
+    prerequisiteIds: ['phys-c-1-8', 'phys-c-2-6'],
+    prerequisites: ['2D projectile motion (P1.8)', 'Newton’s Second Law (P2.2)'],
+    centralQuestion: 'Why does a satellite stay in orbit around Earth without ever running out of fuel or falling straight into the ground?',
+    interactionSummary: 'Fire Newton’s Cannonball from 400 km altitude across suborbital (5.5 km/s), circular (7.67 km/s), elliptical (9.3 km/s), and escape (11.2 km/s) speeds.',
+    observableOutcome: 'Equate centripetal force mv²/r with universal gravitation GMm/r² to derive orbital speed v = √(GM/r) and explain weightlessness as perpetual free fall.',
+    buildDiscover: {
+      title: 'Fire Newton’s Mountain-Top Cannonball',
+      prompt:
+        'At `400 km` altitude, Earth’s {{term:gravity|gravity}} is still **89% as strong** as under your shoes! Test all four presets in Newton’s Cannonball Lab: `5.5 km/s` (crashes), **`7.67 km/s`** (circular {{term:orbit|orbit}}—{{term:free-fall|free fall}} matching Earth’s curve!), `9.3 km/s` (ellipse), and `11.2 km/s` ({{term:escape-velocity|escape velocity}}).',
+      widget: {
+        type: 'physics-sim',
+        initialVelocity: 7.67,
+        altitudeKm: 400,
+        showVectors: true,
+        promptHint: 'Watch the green tangent velocity arrow stay perpendicular to the red inward gravity arrow in circular orbit at 7.67 km/s!',
+      },
+      insightCallout:
+        'There is NO "centrifugal outward force" on an orbiting satellite—only inward gravity supplying the {{term:centripetal-acceleration|centripetal acceleration}} v²/r needed to bend straight-line inertia into a circle!',
+    },
+    whyItWorks: {
+      title: 'Inward Gravity Supplies Centripetal Bending (mv²/r = GMm/r²)',
+      prompt:
+        'Bending speed `v` around a circle of radius `r` requires inward {{term:centripetal-acceleration|centripetal acceleration}} **`a_c = v² / r`**. Setting `m a_c` equal to Newton’s inverse-square {{term:gravity|gravitational pull}} **`F_g = G M m / r²`** cancels satellite mass `m` cleanly:',
+      equation: 'm v² / r = G M m / r²   ⇒   v_orbit = √(G M / r)     (v_esc = √2 · v_orbit)',
+      equationCaption: 'Higher orbits (larger r) actually travel SLOWER—and a feather orbits at the exact same 7.67 km/s as a 420-ton space station!',
+      workedExample: {
+        title: 'ISS Orbital Speed & 92.4-Minute Period at 400 km Altitude',
+        problem: 'Using Earth’s gravitational parameter μ = GM = 3.986 × 10⁵ km³/s² and mean radius R_E = 6,371 km, find the circular speed and period of the International Space Station at altitude h = 400 km.',
+        steps: [
+          {
+            expression: 'r = 6,371 + 400 = 6,771 km   ⇒   v_orbit = √(398,600 / 6,771) = 7.673 km/s',
+            explanation: 'Always measure orbital radius r from Earth’s CENTER (R_E + h), never altitude h alone!',
+          },
+          {
+            expression: 'Period T = 2π r / v_orbit = 2π(6,771 km) / 7.673 km/s = 5,545 s ≈ 92.4 min',
+            explanation: 'ISS crews witness ~15.5 sunrises every day while coasting unpowered in perpetual free fall.',
+          },
+        ],
+        takeaway: 'Astronauts float because both crew and cabin floor fall together at 8.69 m/s²—zero normal force, NOT zero gravity!',
+      },
+      goDeeper: {
+        title: 'Elliptical Orbits, Kepler’s Third Law & the Vis-Viva Equation',
+        formula: 'v² = G M ( 2 / r − 1 / a )     |     Kepler III: T² = (4π² / G M) · a³',
+        body: 'Firing prograde slightly faster than v_orbit creates an ellipse of semi-major axis a governed by the vis-viva equation v² = GM(2/r − 1/a). Because specific orbital energy ε = −GM/(2a) is negative for bound orbits, upper-atmosphere drag paradoxically makes decaying satellites SPEED UP as they drop to lower r! Setting a → ∞ (ε = 0) yields escape speed v_esc = √(2GM/r) = √2 · v_orbit.',
+        dimensionalOrEngineeringNote:
+          'Exact closed Keplerian ellipses assume a spherical central mass M ≫ m, zero atmospheric drag, and non-relativistic speeds v ≪ c.',
+      },
+    },
+    yourTurn: {
+      title: 'Quadrupling Orbital Radius Around Earth',
+      prompt: 'A low satellite orbits at radius `r₁` with circular speed **`8.0 km/s`**. A second navigation satellite orbits **`4×` farther from Earth’s center** (`r₂ = 4 r₁`). What is the higher satellite’s circular orbital speed in `km/s`?',
+      mathInput: {
+        prompt: 'Enter v₂ = √(GM / 4r₁) in km/s:',
+        correctAnswer: 4,
+        acceptedAnswers: ['4', '4.0'],
+        unit: 'km/s',
+        hint: 'Since v_orbit = √(GM / r), multiplying r by 4 divides speed by √4 = 2!',
+        explanation: 'Spot on! Because orbital speed scales as 1/√r, quadrupling radius r cuts circular speed in half: 8.0 / √4 = 4.0 km/s.',
+        misconceptions: [
+          {
+            value: '2',
+            feedback: '2 km/s divided by 4 instead of √4! Remember v² ∝ 1/r, so taking the square root divides v by √4 = 2 (8.0 ÷ 2 = 4.0 km/s).',
+          },
+          {
+            value: '16',
+            feedback: 'Higher orbits move SLOWER, not faster, because gravity weakens as 1/r²! Divide 8.0 km/s by √4 = 2.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Single Forward Engine Burn in Circular Orbit',
+      prompt: 'A spacecraft coasts in a circular orbit at `7.67 km/s`. The pilot fires the engine forward briefly, boosting speed to `9.0 km/s` (below `10.85 km/s` escape speed), then cuts the engine.',
+      quizPrompt: 'What trajectory does the spacecraft follow after the engine shuts off?',
+      options: [
+        {
+          id: 'a',
+          label: 'An elliptical orbit that rises to a higher apogee on the opposite side of Earth and loops right back through the burn point',
+          isCorrect: true,
+          feedback: 'Orbital mechanics pro! A single prograde burn makes the burn spot perigee (closest, fastest) and lifts the opposite side—circularizing up high requires a SECOND burn at apogee (Hohmann transfer).',
+        },
+        {
+          id: 'b',
+          label: 'Immediately a larger circular orbit centered on Earth',
+          isCorrect: false,
+          feedback: 'Every closed unpowered orbit must pass back through the last point where the engine fired—one burn alone always makes an ellipse!',
+        },
+        {
+          id: 'c',
+          label: 'It escapes Earth’s gravity permanently into interplanetary space',
+          isCorrect: false,
+          feedback: 'At 9.0 km/s (< 10.85 km/s escape velocity), total orbital energy is still negative, so Earth pulls it back around.',
+        },
+        {
+          id: 'd',
+          label: 'It spirals inward and re-enters the atmosphere',
+          isCorrect: false,
+          feedback: 'Deorbiting requires firing RETROGRADE (braking below 7.67 km/s) to drop perigee into the atmosphere.',
         },
       ],
     },
     connections: [
       {
         targetSubjectId: 'math',
-        targetConcept: 'Linear Functions & Zero Crossings',
-        bridgeTitle: 'A Straight Line Crossing Zero Has Nonzero Slope',
-        explanation: 'Just as y = 3 − x crosses y = 0 at x = 3 while keeping slope −1, a velocity graph crosses v = 0 while keeping constant acceleration a = −1 m/s².',
+        targetConcept: 'Derivatives & Tangent Vectors',
+        bridgeTitle: 'Orbital Velocity Points Along the Tangent Line',
+        explanation:
+          'At every instant, satellite velocity points along the geometric tangent dr/dt while inward gravity curves the path without changing circular speed.',
+        targetLessonId: 'math-derivative',
       },
       {
-        targetSubjectId: 'physics',
-        targetConcept: 'Orbital & Vertical Reversal',
-        bridgeTitle: 'Same Physics at the Peak of a Ball Toss',
-        explanation: 'A ball tossed upward moves up while accelerating downward at −g, touches v = 0 at the apex, and reverses smoothly under unchanged gravity.',
-      },
-    ],
-  }),
-
-  buildPhysicsCourseLesson({
-    id: 'phys-c-2-5',
-    unitId: 'phys-m2',
-    courseCode: 'P2.5',
-    title: 'Newton’s Third Law: Interaction Pairs',
-    subtitle: 'Why a massive truck and a tiny bug exert equal forces on each other during a collision.',
-    centralQuestion: 'If forces always come in equal and opposite pairs, how can ANYTHING ever accelerate?',
-    interactionSummary: 'Compare mass ratios of two colliding carts and inspect why equal force arrows produce wildly different accelerations.',
-    observableOutcome: 'Identify true Third-Law pairs (acting on DIFFERENT objects) and predict their acceleration ratio a₁/a₂ = m₂/m₁.',
-    prerequisiteIds: ['phys-c-2-3'],
-    difficulty: 'Foundational',
-    standardsTag: 'P2-Newton3',
-    tryFirst: {
-      title: 'Push Off Between Unequal Masses',
-      prompt: 'Set Cart A to `1 kg` and Cart B to `5 kg` in the Third-Law Interaction Lab. Notice both force arrows have the EXACT same magnitude, yet Cart A’s acceleration is `5×` larger!',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'third-law',
-        initialMassKg: 1,
-        initialRightForceN: 10,
-      },
-      insightCallout: 'Action and reaction act on TWO DIFFERENT objects, so they never cancel on a single object’s free-body diagram!',
-    },
-    buildDiscover: {
-      title: 'Equal Forces, Unequal Effects',
-      prompt: 'Increase the interaction force and compare `F_(A on B)` vs. `F_(B on A)` across different mass settings.',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'third-law',
-        initialMassKg: 2,
-        initialRightForceN: 12,
-      },
-      quizPrompt: 'A 1000 kg car collides head-on with a 0.01 kg mosquito. During impact, which experiences the larger force?',
-      options: [
-        {
-          id: 'a',
-          label: 'Both experience the exact same force magnitude; the mosquito suffers a huge acceleration because its mass is tiny',
-          isCorrect: true,
-          feedback: 'Correct! Newton’s Third Law guarantees |F_car on bug| = |F_bug on car|, while Second Law a = F/m explains the dramatic difference in damage.',
-        },
-        {
-          id: 'b',
-          label: 'The car exerts a much larger force on the mosquito because the car is heavier',
-          isCorrect: false,
-          feedback: 'Heavier mass gives the car tiny acceleration (small Δv), NOT a larger interaction force.',
-        },
-        {
-          id: 'c',
-          label: 'The forces cancel out so neither accelerates',
-          isCorrect: false,
-          feedback: 'One force acts on the car and the other on the bug—forces on different objects cannot cancel!',
-        },
-      ],
-    },
-    whyItWorks: {
-      title: 'Forces Are Mutual Interactions',
-      prompt: 'You cannot touch a wall without the wall touching you back with equal strength. To find a true Third-Law partner, swap the two nouns: `F_(A on B) = −F_(B on A)`.',
-      equation: 'F_(A on B) = −F_(B on A)   ⇒   |a_A| / |a_B| = m_B / m_A',
-      equationCaption: 'Equal and opposite interaction forces produce inverse-mass accelerations',
-      workedExample: {
-        title: 'Astronaut Pushes a Satellite',
-        problem: 'An 80 kg astronaut pushes a 320 kg satellite away with 40 N.',
-        steps: [
-          { expression: 'a_sat = +40 N / 320 kg = +0.125 m/s²', explanation: 'Satellite accelerates forward.' },
-          { expression: 'a_astro = −40 N / 80 kg = −0.50 m/s²', explanation: 'Astronaut recoils 4× faster in the opposite direction.' },
-        ],
-        takeaway: 'Swapping the two objects identifies the reaction force immediately.',
-      },
-      professorBody: 'When you walk forward, your shoe pushes the floor BACKWARD, and the floor’s static friction pushes YOU forward. Without that reaction force (try walking on wet ice!), you go nowhere.',
-      assumptionNote: 'Weight and Normal Force on a book sitting on a table are NOT a Third-Law pair—both act on the book! The pair to Earth pulling the book is the book pulling Earth upward.',
-    },
-    yourTurn: {
-      title: 'Identify the True Reaction Partner',
-      prompt: 'A book rests quietly on a desk. Earth pulls downward on the book with `15 N` of gravity.',
-      quizPrompt: 'What is the Newton’s Third Law reaction partner to Earth’s 15 N downward pull on the book?',
-      options: [
-        {
-          id: 'a',
-          label: 'The book pulling upward on Earth with 15 N of gravity',
-          isCorrect: true,
-          feedback: 'Yes! Swap "Earth on book" to "book on Earth." Both are gravitational pulls of 15 N.',
-        },
-        {
-          id: 'b',
-          label: 'The desk pushing upward on the book with 15 N of normal force',
-          isCorrect: false,
-          feedback: 'Those two forces happen to balance on the book (First Law), yet they involve three objects (Earth, book, desk) and act on the same book.',
-        },
-        {
-          id: 'c',
-          label: 'Air pressure pushing on the book’s cover',
-          isCorrect: false,
-          feedback: 'Air pressure is a separate contact interaction, not the gravitational partner.',
-        },
-      ],
-    },
-  }),
-
-  buildPhysicsCourseLesson({
-    id: 'phys-c-2-6',
-    unitId: 'phys-m2',
-    courseCode: 'P2.6',
-    title: 'Gravity, Mass, Weight & Normal Force',
-    subtitle: 'Why a bathroom scale does NOT actually measure your mass.',
-    centralQuestion: 'What does a bathroom scale read when you stand on it inside an accelerating elevator?',
-    interactionSummary: 'Compare weight W = mg against normal support force F_N when net vertical acceleration is zero vs. nonzero.',
-    observableOutcome: 'Distinguish mass (kg) from weight (N) and explain why normal force adjusts to support or accelerate an object.',
-    prerequisiteIds: ['phys-c-2-3'],
-    difficulty: 'Foundational',
-    standardsTag: 'P2-WeightNormal',
-    tryFirst: {
-      title: 'Weight Is a Force; Mass Is Matter',
-      prompt: 'Inspect the Force Lab with `m = 5 kg`. On Earth (`g = 9.8 m/s²`), gravity pulls with `W = 49 N`—yet on the Moon (`g = 1.6 m/s²`), the same `5 kg` block weighs only `8 N`.',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'fbd-net-force',
-        initialMassKg: 5,
-        initialRightForceN: 10,
-        initialLeftForceN: 0,
-      },
-      insightCallout: 'Your mass (in kg) stays identical anywhere in the universe; your weight (in N) depends on local gravity g.',
-    },
-    buildDiscover: {
-      title: 'What Does a Scale Actually Measure?',
-      prompt: 'A scale measures the **normal force `F_N`** pushing up on your feet (`ΣF_y = F_N − mg = m·a_y`). When an elevator accelerates upward (`a_y > 0`), `F_N = m(g + a_y)` rises above your normal weight!',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'fbd-net-force',
-        initialMassKg: 5,
-        initialRightForceN: 15,
-        initialLeftForceN: 5,
-      },
-      quizPrompt: 'A 60 kg person stands on a scale in an elevator accelerating UPWARD at +2.0 m/s² (use g = 10 m/s²). What does the scale read?',
-      options: [
-        {
-          id: 'a',
-          label: '720 N (heavier than normal 600 N)',
-          isCorrect: true,
-          feedback: 'Correct! F_N = m(g + a) = 60 × (10 + 2) = 720 N. The floor must support your weight AND push you into upward acceleration.',
-        },
-        {
-          id: 'b',
-          label: '600 N (unchanged)',
-          isCorrect: false,
-          feedback: 'If F_N were only 600 N, net force would be zero and you could not accelerate upward.',
-        },
-        {
-          id: 'c',
-          label: '480 N (lighter than normal)',
-          isCorrect: false,
-          feedback: 'You feel lighter when accelerating DOWNWARD (a = −2 m/s²), not upward.',
-        },
-      ],
-    },
-    whyItWorks: {
-      title: 'Normal Force Is a Self-Adjusting Contact Push',
-      prompt: '"Normal" means perpendicular to the surface. A floor or table bends microscopically like stiff springs, pushing back just hard enough to prevent an object from falling through.',
-      equation: 'W = m · g   |   F_N = m · (g + a_y)',
-      equationCaption: 'Weight vs. apparent weight (normal force) in vertical motion',
-      workedExample: {
-        title: 'Weightlessness in Free Fall',
-        problem: 'Suppose an elevator cable snaps so the cabin accelerates downward at a_y = −g.',
-        steps: [
-          { expression: 'F_N = m(g + (−g)) = 0 N', explanation: 'The scale falls as fast as you do, exerting zero upward push.' },
-          { expression: 'Gravity is still mg downward!', explanation: 'Orbiting astronauts are in continuous free fall—gravity has NOT vanished.' },
-        ],
-        takeaway: 'Feeling "weightless" means F_N = 0, not zero gravity!',
-      },
-      professorBody: 'At the International Space Station’s altitude (~400 km), Earth’s gravity is still ~89% as strong as on the ground! Astronauts float because both they and the station fall around Earth together.',
-      assumptionNote: 'g ≈ 9.81 m/s² varies slightly by altitude and latitude (from 9.78 at the equator to 9.83 at the poles).',
-    },
-    yourTurn: {
-      title: 'Elevator Slowing Down Near the Top',
-      prompt: 'An elevator rises toward the top floor and **slows down** (`v > 0`, `a_y = −2 m/s²`).',
-      quizPrompt: 'How does the scale reading F_N compare to your normal weight mg?',
-      options: [
-        {
-          id: 'a',
-          label: 'Less than mg — you briefly feel lighter',
-          isCorrect: true,
-          feedback: 'Spot on! Slowing while moving up means downward acceleration (a_y < 0), so F_N = m(g − 2) < mg.',
-        },
-        {
-          id: 'b',
-          label: 'Greater than mg — because the elevator is moving upward',
-          isCorrect: false,
-          feedback: 'Scale reading depends on ACCELERATION, not velocity direction! Slowing upward motion accelerates downward.',
-        },
-        {
-          id: 'c',
-          label: 'Equal to zero immediately',
-          isCorrect: false,
-          feedback: 'F_N only hits zero if downward acceleration reaches full −9.8 m/s².',
-        },
-      ],
-    },
-  }),
-
-  buildPhysicsCourseLesson({
-    id: 'phys-c-2-7',
-    unitId: 'phys-m2',
-    courseCode: 'P2.7',
-    title: 'Static & Kinetic Friction: Grip vs. Slide',
-    subtitle: 'Why starting a heavy sofa moving takes more push than keeping it sliding.',
-    centralQuestion: 'Why does friction match your push gently at first—then suddenly break loose?',
-    interactionSummary: 'Slowly ramp horizontal push force on a weighted crate and watch static friction hold until breakaway, then drop to kinetic friction.',
-    observableOutcome: 'Distinguish self-adjusting static friction (f_s ≤ μ_s F_N) from sliding kinetic friction (f_k = μ_k F_N).',
-    prerequisiteIds: ['phys-c-2-6'],
-    difficulty: 'Intermediate',
-    standardsTag: 'P2-Friction',
-    tryFirst: {
-      title: 'Push Until It Breaks Loose',
-      prompt: 'Start pushing gently in the Friction Block Lab. Watch static friction match your push arrow `1-for-1` (`a = 0`) until you exceed the breakaway threshold `μ_s F_N`!',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'friction-block',
-        initialMassKg: 5,
-        initialRightForceN: 10,
-        initialFrictionMu: 0.4,
-      },
-      insightCallout: 'Static friction is a smart ceiling: it pushes only as hard as needed to stop slipping—up to μ_s F_N.',
-    },
-    buildDiscover: {
-      title: 'Change Surface Roughness μ',
-      prompt: 'Increase the coefficient of friction `μ` (like rubber on dry concrete vs. ice) and test how much larger your breakaway force becomes.',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'friction-block',
-        initialMassKg: 5,
-        initialRightForceN: 25,
-        initialFrictionMu: 0.4,
-      },
-      quizPrompt: 'A heavy crate has a maximum static friction of 40 N. You push horizontally with only 15 N, and the crate does not budge. How large is the static friction force right now?',
-      options: [
-        {
-          id: 'a',
-          label: '15 N opposing your push',
-          isCorrect: true,
-          feedback: 'Correct! If friction pushed with 40 N while you pushed 15 N, the crate would accelerate backward at you! Static friction matches 15 N.',
-        },
-        {
-          id: 'b',
-          label: '40 N opposing your push',
-          isCorrect: false,
-          feedback: '40 N is the MAXIMUM grip before slipping, not the force when you only push 15 N.',
-        },
-        {
-          id: 'c',
-          label: '0 N because the crate is not moving',
-          isCorrect: false,
-          feedback: 'Without 15 N of static friction balancing your 15 N push, the crate would accelerate right away.',
-        },
-      ],
-    },
-    whyItWorks: {
-      title: 'Microscopic Interlocking Surfaces',
-      prompt: 'Even polished metal is jagged under a microscope. At rest, tiny peaks settle into valleys (`μ_s`); once sliding, they skim across peaks with lower resistance (`μ_k < μ_s`).',
-      equation: 'f_s ≤ μ_s · F_N   |   f_k = μ_k · F_N',
-      equationCaption: 'Static grip ceiling vs. sliding kinetic friction',
-      workedExample: {
-        title: 'Push a 10 kg Box Across Wood',
-        problem: 'With m = 10 kg (F_N = 98 N), μ_s = 0.50, and μ_k = 0.30, find breakaway force and sliding acceleration under a 55 N push.',
-        steps: [
-          { expression: 'f_(s,max) = 0.50 × 98 = 49 N', explanation: '55 N exceeds 49 N, so the box breaks loose.' },
-          { expression: 'f_k = 0.30 × 98 = 29.4 N', explanation: 'Once sliding, friction drops to kinetic.' },
-          { expression: 'a = (55 − 29.4) / 10 = 2.56 m/s²', explanation: 'That sudden drop explains the lunge when a heavy box starts sliding!' },
-        ],
-        takeaway: 'That is also why Anti-Lock Brakes (ABS) prevent tire skidding—rolling static grip beats sliding kinetic grip.',
-      },
-      professorBody: 'Surprisingly, dry friction depends mostly on surface materials (`μ`) and normal force (`F_N`), and almost not at all on apparent contact area—wider tires spread the same load over more area with less pressure per square centimeter.',
-      assumptionNote: 'Simple Coulomb friction ignores tire rubber adhesion and fluid hydroplaning at high wet speeds.',
-    },
-    yourTurn: {
-      title: 'Why ABS Brakes Stop Faster',
-      prompt: 'During an emergency stop on dry asphalt, rolling tires grip via static friction (`μ_s ≈ 0.9`), while locked skidding tires slide via kinetic friction (`μ_k ≈ 0.6`).',
-      quizPrompt: 'Why do anti-lock brakes pulse the wheel right below lockup?',
-      options: [
-        {
-          id: 'a',
-          label: 'To stay in higher static friction (μ_s > μ_k) and preserve steering grip',
-          isCorrect: true,
-          feedback: 'Exactly! Keeping the rubber contact patch rolling without skidding gives a larger braking force and lets you steer.',
-        },
-        {
-          id: 'b',
-          label: 'Because kinetic friction is always larger than static friction',
-          isCorrect: false,
-          feedback: 'It is the reverse: μ_s > μ_k for almost every pair of surfaces.',
-        },
-        {
-          id: 'c',
-          label: 'To reduce the car’s normal force on the road',
-          isCorrect: false,
-          feedback: 'Reducing normal force would actually shrink friction and lengthen stopping distance!',
-        },
-      ],
-    },
-  }),
-
-  buildPhysicsCourseLesson({
-    id: 'phys-c-2-8',
-    unitId: 'phys-m2',
-    courseCode: 'P2.8',
-    title: 'Circular Motion & Rotational Torque',
-    subtitle: 'Why turning in a circle requires an inward pull—and why doorknobs sit far from the hinge.',
-    centralQuestion: 'What keeps a planet or tethered ball turning in a circle, and how do lever arms multiply turning effect?',
-    interactionSummary: 'Balance asymmetric weights on a pivoted torque beam and compare inward centripetal force v²/r.',
-    observableOutcome: 'Balance a lever using τ = r × F and identify centripetal force as an inward pull, not an outward push.',
-    prerequisiteIds: ['phys-c-2-5'],
-    difficulty: 'Intermediate',
-    standardsTag: 'P2-CircularTorque',
-    tryFirst: {
-      title: 'Balance Unequal Weights on a Lever',
-      prompt: 'Put a heavy load near the pivot and a light load farther out on the Torque Beam Lab. Watch the clockwise and counterclockwise torques `τ = r · F` come into exact balance!',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'circular-torque',
-        initialMassKg: 4,
-        initialRightForceN: 2,
-      },
-      insightCallout: 'Half the force at twice the lever arm produces the exact same turning torque!',
-    },
-    buildDiscover: {
-      title: 'Turning at Constant Speed Is Still Acceleration',
-      prompt: 'Even at constant speed, a car rounding a curve constantly changes velocity DIRECTION. That requires an inward **centripetal net force** `F_c = mv²/r` supplied by tire friction, string tension, or gravity.',
-      widget: {
-        type: 'physics-force-lab',
-        mode: 'circular-torque',
-        initialMassKg: 6,
-        initialRightForceN: 3,
-      },
-      quizPrompt: 'You swing a ball on a string in a horizontal circle and the string suddenly snaps. Which path does the ball immediately follow?',
-      options: [
-        {
-          id: 'a',
-          label: 'Straight ahead along the tangent line at the instant of release',
-          isCorrect: true,
-          feedback: 'Correct! Without the inward tension force, Newton’s First Law carries the ball straight along its current velocity tangent.',
-        },
-        {
-          id: 'b',
-          label: 'Straight outward radially away from the center',
-          isCorrect: false,
-          feedback: 'There is no outward "centrifugal force" pulling the ball—it simply flies off tangent to the circle!',
-        },
-        {
-          id: 'c',
-          label: 'It keeps curving in a wider circle on its own',
-          isCorrect: false,
-          feedback: 'Curving requires an inward force; with the string gone, horizontal motion becomes a straight line.',
-        },
-      ],
-    },
-    whyItWorks: {
-      title: 'Centripetal Acceleration & Lever Torque',
-      prompt: 'In circular motion, inward acceleration scales as `v²/r` (doubling speed quadruples the inward grip required!). In rotation, torque `τ = r·F⊥` measures turning leverage around a pivot.',
-      equation: 'F_c = m · v² / r   |   τ = r · F_⊥   (Στ = 0 to balance)',
-      equationCaption: 'Centripetal force for curved paths and torque for levers',
-      workedExample: {
-        title: 'Seesaw Balance',
-        problem: 'A 300 N child sits 1.2 m left of the pivot. Where should a 200 N child sit on the right to balance?',
-        steps: [
-          { expression: 'τ_left = 1.2 m × 300 N = 360 N·m', explanation: 'Counterclockwise torque on the left.' },
-          { expression: 'r_right × 200 N = 360 N·m ⇒ r_right = 1.8 m', explanation: 'Lighter child sits 1.5× farther out.' },
-        ],
-        takeaway: 'Wrenches, crowbars, and human forearms all trade force for lever-arm distance.',
-      },
-      professorBody: 'That `v²` factor in `F_c = mv²/r` is why taking a highway exit ramp at twice the posted speed requires FOUR times more tire friction—easily exceeding wet-road grip.',
-      assumptionNote: 'Uniform circular motion assumes constant speed; non-uniform curves also have a tangential acceleration component.',
-    },
-    yourTurn: {
-      title: 'Stuck Bolt Lever Challenge',
-      prompt: 'A rusted bolt needs `60 N·m` of torque to loosen. Your hand can pull with at most `150 N` perpendicular to the wrench.',
-      quizPrompt: 'What is the shortest wrench length r that can loosen the bolt?',
-      options: [
-        {
-          id: 'a',
-          label: '0.40 m (40 cm)',
-          isCorrect: true,
-          feedback: 'Spot on! r = τ / F = 60 N·m / 150 N = 0.40 m.',
-        },
-        {
-          id: 'b',
-          label: '2.5 m',
-          isCorrect: false,
-          feedback: 'Check the division order: r = τ / F (60 / 150), not F / τ.',
-        },
-        {
-          id: 'c',
-          label: '0.20 m (20 cm)',
-          isCorrect: false,
-          feedback: 'At 0.20 m, 150 N only produces 30 N·m—half the torque needed.',
-        },
-      ],
-    },
-    connections: [
-      {
-        targetSubjectId: 'physics',
-        targetConcept: 'Planetary Orbits',
-        bridgeTitle: 'Gravity Supplies the Centripetal Force for Orbits',
-        explanation: 'Satellites and planets stay in orbit because gravity continually bends their tangent straight-line motion around Earth or the Sun.',
-        targetLessonId: 'physics-orbit',
+        targetSubjectId: 'bighistory',
+        targetConcept: 'Gravity Ignites Stars & Sculpts Solar Systems',
+        bridgeTitle: 'One Law From Falling Apples to Threshold 2 Stars',
+        explanation:
+          'Universal gravitation collapsed primordial hydrogen clouds into the first stars and locked Earth into its 4.56-billion-year habitable orbit.',
+        targetLessonId: 'bighistory-stars',
       },
     ],
   }),

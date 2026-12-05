@@ -233,9 +233,17 @@ test('M6 & Capstone E6.8: ADC quantization, Nyquist aliasing, and Odyssey Lake S
   assert.ok(qualified.samples.length > 100);
 });
 
-test('EE 48-lesson curriculum integrity: 6 modules, valid prerequisite DAG, unique IDs, no raw backticks, and 397 total Odyssey lessons', () => {
+test('EE 48-lesson curriculum integrity: 6×8 modules, merged Flagship/Explorer labs, blank mathInput checks, acyclic DAG, and 404 total Odyssey lessons', () => {
   assert.equal(EE_COURSE_MODULES.length, 6);
   assert.equal(EE_COURSE_LESSONS.length, 48);
+
+  for (const mod of EE_COURSE_MODULES) {
+    assert.equal(
+      mod.lessons.length,
+      8,
+      `EE subtopic ${mod.id} must have 8 lessons (within 6–8 cap), got ${mod.lessons.length}`
+    );
+  }
 
   const seenIds = new Set<string>();
   const seenCodes = new Set<string>();
@@ -254,7 +262,17 @@ test('EE 48-lesson curriculum integrity: 6 modules, valid prerequisite DAG, uniq
       !(lesson.centralQuestion ?? '').includes('`'),
       `Raw backtick in centralQuestion: ${lesson.id}`
     );
+    assert.ok(
+      lesson.durationMinutes >= 5 && lesson.durationMinutes <= 7,
+      `Expected 5–7 min lesson duration on ${lesson.id}, got ${lesson.durationMinutes}`
+    );
     assert.equal(lesson.steps.length, 4, `Expected 4 steps in ${lesson.id}`);
+
+    const mathSteps = lesson.steps.filter((s) => Boolean(s.mathInput));
+    assert.ok(mathSteps.length >= 1, `Expected numeric mathInput check in ${lesson.id}`);
+    for (const ms of mathSteps) {
+      assert.equal(ms.mathInput?.placeholder, undefined, `No spoiler placeholder on ${lesson.id}`);
+    }
 
     for (const prereqId of lesson.prerequisiteIds ?? []) {
       assert.ok(
@@ -264,6 +282,11 @@ test('EE 48-lesson curriculum integrity: 6 modules, valid prerequisite DAG, uniq
     }
   }
 
-  // Math (60) + CS (56) + CE (56) + remaining Flagships (5) + remaining Explorers (5) + Physics (48) + Chemistry (48) + EE (48) + Big History (40) + Biology (40) = 406
-  assert.equal(ALL_LESSONS.length, 406);
+  assert.ok(seenIds.has('ee-ohms-law'), 'Merged Flagship ee-ohms-law must sit inside EE_COURSE_LESSONS');
+  assert.ok(seenIds.has('exp-ee-led-circuit'), 'Merged Explorer exp-ee-led-circuit must sit inside EE_COURSE_LESSONS');
+  assert.ok(!seenIds.has('ee-c-1-7'), 'Retired duplicate ee-c-1-7 must not appear');
+  assert.ok(!seenIds.has('ee-c-5-8'), 'Retired review filler ee-c-5-8 must not appear');
+
+  // Math (60) + CS (56) + CE (56) + EE (48) + Physics (48) + remaining Flagships (3) + remaining Explorers (3) + Chemistry (48) + Big History (40) + Biology (40) = 402
+  assert.equal(ALL_LESSONS.length, 402);
 });

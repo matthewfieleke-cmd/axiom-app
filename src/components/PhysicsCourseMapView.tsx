@@ -64,7 +64,7 @@ export const PhysicsCourseMapView: React.FC<PhysicsCourseMapViewProps> = ({
               kicker: `Model Lesson · ${modelLesson.courseCode}`,
               description:
                 'Watch a 2 kg cart moving right under a constant 2 N leftward pull, pause at t = 3.0 s (v = 0), test adding friction, and solve an early-release transfer challenge.',
-              ctaLabel: 'Open Model Lesson (P2.4)',
+              ctaLabel: `Open Model Lesson (${modelLesson.courseCode})`,
               reviewLabel: 'Review Model Lesson',
               testId: 'launch-phys-model-lesson',
             }

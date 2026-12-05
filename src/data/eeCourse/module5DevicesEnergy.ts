@@ -6,185 +6,406 @@ export const EE_MODULE_5_LESSONS: Lesson[] = [
     id: 'ee-c-5-1',
     courseCode: 'E5.1',
     unitId: 'ee-m5',
-    title: 'Diodes: One-Way Valves & the 0.7 V Threshold',
-    subtitle: 'Why semiconductors disobey Ohm’s straight line and enforce directional current',
-    durationMinutes: 13,
+    title: 'Silicon Diodes: One-Way Valves & the 0.7 V Threshold',
+    subtitle: 'Why p–n junctions disobey Ohm’s straight line to enforce directional current',
+    durationMinutes: 6,
     difficulty: 'Foundational',
     standardsTag: 'EE-5.1 Diode I-V & Forward Drop V_f',
-    prerequisiteIds: ['ee-c-2-1', 'ee-c-4-1'],
-    prerequisites: ['Ohm’s law and AC signals'],
-    centralQuestion: 'What happens when a component lets current flow easily in one direction once voltage passes ~0.7 V, yet blocks current almost completely in reverse?',
-    interactionSummary: 'Sweep input voltage across a silicon diode + series resistor on the devices bench and verify the 0.7 V forward conduction knee.',
-    observableOutcome: 'Compute series resistor current I = (V_s − V_f) / R for a forward-biased silicon diode or LED and recognize reverse-bias cutoff.',
-    tryFirst: {
-      title: 'Probe a Silicon Diode’s Conduction Threshold',
-      prompt: 'Use the Diode & Rectifier bench to vary source voltage and see why almost zero current flows below 0.7 V, while above 0.7 V the diode clamps near 0.7 V and the resistor sets the current.',
+    prerequisiteIds: ['ee-c-2-3', 'ee-c-4-1'],
+    prerequisites: ['Kirchhoff’s laws and AC waveforms'],
+    centralQuestion:
+      'What happens when a component blocks reverse current like a check valve yet clamps near 0.7 V once forward current flows?',
+    interactionSummary:
+      'Sweep source voltage across a silicon diode and series resistor on the devices bench to observe reverse blocking and the 0.7 V forward knee.',
+    observableOutcome:
+      'Compute forward diode loop current I = (V_s − V_f) / R and diagnose reverse-bias cutoff.',
+    buildDiscover: {
+      title: 'Probe a Silicon Diode’s 0.7 V Conduction Knee',
+      prompt:
+        'Use the Diode & Rectifier bench to sweep `V_in` across a {{term:diode-semiconductor|silicon diode}} and series {{term:resistor|resistor}}. Watch how virtually zero current flows below `0.7 V`, while above `0.7 V` the diode holds steady near `0.7 V` and the resistor sets the current.',
       widget: {
         type: 'ee-devices-energy',
         mode: 'diode-rectifier',
         initialVin: 5.0,
-        promptHint: 'Compare V_in = 0.4 V vs 5.0 V—once conducting, a silicon diode drops roughly 0.7 V regardless of modest current changes.',
+        promptHint:
+          'Compare V_in = 0.4 V vs 5.0 V—once forward-conducting, a silicon diode drops ~0.7 V across a wide range of currents.',
       },
-      insightCallout: 'Never connect a diode or LED directly across a stiff voltage source with no series resistor—above V_f, tiny extra volts produce huge destructive current!',
-    },
-    buildDiscover: {
-      title: 'Calculate Current With a Diode Drop',
-      prompt: 'A 5.0 V source feeds a forward-biased silicon diode (V_f ≈ 0.7 V) in series with a 430 Ω resistor.',
-      quizPrompt: 'What current flows through the loop?',
-      options: [
-        {
-          id: 'a',
-          label: '10.0 mA',
-          isCorrect: true,
-          feedback: 'Exact! The diode takes 0.7 V, leaving 5.0 − 0.7 = 4.3 V across the 430 Ω resistor: I = 4.3 V / 430 Ω = 10.0 mA.',
-        },
-        {
-          id: 'b',
-          label: '11.6 mA',
-          isCorrect: false,
-          feedback: 'You forgot to subtract the 0.7 V diode drop before applying Ohm’s law to the resistor.',
-        },
-        {
-          id: 'c',
-          label: '0 mA',
-          isCorrect: false,
-          feedback: 'Because 5.0 V is well above 0.7 V and the diode is forward-biased, it conducts cleanly.',
-        },
-      ],
+      insightCallout:
+        'Never connect a diode or LED straight across a stiff voltage source with no resistor: above V_f, tiny extra volts trigger runaway current!',
     },
     whyItWorks: {
-      title: 'The Piecewise-Linear Diode Model',
-      prompt: 'Real silicon p-n junctions follow an exponential Shockley curve. For practical circuit design, modeling a forward silicon diode as a constant 0.7 V drop (and reverse bias as an open circuit) is accurate within a few percent.',
-      equation: 'I = (V_s − V_f) / R  (for V_s > V_f),   I ≈ 0  (for V_s < V_f)',
-      equationCaption: 'Constant-voltage-drop diode model (V_f ≈ 0.7 V silicon, 0.3 V Schottky, ~2.0 V red LED)',
+      title: 'The Constant-Drop Engineering Model',
+      prompt:
+        'For everyday circuit design, a forward-biased silicon diode (`V_anode − V_cathode ≥ 0.7 V`) acts like a fixed `0.7 V` drop, while a reverse-biased diode acts like an open switch (`I ≈ 0`).',
+      equation: 'I = (V_s − V_f) / R   (for V_s > V_f),     I ≈ 0   (reverse biased)',
+      equationCaption: 'Piecewise-linear diode model (V_f ≈ 0.7 V silicon, ~0.3 V Schottky)',
       workedExample: {
-        title: 'Reverse-Polarity Battery Protection',
-        problem: 'A 9 V battery is accidentally inserted backwards into a circuit with a series silicon protection diode.',
+        title: 'Protecting a Circuit From a Backwards 9 V Battery',
+        problem:
+          'A designer places a silicon diode in series with a 9.0 V battery clip. Compare normal insertion (+9 V) driving a 830 Ω load against accidental reverse insertion (−9 V).',
         steps: [
-          { expression: 'V_diode = −9 V (reverse biased)', explanation: 'Cathode is more positive than anode.' },
-          { expression: 'I ≈ 0 A, so V_circuit = 0 V', explanation: 'The sensitive electronics survive unharmed.' },
+          {
+            expression: 'Normal (+9.0 V): V_load = 9.0 − 0.7 = 8.3 V  →  I = 8.3 V / 830 Ω = 10 mA',
+            explanation: 'Forward bias subtracts a modest 0.7 V toll and powers the circuit cleanly.',
+          },
+          {
+            expression: 'Reversed (−9.0 V): Cathode sits +9 V above Anode  →  I ≈ 0 A, V_load = 0 V',
+            explanation: 'Reverse bias blocks current completely, saving downstream chips from destruction.',
+          },
         ],
-        takeaway: 'Every diode calculation starts by checking polarity: is the anode at least V_f higher than the cathode?',
+        takeaway:
+          'Always check diode polarity first: only when the circuit tries to push current from anode to cathode above V_f does the diode turn ON.',
       },
-      professorBody: 'Diodes are our first nonlinear devices—their resistance is not fixed. That nonlinearity is precisely what lets electronics rectify AC, protect against mistakes, and shape signals.',
-      engineeringNote: 'Schottky diodes use a metal-semiconductor junction to lower V_f to ~0.3 V, cutting wasted power P = V_f · I in half for low-voltage battery circuits.',
+      goDeeper: {
+        title: 'Shockley’s Exponential p–n Junction Equation',
+        formula: 'I_D = I_S · (exp(V_D / (n · V_T)) − 1),     V_T = k_B T / q ≈ 25.85 mV',
+        body: 'Inside a silicon p–n junction, thermal diffusion against a built-in electric field creates an exponential current-voltage law. Because V_T ≈ 26 mV at room temperature, increasing V_D by just 60 mV multiplies current roughly tenfold—explaining why forward drop stays clustered near 0.65–0.75 V across milliamps to amps.',
+        dimensionalOrEngineeringNote:
+          'Low-voltage tip: Schottky metal-semiconductor diodes lower V_f to ~0.3 V, cutting wasted diode heat P = V_f · I more than in half on 3.3 V battery rails.',
+      },
     },
     yourTurn: {
-      title: 'Size an LED Current-Limiting Resistor',
-      prompt: 'You want 15 mA through a green LED (V_f = 2.0 V) powered from a 5.0 V supply.',
-      quizPrompt: 'Which series resistor achieves 15 mA?',
+      title: 'Compute Loop Current With a 0.7 V Diode Drop',
+      prompt:
+        'Calculate the forward current when a silicon diode and series resistor share a 5.0 V supply.',
+      mathInput: {
+        prompt:
+          'A `5.0 V` DC source feeds a forward-biased silicon diode (`V_f = 0.7 V`) in series with a `430 Ω` resistor. How many milliamperes (`mA`) of current flow around the loop?',
+        correctAnswer: 10,
+        acceptedAnswers: ['10', '10.0'],
+        unit: 'mA',
+        hint: 'Subtract the 0.7 V diode drop from 5.0 V first to find the resistor voltage (4.3 V), divide by 430 Ω, and convert A to mA.',
+        explanation:
+          'Exact! The resistor sees V_R = 5.0 V − 0.7 V = 4.3 V, so I = 4.3 V / 430 Ω = 0.010 A = 10 mA.',
+        misconceptions: [
+          {
+            value: '11.6',
+            feedback:
+              '11.6 mA comes from 5.0 V / 430 Ω—remember to subtract the diode’s 0.7 V forward drop before dividing by R!',
+          },
+          {
+            value: '0.01',
+            feedback:
+              '0.01 A is right in amperes—multiply by 1,000 to express the current in milliamperes (mA).',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Cut Reverse-Protection Power Loss on a Solar Buoy',
+      prompt:
+        'A 3.3 V solar battery rail draws 0.50 A continuously through a series reverse-polarity diode.',
+      quizPrompt:
+        'Why do power engineers pick a Schottky diode (V_f ≈ 0.30 V) over a standard silicon diode (V_f ≈ 0.70 V) here?',
       options: [
         {
           id: 'a',
-          label: '200 Ω',
-          isCorrect: true,
-          feedback: 'Spot on! V_R = 5.0 − 2.0 = 3.0 V, and R = 3.0 V / 0.015 A = 200 Ω.',
+          label: 'Because a standard silicon diode cannot block reverse voltage at 3.3 V',
+          isCorrect: false,
+          feedback:
+            'Standard silicon diodes easily block 50 V to 1,000 V in reverse—blocking capability is not the issue at 3.3 V.',
         },
         {
           id: 'b',
-          label: '333 Ω',
-          isCorrect: false,
-          feedback: 'That used the full 5.0 V instead of subtracting the LED’s 2.0 V forward drop first.',
+          label: 'Because dropping 0.30 V instead of 0.70 V cuts wasted heat from 0.35 W to 0.15 W and leaves 0.40 V more headroom for the 3.3 V electronics',
+          isCorrect: true,
+          feedback:
+            'Spot on! P = V_f · I drops from 0.70 × 0.50 = 0.35 W down to 0.30 × 0.50 = 0.15 W while preserving precious low-voltage battery margin.',
         },
         {
           id: 'c',
-          label: '133 Ω',
+          label: 'Because Schottky diodes conduct equally well in both directions',
           isCorrect: false,
-          feedback: 'That used 2.0 V / 15 mA instead of the resistor voltage 5.0 − 2.0 = 3.0 V.',
+          feedback:
+            'A bidirectional part would fail to protect against a reversed battery! Schottky diodes still block reverse current like a check valve.',
+        },
+        {
+          id: 'd',
+          label: 'Because Schottky diodes eliminate the need for a ground return wire',
+          isCorrect: false,
+          feedback:
+            'Every circuit still requires a closed current loop back to the battery negative terminal.',
         },
       ],
     },
   }),
 
   buildEeCourseLesson({
-    id: 'ee-c-5-2',
+    id: 'exp-ee-led-circuit',
     courseCode: 'E5.2',
     unitId: 'ee-m5',
-    title: 'Rectification, Ripple & Turning AC Into Steady DC',
-    subtitle: 'Combining diodes with a reservoir capacitor to build a DC power supply',
-    durationMinutes: 14,
+    track: 'explorer',
+    badgeLabel: 'Explorer Lab · E5.2',
+    title: 'Don’t Blow the LED! Current Limiting & Load Lines',
+    subtitle: 'Size series and parallel ballast resistors so semiconductor LEDs glow brightly without popping',
+    durationMinutes: 6,
+    difficulty: 'Foundational',
+    standardsTag: 'EE-5.2 LED Forward Voltage, Ballast Resistors & Wattage',
+    prerequisiteIds: ['ee-c-5-1', 'ee-c-2-2'],
+    prerequisites: ['Silicon diodes and series/parallel resistors'],
+    centralQuestion:
+      'Why does connecting a 2 V LED straight to a 9 V battery pop it instantly—and how do series or parallel resistors lock current inside the safe glow zone?',
+    interactionSummary:
+      'Swap resistor values and toggle single, series, and parallel wiring on the LED circuit bench to land inside the 6–25 mA safe glow window.',
+    observableOutcome:
+      'Size an LED current-limiting resistor R = (V_s − V_LED) / I, check resistor wattage, and predict series vs. parallel current shifts.',
+    buildDiscover: {
+      title: 'Tune the Circuit Without Popping the LED',
+      prompt:
+        'Hooked to `9 V` with only `100 Ω`, this `2.0 V` {{term:led|LED}} slams `70 mA` through the junction and pops! Swap {{term:resistor|resistors}} to land inside the green safe glow zone (`6–25 mA`), then toggle **2 in {{term:series-circuit|Series}}** vs. **2 in {{term:parallel-circuit|Parallel}}**.',
+      widget: {
+        type: 'led-resistor',
+        supplyVoltage: 9,
+        ledForwardVoltage: 2,
+        initialResistance: 100,
+        promptHint:
+          'Find a single resistor that glows safely around ~15 mA (try 470 Ω), then observe how wiring two in parallel doubles the current!',
+      },
+      insightCallout:
+        'An LED’s forward voltage depends on semiconductor bandgap energy: infrared ~1.2 V, red ~2.0 V, green/blue/white ~3.0–3.3 V!',
+    },
+    whyItWorks: {
+      title: 'Subtract V_LED First, Then Apply Ohm’s Law',
+      prompt:
+        'Once conducting, the LED clamps at `V_LED`. By KVL, the series resistor must absorb the remaining voltage `V_R = V_s − V_LED`, setting loop {{term:current|current}} cleanly by {{term:ohms-law|Ohm’s Law}}.',
+      equation: 'I = (V_s − V_LED) / R_total,     P_R = (V_s − V_LED) · I',
+      equationCaption: 'LED ballast current equation and series-resistor heat check',
+      workedExample: {
+        title: 'Sizing Both Ohms and Wattage for a 9 V Red Indicator',
+        problem:
+          'Drive a red LED (V_LED = 2.0 V, target I ≈ 15 mA) from a 9.0 V battery using a standard ¼ W (250 mW) resistor.',
+        steps: [
+          {
+            expression: 'V_R = 9.0 − 2.0 = 7.0 V  →  R = 7.0 V / 0.015 A = 467 Ω (pick standard 470 Ω → 14.9 mA)',
+            explanation: 'Rounding slightly up to 470 Ω holds current safely inside the bright 15 mA target.',
+          },
+          {
+            expression: 'P_R = 7.0 V × 0.0149 A = 0.104 W = 104 mW < 250 mW rating',
+            explanation: 'Under half the ¼ W thermal limit—cool and reliable for continuous operation.',
+          },
+        ],
+        takeaway:
+          'Every real LED design checks two numbers: loop current I for LED survival and resistor heat P_R for thermal safety.',
+      },
+      goDeeper: {
+        title: 'Dynamic Resistance, Thermal Runaway & Constant-Current Drivers',
+        formula: 'r_d = dV_LED / dI ≈ n V_T / I  (few Ω),     dV_LED / dT ≈ −2 mV/K',
+        body: 'Above threshold, an LED’s incremental slope resistance r_d is just 2–5 Ω, and warming the junction lowers V_LED by ~2 mV/°C. Without a series resistor (whose steep load line dominates r_d), a slightly warm LED draws more current, heats further, and destroys itself in thermal runaway.',
+        dimensionalOrEngineeringNote:
+          'Efficiency note: Dropping 7 V in a resistor to power a 2 V LED wastes 78% of battery energy as heat; high-power LED flashlights use inductive buck constant-current drivers (>90% efficient).',
+      },
+    },
+    yourTurn: {
+      title: 'Size a 5 V USB Indicator Resistor',
+      prompt:
+        'Calculate the exact series resistance needed for a green LED on a 5.0 V USB rail.',
+      mathInput: {
+        prompt:
+          'You power a green LED (`V_LED = 2.0 V`) from a `5.0 V` supply and want `15 mA` (`0.015 A`) of current. What series resistance `R` (in `Ω`) should you choose?',
+        correctAnswer: 200,
+        acceptedAnswers: ['200', '200.0'],
+        unit: 'Ω',
+        hint: 'First subtract V_LED from V_s: V_R = 5.0 − 2.0 = 3.0 V. Then divide 3.0 V by 0.015 A.',
+        explanation:
+          'Spot on! The resistor absorbs 5.0 V − 2.0 V = 3.0 V, so R = 3.0 V / 0.015 A = 200 Ω.',
+        misconceptions: [
+          {
+            value: '333',
+            feedback:
+              '333 Ω divides the full 5.0 V by 0.015 A—subtract the LED’s 2.0 V drop first so V_R = 3.0 V!',
+          },
+          {
+            value: '133',
+            feedback:
+              '133 Ω divides the LED’s 2.0 V drop by 0.015 A instead of the resistor’s 3.0 V drop.',
+          },
+          {
+            value: '0.2',
+            feedback:
+              '3.0 V / 15 mA = 0.2 kΩ, which equals 200 Ω—be sure to convert mA to 0.015 A when solving in ohms!',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Emergency Toolkit Resistor Hack',
+      prompt:
+        'On a `9 V` battery with a `2 V` LED (`7 V` across the resistor network), your parts kit ONLY contains `1,000 Ω` (`1 kΩ`) resistors. One `1 kΩ` resistor gives `7 mA` (too dim); you want `14 mA`.',
+      quizPrompt:
+        'How should you wire TWO 1,000 Ω resistors together to double the LED current cleanly to 14 mA?',
+      options: [
+        {
+          id: 'a',
+          label: 'Wire both 1,000 Ω resistors end-to-end in series (2,000 Ω total)',
+          isCorrect: false,
+          feedback:
+            'Series adds resistances to 2,000 Ω, cutting current in half to an even dimmer 3.5 mA!',
+        },
+        {
+          id: 'b',
+          label: 'Bypass both resistors with a bare jumper wire (0 Ω total)',
+          isCorrect: false,
+          feedback:
+            'Zero resistance removes current limiting completely and pops the LED on contact!',
+        },
+        {
+          id: 'c',
+          label: 'Wire the two 1,000 Ω resistors side-by-side in parallel (500 Ω equivalent)',
+          isCorrect: true,
+          feedback:
+            'Circuit hero! Two 1,000 Ω paths in parallel halve the equivalent resistance to 500 Ω, giving 7 V / 500 Ω = 14 mA—and splitting the heat evenly across both parts!',
+        },
+        {
+          id: 'd',
+          label: 'Flip the LED backwards so its forward voltage doubles to 4 V',
+          isCorrect: false,
+          feedback:
+            'Reversing an LED blocks current completely (0 mA) rather than increasing brightness.',
+        },
+      ],
+    },
+    connections: [
+      {
+        targetSubjectId: 'ee',
+        targetConcept: 'Drift Velocity & Fields',
+        bridgeTitle: 'Why LEDs Light Instantly Despite Slow Electrons',
+        explanation:
+          'Connect LED current limiting back to E1.4 to see how a near-light-speed electric field starts photon emission across the junction immediately.',
+        targetLessonId: 'ee-ohms-law',
+      },
+      {
+        targetSubjectId: 'physics',
+        targetConcept: 'Opposing Forces & Balance',
+        bridgeTitle: 'Push vs. Opposition Across Engineering',
+        explanation:
+          'Balancing battery push against series resistance mirrors balancing rocket thrust against gravity in Mars Lander!',
+        targetLessonId: 'exp-physics-mars-lander',
+      },
+    ],
+  }),
+
+  buildEeCourseLesson({
+    id: 'ee-c-5-2',
+    courseCode: 'E5.3',
+    unitId: 'ee-m5',
+    title: 'Bridge Rectifiers, Capacitor Smoothing & Ripple',
+    subtitle: 'Folding 60 Hz AC upright and coasting across the gaps with a reservoir capacitor',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
-    standardsTag: 'EE-5.2 Half-Wave/Full-Wave Rectification & Ripple',
+    standardsTag: 'EE-5.3 Full-Wave Bridge Rectification & Ripple Voltage',
     prerequisiteIds: ['ee-c-5-1', 'ee-c-3-3', 'ee-c-4-2'],
-    prerequisites: ['Diodes, RC discharge, and AC power'],
-    centralQuestion: 'How does a phone charger turn an oscillating AC wall waveform into flat, steady DC voltage?',
-    interactionSummary: 'Compare raw AC, diode-rectified pulses, and capacitor-smoothed DC on the rectifier bench while varying load and filter capacitance.',
-    observableOutcome: 'Explain how a bridge rectifier flips negative half-cycles upward and estimate peak-to-peak ripple ΔV ≈ I_load / (f_ripple · C).',
-    tryFirst: {
-      title: 'Smooth Rectified Pulses With a Filter Capacitor',
-      prompt: 'Inspect the Diode & Rectifier workbench. Toggle the smoothing capacitor on and watch pulsating half-cycles turn into nearly flat DC with small sawtooth ripple.',
+    prerequisites: ['Diodes, RC discharge, and RMS AC voltage'],
+    centralQuestion:
+      'How do four diodes and one capacitor turn an oscillating AC wall waveform into steady DC—and what sets the tiny sawtooth ripple left behind?',
+    interactionSummary:
+      'Toggle smoothing capacitance on the rectifier bench to watch pulsating rectified crests flatten into DC with measurable sawtooth ripple.',
+    observableOutcome:
+      'Explain full-wave 120 Hz pulse folding and compute peak-to-peak ripple ΔV_ripple ≈ I_load / (f_ripple · C).',
+    buildDiscover: {
+      title: 'Fold AC Upright & Smooth the Gaps',
+      prompt:
+        'Open the Diode & Rectifier bench with `V_in = 9.0 V`. Toggle the smoothing {{term:capacitor|reservoir capacitor}} ON and watch pulsating bumps turn into nearly flat DC with a small sawtooth dip between recharge peaks.',
       widget: {
         type: 'ee-devices-energy',
         mode: 'diode-rectifier',
         initialVin: 9.0,
-        promptHint: 'Notice how the output peak sits below the AC peak by the diode drop(s), and larger C shrinks the ripple dip between peaks.',
+        promptHint:
+          'Notice two physical effects: diode drops lower the DC ceiling below V_peak, and larger capacitance shrinks the coasting sag between peaks.',
       },
-      insightCallout: 'A reservoir capacitor charges rapidly near the AC crests through the diode, then coasts gently downward supplying the load until the next crest refills it.',
-    },
-    buildDiscover: {
-      title: 'Half-Wave vs Full-Wave Ripple Frequency',
-      prompt: 'A 60 Hz AC transformer feeds a load through a diode rectifier and smoothing capacitor.',
-      quizPrompt: 'Why does a 4-diode full-wave bridge rectifier cut ripple roughly in half compared with a single-diode half-wave rectifier?',
-      options: [
-        {
-          id: 'a',
-          label: 'It refills the capacitor twice as often (at 120 Hz instead of 60 Hz), halving the coasting time between peaks',
-          isCorrect: true,
-          feedback: 'Correct! Flipping the negative half-cycles upright turns 60 pulses/s into 120 pulses/s, so the capacitor discharges for half as long.',
-        },
-        {
-          id: 'b',
-          label: 'Four diodes remove all diode voltage drops completely',
-          isCorrect: false,
-          feedback: 'Actually, two diodes conduct in series on every half-cycle (~1.4 V drop total), yet halving the ripple time is well worth it.',
-        },
-        {
-          id: 'c',
-          label: 'It blocks high-frequency AC completely',
-          isCorrect: false,
-          feedback: 'A bridge rectifier folds the AC waveform upright; the capacitor smooths the ripple.',
-        },
-      ],
+      insightCallout:
+        'A 4-diode bridge flips negative half-cycles upright so a 60 Hz wall wave refills the capacitor 120 times per second—cutting coasting time in half!',
     },
     whyItWorks: {
-      title: 'Sizing the Smoothing Capacitor',
-      prompt: 'Between charging peaks (time Δt ≈ 1/f_ripple), a constant load current I_load removes charge ΔQ = I_load · Δt from C, causing voltage sag ΔV = ΔQ / C.',
-      equation: 'V_peak,DC ≈ V_peak,AC − 2·V_f (bridge),   ΔV_ripple ≈ I_load / (f_ripple · C)',
-      equationCaption: 'Full-wave bridge output peak and peak-to-peak ripple voltage estimate',
+      title: 'Charge Drain Between Refill Peaks Sets Ripple',
+      prompt:
+        'Between crests (time `Δt ≈ 1 / f_ripple`), the load pulls charge `ΔQ ≈ I_load · Δt` out of `C`, causing voltage sag `ΔV = ΔQ / C`.',
+      equation: 'V_DC,peak ≈ V_AC,peak − 2·V_f,     ΔV_ripple ≈ I_load / (f_ripple · C)',
+      equationCaption: 'Full-wave bridge peak output (two series diode drops per half-cycle) and sawtooth ripple',
       workedExample: {
-        title: 'Checking Ripple on a 120 Hz Supply',
-        problem: 'A full-wave 60 Hz rectifier (f_ripple = 120 Hz) powers a 120 mA load with a 1000 µF capacitor. Estimate ΔV_ripple.',
+        title: 'Checking Ripple on a 60 Hz Full-Wave Bench Supply',
+        problem:
+          'A 60 Hz full-wave bridge rectifier (f_ripple = 120 Hz) powers a 240 mA load with a 1,000 µF (0.001 F) smoothing capacitor.',
         steps: [
-          { expression: 'I_load = 0.120 A,  f_ripple = 120 Hz,  C = 0.001 F', explanation: 'Convert to base SI units.' },
-          { expression: 'ΔV_ripple ≈ 0.120 / (120 × 0.001) = 1.0 V_pp', explanation: 'To shrink ripple to 0.25 V_pp, use 4× larger C (4000 µF) or follow with a regulator.' },
+          {
+            expression: 'Convert to base SI: I_load = 0.240 A,  f_ripple = 120 Hz,  C = 0.001 F',
+            explanation: 'Full-wave rectification doubles 60 Hz line frequency to 120 refills/second.',
+          },
+          {
+            expression: 'ΔV_ripple ≈ 0.240 / (120 × 0.001) = 0.240 / 0.12 = 2.0 V_pp',
+            explanation: 'A downstream voltage regulator chip trims that sawtooth down to millivolts.',
+          },
         ],
-        takeaway: 'Rectifier + capacitor creates “unregulated DC”; a downstream voltage regulator removes the remaining ripple completely.',
+        takeaway:
+          'Heavier load current increases ripple proportionally; larger capacitance or higher switching frequency shrinks ripple proportionally.',
       },
-      professorBody: 'The three stages of classic AC-to-DC conversion are: transform voltage down → rectify to pulsating DC → filter with a capacitor (and regulate to rock-steady DC).',
-      engineeringNote: 'Because the capacitor only draws recharge current in narrow spikes near the AC peaks, rectifier diodes must handle peak surge currents several times larger than I_load.',
+      goDeeper: {
+        title: 'Narrow Diode Surge Currents & Conduction Angle',
+        formula: 'I_diode,peak ≈ I_load · (T_ripple / Δt_charge) ≫ I_load',
+        body: 'Because the reservoir capacitor stays near V_peak most of the cycle, the bridge diodes are reverse-biased 85–90% of the time and conduct only in brief, high-current spikes right near the AC crests! Power diodes and filter capacitor ESR must be rated for these repetitive surge currents, not just average I_load.',
+        dimensionalOrEngineeringNote:
+          'Modern USB chargers rectify mains AC first and switch at ~100 kHz, letting f_ripple = 100,000 Hz shrink the output capacitor from soda-can size to fingernail size!',
+      },
     },
     yourTurn: {
-      title: 'Halve the Ripple Voltage',
-      prompt: 'Your bench DC supply shows 0.80 V of ripple at full load, which is double your 0.40 V specification.',
-      quizPrompt: 'Which single change cuts the ripple in half at the same load current?',
+      title: 'Estimate Peak-to-Peak Ripple Voltage',
+      prompt:
+        'Calculate the ripple voltage on a full-wave bridge power supply.',
+      mathInput: {
+        prompt:
+          'A `60 Hz` full-wave bridge rectifier (`f_ripple = 120 Hz`) supplies `0.12 A` (`120 mA`) to an audio preamp and uses a `2,000 µF` (`0.002 F`) reservoir capacitor. What is `ΔV_ripple` in volts?',
+        correctAnswer: 0.5,
+        acceptedAnswers: ['0.5', '0.50', '1/2'],
+        unit: 'V',
+        hint: 'Compute I_load / (f_ripple · C) = 0.12 / (120 × 0.002).',
+        explanation:
+          'Exact! 120 Hz × 0.002 F = 0.24 A/V, and 0.12 A / 0.24 = 0.50 V peak-to-peak ripple.',
+        misconceptions: [
+          {
+            value: '1',
+            feedback:
+              '1.0 V used 60 Hz instead of 120 Hz—a full-wave bridge flips negative half-cycles upright so refills happen at 2 × 60 = 120 Hz!',
+          },
+          {
+            value: '500',
+            feedback:
+              'Convert 120 mA to 0.12 A (or 2,000 µF to 0.002 F) so milliamps and microfarads are in matching SI units.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Diagnose Sudden 60 Hz Hum in a Bench Supply',
+      prompt:
+        'An aging audio amplifier powered by a 60 Hz full-wave bridge supply suddenly develops loud mains hum, and an oscilloscope shows ripple tripled and dropped from 120 Hz pulses to 60 Hz pulses.',
+      quizPrompt: 'Which component failure explains both symptoms simultaneously?',
       options: [
         {
           id: 'a',
-          label: 'Double the smoothing capacitor value C',
+          label: 'One diode in the 4-diode bridge failed open, turning the full-wave 120 Hz rectifier into a half-wave 60 Hz rectifier with a drying filter capacitor',
           isCorrect: true,
-          feedback: 'Exact! ΔV_ripple = I_load / (f_ripple · C) is inversely proportional to C, so doubling C halves ripple to 0.40 V.',
+          feedback:
+            'Sharp diagnosis! Losing one half-cycle drops refill rate from 120 Hz to 60 Hz (doubling sag time), and aging electrolytic capacitance loss magnifies ripple further.',
         },
         {
           id: 'b',
-          label: 'Cut the smoothing capacitor in half',
+          label: 'The wall outlet frequency changed from 60 Hz to 30 Hz',
           isCorrect: false,
-          feedback: 'Halving C would double the ripple to 1.60 V.',
+          feedback:
+            'Utility grid frequency is locked tightly across the continent within hundredths of a hertz.',
         },
         {
           id: 'c',
-          label: 'Add a resistor in series with the load',
+          label: 'The smoothing capacitor doubled its capacitance',
           isCorrect: false,
-          feedback: 'A series resistor wastes power and makes voltage sag badly with load current.',
+          feedback:
+            'Larger capacitance reduces ripple rather than increasing it and never changes pulse frequency.',
+        },
+        {
+          id: 'd',
+          label: 'The load stopped drawing current',
+          isCorrect: false,
+          feedback:
+            'At zero load current (I_load = 0), ΔV_ripple drops toward 0 V rather than growing!',
         },
       ],
     },
@@ -192,93 +413,127 @@ export const EE_MODULE_5_LESSONS: Lesson[] = [
 
   buildEeCourseLesson({
     id: 'ee-c-5-3',
-    courseCode: 'E5.3',
+    courseCode: 'E5.4',
     unitId: 'ee-m5',
-    title: 'Transistors as Electronic Switches',
-    subtitle: 'Using a tiny control signal to switch heavy loads cleanly on and off',
-    durationMinutes: 14,
+    title: 'Transistors as Cool Electronic Switches',
+    subtitle: 'Controlling heavy 12 V amps from a tiny 3.3 V logic pin while wasting almost zero heat',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
-    standardsTag: 'EE-5.3 BJT/MOSFET Saturation & Cutoff Switching',
-    prerequisiteIds: ['ee-c-5-1', 'ee-c-2-1'],
-    prerequisites: ['Diodes and Ohm’s law'],
-    centralQuestion: 'A microcontroller pin can only supply 10 mA at 3.3 V. How can it turn a 12 V, 500 mA pump or lamp on and off safely?',
-    interactionSummary: 'Drive a transistor from cutoff (OFF) to saturation (ON) on the transistor workbench and measure how a tiny input current controls a much larger load current.',
-    observableOutcome: 'Distinguish cutoff vs saturation switching states and explain why low V_CE (or low R_DS(on)) keeps a switching transistor cool.',
-    tryFirst: {
-      title: 'Switch a Load With a Tiny Control Signal',
-      prompt: 'Open the Transistor Switch & Amplifier bench. Toggle input control voltage below vs above threshold and compare control current against load current and transistor power dissipation.',
+    standardsTag: 'EE-5.4 BJT/MOSFET Cutoff & Saturation Switching',
+    prerequisiteIds: ['ee-c-5-1', 'ee-c-3-7'],
+    prerequisites: ['Diodes and inductive flyback protection'],
+    centralQuestion:
+      'A microcontroller pin can only source 10 mA at 3.3 V—how can it switch a 12 V, 2 A heater or pump cleanly without overheating?',
+    interactionSummary:
+      'Drive a transistor between cutoff (OFF) and saturation (ON) on the workbench and compare load power against tiny switch dissipation.',
+    observableOutcome:
+      'Contrast cutoff, half-on, and saturated transistor states and compute conduction heat P_on = I_D² · R_DS(on) or V_CE(sat) · I_C.',
+    buildDiscover: {
+      title: 'Why Extremes Stay Cool While Half-On Gets Hot',
+      prompt:
+        'Open the Transistor Switch & Amplifier bench. Toggle control input from fully OFF (`I = 0`) to fully ON (saturated, `V_drop ≈ 0.2 V` or tiny `R_DS(on)`) and compare against parking halfway in between!',
       widget: {
         type: 'ee-devices-energy',
         mode: 'transistor-switch-amp',
         initialVin: 3.3,
-        promptHint: 'Check P_transistor = V_CE · I_C: when fully OFF (I_C = 0) or fully ON (V_CE ≈ 0.2 V), the transistor wastes almost no heat!',
+        promptHint:
+          'Check P_switch = V_switch · I_load: zero current (OFF) gives 0 W, tiny V_switch (ON) gives ~0.1 W, while half-voltage × half-current burns watts of heat!',
       },
-      insightCallout: 'A switch dissipates nearly zero heat at both extremes—fully OFF (zero current) and fully ON (nearly zero voltage across it). Halfway in between is where transistors overheat!',
-    },
-    buildDiscover: {
-      title: 'Why Fully Saturated Beats Half-On',
-      prompt: 'A transistor switches a 12 V, 0.50 A lamp. Compare two states: saturated (V_CE = 0.2 V, I_C = 0.50 A) vs half-on (V_CE = 6.0 V, I_C = 0.25 A).',
-      quizPrompt: 'How much heat power does the transistor itself dissipate in each state?',
-      options: [
-        {
-          id: 'a',
-          label: '0.10 W when saturated vs 1.50 W when half-on (15× hotter half-on!)',
-          isCorrect: true,
-          feedback: 'Spot on! P = V_CE · I_C gives 0.2 × 0.50 = 0.10 W fully ON, versus 6.0 × 0.25 = 1.50 W half-on—even though the lamp is dimmer!',
-        },
-        {
-          id: 'b',
-          label: '6.0 W when saturated vs 1.5 W when half-on',
-          isCorrect: false,
-          feedback: '6.0 W is the power delivered to the LAMP (11.8 V × 0.5 A), not the heat wasted inside the transistor (0.2 V × 0.5 A = 0.10 W).',
-        },
-        {
-          id: 'c',
-          label: '0.10 W in both states',
-          isCorrect: false,
-          feedback: 'Half-on means both significant voltage AND significant current exist simultaneously across the transistor.',
-        },
-      ],
+      insightCallout:
+        'A logic-level {{term:mosfet-transistor|MOSFET}} acts like a voltage-controlled switch whose ON resistance R_DS(on) can be under 0.02 Ω—requiring virtually zero steady gate current!',
     },
     whyItWorks: {
-      title: 'Current Control (BJT) vs Voltage Control (MOSFET)',
-      prompt: 'A Bipolar Junction Transistor (BJT) uses a small base current I_B to control a larger collector current I_C = β · I_B (up to saturation). A MOSFET uses a gate voltage V_GS above threshold V_th to turn its drain-source channel into a tiny resistance R_DS(on) with virtually zero steady gate current.',
-      equation: 'I_C ≤ β · I_B (BJT),   P_switch = V_CE · I_C = I_D² · R_DS(on)',
-      equationCaption: 'Transistor switching gain limit and conduction heat loss',
+      title: 'BJT Current Drive vs. MOSFET Gate-Voltage Drive',
+      prompt:
+        'An NPN BJT needs continuous base current `I_B > I_C / β` to stay saturated (`V_CE(sat) ≈ 0.2 V`). An N-channel MOSFET turns its channel into a low resistor `R_DS(on)` whenever gate-to-source voltage `V_GS` exceeds threshold cleanly.',
+      equation: 'P_BJT(on) = V_CE(sat) · I_C,     P_MOSFET(on) = I_D² · R_DS(on)',
+      equationCaption: 'Conduction heat dissipated inside a saturated BJT vs. an enhancement-mode MOSFET',
       workedExample: {
-        title: 'Sizing a BJT Base Resistor for Saturation',
-        problem: 'A 3.3 V logic pin drives an NPN transistor (β = 100, V_BE = 0.7 V) switching a 100 mA load. Target overdrive I_B = 2.0 mA to guarantee hard saturation.',
+        title: 'Saturated vs. Half-On Switching a 12 V, 0.50 A Lamp',
+        problem:
+          'Compare transistor heat when fully saturated (V_CE = 0.20 V, I_C = 0.50 A) versus half-on (V_CE = 6.0 V, I_C = 0.25 A).',
         steps: [
-          { expression: 'V_Rbase = 3.3 V − 0.7 V = 2.6 V', explanation: 'Subtract base-emitter junction drop.' },
-          { expression: 'R_base = 2.6 V / 0.002 A = 1300 Ω (use 1.2 kΩ)', explanation: 'Ensures solid saturation even if β varies with temperature.' },
+          {
+            expression: 'Fully ON: P_transistor = 0.20 V × 0.50 A = 0.10 W  (lamp gets 11.8 V × 0.50 A = 5.9 W)',
+            explanation: '98.3% of battery power reaches the lamp; the transistor stays cool.',
+          },
+          {
+            expression: 'Half-ON: P_transistor = 6.0 V × 0.25 A = 1.50 W  (15× hotter inside the transistor!)',
+            explanation: 'Dimming a heavy load by holding a transistor half-on wastes huge heat—engineers use fast PWM switching instead!',
+          },
         ],
-        takeaway: 'Always drive a switching transistor hard enough to saturate cleanly (or use a logic-level MOSFET) so V_drop and heat stay tiny.',
+        takeaway:
+          'To dim LEDs or throttle motors efficiently, snap the MOSFET fully ON and fully OFF thousands of times per second (Pulse-Width Modulation) instead of lingering half-on.',
       },
-      professorBody: 'Switching transistors are the foundation of both digital computers (billions of tiny MOSFET switches) and modern high-efficiency power electronics (PWM motor drives and buck/boost converters).',
-      engineeringNote: 'Whenever a transistor switches a relay coil or motor, pair it with the flyback diode from E3.7!',
+      goDeeper: {
+        title: 'Gate Capacitance & High-Frequency Switching Losses',
+        formula: 'P_total = I_D² · R_DS(on) + ½ C_oss V_DS² f_sw + Q_g V_GS f_sw',
+        body: 'Even though an insulated MOSFET gate draws zero DC current, charging and discharging its gate capacitance Q_g (and crossing the high-V, high-I transition region every cycle) costs a packet of energy per switch transition. Above ratusan of kilohertz, transition loss overtakes I²R_DS(on) conduction loss!',
+        dimensionalOrEngineeringNote:
+          'Hardware rule: Always place a 10 kΩ pull-down resistor from MOSFET gate to ground so the load stays safely OFF while a microcontroller boots up with floating pins.',
+      },
     },
     yourTurn: {
-      title: 'Pick the Right Low-Heat Switch',
-      prompt: 'You need to switch a 2.0 A heater from a 5 V logic pin without a heatsink.',
-      quizPrompt: 'Which component stays coolest while ON?',
+      title: 'Compute MOSFET Conduction Heat',
+      prompt:
+        'Check whether a small MOSFET needs a heatsink when switching a 2.0 A heater.',
+      mathInput: {
+        prompt:
+          'A logic-level N-MOSFET with `R_DS(on) = 0.03 Ω` switches a `2.0 A` heater fully ON. How many watts of heat (`P = I² · R_DS(on)`) are dissipated inside the MOSFET?',
+        correctAnswer: 0.12,
+        acceptedAnswers: ['0.12', '.12', '0.120'],
+        unit: 'W',
+        hint: 'Square the 2.0 A drain current first (2.0² = 4.0), then multiply by 0.03 Ω.',
+        explanation:
+          'Exact! P = (2.0 A)² × 0.03 Ω = 4.0 × 0.03 = 0.12 W—barely warm without any heatsink!',
+        misconceptions: [
+          {
+            value: '0.06',
+            feedback:
+              '0.06 W multiplied I × R_DS(on) (which is the 0.06 V drop across the MOSFET!)—multiply by I one more time for power I²R = 0.12 W.',
+          },
+          {
+            value: '24',
+            feedback:
+              '24 W would be power delivered to a 12 V heater load, not the tiny heat wasted inside the 0.03 Ω MOSFET switch.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Wire a 12 V Solenoid Valve to a 3.3 V Microcontroller',
+      prompt:
+        'A remote lake sampler uses a `3.3 V` microcontroller pin to switch a `12 V`, `400 mA` inductive valve coil.',
+      quizPrompt:
+        'Which circuit topology switches the 12 V valve reliably without damaging either the microcontroller or the transistor?',
       options: [
         {
           id: 'a',
-          label: 'A logic-level MOSFET with R_DS(on) = 0.03 Ω (dissipates I²R = 0.12 W)',
-          isCorrect: true,
-          feedback: 'Correct! At 2 A, P = 2² × 0.03 = 0.12 W—barely warm to the touch.',
+          label: 'Wire the 12 V valve coil directly between +12 V and the 3.3 V microcontroller pin',
+          isCorrect: false,
+          feedback:
+            'Both +12 V rail overvoltage and 400 mA current + inductive kickback will destroy the 3.3 V microcontroller pin immediately.',
         },
         {
           id: 'b',
-          label: 'A BJT with V_CE(sat) = 0.8 V (dissipates 1.6 W)',
-          isCorrect: false,
-          feedback: 'At 2 A, 0.8 V × 2 A = 1.6 W—over 13× more heat than the low-R_DS(on) MOSFET.',
+          label: 'Use a low-side N-MOSFET whose source ties to shared GND, gate connects to the 3.3 V pin (with pull-down), drain drives the valve to +12 V, and a flyback diode sits across the coil',
+          isCorrect: true,
+          feedback:
+            'Textbook actuator driver! Shared ground lets 3.3 V V_GS turn the MOSFET crisply ON, and the flyback diode clamps turn-off inductive kickback at 12.7 V.',
         },
         {
           id: 'c',
-          label: 'Connecting the 2 A heater straight to the microcontroller pin',
+          label: 'Use a passive 12 V-to-3.3 V voltage divider to power the 400 mA valve',
           isCorrect: false,
-          feedback: 'Microcontroller pins max out around 20–40 mA; drawing 2 A destroys the pin immediately.',
+          feedback:
+            'A resistive divider collapses under 400 mA loading and cannot be toggled cleanly by a 10 mA logic pin.',
+        },
+        {
+          id: 'd',
+          label: 'Use a low-side MOSFET with no flyback diode and leave the 12 V battery negative disconnected from logic ground',
+          isCorrect: false,
+          feedback:
+            'Without a shared ground reference V_GS is undefined, and omitting the flyback diode exposes the MOSFET drain to a destructive voltage spike at turn-off!',
         },
       ],
     },
@@ -286,93 +541,126 @@ export const EE_MODULE_5_LESSONS: Lesson[] = [
 
   buildEeCourseLesson({
     id: 'ee-c-5-4',
-    courseCode: 'E5.4',
+    courseCode: 'E5.5',
     unitId: 'ee-m5',
-    title: 'Transistors as Amplifiers: Boosting Small Signals',
-    subtitle: 'Operating in the active linear region to turn millivolts into volts without clipping',
-    durationMinutes: 14,
+    title: 'Transistors as Amplifiers: Biasing, Gain & Clipping',
+    subtitle: 'Parking in the active middle region so millivolt waves become volt waves without flat-topping',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
-    standardsTag: 'EE-5.4 Active-Region Gain & Clipping',
-    prerequisiteIds: ['ee-c-5-3'],
-    prerequisites: ['Transistors as switches'],
-    centralQuestion: 'If a switch lives at the two extremes (OFF and ON), how can the exact same transistor magnify a tiny 50 mV microphone signal into a 1 V waveform?',
-    interactionSummary: 'Park a transistor in its active middle region on the workbench, sweep small input variations, and watch output gain—until it hits the supply rail and clips.',
-    observableOutcome: 'Explain biasing in the active region, compute voltage gain A_v = ΔV_out / ΔV_in, and diagnose rail-to-rail clipping distortion.',
-    tryFirst: {
-      title: 'Amplify Without Clipping the Rails',
-      prompt: 'Switch the Transistor bench to Amplifier mode. Raise the input signal slowly and observe linear gain—then push it too far to see flat-topped clipping against the power rails.',
+    standardsTag: 'EE-5.5 Small-Signal Active Gain & Rail Headroom',
+    prerequisiteIds: ['ee-c-5-3', 'ee-c-4-6'],
+    prerequisites: ['Transistor switching and AC coupling'],
+    centralQuestion:
+      'If switching avoids the middle region, why do analog amplifiers deliberately bias a transistor halfway between 0 V and V_CC?',
+    interactionSummary:
+      'Bias the transistor workbench in its linear active region, raise AC input amplitude, and observe clean voltage gain until the waveform clips against the supply rails.',
+    observableOutcome:
+      'Compute linear voltage gain A_v = ΔV_out / ΔV_in, choose mid-rail DC bias for symmetric headroom, and diagnose rail clipping.',
+    buildDiscover: {
+      title: 'Amplify Small Waves Within the Supply Window',
+      prompt:
+        'Switch the Transistor bench to **Amplifier** mode (`V_in ≈ 1.5 V`). Feed a small wiggle and watch magnified output swings—then push amplitude too far to see flat-topped clipping against `0 V` and `V_CC`!',
       widget: {
         type: 'ee-devices-energy',
         mode: 'transistor-switch-amp',
         initialVin: 1.5,
-        promptHint: 'An amplifier cannot output a voltage higher than its positive supply rail or lower than ground—exceeding that range clips the peaks flat!',
+        promptHint:
+          'An amplifier sculpts energy from its DC power supply—its output can never rise above V_CC or drop below ground!',
       },
-      insightCallout: 'Amplification does not create energy out of thin air: the small input signal acts like a valve sculpting a much larger copy out of the DC power supply.',
-    },
-    buildDiscover: {
-      title: 'Predict Clipping on a 5 V Supply',
-      prompt: 'A single-supply amplifier powered by +5 V is biased at 2.5 V DC with a voltage gain of 10×. You feed in a 0.40 V_p sine wave.',
-      quizPrompt: 'What happens to the output waveform?',
-      options: [
-        {
-          id: 'a',
-          label: 'It tries to swing ±4.0 V around 2.5 V (−1.5 V to +6.5 V), so both peaks clip flat near 0 V and 5 V',
-          isCorrect: true,
-          feedback: 'Exact! The headroom around 2.5 V is only ±2.5 V. Trying to swing ±4.0 V slams into both power rails, causing harsh clipping distortion.',
-        },
-        {
-          id: 'b',
-          label: 'It cleanly outputs a sine wave swinging from −1.5 V to +6.5 V',
-          isCorrect: false,
-          feedback: 'With only a 0 V to +5 V power supply, the output can never exceed +5 V or drop below 0 V.',
-        },
-        {
-          id: 'c',
-          label: 'The gain automatically reduces itself to 1×',
-          isCorrect: false,
-          feedback: 'A linear amplifier keeps 10× slope through the middle and flattens abruptly at the rails.',
-        },
-      ],
+      insightCallout:
+        'Amplifiers do not violate conservation of energy: a tiny microphone signal modulates a valve that shapes a much larger copy out of DC battery power.',
     },
     whyItWorks: {
-      title: 'Bias Point (Q-Point) & Small-Signal Gain',
-      prompt: 'To amplify both positive and negative halves of an AC signal cleanly, engineers bias the resting output halfway between the rails (e.g., 2.5 V on a 5 V rail) so the waveform has maximum symmetric headroom.',
-      equation: 'A_v = ΔV_out / ΔV_in,   V_out(t) = V_bias + A_v · v_in(t)  (clamped to [0, V_CC])',
-      equationCaption: 'Linear voltage gain and supply-rail headroom limits',
+      title: 'DC Bias Sets Symmetric Headroom; Slope Sets Gain',
+      prompt:
+        'Setting the resting DC output (`Q-point`) halfway between `0 V` and `V_CC` gives positive crests and negative troughs equal room (`±V_CC / 2`) before hitting either rail.',
+      equation: 'A_v = ΔV_out / ΔV_in,     V_out(t) = V_bias + A_v · v_in(t)   ∈ [0, V_CC]',
+      equationCaption: 'Small-signal linear gain around DC bias point V_bias with supply-rail clamping',
       workedExample: {
-        title: 'Maximum Unclipped Input Amplitude',
-        problem: 'With V_CC = 5.0 V, V_bias = 2.5 V, and A_v = 20, what is the largest input peak V_in,p before clipping?',
+        title: 'Checking Clipping on a +5.0 V Microphone Preamp',
+        problem:
+          'An amplifier on a single +5.0 V rail is biased at V_bias = 2.5 V with gain A_v = 10. Test v_in = 0.15 V_peak vs. 0.40 V_peak.',
         steps: [
-          { expression: 'Max output swing = ±2.5 V around V_bias', explanation: 'Distance to either rail.' },
-          { expression: 'Max V_in,p = 2.5 V / 20 = 0.125 V (125 mV)', explanation: 'Any input above 125 mV peak clips.' },
+          {
+            expression: 'At 0.15 V_peak: V_out swings 2.5 ± 1.5 V  →  [1.0 V, 4.0 V] (unclipped!)',
+            explanation: 'Stays comfortably inside the 0 V to 5.0 V rails.',
+          },
+          {
+            expression: 'At 0.40 V_peak: 2.5 ± 4.0 V tries [−1.5 V, +6.5 V]  →  clips flat at 0 V and 5.0 V!',
+            explanation: 'Exceeding the ±2.5 V headroom flattens both crests and troughs into harsh distortion.',
+          },
         ],
-        takeaway: 'Every amplifier has three key specs: gain (A_v), bandwidth (how fast it can move), and headroom (how close it can get to its rails).',
+        takeaway:
+          'Maximum unclipped input peak equals available one-sided rail headroom divided by |A_v|.',
       },
-      professorBody: 'Bare single-transistor gain varies wildly with temperature and part-to-part manufacturing spread (β can vary 3×). In the next lesson, you will see how engineers tame wild transistor gain using negative feedback and operational amplifiers.',
-      engineeringNote: 'Guitar “overdrive” pedals deliberately push an amplifier stage into soft clipping to add rich harmonic overtones!',
+      goDeeper: {
+        title: 'Transconductance g_m & Why Bare Transistor Gain Drifts',
+        formula: 'g_m = dI_C / dV_BE = I_C / V_T,     A_v = −g_m · R_C = −(I_C · R_C) / V_T',
+        body: 'In a common-emitter BJT stage, small-signal slope transconductance g_m depends inversely on thermal voltage V_T = k_B T / q (and MOSFET gain varies across wafers). Because open-loop transistor gain drifts with temperature and distorts large swings, precision instrumentation wraps high gain inside negative feedback—our next lesson!',
+        dimensionalOrEngineeringNote:
+          'Audio connection: Electric guitar overdrive pedals intentionally push diode/transistor stages into soft clipping to generate warm odd and even harmonics.',
+      },
     },
     yourTurn: {
-      title: 'Diagnose Asymmetric Bottom Clipping',
-      prompt: 'On a 0–10 V supply, an amplifier output looks clean on its positive crests (+8 V) but clips flat at 0 V on its bottom troughs.',
-      quizPrompt: 'What is the most likely cause?',
+      title: 'Find Maximum Unclipped Input Peak',
+      prompt:
+        'Calculate the largest input sine-wave peak an amplifier can accept before hitting the rails.',
+      mathInput: {
+        prompt:
+          'A single-supply amplifier (`0 V` to `5.0 V` ideal rail-to-rail) is biased right at the midpoint `V_bias = 2.5 V` with voltage gain `A_v = 20`. What is the maximum unclipped input peak `V_in,peak` in millivolts (`mV`)?',
+        correctAnswer: 125,
+        acceptedAnswers: ['125', '125.0'],
+        unit: 'mV',
+        hint: 'Available swing from 2.5 V to either 0 V or 5.0 V is 2.5 V. Divide 2.5 V by gain 20, then convert volts to millivolts (× 1,000).',
+        explanation:
+          'Exact! ±2.5 V output headroom ÷ 20 = 0.125 V = 125 mV peak input before hitting 0 V and 5.0 V.',
+        misconceptions: [
+          {
+            value: '250',
+            feedback:
+              '250 mV divided the full 5.0 V peak-to-peak span by 20—that gives peak-to-peak input (250 mV_pp), whereas peak amplitude from midpoint is half of that: 125 mV!',
+          },
+          {
+            value: '0.125',
+            feedback:
+              '0.125 V is right in volts—multiply by 1,000 to report the answer in millivolts (mV).',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Diagnose One-Sided Bottom Clipping',
+      prompt:
+        'On an oscilloscope, a `0–10 V` single-supply amplifier displays rounded, clean upper crests reaching `+7.5 V`, while every bottom trough is chopped flat right at `0.0 V`.',
+      quizPrompt: 'What is the root cause—and how should you fix it?',
       options: [
         {
           id: 'a',
-          label: 'The resting DC bias point is set too low (too close to 0 V), leaving less downward headroom',
-          isCorrect: true,
-          feedback: 'Correct! Centering the bias near 5 V gives equal headroom in both directions.',
+          label: 'The oscilloscope probe is set to 10× attenuation',
+          isCorrect: false,
+          feedback:
+            'A 10× probe scales the entire vertical waveform uniformly; it never chops only the bottom troughs flat.',
         },
         {
           id: 'b',
-          label: 'The oscilloscope is set to AC coupling',
+          label: 'The input frequency is above the RC cutoff frequency',
           isCorrect: false,
-          feedback: 'AC coupling shifts the displayed average to 0 V, it does not flatten only the bottom troughs.',
+          feedback:
+            'Linear filtering shrinks sine amplitude smoothly on both halves without creating flat-bottomed clipping.',
         },
         {
           id: 'c',
-          label: 'The signal frequency is too low',
+          label: 'The power supply voltage is 20 V instead of 10 V',
           isCorrect: false,
-          feedback: 'Flat clipping at 0 V is a rail-headroom/bias problem, not a frequency roll-off.',
+          feedback:
+            'A higher supply rail gives MORE upward headroom; it does not explain premature floor clipping.',
+        },
+        {
+          id: 'd',
+          label: 'The DC bias Q-point sits too low (too close to 0 V); re-biasing near +5.0 V restores symmetric ±5 V headroom',
+          isCorrect: true,
+          feedback:
+            'Spot on! Biasing near +2.5 V on a 10 V rail leaves only 2.5 V downward swing vs 7.5 V upward swing—centering at 5.0 V fixes asymmetric clipping immediately.',
         },
       ],
     },
@@ -380,94 +668,128 @@ export const EE_MODULE_5_LESSONS: Lesson[] = [
 
   buildEeCourseLesson({
     id: 'ee-c-5-5',
-    courseCode: 'E5.5',
+    courseCode: 'E5.6',
     unitId: 'ee-m5',
-    title: 'Op-Amps & Negative Feedback: Solving the E2.6 Loading Problem',
-    subtitle: 'How a unity-gain buffer and precision resistor ratios deliver rock-solid voltage gain',
-    badgeLabel: 'Solves E2.6',
-    durationMinutes: 16,
+    badgeLabel: 'Solves E2.6 · E5.6',
+    title: 'Op-Amps & Negative Feedback: Solving E2.6 Loading',
+    subtitle: 'Trading raw 100,000× gain for zero-loading buffers and exact resistor-ratio amplification',
+    durationMinutes: 7,
     difficulty: 'Intermediate',
-    standardsTag: 'EE-5.5 Op-Amp Golden Rules & Buffer Isolation',
+    standardsTag: 'EE-5.6 Op-Amp Golden Rules, Buffers & Non-Inverting Gain',
     prerequisiteIds: ['ee-c-2-6', 'ee-c-5-4'],
-    prerequisites: ['Loaded voltage dividers (E2.6) and amplifiers'],
-    centralQuestion: 'Remember how connecting a 1 kΩ load to our 3.00 V divider in E2.6 dragged it down to 2.00 V? How can an op-amp buffer hold 3.00 V rock-steady without wasting 31 mA in the divider?',
-    interactionSummary: 'Insert an op-amp voltage follower (gain = 1) or non-inverting amplifier (gain = 1 + R_f/R_g) on the op-amp feedback bench and measure zero divider loading.',
-    observableOutcome: 'Apply the two ideal op-amp golden rules (zero input current, V₊ ≈ V₋ under negative feedback) to design buffers and precision non-inverting amplifiers.',
-    tryFirst: {
-      title: 'Buffer the E2.6 Divider With Zero Loading Error',
-      prompt: 'Open the Op-Amp & Feedback bench. Switch between Voltage Follower (Buffer) and Non-Inverting Amplifier modes, adjust R_f and R_g, and watch V_out track V_in · (1 + R_f/R_g) even under load!',
+    prerequisites: ['Loaded voltage dividers (E2.6) and active amplifiers'],
+    centralQuestion:
+      'Remember how our 3.00 V divider in E2.6 collapsed to 2.00 V under a 1 kΩ load? How does an op-amp buffer hold 3.000 V rock-steady while drawing virtually zero current from the divider?',
+    interactionSummary:
+      'Test Voltage Follower (Buffer) and Non-Inverting Amplifier configurations on the op-amp bench to verify zero divider sag and exact (1 + R_f/R_g) gain.',
+    observableOutcome:
+      'Apply the two ideal op-amp golden rules under negative feedback to design unity-gain buffers and precision non-inverting amplifiers.',
+    buildDiscover: {
+      title: 'Cure Divider Sag With Negative Feedback',
+      prompt:
+        'Open the Op-Amp & Feedback bench (`V_in = 3.0 V`). Test **Buffer** mode (`Gain = 1`) and **Non-Inverting** mode (`Gain = 1 + R_f / R_g`). Watch {{term:op-amp-feedback|op-amp negative feedback}} supply full load current from its own power pins while drawing ~`0 µA` from the delicate input!',
       widget: {
         type: 'ee-devices-energy',
         mode: 'opamp-feedback',
         initialVin: 3.0,
-        promptHint: 'In Buffer mode (gain = 1), the op-amp draws essentially 0 µA from the divider while supplying the full 3.00 mA to the 1 kΩ load from its own power pins!',
+        promptHint:
+          'Compare E2.6’s sagging passive divider against the buffered divider: V_out locks onto 3.00 V regardless of the 1 kΩ load!',
       },
-      insightCallout: 'Negative feedback trades an op-amp’s gigantic, messy raw gain (100,000×) for a rock-solid, exact gain set purely by two precision resistors!',
-    },
-    buildDiscover: {
-      title: 'Calculate Non-Inverting Op-Amp Gain',
-      prompt: 'A sensor outputs 0.50 V and needs to be amplified to 2.50 V (gain = 5.0×) using a non-inverting op-amp with R_g = 10 kΩ to ground.',
-      quizPrompt: 'What feedback resistor R_f achieves an exact gain of 5.0×?',
-      options: [
-        {
-          id: 'a',
-          label: 'R_f = 40 kΩ (since Gain = 1 + R_f / R_g = 1 + 40/10 = 5.0)',
-          isCorrect: true,
-          feedback: 'Exact! Don’t forget the “1 +” in non-inverting gain: 1 + 40 kΩ / 10 kΩ = 5.0×, turning 0.50 V into 2.50 V.',
-        },
-        {
-          id: 'b',
-          label: 'R_f = 50 kΩ',
-          isCorrect: false,
-          feedback: 'With R_f = 50 kΩ and R_g = 10 kΩ, gain is 1 + 50/10 = 6.0×, giving 3.00 V instead of 2.50 V.',
-        },
-        {
-          id: 'c',
-          label: 'R_f = 2.5 kΩ',
-          isCorrect: false,
-          feedback: 'That gives gain 1 + 0.25 = 1.25×, far short of 5.0×.',
-        },
-      ],
+      insightCallout:
+        'Negative feedback turns an op-amp’s messy 100,000× raw gain into a precision servant whose closed-loop gain depends ONLY on passive resistor ratios!',
     },
     whyItWorks: {
-      title: 'Two Golden Rules of Negative Feedback',
-      prompt: 'When an op-amp’s output feeds back to its inverting (−) input, the op-amp drives its output to whatever voltage makes V₋ equal V₊, while drawing virtually zero current into either input terminal.',
-      equation: 'V_out = V_in  (Buffer),   V_out = V_in · (1 + R_f / R_g)  (Non-Inverting)',
-      equationCaption: 'Ideal op-amp buffer and non-inverting gain equations',
+      title: 'Two Golden Rules Under Negative Feedback',
+      prompt:
+        'When an op-amp isn’t rail-saturated and its output feeds back to its inverting (`−`) pin: **(1)** virtually zero current enters `V₊` or `V₋`, and **(2)** the output drives whatever voltage makes `V₋ = V₊`.',
+      equation: 'V_out = V_in   (Buffer),     V_out = V_in · (1 + R_f / R_g)   (Non-Inverting)',
+      equationCaption: 'Ideal closed-loop voltage follower and non-inverting amplifier equations',
       workedExample: {
-        title: 'Why the Buffer Beats Brute-Force Low Resistors in E2.6',
-        problem: 'Compare E2.6’s 100 Ω/100 Ω divider against a 10 kΩ/10 kΩ divider + op-amp buffer feeding a 1 kΩ load at 3.00 V.',
+        title: 'Passive Brute Force vs. Op-Amp Buffer on E2.6’s 3.00 V Divider',
+        problem:
+          'Compare feeding a 1 kΩ load from a 6 V supply using (A) 100 Ω / 100 Ω brute-force resistors vs. (B) 10 kΩ / 10 kΩ resistors + unity-gain op-amp buffer.',
         steps: [
-          { expression: '100 Ω/100 Ω divider: V_out = 2.857 V (4.8% drop), I_total = 31.4 mA', explanation: 'Heavy wasted current and still sags.' },
-          { expression: '10 kΩ/10 kΩ + buffer: V_out = 3.000 V (0.0% drop), I_divider = 0.30 mA + I_load = 3.00 mA', explanation: 'Exact 3.00 V and nearly 10× less wasted current!' },
+          {
+            expression: 'Unbuffered 100 Ω/100 Ω: V_out = 2.857 V (4.8% error), battery drain = 31.4 mA',
+            explanation: 'Burns 10× extra battery current and still droops under load!',
+          },
+          {
+            expression: '10 kΩ/10 kΩ + Buffer: V_out = 3.000 V (0.0% error), total drain ≈ 0.30 + 3.00 = 3.3 mA',
+            explanation: 'Pinpoint 3.000 V accuracy at nearly one-tenth the battery drain!',
+          },
         ],
-        takeaway: 'Op-amp buffers break unwanted loading between stages—so you can design dividers, sensors, and filters independently!',
+        takeaway:
+          'Buffers decouple circuit stages cleanly—letting you design sensors, dividers, filters, and ADCs one block at a time without mutual loading.',
       },
-      professorBody: 'Negative feedback is one of engineering’s deepest inventions: by continuously comparing actual output against desired input and correcting any error, imprecise parts yield laboratory-grade precision.',
-      engineeringNote: 'An op-amp still obeys rail limits: if V_in · (1 + R_f/R_g) exceeds the op-amp’s supply rail, the output saturates at the rail and V₋ can no longer equal V₊.',
+      goDeeper: {
+        title: 'Loop Gain & the Gain-Bandwidth Product (GBW)',
+        formula: 'A_CL = A_OL / (1 + A_OL · β)  →  1 / β = 1 + R_f / R_g   (when A_OL · β ≫ 1)',
+        body: 'With feedback fraction β = R_g / (R_g + R_f) = 0.20 and open-loop gain A_OL = 100,000, closed-loop gain is 100,000 / (1 + 20,000) = 4.99975—within 0.005% of 5.000 even if A_OL varies by 50%! Internally, op-amps roll off at −20 dB/decade so Gain × Bandwidth = GBW is constant (e.g., a 1 MHz op-amp at 10× gain has a 100 kHz bandwidth).',
+        dimensionalOrEngineeringNote:
+          'Never confuse the + and − inputs: wiring feedback to V₊ instead of V₋ creates POSITIVE feedback (a Schmitt-trigger comparator that snaps straight to the supply rails)!',
+      },
     },
     yourTurn: {
-      title: 'Spot a Missing Buffer Between Two Stages',
-      prompt: 'An RC low-pass filter (R = 20 kΩ, C = 25 µF) feeds a readout circuit whose input resistance is only 5 kΩ.',
-      quizPrompt: 'What happens without an op-amp buffer between the filter and the 5 kΩ load?',
+      title: 'Choose R_f for Exact 5.0× Non-Inverting Gain',
+      prompt:
+        'Size the feedback resistor to scale a 0.50 V sensor cleanly up to 2.50 V.',
+      mathInput: {
+        prompt:
+          'You build a non-inverting op-amp amplifier with `R_g = 10 kΩ` from `V₋` to ground and want closed-loop voltage gain `A_v = 5.0` (`0.50 V → 2.50 V`). What feedback resistor `R_f` (in `kΩ`) from `V_out` to `V₋` achieves `5.0×` gain?',
+        correctAnswer: 40,
+        acceptedAnswers: ['40', '40.0'],
+        unit: 'kΩ',
+        hint: 'Use 1 + R_f / R_g = 5.0, so R_f / 10 kΩ = 4.0.',
+        explanation:
+          'Exact! Gain = 1 + 40 kΩ / 10 kΩ = 1 + 4 = 5.0×, turning 0.50 V into a crisp, low-impedance 2.50 V output.',
+        misconceptions: [
+          {
+            value: '50',
+            feedback:
+              'Watch out for the “1 +” in non-inverting gain! R_f = 50 kΩ gives 1 + 50/10 = 6.0× gain (3.00 V), not 5.0×.',
+          },
+          {
+            value: '2',
+            feedback:
+              'R_f = 2 kΩ gives 1 + 2/10 = 1.2× gain—solve R_f / 10 kΩ = 5 − 1 = 4.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Protect an RC Filter From Downstream Loading',
+      prompt:
+        'An engineer designs a precision `R = 20 kΩ`, `C = 25 µF` low-pass filter (`τ = 0.50 s`), then wires its output straight into an old chart recorder whose input resistance is only `5 kΩ` to ground.',
+      quizPrompt:
+        'What goes wrong without an op-amp buffer—and how does inserting a unity-gain follower fix it?',
       options: [
         {
           id: 'a',
-          label: 'The 5 kΩ load forms a divider with the 20 kΩ filter resistor, dropping DC signal to 20% and shifting f_c upward 5×!',
+          label: 'Without a buffer, the 5 kΩ load forms a divider with 20 kΩ (shrinking DC signal to 20% and cutting Thévenin R to 4 kΩ so τ shrinks 5×!); a unity-gain buffer restores 100% DC level and exact τ = 0.50 s',
           isCorrect: true,
-          feedback: 'Spot on! Inserting a unity-gain op-amp buffer isolates the 20 kΩ filter so both its DC gain and its cutoff frequency stay exact.',
+          feedback:
+            'Brilliant Thévenin + op-amp synthesis! The 20 kΩ || 5 kΩ = 4 kΩ parallel equivalent ruins both amplitude and cutoff until the buffer isolates them.',
         },
         {
           id: 'b',
-          label: 'Nothing changes because capacitors isolate DC loads',
+          label: 'Nothing goes wrong because the 25 µF capacitor blocks DC loading',
           isCorrect: false,
-          feedback: 'The capacitor is in parallel to ground, so the 5 kΩ load connects directly across the output node and heavily loads the 20 kΩ resistor.',
+          feedback:
+            'In a low-pass filter, C goes to ground in parallel with the load—the 5 kΩ load still pulls DC current straight through the 20 kΩ series resistor!',
         },
         {
           id: 'c',
-          label: 'The output voltage increases by 5×',
+          label: 'A unity-gain buffer multiplies the voltage by 20× to compensate',
           isCorrect: false,
-          feedback: 'Passive resistive loading always reduces voltage, never amplifies it.',
+          feedback:
+            'A unity-gain follower has exact gain 1.0×; it fixes the problem by presenting near-infinite input impedance to the filter.',
+        },
+        {
+          id: 'd',
+          label: 'The 5 kΩ load makes τ five times SLOWER (2.50 s)',
+          isCorrect: false,
+          feedback:
+            'Parallel loading lowers effective Thévenin resistance from 20 kΩ down to 4 kΩ, making τ five times FASTER (0.10 s), not slower!',
         },
       ],
     },
@@ -475,93 +797,127 @@ export const EE_MODULE_5_LESSONS: Lesson[] = [
 
   buildEeCourseLesson({
     id: 'ee-c-5-6',
-    courseCode: 'E5.6',
+    courseCode: 'E5.7',
     unitId: 'ee-m5',
-    title: 'Transformers: Stepping Voltage Up & Down With Magnetic Flux',
-    subtitle: 'Why power grids ship electricity at hundreds of kilovolts and step it down at your street',
-    durationMinutes: 14,
+    title: 'Transformers & High-Voltage Grid Efficiency',
+    subtitle: 'Trading AC voltage for current via shared magnetic flux—and cutting power-line heat loss 100×',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
-    standardsTag: 'EE-5.6 Transformer Turns Ratio & Power Conservation',
+    standardsTag: 'EE-5.7 Ideal Transformer Ratios & Transmission Efficiency',
     prerequisiteIds: ['ee-c-3-5', 'ee-c-4-2', 'ee-c-1-4'],
-    prerequisites: ['Inductors, RMS AC voltage, and power'],
-    centralQuestion: 'How can a transformer turn 120 V AC into 12 V AC with no moving parts—and why does it completely refuse to work on DC batteries?',
-    interactionSummary: 'Adjust transformer turns ratio N₂/N₁ on the energy-conversion bench and verify V₂/V₁ = N₂/N₁ while I₂/I₁ = N₁/N₂ conserves power.',
-    observableOutcome: 'Compute secondary voltage, secondary current, and primary current for an ideal transformer and explain why high-voltage transmission slashes I²R line loss.',
-    tryFirst: {
-      title: 'Step Voltage Down & Watch Current Step Up',
-      prompt: 'Open the Transformer & Motor bench. Change the turns ratio N₂/N₁ and observe that stepping voltage down by 10× lets the secondary deliver 10× the primary current at the same power!',
+    prerequisites: ['Inductors, RMS AC voltage, and electrical power'],
+    centralQuestion:
+      'How do two coils wound on an iron core step 120 V AC down to 12 V AC with 98% efficiency—and why do continental power grids step voltage UP to 500,000 V?',
+    interactionSummary:
+      'Vary turns ratio N₂/N₁ on the transformer bench to verify V₂/V₁ = N₂/N₁ and I₁/I₂ = N₂/N₁ while power stays conserved.',
+    observableOutcome:
+      'Compute transformer voltages and currents from turns ratios and quantify I²R transmission loss savings at high voltage.',
+    buildDiscover: {
+      title: 'Trade Voltage for Current Like a Magnetic Gearbox',
+      prompt:
+        'Open the Transformer & Motor bench (`120 V` AC). Adjust the {{term:transformer-induction|transformer}} turns ratio `N₂ / N₁` and verify that stepping voltage down `10×` lets the secondary supply `10×` more current at the exact same wattage (`V₁ · I₁ = V₂ · I₂`)!',
       widget: {
         type: 'ee-devices-energy',
         mode: 'transformer-motor',
         initialVin: 120,
-        promptHint: 'Verify V₁ · I₁ = V₂ · I₂: a transformer never creates power—it trades voltage for current like a mechanical gearbox trades speed for torque.',
+        promptHint:
+          'Remember Faraday’s law: only CHANGING magnetic flux induces secondary voltage—steady DC batteries induce 0 V after turn-on!',
       },
-      insightCallout: 'Faraday’s law needs CHANGING magnetic flux (dΦ/dt). Steady DC creates constant flux, inducing 0 V on the secondary (and overheating the primary coil)!',
-    },
-    buildDiscover: {
-      title: 'Apply the Turns Ratio & Power Conservation',
-      prompt: 'An ideal step-down transformer has 1000 primary turns and 100 secondary turns (10:1). The primary connects to 120 V_rms AC, and the secondary powers a 2.0 A_rms load.',
-      quizPrompt: 'What are the secondary voltage V₂ and the primary current I₁?',
-      options: [
-        {
-          id: 'a',
-          label: 'V₂ = 12 V_rms and I₁ = 0.20 A_rms',
-          isCorrect: true,
-          feedback: 'Exact! V₂ = 120 × (100/1000) = 12 V, delivering P = 12 V × 2.0 A = 24 W. By power conservation, I₁ = 24 W / 120 V = 0.20 A.',
-        },
-        {
-          id: 'b',
-          label: 'V₂ = 12 V_rms and I₁ = 20 A_rms',
-          isCorrect: false,
-          feedback: 'Current scales OPPOSITE to voltage: stepping voltage down 10× makes primary current 10× SMALLER than secondary current.',
-        },
-        {
-          id: 'c',
-          label: 'V₂ = 1200 V_rms and I₁ = 2.0 A_rms',
-          isCorrect: false,
-          feedback: 'With fewer turns on the secondary (100 < 1000), this is a step-DOWN transformer, not step-up.',
-        },
-      ],
+      insightCallout:
+        'AC won the historic 1890s War of the Currents because passive transformers made stepping grid voltage up and down effortless and reliable!',
     },
     whyItWorks: {
-      title: 'Why High-Voltage Power Lines Save Megawatts',
-      prompt: 'Delivering power P over wires with resistance R_line wastes P_loss = I² · R_line = (P / V)² · R_line. Raising line voltage 10× cuts current 10×—and slashes transmission heat loss by 100×!',
-      equation: 'V₂ / V₁ = N₂ / N₁ = I₁ / I₂,   P_loss = I² · R_line',
-      equationCaption: 'Ideal transformer turns ratio and quadratic line-loss reduction',
+      title: 'Turns Ratio & the 100× High-Voltage Grid Advantage',
+      prompt:
+        'Delivering power `P` at `10×` higher line voltage requires `10×` less current `I = P / V`—which slashes cable heating `P_loss = I² · R_line` by `10² = 100×`!',
+      equation: 'V₂ / V₁ = N₂ / N₁ = I₁ / I₂,     P_line_loss = (P_delivered / V_line)² · R_line',
+      equationCaption: 'Ideal transformer scaling and inverse-square dependence of transmission loss on voltage',
       workedExample: {
-        title: '10× Higher Transmission Voltage = 100× Less Heat Waste',
-        problem: 'Deliver 120 kW over a 2 Ω power line at 1.2 kV vs 12 kV.',
+        title: 'Shipping 120 kW Over a 2 Ω Cable at 1.2 kV vs. 12 kV',
+        problem:
+          'Compare cable heat wasted delivering 120 kW across R_line = 2.0 Ω at 1,200 V versus stepping up 10× to 12,000 V.',
         steps: [
-          { expression: 'At 1.2 kV: I = 100 A → P_loss = 100² × 2 = 20,000 W (16.7% wasted)', explanation: 'High current heats the cables.' },
-          { expression: 'At 12 kV: I = 10 A → P_loss = 10² × 2 = 200 W (0.17% wasted)', explanation: '100× less heat lost in the exact same wires!' },
+          {
+            expression: 'At 1.2 kV: I = 120,000 / 1,200 = 100 A  →  P_loss = 100² × 2.0 = 20,000 W (16.7% lost!)',
+            explanation: 'Heavy current cooks the transmission cable.',
+          },
+          {
+            expression: 'At 12 kV: I = 120,000 / 12,000 = 10 A  →  P_loss = 10² × 2.0 = 200 W (only 0.17% lost!)',
+            explanation: 'Stepping voltage up 10× cuts wasted cable heat 100× on the exact same copper!',
+          },
         ],
-        takeaway: 'AC won the War of the Currents specifically because transformers make stepping voltage up and down effortless and ~98% efficient.',
+        takeaway:
+          'Power plants step voltage up to hundreds of kilovolts for long-haul travel, then pole and charger transformers step it safely back down for homes.',
       },
-      professorBody: 'Transformers also provide galvanic isolation: because energy crosses solely through a magnetic core with no copper wire connecting primary and secondary, isolation transformers protect humans and instruments from lethal ground faults.',
-      engineeringNote: 'Modern USB phone chargers shrink transformers to thumbnail size by rectifying AC to DC and switching it at 100 kHz—higher frequency needs far less iron core!',
+      goDeeper: {
+        title: 'Reflected Impedance & Galvanic Safety Isolation',
+        formula: 'Z_in = V₁ / I₁ = (N₁ / N₂)² · Z_load',
+        body: 'Looking into the primary coil, a secondary load Z_load looks multiplied by the SQUARE of the turns ratio (N₁/N₂)²! Audio and RF engineers use transformers for impedance matching, while hospital isolation transformers (1:1 turns) sever direct copper paths to earth ground so touching a single live wire cannot complete a shock loop.',
+        dimensionalOrEngineeringNote:
+          'Never connect a DC battery across an AC transformer primary: once flux stops changing, V₂ drops to 0 V and primary current shoots up to V_DC / R_wire!',
+      },
     },
     yourTurn: {
-      title: 'Why Not Plug a Transformer Into a Car Battery?',
-      prompt: 'Someone connects a 12 V DC car battery directly across a 12 V-to-120 V AC transformer primary to run a lamp.',
-      quizPrompt: 'What happens at the secondary output?',
+      title: 'Find Primary Current From Secondary Load',
+      prompt:
+        'Use turns ratio and power conservation to calculate primary wall current.',
+      mathInput: {
+        prompt:
+          'An ideal `10:1` step-down transformer (`N₁ = 1,000` turns on `120 V_rms`, `N₂ = 100` turns on `12 V_rms`) powers a `12 V`, `2.0 A_rms` (`24 W`) halogen lamp on its secondary. How many amperes (`A_rms`) of current `I₁` flow in the `120 V` primary coil?',
+        correctAnswer: 0.2,
+        acceptedAnswers: ['0.2', '0.20', '.2', '1/5'],
+        unit: 'A',
+        hint: 'Secondary power is 12 V × 2.0 A = 24 W. Ideal power conservation V₁ · I₁ = 24 W gives I₁ = 24 W / 120 V.',
+        explanation:
+          'Exact! Stepping voltage down 10× (120 V → 12 V) means primary current is 10× smaller than secondary current: 2.0 A / 10 = 0.20 A.',
+        misconceptions: [
+          {
+            value: '20',
+            feedback:
+              '20 A multiplied by 10 instead of dividing! If 120 V drew 20 A (2,400 W) to feed a 24 W lamp, conservation of energy would be violated.',
+          },
+          {
+            value: '2',
+            feedback:
+              'Current is NOT equal on both sides of a step-down transformer—POWER (V × I = 24 W) is conserved, so 120 V needs only 0.2 A.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Why Phone Chargers Shrunk From Heavy Bricks to Tiny Cubes',
+      prompt:
+        'Thirty years ago, a `15 W` wall adapter contained a heavy `60 Hz` iron transformer the size of a fist. Today a `65 W` USB-C charger fits in two fingers.',
+      quizPrompt:
+        'What electrical engineering trick allowed modern power supplies to shrink transformer cores so dramatically?',
       options: [
         {
           id: 'a',
-          label: 'After a tiny turn-on blip, V_out drops to 0 V—and high DC current overheats the primary winding',
-          isCorrect: true,
-          feedback: 'Correct! Steady DC produces zero changing magnetic flux, so zero steady secondary voltage is induced, and only small winding resistance limits primary current.',
+          label: 'Modern chargers eliminated magnetic induction and use simple voltage-divider resistors from 120 V down to 5 V',
+          isCorrect: false,
+          feedback:
+            'Dropping 115 V at 3 A in a resistor would burn 345 W of incandescent heat and offer zero safety isolation from mains!',
         },
         {
           id: 'b',
-          label: 'It produces a steady 120 V DC output cleanly',
-          isCorrect: false,
-          feedback: 'Transformers require changing flux (AC or pulsed switching) to induce secondary voltage.',
+          label: 'They rectify 60 Hz AC to DC first, chop it with fast MOSFETs at ~100,000 Hz, and pass high-frequency pulses through a tiny ferrite transformer before rectifying back to DC',
+          isCorrect: true,
+          feedback:
+            'Spot on! By Faraday’s law V = N·dΦ/dt, switching >1,500× faster induces the required voltage with tiny peak magnetic flux—shrinking core volume dramatically while keeping galvanic isolation!',
         },
         {
           id: 'c',
-          label: 'It produces 120 V AC at 60 Hz automatically',
+          label: 'Wall outlets now deliver 5 V DC instead of 120 V AC',
           isCorrect: false,
-          feedback: 'A passive transformer cannot create oscillation—you need an electronic inverter (switches) to chop DC into AC first.',
+          feedback:
+            'Household wall outlets still supply 120 V / 230 V AC at 60 / 50 Hz.',
+        },
+        {
+          id: 'd',
+          label: 'Tiny chargers violate V₁I₁ = V₂I₂ to multiply energy inside silicon',
+          isCorrect: false,
+          feedback:
+            'No circuit ever creates energy; switch-mode converters simply transfer packets of energy more frequently per second.',
         },
       ],
     },
@@ -569,188 +925,126 @@ export const EE_MODULE_5_LESSONS: Lesson[] = [
 
   buildEeCourseLesson({
     id: 'ee-c-5-7',
-    courseCode: 'E5.7',
+    courseCode: 'E5.8',
     unitId: 'ee-m5',
-    title: 'DC Motors, Generators & Back-EMF',
-    subtitle: 'Why a spinning motor draws LESS current than a stalled one—and doubles as a generator',
-    durationMinutes: 14,
-    difficulty: 'Intermediate',
-    standardsTag: 'EE-5.7 Electromechanical Conversion & Back-EMF',
-    prerequisiteIds: ['ee-c-5-6', 'ee-c-1-4'],
-    prerequisites: ['Transformers, magnetic induction, and power'],
-    centralQuestion: 'Why does a DC motor draw its biggest, most dangerous current when its shaft is jammed still—and draw far LESS current when spinning freely at top speed?',
-    interactionSummary: 'Adjust mechanical load torque on the DC motor workbench to see speed drop, back-EMF fall, armature current surge, and mechanical efficiency shift.',
-    observableOutcome: 'Compute motor armature current I = (V_s − E_back) / R_arm and explain why a spinning motor is simultaneously acting as a generator.',
-    tryFirst: {
-      title: 'Load a Spinning Motor & Watch Back-EMF Drop',
-      prompt: 'Switch to the Motor / Back-EMF view on the workbench. Increase shaft load from free-spinning to stalled and watch back-EMF collapse while current and copper heat surge!',
+    title: 'DC Motors, Back-EMF & Regenerative Braking',
+    subtitle: 'Why a free-spinning motor sips current, a jammed shaft gulps amps, and coasting recharges batteries',
+    durationMinutes: 6,
+    difficulty: 'Honors',
+    standardsTag: 'EE-5.8 Electromechanical Conversion & Back-EMF',
+    prerequisiteIds: ['ee-c-5-6', 'ee-c-5-3'],
+    prerequisites: ['Magnetic induction and MOSFET switching'],
+    centralQuestion:
+      'Why does a DC motor pull its largest, hottest current when jammed completely still—and sip only a fraction of that current when spinning fast?',
+    interactionSummary:
+      'Load a spinning DC motor on the energy bench from no-load cruise down to full stall while tracking speed, back-EMF, current, and efficiency.',
+    observableOutcome:
+      'Compute motor armature current I = (V_s − E_back) / R_arm, separate mechanical power from copper heat, and explain regenerative braking.',
+    buildDiscover: {
+      title: 'Load the Shaft & Watch Back-EMF Push Back',
+      prompt:
+        'Select **Motor / Back-EMF** on the workbench (`12 V`). Spin freely first, then add shaft load toward stall: as speed drops, {{term:back-emf|back-EMF}} falls, unleashing extra current and torque automatically!',
       widget: {
         type: 'ee-devices-energy',
         mode: 'transformer-motor',
         initialVin: 12,
-        promptHint: 'When spinning freely, back-EMF almost equals the 12 V supply, keeping current tiny. Stalling drops back-EMF to 0 V, unleashing full stall current V_s / R_arm!',
+        promptHint:
+          'At top free speed, E_back nearly matches 12 V so I is tiny. At stall (0 RPM), E_back = 0 V and current surges to V_s / R_arm!',
       },
-      insightCallout: 'A motor and a generator are the exact same physical machine: feed in electrical power to get motion, or spin the shaft mechanically to generate voltage (regenerative braking!).',
-    },
-    buildDiscover: {
-      title: 'Calculate Running Current vs Stall Current',
-      prompt: 'A 12 V DC motor has an internal winding resistance R_arm = 2.0 Ω. At cruising speed, its spinning rotor generates E_back = 10.0 V.',
-      quizPrompt: 'Compare its cruising current against its jammed stall current (E_back = 0 V).',
-      options: [
-        {
-          id: 'a',
-          label: '1.0 A cruising vs 6.0 A stalled',
-          isCorrect: true,
-          feedback: 'Exact! Cruising: I = (12 − 10) / 2.0 = 1.0 A. Stalled: I = (12 − 0) / 2.0 = 6.0 A (and 36× more winding heat I²R!).',
-        },
-        {
-          id: 'b',
-          label: '6.0 A cruising vs 1.0 A stalled',
-          isCorrect: false,
-          feedback: 'Opposite! Spinning creates opposing back-EMF that LIMITS current; stalling removes back-EMF and causes huge current.',
-        },
-        {
-          id: 'c',
-          label: '6.0 A in both cases because R_arm is constant',
-          isCorrect: false,
-          feedback: 'R_arm is constant, but the net voltage pushing current through R_arm is V_s − E_back, not V_s alone.',
-        },
-      ],
+      insightCallout:
+        'Every electric motor IS simultaneously a generator: spinning coils through magnets always induces an opposing voltage E_back proportional to speed!',
     },
     whyItWorks: {
-      title: 'Electrical-to-Mechanical Energy Bookkeeping',
-      prompt: 'Of the electrical power V_s · I entering the motor, I² · R_arm becomes copper heat in the windings, while E_back · I converts directly into mechanical shaft power (torque × angular speed)!',
-      equation: 'I = (V_s − E_back) / R_arm,   P_mech = E_back · I,   P_heat = I² · R_arm',
-      equationCaption: 'Armature current, mechanical shaft power, and winding heat loss',
+      title: 'Where Every Watt Goes Inside a Motor',
+      prompt:
+        'Multiplying `V_s = E_back + I · R_arm` by `I` splits input electrical power `V_s · I` cleanly into useful mechanical shaft power `E_back · I` plus copper winding heat `I² · R_arm`!',
+      equation: 'I = (V_s − E_back) / R_arm,     P_mech = E_back · I,     P_heat = I² · R_arm',
+      equationCaption: 'Motor armature circuit law and electrical-to-mechanical power balance',
       workedExample: {
-        title: 'Efficiency at Cruise vs Stall',
-        problem: 'Using V_s = 12 V, R_arm = 2 Ω, E_back = 10 V (I = 1 A), find electrical input power, shaft power, heat loss, and efficiency.',
+        title: 'Cruising Efficiency vs. Jammed Stall on a 12 V Motor (R_arm = 2.0 Ω)',
+        problem:
+          'Compare motor current, shaft power, and copper heat when cruising (E_back = 10.0 V) versus jammed at 0 RPM (E_back = 0 V).',
         steps: [
-          { expression: 'P_in = 12 V × 1.0 A = 12.0 W', explanation: 'Total battery power drawn.' },
-          { expression: 'P_mech = 10 V × 1.0 A = 10.0 W,  P_heat = 1² × 2 = 2.0 W', explanation: '10 W turns the shaft; 2 W heats the copper.' },
-          { expression: 'Efficiency = 10 / 12 = 83.3%', explanation: 'At stall, E_back = 0 → P_mech = 0 W, P_heat = 72 W (0% efficient!).' },
+          {
+            expression: 'Cruising: I = (12 − 10) / 2.0 = 1.0 A  →  P_mech = 10 W, P_heat = 2 W (83.3% efficient!)',
+            explanation: '10 W of the 12 W battery draw turns the wheels; only 2 W warms the windings.',
+          },
+          {
+            expression: 'Stalled (0 RPM): I = (12 − 0) / 2.0 = 6.0 A  →  P_mech = 0 W, P_heat = 72 W (36× hotter!)',
+            explanation: 'Zero motion means 100% of electrical input turns straight into destructive winding heat.',
+          },
         ],
-        takeaway: 'Every watt of back-EMF times current is useful mechanical work—that is why electric vehicles recover battery energy by letting motor back-EMF push current backward during braking.',
+        takeaway:
+          'Always size motor fuses, MOSFETs, and current limiters for startup/stall surge—and shut power off promptly if a robot mechanism jams!',
       },
-      professorBody: 'Because motor torque is proportional to current (τ = k_t · I) and back-EMF is proportional to speed (E_back = k_e · ω), a DC motor naturally self-regulates: heavier load slows it down slightly, dropping E_back so more current flows to supply the extra torque!',
-      engineeringNote: 'When sizing a MOSFET driver or fuse for a motor, always account for startup inrush and stall current—not just light cruising current.',
+      goDeeper: {
+        title: 'Torque-Speed Duality (k_t = k_e) & Regenerative Braking',
+        formula: 'τ_motor = k · I,     E_back = k · ω     (exact same constant k in SI units: N·m/A ≡ V·s/rad!)',
+        body: 'Lorentz force on current-carrying wires (τ = k·I) and Faraday induction on moving wires (E_back = k·ω) share the exact same geometric flux constant k! When an electric car coasts downhill so fast (or lowers effective drive voltage via PWM) that E_back > V_s, current reverses sign (I < 0): mechanical braking torque slows the wheels while pumping electrical power BACK into the battery pack.',
+        dimensionalOrEngineeringNote:
+          'Unit check: 1 N·m / A = 1 (J/rad) / (C/s) = 1 (J/C) · s/rad = 1 V / (rad/s)—confirming k_t = k_e by pure conservation of energy!',
+      },
     },
     yourTurn: {
-      title: 'Why Lights Dim When a Vacuum Cleaner Starts',
-      prompt: 'For the first fraction of a second when a heavy household motor switches on, room lights momentarily dip, then brighten right back up.',
-      quizPrompt: 'Which electrical mechanism explains that brief inrush dip?',
-      options: [
-        {
-          id: 'a',
-          label: 'At zero speed, back-EMF is 0 V, so the motor briefly pulls large stall current that drops voltage across house wiring resistance',
-          isCorrect: true,
-          feedback: 'Spot on! Once the rotor spins up within a split second, back-EMF builds, current drops to normal, and the lights recover.',
-        },
-        {
-          id: 'b',
-          label: 'The motor generates too much voltage when stationary',
-          isCorrect: false,
-          feedback: 'A stationary rotor generates zero back-EMF; it draws excess current rather than generating voltage.',
-        },
-        {
-          id: 'c',
-          label: 'The transformer outside turns off during motor startup',
-          isCorrect: false,
-          feedback: 'The dip is simply I · R_wire voltage drop caused by high zero-speed inrush current.',
-        },
-      ],
-    },
-  }),
-
-  buildEeCourseLesson({
-    id: 'ee-c-5-8',
-    courseCode: 'E5.8',
-    unitId: 'ee-m5',
-    title: 'System Design Check: Choosing the Right Active Device',
-    subtitle: 'Matching diodes, transistors, op-amps, and power converters to real engineering requirements',
-    durationMinutes: 13,
-    difficulty: 'Intermediate',
-    standardsTag: 'EE-5.8 Active Device Selection & Architecture',
-    prerequisiteIds: ['ee-c-5-2', 'ee-c-5-5', 'ee-c-5-7'],
-    prerequisites: ['Rectifiers, op-amps, transformers, and motors'],
-    centralQuestion: 'Given a system block diagram—from wall power to sensor buffer to motor actuator—how do engineers pick the right active device for each job?',
-    interactionSummary: 'Verify signal buffering, rail headroom, and switching protection across the Module 5 device workbench before moving into complete measurement systems.',
-    observableOutcome: 'Select the appropriate active building block (diode, MOSFET switch, op-amp buffer/amplifier, transformer) for power, signal, and protection tasks.',
-    tryFirst: {
-      title: 'Verify an Op-Amp Signal Conditioning Stage',
-      prompt: 'Configure the Op-Amp bench to boost a 0.60 V sensor voltage to 3.00 V without saturating a 5.0 V rail or loading the sensor.',
-      widget: {
-        type: 'ee-devices-energy',
-        mode: 'opamp-feedback',
-        initialVin: 0.6,
-        promptHint: 'Target gain = 3.00 / 0.60 = 5.0× (e.g., R_f = 40 kΩ, R_g = 10 kΩ). Confirm V_out stays cleanly below the supply rail.',
-      },
-      insightCallout: 'Great circuit design divides a big problem into clean stages: power conversion, sensor buffering/amplification, filtering, and protected switching.',
-    },
-    buildDiscover: {
-      title: 'Match Each Engineering Problem to Its Device',
-      prompt: 'A remote lake buoy needs to (1) stop a reversed solar-panel wire from frying electronics, (2) buffer a high-impedance sensor, and (3) turn a 12 V valve coil on and off from a 3.3 V logic pin.',
-      quizPrompt: 'Which trio of devices matches tasks (1), (2), and (3) in order?',
-      options: [
-        {
-          id: 'a',
-          label: '(1) Schottky diode, (2) Op-amp voltage follower, (3) Logic-level MOSFET + flyback diode',
-          isCorrect: true,
-          feedback: 'Textbook engineering! Low-drop diode for polarity protection, op-amp buffer for zero loading, and MOSFET + flyback diode for safe inductive switching.',
-        },
-        {
-          id: 'b',
-          label: '(1) Transformer, (2) Flyback diode, (3) Voltage divider',
-          isCorrect: false,
-          feedback: 'A transformer does not work on DC solar power, and a divider cannot isolate or drive a 12 V coil from 3.3 V.',
-        },
-        {
-          id: 'c',
-          label: '(1) Op-amp, (2) Inductor, (3) Resistor only',
-          isCorrect: false,
-          feedback: 'Op-amps do not protect power rails against reversed batteries, and a resistor alone cannot switch a 12 V load from 3.3 V.',
-        },
-      ],
-    },
-    whyItWorks: {
-      title: 'Signals vs Power: Two Different Design Mindsets',
-      prompt: 'In signal chains (sensors, filters, op-amps), accuracy, low noise, and zero loading matter most; power is milliwatts. In power stages (rectifiers, transformers, MOSFET switches, motors), efficiency, thermal dissipation, and voltage/current ratings dominate.',
-      equation: 'Signal Chain: high Z_in, accurate gain   |   Power Chain: low R_on, high η = P_out / P_in',
-      equationCaption: 'Core architectural split between signal processing and energy conversion',
-      workedExample: {
-        title: 'Keeping a Signal Chain Clean Inside a Motor System',
-        problem: 'Why do engineers route high-current motor ground returns separately from delicate millivolt sensor grounds?',
-        steps: [
-          { expression: 'Motor pulse I = 5 A across 0.05 Ω ground trace → ΔV_gnd = 250 mV!', explanation: 'Shared ground resistance injects 250 mV of noise.' },
-          { expression: 'Star grounding separates motor return from sensor reference', explanation: 'Sensor ground stays quiet at 0.000 V.' },
+      title: 'Compute Cruising Armature Current',
+      prompt:
+        'Calculate how much current a spinning robot motor draws once back-EMF builds up.',
+      mathInput: {
+        prompt:
+          'A `24 V` robot drive motor has winding resistance `R_arm = 3.0 Ω`. At steady cruising speed, its spinning rotor generates `E_back = 18 V`. How many amperes (`A`) of current `I` does the motor draw?',
+        correctAnswer: 2,
+        acceptedAnswers: ['2', '2.0'],
+        unit: 'A',
+        hint: 'Find the net voltage across the winding resistance (V_s − E_back = 24 − 18 = 6 V) and divide by R_arm = 3.0 Ω.',
+        explanation:
+          'Exact! Net voltage pushing current through R_arm is 24 V − 18 V = 6 V, so I = 6 V / 3.0 Ω = 2.0 A (delivering 36 W mechanical shaft power vs 12 W heat).',
+        misconceptions: [
+          {
+            value: '8',
+            feedback:
+              '8 A is the stalled 0-RPM current (24 V / 3.0 Ω)—while spinning, the 18 V back-EMF opposes the supply so only 6 V remains across R_arm!',
+          },
+          {
+            value: '6',
+            feedback:
+              '6 V is the net voltage V_s − E_back—divide 6 V by R_arm = 3.0 Ω to find current in amperes.',
+          },
         ],
-        takeaway: 'With active devices mastered, Module 6 puts everything together into a complete digital measurement system—culminating in your Odyssey Lake Station capstone.',
       },
-      professorBody: 'Every time you look inside a real instrument—an ECG monitor, an environmental buoy, or a robot controller—you will now recognize the same handful of active blocks working together.',
-      engineeringNote: 'Never treat “ground” as a magic zero-ohm void when heavy motor currents share a trace with millivolt sensors.',
     },
-    yourTurn: {
-      title: 'Check a Sensor Amplifier Headroom Spec',
-      prompt: 'A conductivity probe outputs 0.20 V to 2.20 V. You run it through a non-inverting op-amp with gain 2.0× powered from a single 5.0 V supply.',
-      quizPrompt: 'Will the output stay unclipped across the sensor’s entire operating range?',
+    applyIt: {
+      title: 'Why Room Lights Dip Briefly When a Big Motor Starts',
+      prompt:
+        'When an air-conditioner compressor or vacuum cleaner switches ON, nearby lamps on the same household branch circuit dim for ~0.2 seconds and then return to normal brightness.',
+      quizPrompt: 'Which sequence of physical events causes that momentary dip and recovery?',
       options: [
         {
           id: 'a',
-          label: 'Yes—output spans 0.40 V to 4.40 V, safely inside the 0–5.0 V rails',
+          label: 'At t = 0⁺ the stationary rotor has E_back = 0 V, pulling high stall inrush current that drops extra I·R_wire volts along the house wiring until the rotor spins up and E_back throttles current back down',
           isCorrect: true,
-          feedback: 'Exact! 0.20 × 2 = 0.40 V and 2.20 × 2 = 4.40 V, leaving comfortable headroom on a rail-to-rail 5 V op-amp.',
+          feedback:
+            'Complete physical chain! Zero initial speed → zero back-EMF → brief 5–6× inrush current → temporary line-drop sag → spin-up restores normal voltage.',
         },
         {
           id: 'b',
-          label: 'No—it clips at 2.50 V',
+          label: 'Stationary motors generate maximum back-EMF at startup and absorb light from nearby bulbs',
           isCorrect: false,
-          feedback: 'With a 5.0 V rail, the upper limit is near 5.0 V (or ~4.5 V for non-rail-to-rail op-amps), not 2.50 V.',
+          feedback:
+            'Back-EMF is proportional to rotational speed ω, so at rest (ω = 0) back-EMF is strictly zero.',
         },
         {
           id: 'c',
-          label: 'No—2.20 V × 2.0 = 6.60 V, which exceeds 5.0 V',
+          label: 'The utility substation turns off 60 Hz power whenever a household switch closes',
           isCorrect: false,
-          feedback: 'Check the arithmetic: 2.20 × 2.0 = 4.40 V, which fits cleanly under 5.0 V.',
+          feedback:
+            'The grid stays live continuously; the local dip comes from Ohm’s law across your home’s copper branch wiring resistance.',
+        },
+        {
+          id: 'd',
+          label: 'Motor winding resistance R_arm starts near 0 Ω when cold and increases 10× within 0.2 seconds',
+          isCorrect: false,
+          feedback:
+            'Copper motor windings warm only slightly in 0.2 s (that happens in tungsten bulb filaments at 2,500 °C, whereas motors throttle current via magnetic back-EMF!).',
         },
       ],
     },

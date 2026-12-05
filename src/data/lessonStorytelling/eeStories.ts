@@ -198,60 +198,32 @@ export const EE_LESSON_STORIES: LessonNarrativeRegistry = {
       'Stretching battery life comes down to two levers: trimming average watts across sleep-and-wake cycles and choosing high-efficiency converters that stop warming your pocket.',
   },
   'ee-c-1-6': {
-    storyTitle: 'One Misread Prefix Between Microfarads and Millifarads',
+    storyTitle: 'Sea Level on a Schematic Map—and the Prefix That Froze a Timer',
     storyHook:
-      'During a late-night prototype build, an engineer swaps a "10 mF" part into a timing circuit meant for "10 µF." Instead of blinking once per second, the status light freezes dark for sixteen minutes—off by a factor of a thousand from a single Greek letter.',
+      'Two hikers argue over a ridge: one calls it 300 meters high from valley camp, the other calls it 1,800 meters above sea level—yet both agree on the 300-meter climb! Meanwhile in a lab, swapping "10 mF" for "10 µF" freezes a blink circuit for sixteen minutes. Mastering zero-volt ground flags and powers-of-1,000 prefixes makes every schematic crystal clear.',
     contextWhyItMatters:
-      'Electrical quantities span fifteen orders of magnitude on the same circuit board, from picoamp sensor leakage to kiloamp starter surges.',
+      'Schematics rely on a shared 0 V ground reference to label node voltages cleanly, and SI prefixes span fifteen orders of magnitude without decimal-point disasters.',
     basicsPlainLanguage:
-      'Rather than writing strings of zeros that blur together, engineers step in clean jumps of a thousand: milli (thousandths), micro (millionths), nano (billionths), kilo (thousands), and mega (millions). Pairing prefixes prevents silly calculator slips—for instance, volts divided by kilohms automatically gives milliamps.',
+      'Because only voltage *differences* push current, we can plant a "0 V ground" flag on any convenient wire; moving that flag shifts single-node labels up or down together without changing a single current! And pairing prefixes—like dividing volts by kilohms to get milliamps directly—turns long strings of zeros into effortless mental math.',
     foundationalPrinciples: [
       {
-        title: 'Powers-of-Thousand Ladder',
+        title: 'Ground Sets Schematic Sea Level',
         explanation:
-          'Each standard SI prefix shifts the decimal three places (10³ kilo, 10⁻³ milli, 10⁻⁶ micro, 10⁻⁹ nano, 10⁻¹² pico).',
+          'Labeling a single node "+5 V" means "5 V above the chosen 0 V reference node"; shifting ground leaves every component drop V_A − V_B unchanged.',
       },
       {
-        title: 'Natural Prefix Pairing',
+        title: 'Powers-of-Thousand Prefix Ladder',
         explanation:
-          'Dividing volts by kilohms yields milliamps directly, and multiplying milliamps by kilohms yields volts without touching scientific notation.',
+          'Standard engineering prefixes step cleanly by factors of 1,000: kilo (10³), milli (10⁻³), micro (10⁻⁶), nano (10⁻⁹), and pico (10⁻¹²).',
       },
       {
-        title: 'Physical Plausibility Checks',
+        title: 'Natural kΩ · mA = V Pairing',
         explanation:
-          'Sanity-checking whether an answer implies 50 kiloamps in a headphone cord catches misplaced decimals before hardware is built.',
+          'Multiplying kilohms (10³) by milliamperes (10⁻³) cancels the powers of ten automatically to give volts with zero calculator clutter.',
       },
     ],
     storyResolution:
-      'Fluent prefix habits turn intimidating strings of zeros into instant mental arithmetic—saving sixteen-minute waits and smoked prototypes.',
-  },
-  'ee-c-1-7': {
-    storyTitle: 'Sea Level on a Topographic Map of Circuits',
-    storyHook:
-      'Two hikers argue over the height of a ridge: one calls it 300 meters high measured from the valley camp, the other calls it 1,800 meters above sea level. Neither is wrong about the cliff steepness—they just picked different zero marks.',
-    contextWhyItMatters:
-      'Every schematic uses ground symbols to declutter wiring and give every single-node voltage label an unambiguous meaning.',
-    basicsPlainLanguage:
-      'Because only voltage *differences* push current, we are free to pick any convenient node in a circuit, plant a flag there, and call its potential zero volts. That chosen reference node is "ground." Changing which node we call zero shifts every single-node label up or down together without changing a single current anywhere.',
-    foundationalPrinciples: [
-      {
-        title: 'Arbitrary Zero Reference',
-        explanation:
-          'Labeling a node "5 V" is shorthand for "5 V higher than the chosen 0 V reference node."',
-      },
-      {
-        title: 'Invariant Branch Drops',
-        explanation:
-          'Shifting the reference node adds a constant offset to all node potentials, which cancels out completely in V_AB = V_A − V_B.',
-      },
-      {
-        title: 'Shared Return Path Clarity',
-        explanation:
-          'All ground symbols of the same type on a schematic are electrically wired together as the common return path.',
-      },
-    ],
-    storyResolution:
-      'Ground is rarely literal dirt under your shoes—it is sea level on your schematic map so everyone agrees what "+5 V" means.',
+      'Plant a clear 0 V reference flag and pair kilohms with milliamps, and schematics become an unambiguous map you can read at a glance.',
   },
   'ee-c-1-8': {
     storyTitle: 'The Blown Multimeter Fuse Everyone Remembers Once',
@@ -282,32 +254,32 @@ export const EE_LESSON_STORIES: LessonNarrativeRegistry = {
       'Remembering "across for push, inline for flow" protects both your readings and the lab’s fuse jar every time you pick up probes.',
   },
   'ee-c-2-1': {
-    storyTitle: 'Three Knobs on a Benchtop Power Supply',
+    storyTitle: 'When Two Batteries Push Into the Same Crossroads',
     storyHook:
-      'In a repair shop, a technician dials a bench supply slowly up on a silent vintage radio board while watching the current readout climb: 20 mA, 40 mA, then suddenly 900 mA! Instantly she dials back down—one glance at V/I told her a hidden component had shorted before anything got hot.',
+      'On a satellite power bus, a 12-volt solar array feeds a central node from the left while a 6-volt backup battery feeds that exact same node from the right. Suddenly neither resistor is simply in series or in parallel! How do university engineers and SPICE simulators untangle multi-source webs without breaking a sweat?',
     contextWhyItMatters:
-      'Rearranging V = IR in your head turns any two known circuit measurements into an X-ray of the unseen third.',
+      'Nodal analysis and superposition unlock every linear circuit—from audio mixers summing four microphones to SPICE engines solving million-transistor chips.',
     basicsPlainLanguage:
-      'Ohm’s law is one relationship wearing three hats: multiply current by resistance to predict voltage drop, divide voltage by resistance to predict current, or divide voltage by current to uncover an unknown resistance hiding inside a sealed box.',
+      'You have two clean superpowers whenever simple series-parallel rules get stuck. First, *Nodal Analysis*: label the unknown crossroads voltage V_A and require all branch currents leaving V_A to sum to zero. Second, *Superposition*: silence all sources except one at a time (turning off voltage sources into plain wires), find each source’s contribution, and add them up!',
     foundationalPrinciples: [
       {
-        title: 'Local Branch Scope',
+        title: 'Unknown Node Voltages as Master Variables',
         explanation:
-          'Always pair the voltage *across* a specific resistor with the current *through* that exact same resistor—never mix source voltage with a partial branch resistance.',
+          'Expressing every resistor current as (V_node − V_neighbor) / R turns KCL at each non-reference node into clean, systematic algebra.',
       },
       {
-        title: 'Three Algebraic Views',
+        title: 'Linear Superposition Additivity',
         explanation:
-          'V = IR predicts drop, I = V / R predicts flow, and R = V / I diagnoses effective load resistance from live meter data.',
+          'In any linear resistor network, total voltage or current equals the algebraic sum of the responses caused by each independent source acting alone.',
       },
       {
-        title: 'Proportional Scaling Sense',
+        title: 'Zeroing Sources Properly (0 V = Wire, 0 A = Open)',
         explanation:
-          'Before touching a calculator, check the trend: higher R at fixed V must always yield smaller I.',
+          'Deactivating an ideal voltage source sets its drop to 0 V (short wire), whereas deactivating a current source sets its flow to 0 A (open break)—and power I²R never superposes linearly!',
       },
     ],
     storyResolution:
-      'When you pair local voltage with local current faithfully, Ohm’s law turns raw meter numbers into instant physical intuition.',
+      'Whether you balance outgoing currents at V_A or add one source’s push at a time, multi-battery crossroads yield to calm, mechanical steps.',
   },
   'ee-c-2-2': {
     storyTitle: 'One Tollbooth Lane vs. Opening Five Side-by-Side',
@@ -1149,34 +1121,6 @@ export const EE_LESSON_STORIES: LessonNarrativeRegistry = {
     storyResolution:
       'Motors and generators aren’t cousins—they are the exact same copper-and-magnet machine trading speed for voltage and torque for current.',
   },
-  'ee-c-5-8': {
-    storyTitle: 'Picking the Right Tool From the Silicon Drawer',
-    storyHook:
-      'Open an electronics catalog and five seemingly similar parts stare back: diodes, BJTs, MOSFETs, op-amps, and relays. Beginners freeze wondering which belongs where; seasoned designers match each job’s signal size, power level, and isolation needs in seconds.',
-    contextWhyItMatters:
-      'Architectural component selection prevents over-engineered boards and mismatched failures before detailed schematic layout begins.',
-    basicsPlainLanguage:
-      'Each active device has one natural superpower: diodes steer one-way currents automatically, MOSFETs switch heavy DC loads cleanly from logic pins, op-amps measure and condition precision analog signals without loading them, and relays or transformers provide complete electrical isolation when two circuits must not share ground.',
-    foundationalPrinciples: [
-      {
-        title: 'Power Switching vs. Linear Conditioning',
-        explanation:
-          'Use saturated MOSFETs (plus flyback protection on inductive loads) for efficient on/off power control, and feedback op-amps for accurate analog scaling.',
-      },
-      {
-        title: 'Passive One-Way Steering',
-        explanation:
-          'Choose silicon or Schottky diodes whenever current direction itself—not an external control pin—should open or close the path.',
-      },
-      {
-        title: 'Galvanic Isolation Boundaries',
-        explanation:
-          'When high-voltage mains or noisy motor grounds must stay physically separated from user logic, optocouplers, relays, or transformers bridge the gap safely.',
-      },
-    ],
-    storyResolution:
-      'Once you ask "Am I steering, switching watts, conditioning millivolts, or isolating grounds?", the five-drawer silicon cabinet organizes itself.',
-  },
   'ee-c-6-1': {
     storyTitle: 'Teaching Cold Silicon to Feel Warmth, Light, and Strain',
     storyHook:
@@ -1374,31 +1318,31 @@ export const EE_LESSON_STORIES: LessonNarrativeRegistry = {
       'Testing clean interface handoffs turns a baffling multi-domain mystery into three calm measurements and one decisive fix.',
   },
   'ee-c-6-8': {
-    storyTitle: 'Rescuing the Odyssey Lake Station Before the Storm',
+    storyTitle: 'Qualifying the Odyssey Lake Station Before the Storm',
     storyHook:
-      'Out on Odyssey Lake, an automated buoy watching water temperature and wave surges starts streaming erratic spikes right as an autumn front rolls in. Every idea from this course—dividers, op-amp loading, RC anti-aliasing, ADC scaling, and power budgeting—converges on one live workbench.',
+      'Out on Odyssey Lake, an automated water-conductivity buoy starts firing false salinity alarms every time its bilge pump clicks on—right before an autumn storm rolls in. Every concept from this course—buffered dividers, RC time constants, Nyquist sampling, ADC bits, and solar milliwatts—converges on one live 3-trace workbench.',
     contextWhyItMatters:
-      'Capstone synthesis proves you don’t just know isolated formulas—you can architect and rescue a complete physical-to-digital instrument.',
+      'Capstone synthesis proves you don’t just know isolated formulas—you can qualify and defend a complete mixed-signal scientific instrument.',
     basicsPlainLanguage:
-      'Follow one water measurement from lake to radio packet: the thermistor divider needs an op-amp buffer so conditioning doesn’t load it down; an RC low-pass filter set below half the sample rate blocks motor ripple from aliasing; and clean 12-bit scaling plus sleep duty-cycling keeps readings accurate all winter.',
+      'Follow one conductivity reading from water to radio alert: an op-amp buffer prevents downstream loading; an RC filter around τ = 0.50 s crushes brief 0.15 s pump glitches while letting real storm runoff cross threshold under 1.50 s; and a 10-bit ADC at 5 Hz delivers 0.013 mS/cm precision on just 9.55 mW!',
     foundationalPrinciples: [
       {
-        title: 'Impedance Isolation Across Stages',
+        title: 'Timescale Separation Crushes Glitches',
         explanation:
-          'High-output-resistance sensor dividers stay accurate when buffered before driving filters or switched-capacitor ADC inputs.',
+          'Choosing τ ≈ 0.50 s sits cleanly between the 0.15 s pump spike (rejected below threshold) and the 1.50 s event detection deadline.',
       },
       {
-        title: 'Matched Anti-Alias & Time Constant',
+        title: 'Physical-Unit Quantization Verification',
         explanation:
-          'Choose RC cutoff high enough to track real lake waves faithfully while attenuating pump interference well below f_s / 2.',
+          'Upgrading from 8-bit (0.0516 mS/cm) to 10-bit (0.0129 mS/cm) satisfies the ≤ 0.050 mS/cm water-chemistry spec with nearly 4× margin.',
       },
       {
-        title: 'Holistic Power & Calibration Check',
+        title: 'Simultaneous Multi-Spec Margin Defense',
         explanation:
-          'End-to-end verification checks physical units, rail headroom, LSB resolution, and battery watt-hours together as one coherent design.',
+          'Sampling at 5 Hz (T_s = 0.20 s) keeps total station power at 9.55 mW—well inside the 15.0 mW solar budget while confirming real events rapidly.',
       },
     ],
     storyResolution:
-      'From electron push in copper all the way to clean telemetry over choppy water, you can trace, predict, and debug every link in an electrical system.',
+      'From electron push in copper all the way to verified storm telemetry over choppy water, you can model, tune, and defend every stage of a real electrical system.',
   },
 };

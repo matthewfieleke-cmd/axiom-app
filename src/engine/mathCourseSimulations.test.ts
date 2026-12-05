@@ -143,7 +143,7 @@ describe('mathCourseSimulations — pure deterministic math labs (M1–M8)', () 
 });
 
 describe('Mathematics M1–M8 Gold-Standard Curriculum Graph Integrity', () => {
-  it('contains 8 balanced modules (7–8 lessons each, <= 8 cap) and 60 complete lessons registered in ALL_LESSONS (406 total)', () => {
+  it('contains 8 balanced modules (7–8 lessons each, <= 8 cap) and 60 complete lessons registered in ALL_LESSONS (402 total)', () => {
     assert.equal(MATH_COURSE_MODULES.length, 8);
     assert.equal(MATH_COURSE_LESSONS.length, 60);
     for (const mod of MATH_COURSE_MODULES) {
@@ -152,7 +152,7 @@ describe('Mathematics M1–M8 Gold-Standard Curriculum Graph Integrity', () => {
         `Subtopic ${mod.id} must have 7–8 lessons so 3D rooms never pan, got ${mod.lessons.length}`
       );
     }
-    assert.equal(ALL_LESSONS.length, 406);
+    assert.equal(ALL_LESSONS.length, 402);
 
     const seenIds = new Set<string>();
     const seenCodes = new Set<string>();

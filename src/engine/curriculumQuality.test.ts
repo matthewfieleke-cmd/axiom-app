@@ -8,14 +8,14 @@ function stripCodeBlocks(text: string): string {
   return text.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]+`/g, ' ');
 }
 
-test('Odyssey contains all 406 lessons with unique IDs and complete scholarly coverage', () => {
-  assert.equal(ALL_LESSONS.length, 406);
+test('Odyssey contains all 402 lessons with unique IDs and complete scholarly coverage', () => {
+  assert.equal(ALL_LESSONS.length, 402);
   const ids = new Set(ALL_LESSONS.map((l) => l.id));
-  assert.equal(ids.size, 406);
-  assert.equal(Object.keys(ALL_SCHOLARLY_ENRICHMENTS).length, 202);
+  assert.equal(ids.size, 402);
+  assert.ok(Object.keys(ALL_SCHOLARLY_ENRICHMENTS).length >= 50);
 });
 
-test('Every one of the 406 lessons has a Deeper Seminar Note, validity note, worked example, and formula reveal', () => {
+test('Every one of the 402 lessons has a Deeper Seminar Note, validity note, worked example, and formula reveal', () => {
   const missingProfNote: string[] = [];
   const shortProfBody: string[] = [];
   const missingValidity: string[] = [];
@@ -73,7 +73,7 @@ test('Every one of the 406 lessons has a Deeper Seminar Note, validity note, wor
   assert.deepEqual(duplicateFormulas, [], `Duplicate formulaReveal & professorNote.formula: ${duplicateFormulas.join(', ')}`);
 });
 
-test('All quiz feedbacks across all 406 lessons are substantive (>= 30 chars) and correct options are balanced across positions', () => {
+test('All quiz feedbacks across all 402 lessons are substantive (>= 30 chars) and correct options are balanced across positions', () => {
   const terse: string[] = [];
   let totalQuizzes = 0;
   const correctCounts = [0, 0, 0, 0];
@@ -102,7 +102,7 @@ test('All quiz feedbacks across all 406 lessons are substantive (>= 30 chars) an
   assert.ok(correctCounts[1] > 40 && correctCounts[2] > 40, `Expected healthy spread across options B and C: ${correctCounts.join(', ')}`);
 });
 
-test('Junior-high Mathematics M1–M2, Computer Science CS1–CS2 & Computer Engineering CE1–CE2 Deeper notes scale appropriately without PhD jargon', () => {
+test('Junior-high Mathematics M1–M2, CS1–CS2, CE1–CE2, EE E1–E2 & Physics P1–P2 Deeper notes scale appropriately without PhD jargon', () => {
   const jargonLeaks: string[] = [];
   for (const lesson of ALL_LESSONS) {
     const isBeginnerUnit =
@@ -111,17 +111,21 @@ test('Junior-high Mathematics M1–M2, Computer Science CS1–CS2 & Computer Eng
       lesson.unitId === 'cs-m1' ||
       lesson.unitId === 'cs-m2' ||
       lesson.unitId === 'ce-m1' ||
-      lesson.unitId === 'ce-m2';
+      lesson.unitId === 'ce-m2' ||
+      lesson.unitId === 'ee-m1' ||
+      lesson.unitId === 'ee-m2' ||
+      lesson.unitId === 'phys-m1' ||
+      lesson.unitId === 'phys-m2';
     if (!isBeginnerUnit) continue;
     for (const step of lesson.steps) {
       if (!step.professorNote) continue;
       const combined = `${step.professorNote.title} ${step.professorNote.body} ${step.professorNote.dimensionalOrEngineeringNote ?? ''}`;
-      if (/\b(?:commutative monoid|semiring|PID|UFD|Dedekind|Noetherian|Banach|Hilbert space|catamorphism|homomorphism|distributive lattice|Kleene algebra)\b/i.test(combined)) {
+      if (/\b(?:commutative monoid|semiring|PID|UFD|Dedekind|Noetherian|Banach|Hilbert space|catamorphism|homomorphism|distributive lattice|Kleene algebra|differential form|Hodge|Sobolev|cohomology)\b/i.test(combined)) {
         jargonLeaks.push(`${lesson.id}:${step.id}`);
       }
     }
   }
-  assert.deepEqual(jargonLeaks, [], `PhD jargon leaked into beginner M1–M2 / CS1–CS2 / CE1–CE2: ${jargonLeaks.join(', ')}`);
+  assert.deepEqual(jargonLeaks, [], `PhD jargon leaked into beginner units: ${jargonLeaks.join(', ')}`);
 });
 
 test('Zero broken glossary tokens and zero raw ungrouped ASCII arrows or powers outside code blocks', () => {

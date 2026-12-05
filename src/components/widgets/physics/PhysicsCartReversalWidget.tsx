@@ -142,11 +142,11 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
 
   return (
     <div
-      className="rounded-2xl border border-[#DDD5C5] bg-[#FCFBF7] p-4 shadow-xs sm:p-5 dark:border-[#243A52] dark:bg-[#122234]"
+      className="rounded-2xl border border-[#DDD5C5] bg-[#FCFBF7] p-3 shadow-xs sm:p-4 dark:border-[#243A52] dark:bg-[#122234]"
       data-testid="phys-cart-reversal"
     >
       {/* Compact Workbench Mode Tabs + Reset */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5DFD2] pb-2.5 dark:border-[#1D3045]">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5 border-b border-[#E5DFD2] pb-2 dark:border-[#1D3045]">
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -154,7 +154,7 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
               setActiveTab('reversal-lab');
               setRunningTransfer(false);
             }}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
               activeTab === 'reversal-lab'
                 ? 'bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#0B1623]'
                 : 'bg-[#F6F2E9] text-[#42586E] hover:bg-[#EFE9DC] dark:bg-[#0B1623] dark:text-[#A5B8CB] dark:hover:bg-[#182C42]'
@@ -169,33 +169,33 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
               setActiveTab('early-release');
               setRunning(false);
             }}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
               activeTab === 'early-release'
                 ? 'bg-[#C47A14] text-white dark:bg-[#F59E0B] dark:text-[#0B1623]'
                 : 'bg-[#F6F2E9] text-[#42586E] hover:bg-[#EFE9DC] dark:bg-[#0B1623] dark:text-[#A5B8CB] dark:hover:bg-[#182C42]'
             }`}
             data-testid="tab-cart-early-release"
           >
-            2. Transfer: Release Force Early
+            2. Release Force Early
           </button>
         </div>
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-1 rounded-lg border border-[#DDD5C5] bg-[#F6F2E9] px-2.5 py-1 text-xs font-medium text-[#10253A] hover:bg-[#EFE9DC] dark:border-[#243A52] dark:bg-[#0B1623] dark:text-[#F3EFE6] dark:hover:bg-[#182C42]"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#DDD5C5] bg-[#F6F2E9] px-2 py-1 text-xs font-medium text-[#10253A] hover:bg-[#EFE9DC] dark:border-[#243A52] dark:bg-[#0B1623] dark:text-[#F3EFE6] dark:hover:bg-[#182C42]"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset
         </button>
       </div>
 
       {/* STAGE FIRST: Live Motion Track + Moving Cart + Force & Velocity Arrows */}
-      <div className="mb-3 rounded-xl border border-[#DDD5C5] bg-[#F6F2E9] p-3.5 dark:border-[#243A52] dark:bg-[#0B1623]">
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="mb-2 rounded-xl border border-[#DDD5C5] bg-[#F6F2E9] p-2.5 sm:p-3 dark:border-[#243A52] dark:bg-[#0B1623]">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
           <span className="font-mono font-semibold text-[#42586E] dark:text-[#A5B8CB]">
             LIVE TRACK ·{' '}
             {frictionOn && activeTab === 'reversal-lab'
               ? 'Friction ON (μ = 0.08)'
-              : 'Frictionless Track (μ = 0)'}
+              : 'Frictionless (μ = 0)'}
           </span>
           <span
             className="font-mono font-semibold tabular-nums text-[#10253A] dark:text-[#F3EFE6]"
@@ -209,7 +209,7 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
 
         <svg
           viewBox="0 0 640 108"
-          className="h-28 w-full sm:h-32"
+          className="h-20 w-full sm:h-28"
           role="img"
           aria-label="2 kg cart on horizontal track with velocity and force arrows"
         >
@@ -496,9 +496,9 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
       )}
 
       {/* Synchronized Velocity vs Time Graph + Live Evidence & Equations */}
-      <div className="mb-3 grid gap-3 md:grid-cols-[1.35fr_0.85fr]">
-        <div className="rounded-xl border border-[#243A52] bg-[#10253A] p-3 text-[#F3EFE6]">
-          <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#A5B8CB]">
+      <div className="mb-2 grid gap-2 md:grid-cols-[1.35fr_0.85fr]">
+        <div className="rounded-xl border border-[#243A52] bg-[#10253A] p-2.5 text-[#F3EFE6]">
+          <div className="mb-0.5 flex items-center justify-between text-[11px] font-semibold text-[#A5B8CB]">
             <span>Velocity Graph v(t)</span>
             <span className="font-mono text-[#2DD4BF]" data-testid="cart-slope-readout">
               Slope dv/dt = {state.velocitySlopeMs2.toFixed(1)} m/s²
@@ -506,7 +506,7 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
           </div>
           <svg
             viewBox="0 0 390 154"
-            className="h-36 w-full"
+            className="h-24 w-full sm:h-32"
             role="img"
             aria-label="Velocity versus time graph"
           >
@@ -583,36 +583,26 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
         </div>
 
         {/* Synchronized Live Evidence & Equation Box */}
-        <div className="flex flex-col justify-between rounded-xl border border-[#DDD5C5] bg-[#F6F2E9] p-3 text-xs dark:border-[#243A52] dark:bg-[#0B1623]">
-          <div className="space-y-1.5">
-            <div className="font-mono text-[11px] font-bold text-[#42586E] dark:text-[#A5B8CB]">
-              Live Physics Evidence
-            </div>
-            <div className="flex justify-between font-mono">
-              <span className="text-[#42586E] dark:text-[#A5B8CB]">Net Force F:</span>
+        <div className="flex flex-col justify-between rounded-xl border border-[#DDD5C5] bg-[#F6F2E9] p-2.5 text-xs dark:border-[#243A52] dark:bg-[#0B1623]">
+          <div className="grid grid-cols-3 gap-1.5 font-mono text-[11px] md:block md:space-y-1.5">
+            <div className="rounded bg-[#FCFBF7] px-1.5 py-1 md:flex md:justify-between md:bg-transparent md:p-0 dark:bg-[#122234] md:dark:bg-transparent">
+              <span className="block text-[10px] text-[#42586E] md:inline md:text-[11px] dark:text-[#A5B8CB]">Net Force:</span>
               <span className="font-bold text-[#BE123C] dark:text-[#FB7185]" data-testid="cart-force-val">
-                {state.netForceN.toFixed(1)} N {state.netForceN < 0 ? '(Left)' : '(Zero)'}
+                {state.netForceN.toFixed(1)} N
               </span>
             </div>
-            <div className="flex justify-between font-mono">
-              <span className="text-[#42586E] dark:text-[#A5B8CB]">Accel a = F/m:</span>
+            <div className="rounded bg-[#FCFBF7] px-1.5 py-1 md:flex md:justify-between md:bg-transparent md:p-0 dark:bg-[#122234] md:dark:bg-transparent">
+              <span className="block text-[10px] text-[#42586E] md:inline md:text-[11px] dark:text-[#A5B8CB]">Accel F/m:</span>
               <span className="font-bold text-[#10253A] dark:text-[#F3EFE6]" data-testid="cart-accel-val">
                 {state.a.toFixed(1)} m/s²
               </span>
             </div>
-            <div className="flex justify-between font-mono">
-              <span className="text-[#42586E] dark:text-[#A5B8CB]">Velocity v(t):</span>
+            <div className="rounded bg-[#FCFBF7] px-1.5 py-1 md:flex md:justify-between md:bg-transparent md:p-0 dark:bg-[#122234] md:dark:bg-transparent">
+              <span className="block text-[10px] text-[#42586E] md:inline md:text-[11px] dark:text-[#A5B8CB]">Velocity:</span>
               <span className="font-bold text-[#0F766E] dark:text-[#2DD4BF]" data-testid="cart-vel-val">
                 {state.v >= 0 ? '+' : ''}
                 {state.v.toFixed(1)} m/s
               </span>
-            </div>
-            <div className="mt-2 rounded-lg border border-[#DDD5C5] bg-[#FCFBF7] p-2 font-mono text-[11px] text-[#10253A] dark:border-[#243A52] dark:bg-[#122234] dark:text-[#F3EFE6]">
-              {activeTab === 'reversal-lab'
-                ? 'v(t) = +3 + (−1)·t'
-                : curTime <= releaseTimeS
-                  ? 'v(t) = +3 + (−1)·t (F ON)'
-                  : `v(t) = +${state.v.toFixed(1)} m/s (F OFF)`}
             </div>
           </div>
 
@@ -625,7 +615,7 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
                 setRunning(false);
                 setPausedAtTurn(false);
               }}
-              className={`mt-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+              className={`mt-2 inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                 frictionOn
                   ? 'border-[#C47A14] bg-[#FEF7EC] text-[#B45309] dark:border-[#F59E0B] dark:bg-[#451A03]/50 dark:text-[#FBBF24]'
                   : 'border-[#DDD5C5] bg-[#FCFBF7] text-[#10253A] hover:bg-[#EFE9DC] dark:border-[#243A52] dark:bg-[#122234] dark:text-[#F3EFE6]'
@@ -643,21 +633,21 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
 
       {/* Compact Prediction Strip (Tab 1) or Release-Time Controls (Tab 2) */}
       {activeTab === 'reversal-lab' ? (
-        <div className="mb-3 rounded-xl border border-[#DDD5C5] bg-[#F6F2E9]/80 p-3 dark:border-[#243A52] dark:bg-[#0B1623]">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="mb-2 rounded-xl border border-[#DDD5C5] bg-[#F6F2E9]/80 p-2.5 dark:border-[#243A52] dark:bg-[#0B1623]">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
             <span className="font-semibold text-[#10253A] dark:text-[#F3EFE6]">
-              Sketch your prediction on the v(t) graph (dashed amber line):
+              Predict v(t) graph shape:
             </span>
             <span className="font-mono text-[11px] text-[#0F766E] dark:text-[#2DD4BF]">
-              a = F / m = −2 / 2 = −1.0 m/s²
+              a = F / m = −1.0 m/s²
             </span>
           </div>
-          <div className="grid gap-1.5 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-1.5">
             {(
               [
-                ['down-linear', 'Straight line sloping down through 0 into negative v'],
-                ['stops-flat', 'Slopes down to 0 and stays flat at rest'],
-                ['instant-flip', 'Jumps instantly from +3 to −3 m/s'],
+                ['down-linear', 'Linear through 0 into −v'],
+                ['stops-flat', 'Slopes to 0 & stays flat'],
+                ['instant-flip', 'Jumps +3 to −3 m/s'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -667,7 +657,7 @@ export const PhysicsCartReversalWidget: React.FC<Props> = ({ config }) => {
                   setGraphPrediction(id);
                   setPredictionLocked(true);
                 }}
-                className={`rounded-lg border px-2.5 py-2 text-left text-[11px] font-medium transition-colors ${
+                className={`rounded-lg border px-2 py-1.5 text-left text-[10.5px] sm:text-[11px] font-medium leading-tight transition-colors ${
                   graphPrediction === id
                     ? 'border-[#C47A14] bg-[#C47A14] text-white dark:border-[#F59E0B] dark:bg-[#F59E0B] dark:text-[#0B1623]'
                     : 'border-[#DDD5C5] bg-[#FCFBF7] text-[#10253A] hover:border-[#0F766E] dark:border-[#243A52] dark:bg-[#122234] dark:text-[#F3EFE6]'

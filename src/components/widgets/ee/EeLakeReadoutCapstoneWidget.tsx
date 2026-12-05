@@ -85,16 +85,16 @@ export const EeLakeReadoutCapstoneWidget: React.FC<EeLakeReadoutCapstoneWidgetPr
 
   return (
     <div
-      className="rounded-xl border border-amber-300/80 bg-amber-50/40 p-4 dark:border-amber-800/60 dark:bg-amber-950/15"
+      className="rounded-xl border border-amber-300/80 bg-amber-50/40 p-3 sm:p-4 dark:border-amber-800/60 dark:bg-amber-950/15"
       data-testid="ee-lake-readout-capstone-widget"
     >
       {/* Header & Tabs */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5 sm:mb-3 sm:gap-2">
         <div>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-            Course Capstone E6.8 · Odyssey Lake Station Readout System
+          <div className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-amber-800 sm:text-[11px] dark:text-amber-300">
+            Capstone E6.8 · Odyssey Lake Readout
           </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">
+          <p className="hidden text-xs text-zinc-600 sm:block dark:text-zinc-400">
             Sensor Model: V_sensor = 0.20 V + 0.25 V/(mS/cm) · Baseline 0.70 V (2.0 mS/cm) → Step 1.70 V (6.0 mS/cm)
           </p>
         </div>
@@ -105,80 +105,80 @@ export const EeLakeReadoutCapstoneWidget: React.FC<EeLakeReadoutCapstoneWidgetPr
             role="tab"
             aria-selected={activeTab === 'workbench'}
             onClick={() => setActiveTab('workbench')}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${
               activeTab === 'workbench'
                 ? 'border-amber-600 bg-amber-600 text-white'
                 : 'border-[#D8D6CE] bg-white text-zinc-700 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-300'
             }`}
           >
-            1. Signal Conditioning &amp; Scope
+            1. Scope &amp; Design
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'defense'}
             onClick={() => setActiveTab('defense')}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors sm:px-3 sm:py-1.5 sm:text-xs ${
               activeTab === 'defense'
                 ? 'border-amber-600 bg-amber-600 text-white'
                 : 'border-[#D8D6CE] bg-white text-zinc-700 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-300'
             }`}
           >
-            2. Defend Design With Data
+            2. Defend Design
           </button>
         </div>
       </div>
 
       {activeTab === 'workbench' ? (
-        <div className="space-y-3">
+        <div className="space-y-2 sm:space-y-2.5">
           {/* Synchronized Multi-Trace Oscilloscope */}
-          <div className="rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <div className="flex flex-wrap items-center gap-3 font-mono font-semibold">
+          <div className="rounded-lg border border-[#E6E4DD] bg-white p-2 sm:p-3 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10.5px] sm:text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 font-mono font-semibold sm:gap-3">
                 <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-300">
-                  <span className="h-2 w-3 rounded-sm bg-slate-400" /> Raw Sensor
+                  <span className="h-2 w-2.5 rounded-sm bg-slate-400" /> Raw
                 </span>
                 <span className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-300">
-                  <span className="h-2 w-3 rounded-sm bg-sky-400" /> RC Filtered (τ={sim.tauS.toFixed(2)}s)
+                  <span className="h-2 w-2.5 rounded-sm bg-sky-400" /> RC (τ={sim.tauS.toFixed(2)}s)
                 </span>
                 <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
-                  <span className="h-2 w-3 rounded-sm bg-amber-400" /> Reported Readout ({adcBits}-bit)
+                  <span className="h-2 w-2.5 rounded-sm bg-amber-400" /> ADC ({adcBits}b)
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1">
                 <button
                   type="button"
                   data-testid="toggle-inject-spike"
                   aria-pressed={injectSpike}
                   onClick={() => setInjectSpike((v) => !v)}
-                  className={`rounded border px-2 py-0.5 text-[11px] font-semibold ${
+                  className={`rounded border px-2 py-0.5 text-[10.5px] font-semibold ${
                     injectSpike
                       ? 'border-rose-500 bg-rose-50 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200'
                       : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-500 dark:border-[#323B4B] dark:bg-[#0E1117]'
                   }`}
                 >
-                  Noise Spike (t=2s): {injectSpike ? 'ON' : 'OFF'}
+                  Spike: {injectSpike ? 'ON' : 'OFF'}
                 </button>
                 <button
                   type="button"
                   data-testid="toggle-inject-step"
                   aria-pressed={injectStep}
                   onClick={() => setInjectStep((v) => !v)}
-                  className={`rounded border px-2 py-0.5 text-[11px] font-semibold ${
+                  className={`rounded border px-2 py-0.5 text-[10.5px] font-semibold ${
                     injectStep
                       ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200'
                       : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-500 dark:border-[#323B4B] dark:bg-[#0E1117]'
                   }`}
                 >
-                  Runoff Step (t=5s): {injectStep ? 'ON' : 'OFF'}
+                  Step: {injectStep ? 'ON' : 'OFF'}
                 </button>
               </div>
             </div>
 
             <svg
               viewBox="0 0 564 204"
-              className="mt-2 h-52 w-full rounded bg-[#0E1117]"
+              className="mt-1.5 h-32 w-full rounded bg-[#0E1117] sm:mt-2 sm:h-48"
               aria-label="Raw, filtered, and reported lake sensor waveforms"
             >
               {/* Time grid 0..9s */}
@@ -278,51 +278,53 @@ export const EeLakeReadoutCapstoneWidget: React.FC<EeLakeReadoutCapstoneWidgetPr
           </div>
 
           {/* Engineering Design Controls */}
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="min-w-0 space-y-2.5 rounded-lg border border-[#E6E4DD] bg-white p-3 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-zinc-900 dark:text-zinc-100">
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <div className="grid gap-2 md:grid-cols-2">
+            <div className="min-w-0 space-y-1.5 rounded-lg border border-[#E6E4DD] bg-white p-2.5 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
+              <div className="flex flex-wrap items-center justify-between gap-1 font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
                   <Activity className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-                  RC Low-Pass Filter
+                  RC Filter
                 </span>
-                <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-sky-700 dark:text-sky-300">
-                  τ = {sim.tauS.toFixed(2)} s · f_c = {sim.cutoffHz} Hz
+                <span className="shrink-0 whitespace-nowrap font-mono text-[10.5px] text-sky-700 dark:text-sky-300">
+                  τ = {sim.tauS.toFixed(2)}s · f_c = {sim.cutoffHz}Hz
                 </span>
               </div>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="block">
+                  <div className="flex justify-between text-[11px]">
+                    <span>R</span>
+                    <span className="font-mono font-bold">{filterRKOhm} kΩ</span>
+                  </div>
+                  <input
+                    type="range"
+                    data-testid="capstone-r-slider"
+                    min={1}
+                    max={40}
+                    step={1}
+                    value={filterRKOhm}
+                    onChange={(e) => setFilterRKOhm(Number(e.target.value))}
+                    className="w-full accent-amber-600"
+                  />
+                </label>
+                <label className="block">
+                  <div className="flex justify-between text-[11px]">
+                    <span>C</span>
+                    <span className="font-mono font-bold">{filterCUf} µF</span>
+                  </div>
+                  <input
+                    type="range"
+                    data-testid="capstone-c-slider"
+                    min={5}
+                    max={100}
+                    step={5}
+                    value={filterCUf}
+                    onChange={(e) => setFilterCUf(Number(e.target.value))}
+                    className="w-full accent-amber-600"
+                  />
+                </label>
+              </div>
               <label className="block">
-                <div className="flex justify-between">
-                  <span>Filter Resistor R</span>
-                  <span className="font-mono font-bold">{filterRKOhm} kΩ</span>
-                </div>
-                <input
-                  type="range"
-                  data-testid="capstone-r-slider"
-                  min={1}
-                  max={40}
-                  step={1}
-                  value={filterRKOhm}
-                  onChange={(e) => setFilterRKOhm(Number(e.target.value))}
-                  className="w-full accent-amber-600"
-                />
-              </label>
-              <label className="block">
-                <div className="flex justify-between">
-                  <span>Filter Capacitor C</span>
-                  <span className="font-mono font-bold">{filterCUf} µF</span>
-                </div>
-                <input
-                  type="range"
-                  data-testid="capstone-c-slider"
-                  min={5}
-                  max={100}
-                  step={5}
-                  value={filterCUf}
-                  onChange={(e) => setFilterCUf(Number(e.target.value))}
-                  className="w-full accent-amber-600"
-                />
-              </label>
-              <label className="block">
-                <div className="flex justify-between">
+                <div className="flex justify-between text-[11px]">
                   <span>Alarm Threshold</span>
                   <span className="font-mono font-bold">
                     {alarmThresholdV.toFixed(2)} V ({((alarmThresholdV - 0.2) / 0.25).toFixed(1)} mS/cm)
@@ -340,43 +342,57 @@ export const EeLakeReadoutCapstoneWidget: React.FC<EeLakeReadoutCapstoneWidgetPr
               </label>
             </div>
 
-            <div className="min-w-0 space-y-2.5 rounded-lg border border-[#E6E4DD] bg-white p-3 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="min-w-0 space-y-1.5 rounded-lg border border-[#E6E4DD] bg-white p-2.5 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
               <div className="flex items-center justify-between font-bold text-zinc-900 dark:text-zinc-100">
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-1">
                   <Zap className="h-3.5 w-3.5 text-amber-600" />
-                  Sampling, ADC &amp; Confirmation
+                  ADC &amp; Sampling
                 </span>
-                <span className="font-mono text-amber-800 dark:text-amber-300">
-                  Power: {sim.estimatedPowerMw} mW
+                <span className="font-mono text-[10.5px] text-amber-800 dark:text-amber-300">
+                  Step {sim.quantizationStepMsCm.toFixed(3)} · {sim.estimatedPowerMw}mW
                 </span>
               </div>
 
-              <div>
-                <div className="mb-1 flex justify-between">
-                  <span>ADC Resolution (3.3 V Ref)</span>
-                  <span className="font-mono font-bold">Step = {sim.quantizationStepMsCm.toFixed(3)} mS/cm</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="flex flex-wrap gap-1">
                   {([6, 8, 10, 12] as const).map((b) => (
                     <button
                       key={b}
                       type="button"
                       data-testid={`capstone-adc-${b}`}
                       onClick={() => setAdcBits(b)}
-                      className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${
+                      className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ${
                         adcBits === b
                           ? 'border-amber-600 bg-amber-600 text-white'
                           : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-700 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-300'
                       }`}
                     >
-                      {b}-bit
+                      {b}b
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-[11px] text-zinc-500">Confirm:</span>
+                  {[1, 2, 3].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      data-testid={`capstone-confirm-${n}`}
+                      onClick={() => setConfirmSamples(n)}
+                      className={`rounded border px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
+                        confirmSamples === n
+                          ? 'border-amber-600 bg-amber-600 text-white'
+                          : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-700 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-300'
+                      }`}
+                    >
+                      {n}×
                     </button>
                   ))}
                 </div>
               </div>
 
               <label className="block">
-                <div className="flex justify-between">
+                <div className="flex justify-between text-[11px]">
                   <span>Sample Period (T_s)</span>
                   <span className="font-mono font-bold">
                     {samplePeriodS.toFixed(2)} s ({(1 / samplePeriodS).toFixed(1)} Hz)
@@ -393,89 +409,68 @@ export const EeLakeReadoutCapstoneWidget: React.FC<EeLakeReadoutCapstoneWidgetPr
                   className="w-full accent-amber-600"
                 />
               </label>
-
-              <div className="flex items-center justify-between gap-2">
-                <span>Confirm Consecutive Samples:</span>
-                <div className="flex gap-1">
-                  {[1, 2, 3].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      data-testid={`capstone-confirm-${n}`}
-                      onClick={() => setConfirmSamples(n)}
-                      className={`rounded border px-2 py-0.5 font-mono text-xs font-semibold ${
-                        confirmSamples === n
-                          ? 'border-amber-600 bg-amber-600 text-white'
-                          : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-700 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-300'
-                      }`}
-                    >
-                      {n}×
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
           </div>
 
           {/* 4-Spec Quantitative Qualification Table + Diagnostic Hint */}
-          <div className="grid gap-2 sm:grid-cols-4 font-mono text-[11px]">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 font-mono text-[10.5px]">
             <div
-              className={`rounded-lg border p-2 ${
+              className={`rounded-lg border px-2 py-1.5 ${
                 sim.passesSpikeRejection
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200'
                   : 'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200'
               }`}
             >
-              <div className="font-bold">1. Spike Rejection</div>
-              <div className="mt-0.5">
+              <div className="font-bold">1. Spike Reject</div>
+              <div>
                 {sim.passesSpikeRejection
-                  ? `PASS (Peak ${sim.spikeFilteredPeakV.toFixed(2)}V)`
-                  : `FAIL (Alarm @ ${sim.falseAlarmTimeS}s)`}
+                  ? `PASS (${sim.spikeFilteredPeakV.toFixed(2)}V)`
+                  : `FAIL (@ ${sim.falseAlarmTimeS}s)`}
               </div>
             </div>
             <div
-              className={`rounded-lg border p-2 ${
+              className={`rounded-lg border px-2 py-1.5 ${
                 sim.passesDetectionDeadline
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200'
                   : 'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200'
               }`}
             >
-              <div className="font-bold">2. Deadline ≤ {LAKE_DETECTION_DEADLINE_S}s</div>
-              <div className="mt-0.5">
+              <div className="font-bold">2. Delay ≤ {LAKE_DETECTION_DEADLINE_S}s</div>
+              <div>
                 {sim.detectionLatencyS !== null
                   ? `${sim.passesDetectionDeadline ? 'PASS' : 'SLOW'} (+${sim.detectionLatencyS.toFixed(2)}s)`
-                  : 'FAIL (Not detected)'}
+                  : 'FAIL (Missed)'}
               </div>
             </div>
             <div
-              className={`rounded-lg border p-2 ${
+              className={`rounded-lg border px-2 py-1.5 ${
                 sim.passesAccuracySpec
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200'
                   : 'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200'
               }`}
             >
               <div className="font-bold">3. Quant ≤ {LAKE_MAX_QUANT_ERROR_MS}</div>
-              <div className="mt-0.5">
+              <div>
                 {sim.passesAccuracySpec ? 'PASS' : 'COARSE'} ({sim.quantizationStepMsCm.toFixed(3)})
               </div>
             </div>
             <div
-              className={`rounded-lg border p-2 ${
+              className={`rounded-lg border px-2 py-1.5 ${
                 sim.passesPowerBudget
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200'
                   : 'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200'
               }`}
             >
-              <div className="font-bold">4. Power ≤ {LAKE_MAX_POWER_MW} mW</div>
-              <div className="mt-0.5">
-                {sim.passesPowerBudget ? 'PASS' : 'OVER'} ({sim.estimatedPowerMw} mW)
+              <div className="font-bold">4. Power ≤ {LAKE_MAX_POWER_MW}mW</div>
+              <div>
+                {sim.passesPowerBudget ? 'PASS' : 'OVER'} ({sim.estimatedPowerMw}mW)
               </div>
             </div>
           </div>
 
           <div
             data-testid="capstone-status-banner"
-            className={`flex items-start gap-2 rounded-lg border p-3 text-xs ${
+            className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-[11.5px] leading-snug ${
               sim.allRequirementsMet
                 ? 'border-emerald-400 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-200'
                 : 'border-amber-300 bg-white text-zinc-800 dark:border-amber-800/70 dark:bg-[#161B22] dark:text-zinc-200'
@@ -487,7 +482,7 @@ export const EeLakeReadoutCapstoneWidget: React.FC<EeLakeReadoutCapstoneWidgetPr
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
             )}
             <span>
-              <strong>{sim.allRequirementsMet ? 'Station Qualified (4/4 Specs Met): ' : 'Next Diagnostic Step: '}</strong>
+              <strong>{sim.allRequirementsMet ? 'Station Qualified (4/4 Specs Met): ' : 'Next Step: '}</strong>
               {sim.diagnosticHint}
             </span>
           </div>
