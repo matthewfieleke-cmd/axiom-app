@@ -66,17 +66,17 @@ export const ChemLakeCalibrationWidget: React.FC<Props> = ({ config }) => {
 
   return (
     <div
-      className="rounded-xl border border-emerald-300/70 bg-[#FAF9F6] p-4 dark:border-emerald-800/60 dark:bg-[#0E1117]"
+      className="rounded-xl border border-emerald-300/70 bg-[#FAF9F6] p-3 sm:p-4 dark:border-emerald-800/60 dark:bg-[#0E1117]"
       data-testid="chem-lake-calibration"
     >
       {/* Header & Tabs */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-            Course Capstone C6.8 · Odyssey Lake Station Conductivity Lab (25 °C)
+            Odyssey Lake Station Conductivity Lab (25 °C)
           </div>
           {config.promptHint && (
-            <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{config.promptHint}</p>
+            <p className="mt-0.5 text-[11px] text-zinc-600 sm:text-xs dark:text-zinc-400">{config.promptHint}</p>
           )}
         </div>
 
@@ -87,13 +87,13 @@ export const ChemLakeCalibrationWidget: React.FC<Props> = ({ config }) => {
             aria-selected={activeTab === 'nacl-calibration'}
             data-testid="tab-lake-calibration"
             onClick={() => setActiveTab('nacl-calibration')}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
               activeTab === 'nacl-calibration'
                 ? 'border-emerald-600 bg-emerald-600 text-white'
                 : 'border-[#D8D6CE] bg-white text-zinc-700 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200'
             }`}
           >
-            1. NaCl Calibration & Unknown
+            1. NaCl Calibration
           </button>
           <button
             type="button"
@@ -101,41 +101,41 @@ export const ChemLakeCalibrationWidget: React.FC<Props> = ({ config }) => {
             aria-selected={activeTab === 'different-salt'}
             data-testid="tab-lake-diff-salt"
             onClick={() => setActiveTab('different-salt')}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
               activeTab === 'different-salt'
                 ? 'border-emerald-600 bg-emerald-600 text-white'
                 : 'border-[#D8D6CE] bg-white text-zinc-700 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200'
             }`}
           >
-            2. Different Salt Challenge (CaCl₂)
+            2. Different Salt (CaCl₂)
           </button>
         </div>
       </div>
 
       {activeTab === 'nacl-calibration' ? (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Standard Preparation Controls */}
-          <div className="rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
+          <div className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                Step 1 · Prepare & Measure NaCl Reference Standards (25 °C)
+              <div className="text-[11px] font-bold text-zinc-900 sm:text-xs dark:text-zinc-100">
+                Step 1 · Measure NaCl Reference Standards (25 °C)
               </div>
               <button
                 type="button"
                 onClick={recordAllStandards}
                 className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
               >
-                Measure All 5 Standards
+                Measure All 5
               </button>
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1">
               {STANDARD_CONCENTRATIONS.map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setSelectedStdM(m)}
-                  className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${
+                  className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold ${
                     selectedStdM === m
                       ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
                       : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-700 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-300'
@@ -148,16 +148,16 @@ export const ChemLakeCalibrationWidget: React.FC<Props> = ({ config }) => {
                 type="button"
                 data-testid="btn-record-standard"
                 onClick={() => recordStandard(selectedStdM)}
-                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
               >
-                Measure {selectedStdM.toFixed(3)} M Standard
+                Record {selectedStdM.toFixed(3)} M
               </button>
             </div>
           </div>
 
           {/* Calibration Graph + Data Table */}
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
+          <div className="grid gap-2.5 md:grid-cols-2">
+            <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
               <div className="flex items-center justify-between text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
                 <span>Calibration Curve (κ vs [NaCl])</span>
                 <span className="font-mono text-emerald-700 dark:text-emerald-300">
@@ -165,7 +165,7 @@ export const ChemLakeCalibrationWidget: React.FC<Props> = ({ config }) => {
                 </span>
               </div>
 
-              <svg viewBox="0 0 300 175" className="mt-2 h-44 w-full rounded bg-slate-50 dark:bg-[#0B0E14]">
+              <svg viewBox="0 0 300 175" className="mt-1 h-32 w-full rounded bg-slate-50 sm:h-40 dark:bg-[#0B0E14]">
                 {/* Axes */}
                 <line x1="38" y1="145" x2="282" y2="145" stroke="#64748B" strokeWidth="1.2" />
                 <line x1="38" y1="14" x2="38" y2="145" stroke="#64748B" strokeWidth="1.2" />

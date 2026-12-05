@@ -37,22 +37,22 @@ export const IceLatticeWidget: React.FC<IceLatticeWidgetProps> = ({
 
   return (
     <div
-      className="rounded-2xl border border-[#E6E4DD] bg-white p-4 sm:p-5 dark:border-[#28303D] dark:bg-[#161B22]"
+      className="rounded-2xl border border-[#E6E4DD] bg-white p-3 sm:p-4 dark:border-[#28303D] dark:bg-[#161B22]"
       data-testid="ice-lattice-widget"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-            Mission Toy · Molecular Freezing Lab
+          <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+            Explorer Lab · Molecular Freezing &amp; Density
           </div>
-          <div className="mt-0.5 font-display text-lg font-bold text-zinc-900 dark:text-zinc-50">
+          <div className="mt-0.5 font-display text-base font-bold text-zinc-900 sm:text-lg dark:text-zinc-50">
             {state.tempC}°C · Density {state.densityGCm3.toFixed(3)} g/cm³
           </div>
         </div>
 
         <div
           data-testid="ice-phase-pill"
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+          className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold ${
             state.floats
               ? 'bg-sky-100 text-sky-900 dark:bg-sky-950/60 dark:text-sky-300'
               : 'bg-[#F4F3EE] text-zinc-700 dark:bg-[#242B37] dark:text-zinc-200'
@@ -64,10 +64,10 @@ export const IceLatticeWidget: React.FC<IceLatticeWidgetProps> = ({
       </div>
 
       {/* Dual Visual: Left Molecular Hexagon + Right Winter Lake with Fish */}
-      <div className="mt-4 overflow-hidden rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] p-3 dark:border-[#242B37] dark:bg-[#0E1117]">
+      <div className="mt-2.5 overflow-hidden rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] p-2 sm:p-3 dark:border-[#242B37] dark:bg-[#0E1117]">
         <svg
           viewBox="0 0 520 200"
-          className="h-auto w-full select-none"
+          className="mx-auto h-auto max-h-36 w-full select-none sm:max-h-48"
           role="img"
           aria-label={`Water at ${state.tempC} degrees Celsius has density ${state.densityGCm3} g/cm3 and ${state.floats ? 'forms an open floating hexagonal ice crystal' : 'remains compact liquid water'}`}
         >
@@ -144,24 +144,24 @@ export const IceLatticeWidget: React.FC<IceLatticeWidgetProps> = ({
         </svg>
       </div>
 
-      <p className="mt-3 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+      <p className="mt-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
         {state.summary}
       </p>
 
       {/* Touch-friendly +/- & Temp Slider */}
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-2.5 flex items-center gap-2.5">
         <button
           type="button"
           aria-label="Cool water temperature"
           onClick={() => stepTemp(-2)}
           disabled={tempC <= -10}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] text-zinc-800 hover:bg-zinc-100 disabled:opacity-40 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-100"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] text-zinc-800 hover:bg-zinc-100 disabled:opacity-40 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-100"
         >
           <Minus className="h-4 w-4" />
         </button>
 
         <div className="flex-1">
-          <div className="flex justify-between text-xs text-zinc-600 dark:text-zinc-400">
+          <div className="flex justify-between text-[11px] text-zinc-600 dark:text-zinc-400">
             <span>−10°C (Frozen)</span>
             <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
               {tempC}°C
@@ -176,7 +176,7 @@ export const IceLatticeWidget: React.FC<IceLatticeWidgetProps> = ({
             value={tempC}
             aria-label="Water temperature in Celsius"
             onChange={(e) => setTempC(Number(e.target.value))}
-            className="mt-1.5 w-full accent-emerald-600"
+            className="mt-1 w-full accent-emerald-600"
           />
         </div>
 
@@ -185,7 +185,7 @@ export const IceLatticeWidget: React.FC<IceLatticeWidgetProps> = ({
           aria-label="Warm water temperature"
           onClick={() => stepTemp(2)}
           disabled={tempC >= 20}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] text-zinc-800 hover:bg-zinc-100 disabled:opacity-40 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-100"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] text-zinc-800 hover:bg-zinc-100 disabled:opacity-40 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-100"
         >
           <Plus className="h-4 w-4" />
         </button>

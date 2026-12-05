@@ -2,683 +2,911 @@ import type { Lesson } from '../../types/curriculum';
 import { buildChemistryCourseLesson } from './lessonFactory';
 
 export const CHEM_MODULE_1_LESSONS: Lesson[] = [
+  // C1.1
   buildChemistryCourseLesson({
     id: 'chem-c-1-1',
     unitId: 'chem-m1',
     courseCode: 'C1.1',
-    title: 'The Three Views of Chemistry: Observe, Zoom In, Symbolize',
-    subtitle: 'Connect what you see in a beaker to invisible particles and chemical formulas.',
-    centralQuestion: 'When ice melts and then boils, why does the formula stay H₂O even though its appearance transforms completely?',
-    interactionSummary: 'Sweep water from −30 °C to 140 °C while comparing the Macroscopic, Particle, and Symbolic panels side by side.',
-    observableOutcome: 'Translate any phase observation into both a particle spacing description and a state-labeled chemical formula.',
-    prerequisiteIds: [],
+    title: 'Three Views of Matter: Beaker, Particles & Symbols',
+    subtitle: 'Translate fluently among lab observations, molecular spacing, and state-labeled chemical formulas.',
+    durationMinutes: 5,
     difficulty: 'Foundational',
-    standardsTag: 'Chem-Triplet',
-    tryFirst: {
-      title: 'Sweep Water Across All Three Phases',
-      prompt: 'Slide the temperature from −30 °C up to 140 °C. Watch what changes—and what refuses to change—across all three panels.',
-      widget: {
-        type: 'chem-matter-separation',
-        mode: 'triplet-phases',
-        initialTempC: -10,
-        promptHint: 'Compare spacing, speed, and the chemical formula as water warms.',
-      },
-      insightCallout: 'In chemistry, every experiment lives in three linked worlds: what you observe, what particles do, and how symbols record it.',
-    },
+    standardsTag: 'HS-PS1-3',
+    prerequisiteIds: [],
+    prerequisites: ['Curiosity and everyday arithmetic'],
+    centralQuestion: 'When ice melts and boils into steam, why does the formula stay H₂O while every visible property transforms?',
+    interactionSummary: 'Sweep water temperature across −30 °C to 140 °C while comparing beaker, particle, and symbolic views.',
+    observableOutcome: 'Connect macroscopic observations, particle motion, and symbolic state tags (s), (l), (g), and (aq).',
     buildDiscover: {
-      title: 'Check What Stays Intact When Water Boils',
-      prompt: 'Heat the chamber past 100 °C so liquid water turns into water vapor. Inspect the particles inside the gas.',
+      title: 'Sweep Water Across All Three Lenses',
+      prompt:
+        'Slide temperature from −20 °C to 120 °C on {{term:johnstone-triangle|Johnstone’s Triangle}} bench. Watch how neighbor spacing changes while every molecule stays intact H₂O.',
       widget: {
         type: 'chem-matter-separation',
         mode: 'triplet-phases',
-        initialTempC: 115,
+        initialSubstance: 'water',
+        initialTempC: 25,
       },
-      quizPrompt: 'When liquid water boils into steam at 100 °C, what happens to individual H₂O molecules?',
-      options: [
-        {
-          id: 'a',
-          label: 'They stay intact as H₂O molecules but spread far apart and move faster',
-          isCorrect: true,
-          feedback: 'Exactly right! Boiling overcomes attractions BETWEEN molecules without breaking the H–O bonds inside each H₂O.',
-        },
-        {
-          id: 'b',
-          label: 'They split into separate H₂ gas and O₂ gas',
-          isCorrect: false,
-          feedback: 'Splitting water into H₂ and O₂ requires electrolysis (a chemical change). Boiling simply separates whole H₂O molecules into H₂O(g).',
-        },
-        {
-          id: 'c',
-          label: 'The atoms themselves expand to become ten times bigger',
-          isCorrect: false,
-          feedback: 'Atoms stay the same size; only the empty space between molecules increases dramatically.',
-        },
-      ],
+      insightCallout:
+        'One isolated H₂O molecule is neither wet nor solid—phases emerge only from how trillions of neighbors pack and move.',
     },
     whyItWorks: {
-      title: 'Johnstone’s Triangle: Three Ways to Tell One Story',
-      prompt: 'Professional chemists constantly hop between macro observations, particle models, and symbols. Keeping all three aligned prevents confusion.',
-      equation: 'H₂O(s) → H₂O(l) → H₂O(g)',
-      equationCaption: 'Same substance formula, different physical state labels',
+      title: 'Atoms Inside Molecules vs. Spacing Between Them',
+      prompt:
+        'Subscripts count bonded atoms inside one molecule, while state tags in parentheses record how whole molecules arrange together:',
+      equation: 'H₂O(s)  →  H₂O(l)  →  H₂O(g)',
+      equationCaption: 'Formula H₂O stays fixed (2 H : 1 O); only phase tags (s) solid, (l) liquid, and (g) gas change.',
       workedExample: {
-        title: 'Translating Steam Condensation Into All Three Views',
-        problem: 'Warm steam hits a cold mirror and forms liquid droplets. Write all three descriptions.',
+        title: 'Counting Atoms Across Five Steam Molecules',
+        problem: 'A tiny vapor droplet evaporates into 5 separate H₂O(g) molecules. How many total atoms are floating in that sample?',
         steps: [
-          { expression: '1. Observable', explanation: 'Invisible vapor turns into clear droplets clinging to the glass.' },
-          { expression: '2. Particle View', explanation: 'Fast, widely separated H₂O molecules lose energy, slow down, and pull close enough to slide past each other.' },
-          { expression: '3. Symbolic View', explanation: 'H₂O(g) → H₂O(l).' },
+          {
+            expression: 'Atoms per H₂O molecule = 2 H + 1 O = 3 atoms',
+            explanation: 'Subscript 2 applies to hydrogen and an unwritten 1 applies to oxygen inside each bent molecule.',
+          },
+          {
+            expression: 'Total atoms = 5 × 3 = 15 atoms (10 H and 5 O)',
+            explanation: 'Boiling spreads the 5 molecules far apart without splitting a single O–H bond.',
+          },
         ],
-        takeaway: 'Only the state symbol (g → l) changes because the molecules themselves remain H₂O.',
+        takeaway: 'Never confuse changing state tags (l) → (g) with breaking internal chemical bonds.',
       },
-      professorBody: 'Whenever a chemical problem feels abstract, ask the three anchor questions: What would I see? What are the particles doing? What symbol captures that exact change?',
-      threeViewNote: 'Phase symbols: (s) solid, (l) liquid, (g) gas, (aq) dissolved in water.',
+      goDeeper: {
+        title: 'Why Johnstone’s Triangle Unlocks Chemistry',
+        formula: 'N_total = k · (a + b)  for  k XₐY_b',
+        body: 'In 1982, chemistry educator Alex Johnstone showed why beginners feel overwhelmed: experts effortlessly hop among visible lab changes (macroscopic), invisible moving spheres (submicroscopic), and compact formulas like NaCl(aq) (symbolic) inside a single sentence. Anchoring every symbol to a particle picture prevents memorizing formulas as meaningless letters.',
+        dimensionalOrEngineeringNote: 'State tags: (s) crystal solid, (l) pure liquid, (g) gas, and (aq) dissolved in water.',
+      },
     },
     yourTurn: {
-      title: 'Decode a State Symbol',
-      prompt: 'A lab notebook records: CO₂(s) → CO₂(g) as dry ice sits on a warm table.',
-      quizPrompt: 'Which observation and particle description match CO₂(s) → CO₂(g)?',
+      title: 'Count Total Atoms in Ice Crystals',
+      prompt:
+        'A nanoscale frost cluster contains **8** intact water molecules written as `8 H₂O(s)`. How many **total individual atoms** (hydrogen + oxygen combined) sit inside those 8 molecules?',
+      mathInput: {
+        prompt: 'Enter total atom count in 8 H₂O(s):',
+        correctAnswer: 24,
+        acceptedAnswers: ['24'],
+        tolerance: 0,
+        unit: 'atoms',
+        hint: 'Each H₂O molecule holds 2 hydrogen atoms + 1 oxygen atom = 3 atoms. Multiply by 8 molecules.',
+        explanation: 'Spot on! Each H₂O unit contains 3 bonded atoms (2 H + 1 O), so 8 × 3 = 24 atoms total.',
+        misconceptions: [
+          {
+            value: '16',
+            feedback: '16 counts only the hydrogen atoms (8 × 2). Remember to add the 8 oxygen atoms too!',
+          },
+          {
+            value: '10',
+            feedback: 'Multiply the front molecule count (8) by the 3 atoms inside each H₂O rather than adding.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Diagnose Boiling Bubbles at 100 °C',
+      prompt: 'When pure liquid water boils vigorously in a clean kettle, what is inside the rising clear bubbles?',
+      quizPrompt: 'Select the accurate submicroscopic and symbolic description of boiling water bubbles:',
       options: [
         {
           id: 'a',
-          label: 'Solid dry ice turns directly into gas as CO₂ molecules escape the crystal lattice intact',
+          label: 'Intact H₂O(g) water vapor molecules spaced far apart',
+          feedback: 'Correct! Boiling overcomes attractions between H₂O neighbors while keeping covalent O–H bonds intact.',
           isCorrect: true,
-          feedback: 'Spot on! That direct solid-to-gas transition is sublimation—still CO₂ molecules, just far apart.',
         },
         {
           id: 'b',
-          label: 'Dry ice melts into liquid carbon and oxygen gas',
+          label: 'Split H₂(g) and O₂(g) gases from broken water molecules',
+          feedback: 'Splitting O–H bonds requires electrolysis or extreme >2,000 °C heat, not gentle 100 °C boiling.',
           isCorrect: false,
-          feedback: 'Notice (l) does not appear and the formula stays CO₂ on both sides.',
         },
         {
           id: 'c',
-          label: 'Carbon disappears while oxygen stays behind',
+          label: 'Pure room air created out of heat energy',
+          feedback: 'Heat is thermal motion, not matter; once tiny dissolved air escapes early, boiling bubbles are pure steam.',
           isCorrect: false,
-          feedback: 'The same CO₂ formula on both sides confirms every carbon and oxygen atom remains paired in CO₂.',
+        },
+        {
+          id: 'd',
+          label: 'Empty H₂O(s) ice cages floating upward',
+          feedback: 'At 100 °C water enters the gas phase H₂O(g), where fast molecules fly freely rather than locking into ice.',
+          isCorrect: false,
         },
       ],
     },
   }),
 
+  // C1.2
   buildChemistryCourseLesson({
     id: 'chem-c-1-2',
     unitId: 'chem-m1',
     courseCode: 'C1.2',
     title: 'Elements, Compounds & Mixtures at the Particle Scale',
-    subtitle: 'Tell pure substances apart from physical blends by looking at their particles.',
-    centralQuestion: 'Why does table salt (NaCl) behave nothing like explosive sodium metal or toxic chlorine gas, while a salt-and-sand mix keeps the traits of both?',
-    interactionSummary: 'Inspect a 3-component mixture beaker and verify how physical mixtures retain individual particle identities.',
-    observableOutcome: 'Classify elements, compounds, homogeneous mixtures, and heterogeneous mixtures from particle diagrams and lab behavior.',
-    prerequisiteIds: ['chem-c-1-1'],
+    subtitle: 'Classify pure substances and variable mixtures by asking two sharp particle questions.',
+    durationMinutes: 6,
     difficulty: 'Foundational',
-    standardsTag: 'Classification',
-    tryFirst: {
-      title: 'Examine a Three-Part Mixture',
-      prompt: 'Try passing the magnet over the Fe + SiO₂ + NaCl mixture. Does iron still act like iron even while mixed with sand and salt?',
+    standardsTag: 'HS-PS1-1',
+    prerequisiteIds: ['chem-c-1-1'],
+    prerequisites: ['Three Views of Matter (C1.1)'],
+    centralQuestion: 'How can diatomic oxygen gas O₂ be a pure element while brass metal is a mixture and salt NaCl is a compound?',
+    interactionSummary: 'Inspect iron filings, quartz sand, and table salt side-by-side in the mixture beaker and test physical separation.',
+    observableOutcome: 'Distinguish elements, compounds, homogeneous solutions, and heterogeneous mixtures from particle models.',
+    buildDiscover: {
+      title: 'Inspect Pure Particles Packed Into One Mixture',
+      prompt:
+        'Test the magnet and water tools on the `Fe + SiO₂ + NaCl` beaker to see how a {{term:matter-classification|mixture}} holds pure elements and compounds without bonding them to each other.',
       widget: {
         type: 'chem-matter-separation',
         mode: 'mixture-separation',
-        promptHint: 'Test whether iron keeps its magnetic property inside a physical mixture.',
+        initialSubstance: 'iron-salt-sand',
       },
-      insightCallout: 'In a mixture, substances share space without forming new chemical bonds—so each keeps its own properties.',
-    },
-    buildDiscover: {
-      title: 'Fixed Ratio vs Variable Recipe',
-      prompt: 'Think about the difference between a beaker of saltwater and pure distilled water (H₂O).',
-      widget: {
-        type: 'chem-matter-separation',
-        mode: 'triplet-phases',
-        initialTempC: 25,
-      },
-      quizPrompt: 'Which feature proves a sample is a pure compound rather than a homogeneous mixture?',
-      options: [
-        {
-          id: 'a',
-          label: 'Its elements are chemically bonded in one fixed whole-number ratio and cannot be separated by physical filtering or evaporation',
-          isCorrect: true,
-          feedback: 'Exactly! Compounds like H₂O always have a fixed 2:1 atom ratio and distinct properties from their elements.',
-        },
-        {
-          id: 'b',
-          label: 'It looks completely clear and uniform to the naked eye',
-          isCorrect: false,
-          feedback: 'Saltwater also looks clear and uniform, yet it is a homogeneous mixture whose salt-to-water ratio can vary.',
-        },
-        {
-          id: 'c',
-          label: 'It contains more than one element',
-          isCorrect: false,
-          feedback: 'Both compounds and mixtures (like air or saltwater) can contain multiple elements; bonding and fixed ratios separate them.',
-        },
-      ],
+      insightCallout:
+        'Compounds lock elements in a fixed bonded ratio (SiO₂ is always 1:2); mixtures blend substances in any ratio.',
     },
     whyItWorks: {
-      title: 'Bonded Identity vs Shared Container',
-      prompt: 'Elements contain one kind of atom; compounds contain two or more elements chemically bonded in a fixed formula; mixtures physically combine two or more substances in any proportion.',
-      equation: 'Element (Fe) · Compound (NaCl) · Mixture (Fe + SiO₂ + NaCl)',
-      equationCaption: 'Chemical formulas tell pure substances from blends',
+      title: 'Fixed Ratios vs. Variable Blending',
+      prompt:
+        'The Law of Definite Proportions guarantees every pure compound has an unchangeable atom ratio, whereas mixtures vary freely:',
+      equation: 'Mass % of X  =  (m_X / m_sample) × 100%',
+      equationCaption: 'Constant across every pure compound sample; adjustable in any homogeneous or heterogeneous mixture.',
       workedExample: {
-        title: 'Classifying Air, Oxygen Gas, and Carbon Dioxide',
-        problem: 'Classify O₂, CO₂, and clean dry air.',
+        title: 'Checking Purity by Mass Percentage',
+        problem: 'Pure water is always 88.8% oxygen by mass. You decompose a 50.0 g pure water sample completely—how many grams of oxygen emerge?',
         steps: [
-          { expression: 'O₂', explanation: 'One kind of atom (oxygen) → Element (diatomic molecule).' },
-          { expression: 'CO₂', explanation: 'Two elements bonded in a fixed 1:2 ratio → Compound.' },
-          { expression: 'Dry Air', explanation: 'Unbonded N₂, O₂, Ar, and CO₂ gases mixed together → Homogeneous Mixture.' },
+          {
+            expression: 'm_O = 50.0 g × 0.888 = 44.4 g oxygen',
+            explanation: 'Every pure H₂O sample—glacier, raindrop, or lab distilled—carries the exact 88.8% O : 11.2% H mass split.',
+          },
+          {
+            expression: 'm_H = 50.0 g − 44.4 g = 5.6 g hydrogen',
+            explanation: 'Hydrogen accounts for the remaining 11.2%, confirming a fixed chemical compound rather than a variable mixture.',
+          },
         ],
-        takeaway: 'Ask two questions: Are the particles chemically bonded into one formula? Can I change the proportions freely?',
+        takeaway: 'If you can tweak the recipe freely (like sweetening iced tea), you have a mixture, not a compound.',
       },
-      professorBody: 'Notice that salt (NaCl) has completely new properties because Na and Cl transferred electrons to form an ionic compound—whereas Fe + SiO₂ + NaCl is just three neighbors in one jar.',
+      goDeeper: {
+        title: 'Why Diatomic Gases Trip Up Beginners',
+        formula: 'Element: O₂, N₂, Fe   |   Compound: CO₂, H₂O, NaCl',
+        body: 'Seven nonmetals travel in bonded twin pairs at room conditions—H₂, N₂, O₂, F₂, Cl₂, Br₂, and I₂. Because both atoms in O₂ have the exact same proton count, O₂ is a pure molecular element, not a compound! A compound requires at least two different elements chemically bonded together.',
+        dimensionalOrEngineeringNote: 'Alloys like 70% Cu / 30% Zn brass are solid homogeneous mixtures (solid solutions), so they have no fixed subscript formula.',
+      },
     },
     yourTurn: {
-      title: 'Sort the Particle Diagram',
-      prompt: 'A sealed tank contains a single uniform gas made exclusively of identical molecules, each having 1 nitrogen atom bonded to 3 hydrogen atoms (NH₃).',
-      quizPrompt: 'How should you classify the contents of this tank?',
+      title: 'Compute Pure-Compound Mass Recovery',
+      prompt:
+        'Pure table salt (`NaCl`) is always **39.3%** sodium by mass anywhere on Earth. How many grams of sodium are chemically locked inside **200 g** of pure `NaCl`? (Round to one decimal place.)',
+      mathInput: {
+        prompt: 'Enter mass of sodium in 200 g of pure NaCl:',
+        correctAnswer: 78.6,
+        acceptedAnswers: ['78.6', '79'],
+        tolerance: 0.2,
+        unit: 'g',
+        hint: 'Multiply 200 g by the decimal mass fraction 0.393.',
+        explanation: 'Exact! 200 g × 0.393 = 78.6 g of sodium (with 121.4 g of chlorine) in every 200 g sample of pure NaCl.',
+        misconceptions: [
+          {
+            value: '39.3',
+            feedback: '39.3 g is the sodium inside 100 g of salt—double it for a 200 g sample!',
+          },
+          {
+            value: '100',
+            feedback: 'Although Na and Cl are 1:1 by atom count, Cl atoms are heavier than Na atoms, so Na is 39.3% by mass.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Classify a Particle Box Accurately',
+      prompt: 'A sealed glass bulb contains floating `N₂` pairs mixed evenly with single `Ar` atoms and `CO₂` trios.',
+      quizPrompt: 'How does a chemist classify the contents of that glass bulb?',
       options: [
         {
           id: 'a',
-          label: 'A pure compound',
+          label: 'Homogeneous gas mixture of two elements (N₂, Ar) and one compound (CO₂)',
+          feedback: 'Spot on! Gases mix uniformly, N₂ and Ar each contain one atom type, and CO₂ bonds carbon to oxygen.',
           isCorrect: true,
-          feedback: 'Correct! Every particle is an identical NH₃ molecule combining two elements in a fixed 1:3 ratio.',
         },
         {
           id: 'b',
-          label: 'A homogeneous mixture of nitrogen and hydrogen',
+          label: 'Pure chemical compound with formula N₂ArCO₂',
+          feedback: 'N₂, Ar, and CO₂ bounce off one another without bonding into one combined molecule.',
           isCorrect: false,
-          feedback: 'Because N and H are chemically bonded inside every particle rather than floating as separate N₂ and H₂, it is a compound.',
         },
         {
           id: 'c',
-          label: 'An element',
+          label: 'Mixture of two compounds (N₂, CO₂) and one element (Ar)',
+          feedback: 'Careful: N₂ has two bonded nitrogen atoms of the SAME element, making N₂ a pure diatomic element!',
           isCorrect: false,
-          feedback: 'An element contains only one type of atom; NH₃ contains both nitrogen and hydrogen.',
+        },
+        {
+          id: 'd',
+          label: 'Heterogeneous mixture because three particle shapes are present',
+          feedback: 'Gases intermingle uniformly down to the molecular scale, forming a single homogeneous gas phase.',
+          isCorrect: false,
         },
       ],
     },
   }),
 
+  // C1.3
   buildChemistryCourseLesson({
     id: 'chem-c-1-3',
     unitId: 'chem-m1',
     courseCode: 'C1.3',
-    title: 'States of Matter & Particle Motion',
-    subtitle: 'Link macroscopic rigidity, flow, and compressibility to particle spacing and collisions.',
-    centralQuestion: 'Why can you easily squeeze a sealed syringe full of air, yet barely compress the same syringe full of liquid water?',
-    interactionSummary: 'Compare solid, liquid, and gas water views to contrast empty inter-particle space with contact packing.',
-    observableOutcome: 'Explain compressibility, fluid flow, and fixed shape using particle spacing and attraction strength.',
-    prerequisiteIds: ['chem-c-1-1'],
+    title: 'Solids, Liquids, Gases & Phase Transitions',
+    subtitle: 'Explain shape, volume, and compressibility from the tug-of-war between thermal motion and particle attraction.',
+    durationMinutes: 5,
     difficulty: 'Foundational',
-    standardsTag: 'KMT-Phases',
-    tryFirst: {
-      title: 'Compare Empty Space Across Phases',
-      prompt: 'Compare 25 °C (liquid) and 120 °C (gas) in the chamber. Notice how much empty room surrounds each H₂O molecule.',
-      widget: {
-        type: 'chem-matter-separation',
-        mode: 'triplet-phases',
-        initialTempC: 25,
-      },
-    },
+    standardsTag: 'HS-PS1-3',
+    prerequisiteIds: ['chem-c-1-1'],
+    prerequisites: ['Three Views of Matter (C1.1)'],
+    centralQuestion: 'Why can your thumb squeeze an air-filled syringe to half its volume effortlessly while a water-filled syringe refuses to budge?',
+    interactionSummary: 'Compare solid, liquid, and gas particle spacing and relative speed across phase boundaries.',
+    observableOutcome: 'Link fixed/variable shape, volume, and compressibility directly to particle contact versus empty space.',
     buildDiscover: {
-      title: 'Liquid vs Solid Packing',
-      prompt: 'Toggle between −15 °C and 40 °C to compare how particles move while staying packed close together.',
+      title: 'Test Spacing and Speed Across Three Phases',
+      prompt:
+        'Toggle −15 °C (solid), 25 °C (liquid), and 115 °C (gas). Compare how closely molecules touch in condensed phases versus how much empty space opens up in gas.',
       widget: {
         type: 'chem-matter-separation',
         mode: 'triplet-phases',
+        initialSubstance: 'water',
         initialTempC: -15,
       },
-      quizPrompt: 'Why is a gas far more compressible than a liquid or solid?',
-      options: [
-        {
-          id: 'a',
-          label: 'Gas particles have huge empty spaces between them that can be squeezed smaller',
-          isCorrect: true,
-          feedback: 'Yes! Compressing a gas reduces the empty space between molecules; liquid particles are already nearly touching.',
-        },
-        {
-          id: 'b',
-          label: 'Gas molecules themselves are soft and squishy like foam balls',
-          isCorrect: false,
-          feedback: 'The molecules do not shrink; only the distance between them decreases.',
-        },
-        {
-          id: 'c',
-          label: 'Gases have no mass',
-          isCorrect: false,
-          feedback: 'Gases definitely have mass—about 1.2 grams per liter of room-temperature air!',
-        },
-      ],
+      insightCallout:
+        'Between gas molecules sits pure empty vacuum—not "thinner air"—which is why gases compress easily!',
     },
     whyItWorks: {
-      title: 'Energy vs Attraction Determines State',
-      prompt: 'Every sample of matter reflects a tug-of-war between kinetic energy (which pushes particles apart) and inter-particle attractions (which pull them together).',
-      equation: 'Solid (Vibrating) < Liquid (Sliding) < Gas (Free Flight)',
-      equationCaption: 'Increasing average kinetic energy relative to attractions',
+      title: 'Volume Expansion From Liquid to Gas',
+      prompt:
+        'When 1 mL of liquid water vaporizes at 1 atm, molecules spread ~12 diameters apart across all three dimensions (`12³ ≈ 1,700×` volume!):',
+      equation: 'V_gas / V_liquid  ≈  (d_gas / d_liquid)³',
+      equationCaption: 'Tripling or multiplying 1D neighbor spacing cubes the 3D volume occupied by the sample.',
       workedExample: {
-        title: 'Why Liquids Flow Without Expanding Like Gases',
-        problem: 'Explain why pouring 100 mL of water into a tall vase changes its shape but not its volume.',
+        title: 'Cubing Particle Distance Into 3D Volume',
+        problem: 'If boiling spreads neighboring molecules 10 times farther apart along x, y, and z, by what factor does total sample volume grow?',
         steps: [
-          { expression: 'Shape changes', explanation: 'Particles have enough energy to slide past neighbors freely.' },
-          { expression: 'Volume stays 100 mL', explanation: 'Attractions still hold molecules in close contact, preventing them from flying apart.' },
+          {
+            expression: 'Linear spacing ratio = d_gas / d_liquid = 10',
+            explanation: 'Along any straight ruler line, neighbor-to-neighbor center distance increases 10-fold.',
+          },
+          {
+            expression: '3D Volume factor = 10 × 10 × 10 = 10³ = 1,000×',
+            explanation: 'Space has length, width, and height, so 10× spacing in every direction opens 1,000× the volume!',
+          },
         ],
-        takeaway: 'Liquids balance mobility with close contact.',
+        takeaway: 'Condensed phases (solids and liquids) already touch shoulder-to-shoulder; gases are >99.9% empty space.',
       },
-      professorBody: 'Temperature measures average kinetic energy per particle—so heating tips the tug-of-war toward motion, melting solids and vaporizing liquids.',
+      goDeeper: {
+        title: 'Why Temperature Plateaus During Melting and Boiling',
+        formula: 'q_phase = m · ΔH_transition   (at constant T)',
+        body: 'If you heat crushed ice steadily on a hotplate, the thermometer climbs to 0 °C and then pauses flat until the very last crystal melts! During a phase change, added heat energy goes entirely into stretching intermolecular attractions (potential energy) rather than speeding molecules up (kinetic energy).',
+        dimensionalOrEngineeringNote: 'Hydraulic car brakes rely on liquid incompressibility: touching liquid molecules transmit pedal force instantly instead of squishing.',
+      },
     },
     yourTurn: {
-      title: 'Diagnose an Unknown Phase',
-      prompt: 'A sealed 1 L flask holds a sample whose particles vibrate rapidly around fixed positions and cannot swap neighbors.',
-      quizPrompt: 'What macroscopic behavior will this sample show?',
+      title: 'Cube the Spacing Ratio',
+      prompt:
+        'Suppose compressing a gas pushes molecules **2 times closer** together along every axis (`length`, `width`, and `height` each become `1/2` as large). By what factor does the **3D gas volume shrink**? (Enter the shrink factor, e.g. `4` if 4× smaller.)',
+      mathInput: {
+        prompt: 'Volume shrink factor when 1D spacing halves:',
+        correctAnswer: 8,
+        acceptedAnswers: ['8'],
+        tolerance: 0,
+        unit: '× smaller',
+        hint: 'Multiply the 1D factor across all three dimensions: 2 × 2 × 2.',
+        explanation: 'Exactly! Halving distance along x, y, and z shrinks 3D volume by 2³ = 8 times.',
+        misconceptions: [
+          {
+            value: '2',
+            feedback: '2× is along one single line; volume spans length × width × height (2³).',
+          },
+          {
+            value: '6',
+            feedback: 'Cube 2 (2 × 2 × 2 = 8) rather than multiplying 2 × 3!',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Explain Flow Without Compressibility',
+      prompt: 'Liquid hydraulic oil pours smoothly to fill curved tubing, yet resists compression under tons of force.',
+      quizPrompt: 'Which particle model explains why liquids both flow freely AND resist compression?',
       options: [
         {
           id: 'a',
-          label: 'Fixed shape and fixed volume (solid)',
+          label: 'Particles stay in close contact with virtually no empty gaps, yet slide past neighbors freely',
+          feedback: 'Exact match! Sliding past neighbors lets liquids pour; shoulder-to-shoulder contact resists squeezing.',
           isCorrect: true,
-          feedback: 'Correct! Particles vibrating in fixed lattice positions produce a rigid solid.',
         },
         {
           id: 'b',
-          label: 'Expands to fill the entire 1 L flask (gas)',
+          label: 'Particles lock into rigid lattice seats that stretch slightly when poured',
+          feedback: 'Locked lattice seats describe solids, which keep their own rigid shape instead of pouring.',
           isCorrect: false,
-          feedback: 'Gas particles move freely in straight lines; vibrating in fixed positions is a solid.',
         },
         {
           id: 'c',
-          label: 'Takes the shape of the flask bottom (liquid)',
+          label: 'Particles sit far apart in vacuum but repel magnetically when squeezed',
+          feedback: 'Wide vacuum gaps belong to gases, which compress easily long before electron clouds touch.',
           isCorrect: false,
-          feedback: 'Liquid particles must be able to slide past neighbors.',
+        },
+        {
+          id: 'd',
+          label: 'Individual atoms flatten into liquid pancakes when melted',
+          feedback: 'Atoms and molecules keep their size and internal bonds during melting; only neighbor freedom changes.',
+          isCorrect: false,
         },
       ],
     },
   }),
 
+  // C1.4
   buildChemistryCourseLesson({
     id: 'chem-c-1-4',
     unitId: 'chem-m1',
     courseCode: 'C1.4',
-    title: 'Measurement, Significant Units & Uncertainty',
-    subtitle: 'Record lab measurements with honest precision and clear SI units.',
-    centralQuestion: 'Why does writing 10.00 g on a lab report make a stronger claim than writing 10 g?',
-    interactionSummary: 'Measure sample mass and displacement volume to see how unit ratios and precision drive chemical identification.',
-    observableOutcome: 'Match lab instrument resolution to reported precision and keep units attached through every calculation.',
-    prerequisiteIds: ['chem-c-1-1'],
+    title: 'Lab Measurement, Meniscus Reading & Significant Figures',
+    subtitle: 'Read glassware honestly to one estimated digit and convert SI metric units without losing precision.',
+    durationMinutes: 6,
     difficulty: 'Foundational',
-    standardsTag: 'Measurement-SI',
-    tryFirst: {
-      title: 'Collect Precision Mass & Volume Data',
-      prompt: 'Select Silver Bar A and Copper Cylinder B, then click Measure Mass and Measure Volume to inspect their exact units.',
+    standardsTag: 'HS-PS1-7',
+    prerequisiteIds: ['chem-c-1-1'],
+    prerequisites: ['Three Views of Matter (C1.1)'],
+    centralQuestion: 'Why do chemists write 25.00 mL for a volumetric pipette but 25 mL for a wide beaker when calculators treat both as 25?',
+    interactionSummary: 'Measure mass and water-displacement volume on the lab workbench while tracking significant digits.',
+    observableOutcome: 'Read bottom-of-meniscus volumes with one estimated digit and round calculated ratios to honest significant figures.',
+    buildDiscover: {
+      title: 'Weigh and Displace on the Lab Bench',
+      prompt:
+        'Test mass and water-displacement volume across samples in the lab bench. Notice every measurement records {{term:significant-figures|certain digits plus one final estimated digit}}.',
       widget: {
         type: 'chem-matter-separation',
         mode: 'density-mystery',
-        promptHint: 'Notice how g and cm³ combine into g/cm³.',
+      },
+      insightCallout:
+        'In chemistry, trailing zeros after a decimal (like 10.0 cm³) are NOT decoration—they prove tenth-milliliter precision!',
+    },
+    whyItWorks: {
+      title: 'Metric Volume Equivalence & Weakest-Link Rounding',
+      prompt:
+        'One milliliter of liquid occupies the exact same space as one cubic centimeter of solid, and displacement subtracts initial from final meniscus readings:',
+      equation: 'ΔV = V_final − V_initial     (1 mL = 1 cm³ = 10⁻³ L)',
+      equationCaption: 'Read aqueous curves at eye level at the lowest center point of the U-shaped meniscus.',
+      workedExample: {
+        title: 'Finding Solid Volume by Water Displacement',
+        problem: 'A graduated cylinder marked every 1 mL reads 20.0 mL at the bottom of the meniscus. Dropping in a copper bolt raises it to 28.5 mL. Find ΔV and convert to liters.',
+        steps: [
+          {
+            expression: 'ΔV = 28.5 mL − 20.0 mL = 8.5 mL (= 8.5 cm³)',
+            explanation: 'Both readings include 1 estimated tenths digit between 1 mL ticks; subtracting keeps the tenths place.',
+          },
+          {
+            expression: 'V_L = 8.5 mL ÷ 1,000 mL/L = 0.0085 L',
+            explanation: 'Leading zeros (0.00...) only place the decimal point, so 0.0085 L still carries 2 significant figures.',
+          },
+        ],
+        takeaway: 'Never claim more precision in an answer than your coarsest measurement actually earned.',
+      },
+      goDeeper: {
+        title: 'Why Water Smiles Upward While Mercury Frowns',
+        formula: 'Uncertainty ≈ ±(1/10 to 1/2) of smallest scale division',
+        body: 'Polar water molecules cling strongly to polar silicate (SiO₂) glass walls via hydrogen-bond adhesion, pulling the outer rim upward into a concave U-shaped meniscus. Reading from above or below eye level introduces parallax error—shifting your apparent line of sight across the tick marks.',
+        dimensionalOrEngineeringNote: 'Multiplying/dividing keeps the fewest significant figures; adding/subtracting keeps the coarsest decimal place.',
       },
     },
-    buildDiscover: {
-      title: 'Why Units Are Part of the Number',
-      prompt: 'Compare 54.0 g / 20.0 cm³ vs 89.6 g / 10.0 cm³ in the workbench.',
-      widget: {
-        type: 'chem-matter-separation',
-        mode: 'density-mystery',
+    yourTurn: {
+      title: 'Calculate Displaced Solid Volume',
+      prompt:
+        'A graduated cylinder initially reads **15.2 mL** at the bottom of the meniscus. After sliding a quartz pebble gently underwater, the meniscus rises to **23.7 mL**. What is the pebble’s volume in **cm³**?',
+      mathInput: {
+        prompt: 'Enter pebble volume (cm³):',
+        correctAnswer: 8.5,
+        acceptedAnswers: ['8.5'],
+        tolerance: 0.05,
+        unit: 'cm³',
+        hint: 'Subtract V_final − V_initial, and remember 1 mL = 1 cm³ exactly.',
+        explanation: 'Clean lab technique! 23.7 mL − 15.2 mL = 8.5 mL, which equals 8.5 cm³ to the tenths place.',
+        misconceptions: [
+          {
+            value: '38.9',
+            feedback: 'Subtract initial water volume from final total volume rather than adding them together.',
+          },
+          {
+            value: '0.0085',
+            feedback: '1 mL equals 1 cm³ directly (1:1)—dividing by 1,000 converts to liters, not cm³!',
+          },
+        ],
       },
-      quizPrompt: 'A digital balance reads 12.40 g while a kitchen scale reads 12 g for the same salt crystal. What does the trailing zero in 12.40 g communicate?',
+    },
+    applyIt: {
+      title: 'Pick Honest Glassware & Digits',
+      prompt: 'A graduated cylinder has printed lines every **1 mL**, and the bottom of the water meniscus sits halfway between **34 mL** and **35 mL**.',
+      quizPrompt: 'How should you record this volume in your lab notebook?',
       options: [
         {
           id: 'a',
-          label: 'The instrument measured accurately to the hundredths place (0.01 g)',
+          label: '34.5 mL — certain tens and ones digits plus one estimated tenths digit',
+          feedback: 'Exactly right! Estimating one digit between the 1 mL marks communicates ±0.1–0.2 mL precision honestly.',
           isCorrect: true,
-          feedback: 'Exactly! Trailing zeros after a decimal point report measured precision, not extra size.',
         },
         {
           id: 'b',
-          label: 'The crystal weighs more on the digital balance',
+          label: '35 mL — never guess between printed factory lines',
+          feedback: 'Rounding away the visible halfway position throws away real information your eyes can resolve.',
           isCorrect: false,
-          feedback: '12.40 g and 12 g are consistent measurements of the same mass—one just narrows the uncertainty range.',
         },
         {
           id: 'c',
-          label: 'There is zero measurement uncertainty left',
+          label: '34.500 mL — extra zeros make calculations more accurate',
+          feedback: 'Writing thousandths on a 1-mL cylinder falsely claims micrometer precision the glass cannot deliver.',
           isCorrect: false,
-          feedback: 'Every physical measurement still has uncertainty in its last recorded digit (±0.01 g here).',
         },
-      ],
-    },
-    whyItWorks: {
-      title: 'Honest Numbers Carry Units and Precision',
-      prompt: 'In chemistry, a bare number like "25" is meaningless—is it 25 grams, 25 mL, or 25 °C? And reporting 8 decimal places from a rough ruler pretends to have precision you never measured.',
-      equation: 'Measurement = Value ± Uncertainty + Unit',
-      equationCaption: 'Every lab datum pairs magnitude, precision, and unit',
-      workedExample: {
-        title: 'Converting Milliliters to Liters for Solution Chemistry',
-        problem: 'A flask holds 150 mL of saltwater. Express its volume in liters (L).',
-        steps: [
-          { expression: '1 L = 1000 mL', explanation: 'Recall the metric prefix milli- means 1/1000.' },
-          { expression: '150 mL × (1 L / 1000 mL) = 0.150 L', explanation: 'The mL units cancel cleanly, leaving 0.150 L.' },
-        ],
-        takeaway: 'Multiply by conversion fractions so unwanted units cancel algebraically.',
-      },
-      professorBody: 'Unit cancellation (dimensional analysis) will later protect you in stoichiometry, gas laws, and molarity—start treating units as algebraic factors right now.',
-    },
-    yourTurn: {
-      title: 'Check the Unit Conversion',
-      prompt: 'A chemist measures 250 mL of water and needs its volume in liters for a molarity equation.',
-      quizPrompt: 'What is 250 mL expressed in liters?',
-      options: [
-        { id: 'a', label: '0.250 L', isCorrect: true, feedback: 'Correct! Dividing 250 mL by 1000 mL/L yields 0.250 L.' },
-        { id: 'b', label: '2.50 L', isCorrect: false, feedback: 'Check the factor of 1000: 1000 mL = 1 L, so 250 mL is a quarter of a liter.' },
-        { id: 'c', label: '250,000 L', isCorrect: false, feedback: 'You multiplied instead of dividing—a liter is much larger than a milliliter.' },
+        {
+          id: 'd',
+          label: '34.8 mL — read the top rim where water climbs the glass wall',
+          feedback: 'Always read the flat center bottom of a concave water meniscus at eye level, never the curved rim.',
+          isCorrect: false,
+        },
       ],
     },
   }),
 
+  // C1.5
   buildChemistryCourseLesson({
     id: 'chem-c-1-5',
     unitId: 'chem-m1',
     courseCode: 'C1.5',
     title: 'Density as an Intensive Chemical Fingerprint',
-    subtitle: 'Identify unknown pure materials by comparing mass per unit volume.',
-    centralQuestion: 'If you saw an aluminum bar in half, why do its mass and volume drop by half while its density stays locked at 2.70 g/cm³?',
-    interactionSummary: 'Weigh, displace, and sink-test four unknown blocks to uncover each material’s density fingerprint.',
-    observableOutcome: 'Calculate density ρ = m/V, distinguish intensive from extensive properties, and predict floating vs sinking.',
+    subtitle: 'Unmask mystery metals and liquids using mass-to-volume ratios that stay constant regardless of sample size.',
+    durationMinutes: 6,
+    difficulty: 'Foundational',
+    standardsTag: 'HS-PS1-3',
     prerequisiteIds: ['chem-c-1-4'],
-    difficulty: 'Foundational',
-    standardsTag: 'Density',
-    tryFirst: {
-      title: 'Investigate Four Mystery Samples',
-      prompt: 'Measure mass, displacement volume, and water-tank behavior for all four mystery blocks.',
+    prerequisites: ['Lab Measurement & Significant Figures (C1.4)'],
+    centralQuestion: 'How did Gold Rush prospectors unmask glittery "Fool’s Gold" pyrite in thirty seconds using only a pocket scale and a cup of water?',
+    interactionSummary: 'Weigh mystery blocks, measure displaced volume, test buoyancy in water, and identify each substance via ρ = m / V.',
+    observableOutcome: 'Distinguish intensive properties (density) from extensive properties (mass, volume) and solve ρ = m / V.',
+    buildDiscover: {
+      title: 'Identify Unknown Solids by Mass-to-Volume Ratio',
+      prompt:
+        'Select each mystery sample, measure both mass and displaced volume, and test it in water (`1.00 g/cm³`). Watch {{term:density|density}} expose each material’s true identity.',
       widget: {
         type: 'chem-matter-separation',
         mode: 'density-mystery',
-        promptHint: 'Compare the density of each sample to water (1.00 g/cm³).',
+      },
+      insightCallout:
+        'Chop a pure copper bar in half: mass halves and volume halves, so their ratio ρ = m / V stays locked at 8.96 g/cm³!',
+    },
+    whyItWorks: {
+      title: 'Why Size Cancels Out in ρ = m / V',
+      prompt:
+        'Mass and volume are extensive (they grow with sample size), but dividing them cancels size out into an intensive fingerprint:',
+      equation: 'ρ  =  m / V     (units: g/cm³  or  g/mL)',
+      equationCaption: 'Objects with ρ < 1.00 g/cm³ float on liquid water; objects with ρ > 1.00 g/cm³ sink.',
+      workedExample: {
+        title: 'Testing a Glittering River Nugget',
+        problem: 'A shiny yellow nugget weighs 38.6 g and displaces 2.0 cm³ of water. Is it real gold (19.3 g/cm³) or Fool’s Gold pyrite (5.0 g/cm³)?',
+        steps: [
+          {
+            expression: 'ρ = 38.6 g ÷ 2.0 cm³ = 19.3 g/cm³',
+            explanation: 'Divide measured grams by displaced cubic centimeters to find grams packed into each 1 cm³.',
+          },
+          {
+            expression: '19.3 g/cm³ matches pure Gold (Au)!',
+            explanation: 'An equal-sized 2.0 cm³ pyrite cube would have weighed only 10.0 g.',
+          },
+        ],
+        takeaway: 'Color can bluff your eyes, but atomic mass and crystal packing inside ρ = m / V never lie.',
+      },
+      goDeeper: {
+        title: 'Plotting Mass vs. Volume Reveals Density as Slope',
+        formula: 'm = ρ · V   (straight line through origin with slope ρ)',
+        body: 'In analytical labs, instead of trusting a single pebble, chemists weigh five different-sized pieces of the same alloy and plot Mass (y-axis) against Volume (x-axis). All five points fall on a straight line through (0, 0) whose slope Δm / ΔV averages out random reading noise.',
+        dimensionalOrEngineeringNote: '1 g/cm³ equals exactly 1,000 kg/m³ in SI base units because 1 m³ holds 10⁶ cm³ while 1 kg holds 10³ g.',
       },
     },
-    buildDiscover: {
-      title: 'Why Ice Floats While Copper Sinks',
-      prompt: 'Inspect Clear Cube D (Ice) and Reddish Cylinder B (Copper). Notice how ρ compares to 1.00 g/cm³.',
-      widget: {
-        type: 'chem-matter-separation',
-        mode: 'density-mystery',
+    yourTurn: {
+      title: 'Unmask an Unknown Silver Metal Cylinder',
+      prompt:
+        'An aerospace technician weighs a shiny metal bolt at **27.0 g**, and water displacement measures **10.0 cm³**. Calculate its density **ρ** in **g/cm³** (identifying lightweight aluminum!).',
+      mathInput: {
+        prompt: 'Enter metal density ρ (g/cm³):',
+        correctAnswer: 2.7,
+        acceptedAnswers: ['2.7', '2.70'],
+        tolerance: 0.02,
+        unit: 'g/cm³',
+        hint: 'Divide mass m = 27.0 g by volume V = 10.0 cm³.',
+        explanation: 'Nailed it! ρ = 27.0 g / 10.0 cm³ = 2.70 g/cm³, the classic intensive fingerprint of aluminum.',
+        misconceptions: [
+          {
+            value: '270',
+            feedback: 'Divide mass by volume (27.0 ÷ 10.0) rather than multiplying m × V.',
+          },
+          {
+            value: '0.37',
+            feedback: 'You divided V ÷ m! Density is mass per unit volume: m ÷ V.',
+          },
+        ],
       },
-      quizPrompt: 'An unknown metal cube has a mass of 44.8 g and displaces 5.0 cm³ of water. Which sample matches its identity?',
+    },
+    applyIt: {
+      title: 'Predict Sinking, Floating & Cutting in Half',
+      prompt: 'A solid block of maple wood has mass `140 g` and volume `200 cm³` (`ρ = 0.70 g/cm³`). You saw the block cleanly into two smaller pieces.',
+      quizPrompt: 'What is the density of ONE smaller piece, and what happens in pure water (1.00 g/cm³)?',
       options: [
         {
           id: 'a',
-          label: 'Copper (ρ = 8.96 g/cm³)',
+          label: 'Still 0.70 g/cm³, and it floats with about 70% of its volume submerged',
+          feedback: 'Exactly! Density is intensive (unchanged by cutting), and ρ < 1.00 g/cm³ means water buoys it upward.',
           isCorrect: true,
-          feedback: 'Spot on! 44.8 g ÷ 5.0 cm³ = 8.96 g/cm³, matching copper even though this piece is half the size of Cylinder B!',
         },
         {
           id: 'b',
-          label: 'Aluminum (ρ = 2.70 g/cm³)',
+          label: 'Drops to 0.35 g/cm³, so it floats twice as high on water',
+          feedback: 'Both mass (70 g) and volume (100 cm³) halve together: 70 ÷ 100 is still 0.70 g/cm³!',
           isCorrect: false,
-          feedback: 'Compute ρ = 44.8 / 5.0 = 8.96 g/cm³—more than three times denser than aluminum.',
         },
         {
           id: 'c',
-          label: 'Dry Oak Wood (ρ = 0.75 g/cm³)',
+          label: 'Still 0.70 g/cm³, but sinks because 70 g is heavier than a drop of water',
+          feedback: 'Total grams never decide sinking—only density relative to the surrounding fluid (0.70 < 1.00 g/cm³) decides!',
           isCorrect: false,
-          feedback: 'A mass of 44.8 g in just 5.0 cm³ is far denser than water or wood.',
         },
-      ],
-    },
-    whyItWorks: {
-      title: 'Intensive vs Extensive Properties',
-      prompt: 'Mass and volume are extensive (they grow with sample size). Their ratio—density—cancels sample size and depends solely on atomic mass and how tightly particles pack.',
-      equation: 'ρ = m / V',
-      equationCaption: 'Density equals mass divided by volume (g/cm³ or g/mL)',
-      workedExample: {
-        title: 'Testing a Pure Gold Coin Claim',
-        problem: 'A shiny coin weighs 38.6 g and displaces 2.00 cm³ of water. Pure gold has ρ = 19.3 g/cm³. Does the density match?',
-        steps: [
-          { expression: 'ρ = 38.6 g / 2.00 cm³', explanation: 'Divide measured mass by displaced volume.' },
-          { expression: 'ρ = 19.3 g/cm³', explanation: 'Matches pure gold’s intensive density fingerprint!' },
-        ],
-        takeaway: 'Density helps test purity because changing the size of a pure sample never changes m/V.',
-      },
-      professorBody: 'Connect this straight to Odyssey’s Explorer lab "Why Does Ice Float?": water’s open hexagonal hydrogen-bond lattice makes ice 0.92 g/cm³, less dense than 1.00 g/cm³ liquid water.',
-    },
-    yourTurn: {
-      title: 'Predict Floating vs Sinking',
-      prompt: 'A lab block has mass 16.0 g and volume 20.0 cm³.',
-      quizPrompt: 'What is its density, and will it float in pure water (1.00 g/cm³)?',
-      options: [
-        { id: 'a', label: '0.80 g/cm³ — it floats', isCorrect: true, feedback: 'Correct! 16.0 / 20.0 = 0.80 g/cm³ < 1.00 g/cm³, so it floats.' },
-        { id: 'b', label: '1.25 g/cm³ — it sinks', isCorrect: false, feedback: 'Check the ratio direction: mass goes in the numerator (16.0 / 20.0, not 20.0 / 16.0).' },
-        { id: 'c', label: '0.80 g/cm³ — it sinks', isCorrect: false, feedback: 'Any object less dense than water (0.80 < 1.00 g/cm³) floats!' },
+        {
+          id: 'd',
+          label: 'Doubles to 1.40 g/cm³ because sawing packs wood fibers tighter',
+          feedback: 'Sawing splits the sample without compressing its cellular volume; intensive density stays 0.70 g/cm³.',
+          isCorrect: false,
+        },
       ],
     },
   }),
 
+  // C1.6 — Integrated Explorer Lab: Why Ice Floats!
   buildChemistryCourseLesson({
-    id: 'chem-c-1-6',
+    id: 'exp-chem-ice-floats',
     unitId: 'chem-m1',
+    track: 'explorer',
     courseCode: 'C1.6',
-    title: 'Physical Changes vs Chemical Reactions',
-    subtitle: 'Distinguish reshuffled particles from newly bonded substances.',
-    centralQuestion: 'Dissolving salt makes it vanish and burning wood makes ash—why is one a physical change and the other a chemical reaction?',
-    interactionSummary: 'Compare dissolving/evaporating salt in the Separation Lab with bond rearrangement in water synthesis.',
-    observableOutcome: 'Use reversibility, particle bond rearrangement, and chemical formulas to classify physical vs chemical changes.',
-    prerequisiteIds: ['chem-c-1-2', 'chem-c-1-3'],
+    badgeLabel: 'C1.6 · Explorer Lab',
+    title: 'Why Ice Floats: Hydrogen-Bonded Hexagons & Lake Life',
+    subtitle: 'Cool liquid water below 0 °C to watch V-shaped molecules lock into open six-sided rings that expand by 9%.',
+    durationMinutes: 6,
     difficulty: 'Foundational',
-    standardsTag: 'Physical-vs-Chemical',
-    tryFirst: {
-      title: 'Dissolve and Recover Salt',
-      prompt: 'In the separation lab, pull out iron, add water to dissolve salt, filter sand, and evaporate the water. Notice whether the salt comes back unchanged!',
+    standardsTag: 'HS-PS1-3',
+    prerequisiteIds: ['chem-c-1-3', 'chem-c-1-5'],
+    prerequisites: ['Solids, Liquids & Gases (C1.3)', 'Density Fingerprint (C1.5)'],
+    centralQuestion: 'Why does solid water float on liquid water when almost every other solid sinks—and how does that save freshwater life every winter?',
+    interactionSummary: 'Cool water from 20 °C down to −10 °C to watch tumbling H₂O molecules snap into open hexagonal ice and form a floating lake roof.',
+    observableOutcome: 'Explain ice’s 9% volume expansion and 0.917 g/cm³ density from open hexagonal hydrogen-bonded crystal geometry.',
+    buildDiscover: {
+      title: 'Freeze the Lake From 20 °C Down to −6 °C',
+      prompt:
+        'Cool the tank past `4 °C` down to `−6 °C`. Watch {{term:hydrogen-bond|hydrogen bonds}} push molecules into open {{term:crystal-lattice|hexagonal rings}} so {{term:buoyancy|buoyancy}} floats the ice lid on top!',
       widget: {
-        type: 'chem-matter-separation',
-        mode: 'mixture-separation',
-        promptHint: 'Observe whether evaporating water recovers the exact original NaCl crystals.',
+        type: 'ice-lattice',
+        initialTempC: 12,
+      },
+      insightCallout:
+        'Liquid water peaks at 1.000 g/cm³ at 4 °C, then expands at 0 °C into open hexagonal ice at 0.917 g/cm³!',
+    },
+    whyItWorks: {
+      title: 'Same Mass + 9% Wider Cage = Lower Density',
+      prompt:
+        'Freezing neither adds nor removes a single H₂O molecule, so mass `m` stays fixed while open hexagonal rings push volume `V` up by ~9%:',
+      equation: 'ρ_ice = m / (1.09 · V_liquid)  ≈  0.917 g/cm³',
+      equationCaption: 'Because ice {{term:density|density}} (0.917 g/cm³) < liquid water (1.000 g/cm³), solid ice floats and insulates 4 °C water underneath.',
+      workedExample: {
+        title: 'Why Sealing a Full Glass Bottle in the Freezer Cracks It',
+        problem: 'You pour 500 mL (500 g) of liquid water at 4 °C into a rigid bottle and freeze it solid (`ρ_ice = 0.917 g/cm³`). What volume does the ice demand?',
+        steps: [
+          {
+            expression: 'Mass stays conserved: m_ice = m_water = 500 g',
+            explanation: 'Freezing rearranges hydrogen-bond geometry without creating or destroying H₂O molecules.',
+          },
+          {
+            expression: 'V_ice = m / ρ_ice = 500 g ÷ 0.917 g/cm³ ≈ 545 cm³ (545 mL)',
+            explanation: 'Those extra 45 mL of open hexagonal cage space burst sealed glass bottles and split mountain boulders!',
+          },
+        ],
+        takeaway: 'Most solids pack tighter when frozen; water’s four-neighbor hydrogen-bond geometry props open empty hexagonal channels.',
+      },
+      goDeeper: {
+        title: 'Why Lakes Turn Over at 4 °C Before Freezing',
+        formula: 'ρ_max(H₂O) = 0.99997 g/cm³ at 3.98 °C',
+        body: 'As autumn air chills a lake from 15 °C down to 4 °C, surface water grows denser and sinks—stirring oxygen all the way to the lakebed! Once surface water cools below 4 °C toward 0 °C, incipient hydrogen-bond clusters make it slightly LESS dense, so cold water stays on top and freezes into an insulating ice blanket.',
+        dimensionalOrEngineeringNote: 'Archimedes’ principle tells us floating freshwater ice sits ~91.7% underwater with ~8.3% poking above the surface ("the tip of the iceberg").',
       },
     },
-    buildDiscover: {
-      title: 'Compare With Forming Water From H₂ and O₂',
-      prompt: 'Inspect the reaction H₂ + O₂ → H₂O. Here bonds inside H₂ and O₂ break so new O–H bonds form.',
-      widget: {
-        type: 'chem-stoich-balance',
-        mode: 'equation-balancer',
-        reactionId: 'water-synthesis',
+    yourTurn: {
+      title: 'Predict Frozen Ice Volume',
+      prompt:
+        'A puddle holds **1,000 mL** (`1,000 g`) of liquid water at 4 °C. When it freezes completely into open hexagonal ice (`V_ice = 1.09 × V_liquid`), how many **milliliters** of space does the ice occupy?',
+      mathInput: {
+        prompt: 'Enter frozen ice volume (mL):',
+        correctAnswer: 1090,
+        acceptedAnswers: ['1090', '1090.5', '1091'],
+        tolerance: 2,
+        unit: 'mL',
+        hint: 'Multiply 1,000 mL by 1.09 (a 9% volume expansion upon freezing).',
+        explanation: 'Spot on! 1,000 mL expands by ~9% to 1,090 mL while keeping the exact same 1,000 g mass (ρ ≈ 0.917 g/mL).',
+        misconceptions: [
+          {
+            value: '917',
+            feedback: '917 g is what 1,000 mL of ice weighs—for a fixed 1,000 g of water, freezing EXPANDS volume above 1,000 mL!',
+          },
+          {
+            value: '1000',
+            feedback: 'Mass stays 1,000 g, but locking into hexagonal rings expands volume by 9% to 1,090 mL.',
+          },
+        ],
       },
-      quizPrompt: 'Which observation is the surest particle-level proof that a chemical reaction occurred?',
+    },
+    applyIt: {
+      title: 'Imagine an Alien Ocean Where Solid Ice Sinks',
+      prompt: 'Suppose water behaved like candle wax so solid ice had density `1.10 g/cm³` instead of `0.917 g/cm³`.',
+      quizPrompt: 'What would happen to northern lakes during a long sub-zero winter?',
       options: [
         {
           id: 'a',
-          label: 'Atoms rearranged into new bonded formulas with different chemical properties',
+          label: 'Surface ice sheets would sink to the bottom until the lake froze solid from the bed up',
+          feedback: 'Correct! Without an insulating floating ice lid, exposed top water would keep freezing and sinking.',
           isCorrect: true,
-          feedback: 'Yes! Chemical reactions break existing bonds and form new ones, creating substances with brand-new formulas.',
         },
         {
           id: 'b',
-          label: 'A solid disappeared into water',
+          label: 'Ice would still float because cold objects always rise in warmer fluids',
+          feedback: 'Cold fluids normally sink; floating happens strictly when ρ_solid < ρ_liquid.',
           isCorrect: false,
-          feedback: 'Dissolving sugar or salt separates particles into water without forming a brand-new compound—evaporation recovers them.',
         },
         {
           id: 'c',
-          label: 'A liquid turned into bubbles when heated',
+          label: 'Water molecules would split into hydrogen and oxygen gas at 0 °C',
+          feedback: 'Changing crystal packing density alters buoyancy, not covalent O–H bond stability.',
           isCorrect: false,
-          feedback: 'Boiling water makes H₂O(g) bubbles, which is still a physical phase change!',
+        },
+        {
+          id: 'd',
+          label: 'Lakes would boil faster in summer because denser ice stores extra heat',
+          feedback: 'Sinking bottom ice would actually stay shielded from summer sunlight and resist melting!',
+          isCorrect: false,
         },
       ],
     },
-    whyItWorks: {
-      title: 'Same Formula vs New Formula',
-      prompt: 'Clues like unexpected color change, gas from mixing two room-temperature liquids, precipitate formation, or heat release hint at a chemical reaction—and the chemical formula confirms it.',
-      equation: 'Physical: NaCl(s) ⇌ NaCl(aq)   |   Chemical: 2 H₂ + O₂ → 2 H₂O',
-      equationCaption: 'Formula identity separates physical from chemical changes',
-      workedExample: {
-        title: 'Classifying Four Kitchen Events',
-        problem: 'Classify melting butter, toasting bread, chopping carrots, and baking soda fizzing in vinegar.',
-        steps: [
-          { expression: 'Melting butter & chopping carrots', explanation: 'Physical changes—shape or phase changes, formulas stay identical.' },
-          { expression: 'Toasting bread & baking soda + vinegar', explanation: 'Chemical reactions—new brown flavor compounds and new CO₂ gas form.' },
-        ],
-        takeaway: 'Ask: Did the atoms re-bond into brand-new substances?',
+    connections: [
+      {
+        targetSubjectId: 'biology',
+        targetConcept: 'Aquatic Overwintering & Cellular Life',
+        bridgeTitle: 'Floating Ice Shields Earth’s Biosphere',
+        explanation:
+          'Without water’s open hexagonal ice lattice, lakes and polar seas would freeze from the bottom up and crush complex aquatic ecosystems.',
+        targetLessonId: 'bio-c-1-3',
       },
-      professorBody: 'Never rely solely on "I saw bubbles!"—bubbles during boiling are physical, whereas bubbles when acid touches chalk are new CO₂ molecules from a chemical reaction.',
-    },
-    yourTurn: {
-      title: 'Classify the Lab Event',
-      prompt: 'Two clear colorless solutions are poured together at room temperature and an instant bright yellow solid settles to the bottom.',
-      quizPrompt: 'What type of change just occurred?',
-      options: [
-        { id: 'a', label: 'A chemical reaction forming a new insoluble compound (precipitate)', isCorrect: true, feedback: 'Correct! A brand-new substance with distinct color and solubility formed.' },
-        { id: 'b', label: 'A physical freezing transition', isCorrect: false, feedback: 'Both liquids were at room temperature—no cooling caused freezing.' },
-        { id: 'c', label: 'Simple evaporation', isCorrect: false, feedback: 'The solid appeared instantly upon mixing, not after drying out water.' },
-      ],
-    },
+    ],
   }),
 
+  // C1.7 — Unifies Physical vs Chemical Change + Multi-Step Separation Engineering cleanly
   buildChemistryCourseLesson({
     id: 'chem-c-1-7',
     unitId: 'chem-m1',
     courseCode: 'C1.7',
-    title: 'Choosing a Separation Strategy With Limited Tools',
-    subtitle: 'Design a step-by-step physical sequence that isolates every component cleanly.',
-    centralQuestion: 'Why does the ORDER in which you use a magnet, water, filter paper, and heat decide whether a separation succeeds or fails?',
-    interactionSummary: 'Plan and execute a 4-step physical separation of iron, sand, and salt using only property differences.',
-    observableOutcome: 'Select and sequence magnetism, dissolution, filtration, evaporation, or distillation to separate multi-component mixtures.',
-    prerequisiteIds: ['chem-c-1-2', 'chem-c-1-6'],
+    title: 'Physical Separation vs. Chemical Bond Rearrangement',
+    subtitle: 'Chain magnetism, solubility, filtration, and evaporation to isolate pure substances without breaking chemical bonds.',
+    durationMinutes: 6,
     difficulty: 'Foundational',
-    standardsTag: 'Separation-Design',
-    tryFirst: {
-      title: 'Solve the 3-Substance Mixture Challenge',
-      prompt: 'Isolate all three trays—Iron, Sand, and Salt—using the four tools. Try putting tools in the wrong order once to see what goes wrong!',
+    standardsTag: 'HS-PS1-2',
+    prerequisiteIds: ['chem-c-1-2', 'chem-c-1-5'],
+    prerequisites: ['Elements, Compounds & Mixtures (C1.2)', 'Density Fingerprint (C1.5)'],
+    centralQuestion: 'Why does pouring saltwater through a coffee filter fail to trap a single grain of salt—and how do we recover both pure salt and fresh water?',
+    interactionSummary: 'Execute the 4-step separation sequence on Fe + SiO₂ + NaCl and track every substance across particle and symbol views.',
+    observableOutcome: 'Design ordered physical separation workflows and contrast physical phase/solubility steps against bond-breaking chemical reactions.',
+    buildDiscover: {
+      title: 'Rescue Pure Iron, Sand, and Salt in Order',
+      prompt:
+        'Try clicking **Filter Paper** first on the dry beaker to see why order matters! Then run the winning 4-step physical sequence (`Magnet → Add Water → Filter → Evaporate`).',
       widget: {
         type: 'chem-matter-separation',
         mode: 'mixture-separation',
-        promptHint: 'Target: Iron tray ✓, Sand residue ✓, Salt dish ✓.',
+        initialSubstance: 'iron-salt-sand',
+      },
+      insightCallout:
+        'Dissolved Na⁺ and Cl⁻ ions are ~10,000× smaller than filter-paper pores—they slip straight through with the water!',
+    },
+    whyItWorks: {
+      title: 'Physical Property Contrasts vs. Chemical Reactions',
+      prompt:
+        'Physical separations sort intact substances by magnetism, solubility, particle size, or boiling point (`NaCl` stays `NaCl`), whereas chemical reactions break and form bonds (`2 Fe + O₂ → 2 FeO`):',
+      equation: '% Recovery  =  (m_recovered / m_initial) × 100%',
+      equationCaption: 'Summing recovered pure fractions checks how cleanly your physical separation avoided spills or losses.',
+      workedExample: {
+        title: 'Auditing a Three-Component Mixture Separation',
+        problem: 'You start with 25.0 g of dry Fe + SiO₂ + NaCl mixture. After magnet, water-dissolve, filter, and dry steps, you collect 5.0 g Fe, 12.0 g SiO₂, and 7.5 g NaCl. What is your total % recovery?',
+        steps: [
+          {
+            expression: 'm_recovered = 5.0 + 12.0 + 7.5 = 24.5 g',
+            explanation: 'Add the dried masses of all three isolated pure components (0.5 g remained stuck to wet filter paper).',
+          },
+          {
+            expression: '% Recovery = (24.5 g ÷ 25.0 g) × 100% = 98.0%',
+            explanation: '98.0% recovery confirms clean physical separation with zero chemical transformation.',
+          },
+        ],
+        takeaway: 'Match each separation tool to one physical contrast: filtration uses solubility + size; distillation uses boiling point.',
+      },
+      goDeeper: {
+        title: 'Evaporation vs. Distillation & Spotting True Chemical Change',
+        formula: 'Physical: NaCl(aq) → NaCl(s) + H₂O(g)   |   Chemical: 2 NaCl(l) → 2 Na(l) + Cl₂(g)',
+        body: 'Open-dish evaporation rescues dry salt crystals while letting steam escape into room air; adding a cooled condenser tube turns it into distillation so you capture pure drinking water too! Notice neither step splits NaCl into explosive sodium metal and green chlorine gas—breaking ionic or covalent bonds into brand-new formulas is the hallmark of a chemical reaction.',
+        dimensionalOrEngineeringNote: 'Clues of chemical bond rearrangement include unexpected color shifts, precipitate formation from clear solutions, room-temperature gas fizzing, or heat/light emission.',
       },
     },
-    buildDiscover: {
-      title: 'Why Dry Filtration Fails',
-      prompt: 'Reset the beaker and click Filter Paper before adding water. Observe why sand and salt refuse to separate dry.',
-      widget: {
-        type: 'chem-matter-separation',
-        mode: 'mixture-separation',
+    yourTurn: {
+      title: 'Compute Salt Mass Percent in a Beach Sample',
+      prompt:
+        'From a **40.0 g** dry beach sample of sand and sea salt, you dissolve, filter out **31.0 g** of clean dry sand, and evaporate the filtrate to recover **9.0 g** of pure dry `NaCl`. What **mass percent** of the original sample was salt?',
+      mathInput: {
+        prompt: 'Enter mass percent of NaCl in the 40.0 g sample:',
+        correctAnswer: 22.5,
+        acceptedAnswers: ['22.5'],
+        tolerance: 0.1,
+        unit: '%',
+        hint: 'Divide recovered salt mass (9.0 g) by total initial mixture mass (40.0 g), then multiply by 100.',
+        explanation: 'Exact! (9.0 g ÷ 40.0 g) × 100% = 22.5% NaCl (and 77.5% SiO₂ sand).',
+        misconceptions: [
+          {
+            value: '29',
+            feedback: 'You divided 9.0 g by the 31.0 g of sand—always divide by the TOTAL initial mixture mass (40.0 g)!',
+          },
+          {
+            value: '9',
+            feedback: '9.0 g is the raw salt mass; divide by 40.0 g × 100% to express it as a percentage.',
+          },
+        ],
       },
-      quizPrompt: 'Which sequence cleanly separates dry iron filings, sand, and table salt into three pure samples?',
+    },
+    applyIt: {
+      title: 'Separate Physical From Chemical Changes',
+      prompt: 'Compare four everyday kitchen events: (1) boiling soup water, (2) dissolving sugar in tea, (3) vinegar fizzing on baking soda, (4) distilling seawater.',
+      quizPrompt: 'Which event is a TRUE chemical reaction that forms brand-new bonded molecules?',
       options: [
         {
           id: 'a',
-          label: 'Magnet → Add water & stir → Filter sand → Evaporate water to recover salt',
+          label: 'Vinegar fizzing on baking soda to produce new CO₂(g), H₂O(l), and sodium acetate',
+          feedback: 'Correct! Atoms break old bonds and rearrange into new substances with brand-new formulas.',
           isCorrect: true,
-          feedback: 'Perfect sequence! Each step exploits a unique physical property: magnetism, solubility, particle size, and boiling point.',
         },
         {
           id: 'b',
-          label: 'Filter dry → Magnet → Add water → Evaporate',
+          label: 'Boiling soup water because rising steam bubbles appear rapidly',
+          feedback: 'Steam bubbles are still intact H₂O(g) molecules—phase changes are physical, not chemical.',
           isCorrect: false,
-          feedback: 'Filtering a dry mixture traps sand and salt together because both crystal sizes exceed paper pores.',
         },
         {
           id: 'c',
-          label: 'Add water → Evaporate immediately → Filter → Magnet',
+          label: 'Dissolving white sugar crystals in tea because the solid vanishes from sight',
+          feedback: 'Intact C₁₂H₂₂O₁₁ molecules merely disperse in water and recrystallize unchanged if water evaporates.',
           isCorrect: false,
-          feedback: 'Evaporating before filtering simply bakes the dissolved salt right back onto the sand!',
         },
-      ],
-    },
-    whyItWorks: {
-      title: 'Match Each Tool to a Property Difference',
-      prompt: 'Separation chemistry is engineering with physical properties: magnetism isolates iron, solubility separates salt from sand, filtration catches insoluble solids, and evaporation/distillation separates liquid solvents from dissolved solids.',
-      equation: 'Magnetism (Fe) → Solubility (NaCl) → Filtration (SiO₂) → Evaporation (H₂O↑)',
-      equationCaption: 'Each tool targets one contrasting physical property',
-      workedExample: {
-        title: 'Recovering Pure Drinking Water From Seawater',
-        problem: 'If you want to keep the pure WATER rather than letting it escape as steam, which upgrade to evaporation do you need?',
-        steps: [
-          { expression: 'Evaporation alone', explanation: 'Recovers salt crystals, but water vapor escapes into the room.' },
-          { expression: 'Distillation', explanation: 'Boils water into vapor and guides it through a cool condenser tube so pure H₂O(l) drips into a separate flask.' },
-        ],
-        takeaway: 'Use evaporation to keep the solute; use distillation to keep the solvent!',
-      },
-      professorBody: 'Always ask: "What property does Component A have that Component B lacks?" That contrast tells you which lab tool unlocks the mixture.',
-    },
-    yourTurn: {
-      title: 'Pick the Right Separation Tool',
-      prompt: 'You accidentally mixed liquid ethanol (boils at 78 °C) with liquid water (boils at 100 °C). Both are clear liquids that pass straight through filter paper.',
-      quizPrompt: 'Which separation method exploits their different boiling points?',
-      options: [
-        { id: 'a', label: 'Fractional distillation', isCorrect: true, feedback: 'Correct! Ethanol vaporizes first near 78 °C and condenses separately from water.' },
-        { id: 'b', label: 'Paper filtration', isCorrect: false, feedback: 'Both ethanol and water molecules are far smaller than filter pores.' },
-        { id: 'c', label: 'Bar magnet', isCorrect: false, feedback: 'Neither water nor ethanol is ferromagnetic.' },
+        {
+          id: 'd',
+          label: 'Distilling seawater into fresh drinking water and dry salt crystals',
+          feedback: 'Distillation separates H₂O and NaCl by their huge boiling-point gap (100 °C vs 1,465 °C) without breaking bonds.',
+          isCorrect: false,
+        },
       ],
     },
   }),
 
+  // C1.8
   buildChemistryCourseLesson({
     id: 'chem-c-1-8',
     unitId: 'chem-m1',
     courseCode: 'C1.8',
-    title: 'Conservation of Mass in Closed vs Open Systems',
-    subtitle: 'Track every atom across reactions so "missing" mass never fools you.',
-    centralQuestion: 'When an effervescent tablet fizzes in an open beaker, the scale reading drops—did atoms actually vanish?',
-    interactionSummary: 'Compare atom tallies on both sides of a reaction to prove total mass stays constant in any closed system.',
-    observableOutcome: 'Explain apparent mass gains or losses in open containers by accounting for escaping or entering gas particles.',
-    prerequisiteIds: ['chem-c-1-6', 'chem-c-1-7'],
+    title: 'Conservation of Mass in Open and Closed Vessels',
+    subtitle: 'Solve Lavoisier’s twin mysteries of why burning logs lose weight on a grate while rusting iron gains weight.',
+    durationMinutes: 6,
     difficulty: 'Foundational',
-    standardsTag: 'Conservation-Mass',
-    tryFirst: {
-      title: 'Account for Every Atom Before and After',
-      prompt: 'Adjust the coefficients in H₂ + O₂ → H₂O until both Hydrogen and Oxygen show green checkmarks on both sides.',
+    standardsTag: 'HS-PS1-7',
+    prerequisiteIds: ['chem-c-1-7'],
+    prerequisites: ['Physical Separation vs. Chemical Change (C1.7)'],
+    centralQuestion: 'If chemical reactions never destroy atoms, why does campfire ash weigh far less than the wood while rusted steel wool weighs MORE than fresh steel?',
+    interactionSummary: 'Adjust reactant and product counts on the particle repair bench until every single atom is conserved across the arrow.',
+    observableOutcome: 'Apply conservation of mass quantitatively across open and sealed reaction vessels.',
+    buildDiscover: {
+      title: 'Account for Every Atom Before and After Reaction',
+      prompt:
+        'Use the `+` and `−` steppers on `H₂ + O₂ → H₂O` until every hydrogen and oxygen atom on the left appears on the right—demonstrating {{term:conservation-of-mass|Lavoisier’s Conservation of Mass}}.',
       widget: {
         type: 'chem-stoich-balance',
         mode: 'particle-repair',
         reactionId: 'water-synthesis',
-        promptHint: 'Every atom on the left MUST appear on the right—atoms never vanish.',
+        initialLeftA: 1,
+        initialLeftB: 1,
+      },
+      insightCallout:
+        'Invisible gases have real gram weight! Seal the flask so no gas escapes or enters, and the scale never budges.',
+    },
+    whyItWorks: {
+      title: 'Lavoisier’s Closed-System Mass Ledger',
+      prompt:
+        'Because chemical reactions only swap atomic partners without creating or destroying nuclei, total mass before reaction equals total mass after:',
+      equation: '∑ m_reactants  =  ∑ m_products     (sealed system)',
+      equationCaption: 'Apparent mass loss on an open scale = escaped gas; apparent mass gain = captured atmospheric gas (like O₂).',
+      workedExample: {
+        title: 'Weighing Escaped Fizz From an Open vs. Sealed Flask',
+        problem: 'In an open beaker weighing 120.0 g (vinegar + cup), you drop 10.0 g of baking soda. After fizzing stops, the open beaker weighs 125.6 g. How much CO₂ gas escaped—and what would a sealed bottle read?',
+        steps: [
+          {
+            expression: 'Total starting mass = 120.0 g + 10.0 g = 130.0 g',
+            explanation: 'In a rigid sealed bottle, trapped CO₂ gas stays on the scale, so final mass reads 130.0 g!',
+          },
+          {
+            expression: 'm_CO₂ escaped (open beaker) = 130.0 g − 125.6 g = 4.4 g',
+            explanation: 'The "missing" 4.4 g did not vanish—it floated into the room as invisible CO₂(g) molecules.',
+          },
+        ],
+        takeaway: 'Always include invisible reactant and product gases in your mass ledger.',
+      },
+      goDeeper: {
+        title: 'How Antoine & Marie-Anne Lavoisier Ended Alchemy (1774)',
+        formula: '4 Fe(s) + 3 O₂(g) → 2 Fe₂O₃(s)   (m_rust = m_Fe + m_O₂)',
+        body: 'For a century, chemists believed burning metals released a mystical weightless fire-spirit called "phlogiston." By sealing tin and mercury inside glass retorts and weighing everything to sub-milligram precision with Marie-Anne Paulze Lavoisier’s meticulous lab records, Lavoisier proved heated metals gain the exact mass of oxygen removed from the trapped air!',
+        dimensionalOrEngineeringNote: 'Nuclear reactions convert tiny mass defects Δm = ΔE / c², but in ordinary chemical reactions Δm is < 10⁻⁹ g—completely undetectable on any lab balance.',
       },
     },
-    buildDiscover: {
-      title: 'Open Beaker vs Sealed Flask',
-      prompt: 'Now test methane combustion (CH₄ + O₂ → CO₂ + H₂O). Even though burning fuel seems to "disappear," check the atom count of C, H, and O.',
-      widget: {
-        type: 'chem-stoich-balance',
-        mode: 'particle-repair',
-        reactionId: 'methane-combustion',
+    yourTurn: {
+      title: 'Track Oxygen Captured During Rusting',
+      prompt:
+        'A pad of pure iron steel wool weighs **28.0 g** on an open dish. After heating in air until it oxidizes completely into dark iron oxide (`Fe₂O₃`), the cooled solid weighs **40.0 g**. How many **grams of oxygen gas (`O₂`)** from the air bonded onto the iron?',
+      mathInput: {
+        prompt: 'Enter grams of O₂ captured from air:',
+        correctAnswer: 12,
+        acceptedAnswers: ['12', '12.0'],
+        tolerance: 0.05,
+        unit: 'g',
+        hint: 'Use m_Fe + m_O₂ = m_oxide → subtract 28.0 g of iron from 40.0 g of final oxide.',
+        explanation: 'Spot on! 40.0 g − 28.0 g = 12.0 g of invisible atmospheric O₂ latched onto the iron atoms.',
+        misconceptions: [
+          {
+            value: '68',
+            feedback: '40.0 g is the final combined oxide mass (iron + oxygen), so subtract 28.0 g from 40.0 g!',
+          },
+          {
+            value: '0',
+            feedback: 'Heat energy itself has negligible mass—the extra 12.0 g came from real O₂ atoms in room air!',
+          },
+        ],
       },
-      quizPrompt: 'When steel wool rusts on an open scale, the scale reading INCREASES. Why does this still obey conservation of mass?',
+    },
+    applyIt: {
+      title: 'Predict a Sealed Fizzing Bottle on a Digital Scale',
+      prompt: 'You place a rigid, tightly capped plastic soda bottle holding `150.00 g` of water plus an unbroken `3.00 g` antacid tablet on a digital balance (`153.00 g` total), then tip the tablet into the water so it fizzes vigorously inside the sealed bottle.',
+      quizPrompt: 'What does the digital scale read once the tablet finishes fizzing inside the sealed, rigid bottle?',
       options: [
         {
           id: 'a',
-          label: 'Oxygen atoms from the surrounding air bonded onto the iron, adding their mass to the pan',
+          label: 'Exactly 153.00 g — every atom stays trapped inside the rigid sealed bottle',
+          feedback: 'Correct! Dissolving and converting solid into pressurized CO₂ gas inside a rigid closed vessel conserves mass.',
           isCorrect: true,
-          feedback: 'Exactly! In an open system, invisible gas molecules can enter or leave; in a sealed jar, total mass never budges.',
         },
         {
           id: 'b',
-          label: 'Iron atoms created brand-new matter during rusting',
+          label: 'Less than 153.00 g because gases are weightless once they leave liquid water',
+          feedback: 'Gases have the exact same atomic mass as the solid atoms that formed them—trapped inside, they push down on the bottle via collisions!',
           isCorrect: false,
-          feedback: 'Chemical reactions never create or destroy atoms—the extra mass came from O₂ molecules in the air.',
         },
         {
           id: 'c',
-          label: 'Rust is denser so gravity pulls harder on the same atoms',
+          label: 'More than 153.00 g because higher gas pressure creates extra gravity',
+          feedback: 'Internal gas pressure pushes equally upward on the cap and downward on the floor—net weight stays 153.00 g.',
           isCorrect: false,
-          feedback: 'Gravity depends on total mass, not density; the mass actually increased because oxygen atoms joined the solid.',
         },
-      ],
-    },
-    whyItWorks: {
-      title: 'Lavoisier’s Law: Atoms Are Rearranged, Never Destroyed',
-      prompt: 'Because every atom carries a fixed mass and chemical reactions only rewire bonds, total mass inside a sealed system is strictly conserved.',
-      equation: 'Mass(reactants) = Mass(products)  [Closed System]',
-      equationCaption: 'Law of Conservation of Mass',
-      workedExample: {
-        title: 'Finding Escaped CO₂ Mass',
-        problem: 'A 100.0 g beaker of vinegar plus a 5.0 g baking soda tablet fizzes in open air. Afterward the beaker weighs 102.8 g. How much CO₂ gas escaped?',
-        steps: [
-          { expression: 'Total starting mass = 100.0 + 5.0 = 105.0 g', explanation: 'Sum all reactants before mixing.' },
-          { expression: 'Escaped CO₂ = 105.0 − 102.8 = 2.2 g', explanation: 'The "missing" 2.2 g floated into the room as invisible CO₂(g).' },
-        ],
-        takeaway: 'Whenever an open scale changes, look for an invisible gas entering or escaping!',
-      },
-      professorBody: 'Module 2 zooms inside the atom itself—discovering the protons, neutrons, and electrons that give each conserved atom its unique chemical personality.',
-    },
-    yourTurn: {
-      title: 'Predict a Sealed-Flask Scale Reading',
-      prompt: 'You seal 2.0 g of hydrogen gas and 16.0 g of oxygen gas inside a rigid closed steel cylinder and ignite them to form liquid water.',
-      quizPrompt: 'What will the mass of the water inside the sealed cylinder be after the reaction?',
-      options: [
-        { id: 'a', label: 'Exactly 18.0 g', isCorrect: true, feedback: 'Correct! 2.0 g + 16.0 g = 18.0 g—no atoms entered or escaped the sealed vessel.' },
-        { id: 'b', label: 'Less than 18.0 g because gas turned into compact liquid', isCorrect: false, feedback: 'Compacting into a smaller volume changes density, never total mass.' },
-        { id: 'c', label: 'More than 18.0 g because water is heavy', isCorrect: false, feedback: 'Total mass equals the exact sum of the atoms present.' },
+        {
+          id: 'd',
+          label: '150.00 g until you unscrew the cap, then it jumps back to 153.00 g',
+          feedback: 'Backwards! It stays 153.00 g while sealed, and DROPS slightly only when you unscrew the cap and let CO₂ hiss out!',
+          isCorrect: false,
+        },
       ],
     },
   }),

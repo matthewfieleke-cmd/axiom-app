@@ -53,17 +53,17 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
 
   return (
     <div
-      className="rounded-xl border border-emerald-300/70 bg-[#FAF9F6] p-4 dark:border-emerald-800/60 dark:bg-[#0E1117]"
+      className="rounded-xl border border-emerald-300/70 bg-[#FAF9F6] p-3 sm:p-4 dark:border-emerald-800/60 dark:bg-[#0E1117]"
       data-testid="chem-crystal-equilibrium"
     >
       {/* Header & Mode Switch */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-            Model Lesson C6.4 · Saturated NaCl(s) Crystal Equilibrium at 25 °C
+            Saturated NaCl(s) Crystal Equilibrium · 25 °C
           </div>
           {config.promptHint && (
-            <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{config.promptHint}</p>
+            <p className="mt-0.5 text-[11px] text-zinc-600 sm:text-xs dark:text-zinc-400">{config.promptHint}</p>
           )}
         </div>
 
@@ -74,13 +74,13 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
             aria-selected={activeTab === 'dynamic-exchange'}
             data-testid="tab-crystal-exchange"
             onClick={() => setActiveTab('dynamic-exchange')}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
               activeTab === 'dynamic-exchange'
                 ? 'border-emerald-600 bg-emerald-600 text-white'
                 : 'border-[#D8D6CE] bg-white text-zinc-700 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200'
             }`}
           >
-            Part A: Is the Crystal Still?
+            Part A: Surface Exchange
           </button>
           <button
             type="button"
@@ -88,40 +88,40 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
             aria-selected={activeTab === 'add-water'}
             data-testid="tab-crystal-dilute"
             onClick={() => setActiveTab('add-water')}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
               activeTab === 'add-water'
                 ? 'border-emerald-600 bg-emerald-600 text-white'
                 : 'border-[#D8D6CE] bg-white text-zinc-700 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200'
             }`}
           >
-            Part B: Add Water Disturbance
+            Part B: Add Water
           </button>
         </div>
       </div>
 
       {activeTab === 'dynamic-exchange' ? (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {/* Step 1: Prediction Before Observing Particle Motion */}
-          <div className="rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-              Predict First: Visible crystal size stays constant at 25 °C. Are particles crossing the crystal surface?
+          <div className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="text-[11px] font-bold text-zinc-900 sm:text-xs dark:text-zinc-100">
+              Predict First: Crystal size stays steady at 25 °C. What are surface ions doing?
             </div>
-            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+            <div className="mt-1.5 grid grid-cols-3 gap-1.5 sm:gap-2">
               {[
                 {
                   id: 'stopped' as const,
                   testId: 'predict-crystal-stopped',
-                  label: 'No motion — dissolving stopped completely',
+                  label: 'Stopped moving',
                 },
                 {
                   id: 'one-way' as const,
                   testId: 'predict-crystal-oneway',
-                  label: 'One-way only — ions still dissolve slowly',
+                  label: 'One-way dissolving',
                 },
                 {
                   id: 'dynamic' as const,
                   testId: 'predict-crystal-dynamic',
-                  label: 'Two-way exchange — dissolving & crystallizing balance',
+                  label: 'Equal two-way swap',
                 },
               ].map((opt) => (
                 <button
@@ -130,7 +130,7 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
                   data-testid={opt.testId}
                   aria-pressed={exchangePrediction === opt.id}
                   onClick={() => setExchangePrediction(opt.id)}
-                  className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors ${
+                  className={`rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium leading-tight transition-colors sm:text-xs ${
                     exchangePrediction === opt.id
                       ? 'border-emerald-600 bg-emerald-50 font-semibold text-emerald-950 dark:bg-emerald-950/50 dark:text-emerald-200'
                       : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-700 hover:border-emerald-400 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-300'
@@ -143,52 +143,52 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
           </div>
 
           {/* Controls to Step Time Intervals */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6E4DD] bg-white px-3 py-2 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E6E4DD] bg-white px-2.5 py-1.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 data-testid="btn-step-interval"
                 onClick={() => setIntervalCount((c) => Math.min(12, c + 1))}
                 disabled={intervalCount >= 12}
-                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
-                Step +1 s Interval ({intervalCount}/12)
+                +1 s ({intervalCount}/12)
               </button>
               <button
                 type="button"
                 onClick={() => setIntervalCount(8)}
-                className="rounded-lg border border-[#D8D6CE] bg-[#FAF9F6] px-2.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-200"
+                className="rounded-lg border border-[#D8D6CE] bg-[#FAF9F6] px-2 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-200"
               >
-                Run to 8 s
+                Run 8 s
               </button>
               <button
                 type="button"
                 onClick={() => setIntervalCount(1)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#D8D6CE] bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-300"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#D8D6CE] bg-white px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-300"
               >
                 <RotateCcw className="h-3 w-3" />
                 Reset
               </button>
             </div>
 
-            <div className="font-mono text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Total Exchanged: <span className="text-emerald-700 dark:text-emerald-300">{exchangeData.cumulativeDissolved} left</span> ·{' '}
+            <div className="font-mono text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
+              <span className="text-emerald-700 dark:text-emerald-300">{exchangeData.cumulativeDissolved} left</span> ·{' '}
               <span className="text-sky-700 dark:text-sky-300">{exchangeData.cumulativeCrystallized} joined</span>
             </div>
           </div>
 
-          {/* 3 Synchronized Views: Particle Surface + Dissolving/Crystallizing Graph */}
-          <div className="grid gap-3 md:grid-cols-2">
+          {/* 2 Side-by-Side Synchronized Views even on mobile */}
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
             {/* Synchronized Macroscopic + Tracked Particle Surface SVG */}
-            <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-              <div className="flex items-center justify-between text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-                <span>1 & 2 · Tracked Ions at Crystal Surface</span>
+            <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2 sm:p-3 dark:border-[#28303D] dark:bg-[#161B22]">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
+                <span>Surface Ions</span>
                 <span className="font-mono text-emerald-700 dark:text-emerald-300">
-                  [NaCl] = {NACL_SATURATION_MOL_L.toFixed(2)} mol/L
+                  {NACL_SATURATION_MOL_L.toFixed(2)} M
                 </span>
               </div>
 
-              <svg viewBox="0 0 300 165" className="mt-2 h-40 w-full rounded bg-slate-50 dark:bg-[#0B0E14]">
+              <svg viewBox="0 0 300 165" className="mt-1 h-28 w-full rounded bg-slate-50 sm:h-36 dark:bg-[#0B0E14]">
                 {/* Solution background */}
                 <rect x="8" y="10" width="284" height="145" rx="8" fill="#E0F2FE" fillOpacity="0.45" stroke="#94A3B8" strokeWidth="1.2" />
                 {/* Solid Crystal Block at bottom */}
@@ -237,27 +237,27 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
                 <circle cx="262" cy="76" r="7" fill="#0284C7" opacity="0.8" />
 
                 <text x="16" y="24" fontSize="9.5" fill="#334155" fontWeight="bold">
-                  Gold-ringed tracked ions swap places every second
+                  Tracked ions swap every 1 s
                 </text>
                 <text x="150" y="152" textAnchor="middle" fontSize="9" fill="#065F46" fontFamily="monospace">
-                  Visible Crystal Mass: {exchangeData.crystalMassPercent}% (Steady)
+                  Crystal Mass: {exchangeData.crystalMassPercent}%
                 </text>
               </svg>
             </div>
 
             {/* Equal-Interval Rate Graph: Dissolving vs Crystallizing */}
             <div
-              className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]"
+              className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2 sm:p-3 dark:border-[#28303D] dark:bg-[#161B22]"
               data-testid="crystal-rate-chart"
             >
-              <div className="flex items-center justify-between text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-                <span>3 · Surface Crossings per 1-Second Interval</span>
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
+                <span>Rates / s</span>
                 <span className="font-mono text-zinc-700 dark:text-zinc-300">
-                  Avg: {exchangeData.avgDissolvingRate} vs {exchangeData.avgCrystallizingRate} ions/s
+                  {exchangeData.avgDissolvingRate} vs {exchangeData.avgCrystallizingRate}/s
                 </span>
               </div>
 
-              <svg viewBox="0 0 300 165" className="mt-2 h-40 w-full rounded bg-slate-50 dark:bg-[#0B0E14]">
+              <svg viewBox="0 0 300 165" className="mt-1 h-28 w-full rounded bg-slate-50 sm:h-36 dark:bg-[#0B0E14]">
                 {/* Horizontal gridlines */}
                 {[2, 4, 6, 8].map((val) => {
                   const y = 136 - val * 14;
@@ -312,43 +312,43 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
                 {/* Legend at top */}
                 <rect x="34" y="6" width="9" height="9" rx="2" fill="#059669" />
                 <text x="46" y="14" fontSize="9" fill="#065F46" fontWeight="bold">
-                  Dissolving ({latestInterval.dissolvedCount}/s)
+                  Diss ({latestInterval.dissolvedCount}/s)
                 </text>
                 <rect x="150" y="6" width="9" height="9" rx="2" fill="#0284C7" />
                 <text x="162" y="14" fontSize="9" fill="#0369A1" fontWeight="bold">
-                  Crystallizing ({latestInterval.crystallizedCount}/s)
+                  Cryst ({latestInterval.crystallizedCount}/s)
                 </text>
               </svg>
             </div>
           </div>
 
           {exchangePrediction && intervalCount >= 3 && (
-            <div className="rounded-lg bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-200">
+            <div className="rounded-lg bg-emerald-50 px-2.5 py-2 text-[11px] leading-snug text-emerald-950 sm:text-xs dark:bg-emerald-950/40 dark:text-emerald-200">
               <strong>Evidence Check:</strong>{' '}
               {exchangePrediction === 'dynamic'
-                ? 'Your prediction matches the particle data! Even though visible crystal size is constant, dozens of tracked ions left and rejoined at balanced average rates (~6/s).'
-                : 'Look closely at the interval graph: dissolving did NOT stop and is NOT one-way—both opposing processes keep running at equal average rates (~6/s), which is why macro size stays steady!'}
+                ? 'Exact match! Visible crystal mass stays constant because dissolving and crystallizing balance (~6 ions/s each).'
+                : 'Check the rate bars: both opposing processes continue at equal average rates (~6/s), holding visible size steady!'}
             </div>
           )}
         </div>
       ) : (
         /* PART B: ADD WATER DISTURBANCE WITH 3 SEPARATE PREDICTIONS */
-        <div className="space-y-3">
-          <div className="rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-              Lock In All 3 Predictions Before Adding 50 mL Pure Water (25 °C, Excess Solid Salt Remains at the End):
+        <div className="space-y-2">
+          <div className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="text-[11px] font-bold text-zinc-900 sm:text-xs dark:text-zinc-100">
+              Lock 3 Predictions Before Adding 50 mL Water (25 °C, Excess Solid Remains):
             </div>
 
-            <div className="mt-2.5 grid gap-3 md:grid-cols-3">
+            <div className="mt-2 grid grid-cols-3 gap-1.5 sm:gap-3">
               {/* Prediction 1 */}
-              <div className="min-w-0 space-y-1.5">
-                <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300">
-                  1. Immediate Concentration (right after adding water)
+              <div className="min-w-0 space-y-1">
+                <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-300">
+                  1. Immediate [NaCl]
                 </div>
                 {([
-                  { id: 'drops', testId: 'dilute-pred-imm-drop', label: 'Drops temporarily' },
-                  { id: 'stays-same', testId: 'dilute-pred-imm-same', label: 'Stays 6.15 mol/L immediately' },
-                  { id: 'rises', testId: 'dilute-pred-imm-rise', label: 'Rises immediately' },
+                  { id: 'drops', testId: 'dilute-pred-imm-drop', label: 'Drops first' },
+                  { id: 'stays-same', testId: 'dilute-pred-imm-same', label: 'Stays 6.15 M' },
+                  { id: 'rises', testId: 'dilute-pred-imm-rise', label: 'Rises first' },
                 ] as const).map((o) => (
                   <button
                     key={o.id}
@@ -356,7 +356,7 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
                     data-testid={o.testId}
                     disabled={dilutionLocked}
                     onClick={() => setPredImmediate(o.id)}
-                    className={`block w-full rounded-md border px-2.5 py-1.5 text-left text-xs ${
+                    className={`block w-full rounded-md border px-2 py-1 text-left text-[11px] leading-tight ${
                       predImmediate === o.id
                         ? 'border-emerald-600 bg-emerald-50 font-semibold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
                         : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-700 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-300'
@@ -368,13 +368,13 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
               </div>
 
               {/* Prediction 2 */}
-              <div className="min-w-0 space-y-1.5">
-                <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300">
-                  2. Crystal Size (as equilibrium returns)
+              <div className="min-w-0 space-y-1">
+                <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-300">
+                  2. Crystal Size
                 </div>
                 {([
-                  { id: 'shrinks-partially', testId: 'dilute-pred-crystal-shrink', label: 'Shrinks partially (some solid left)' },
-                  { id: 'stays-same', testId: 'dilute-pred-crystal-same', label: 'Stays the exact same size' },
+                  { id: 'shrinks-partially', testId: 'dilute-pred-crystal-shrink', label: 'Shrinks partly' },
+                  { id: 'stays-same', testId: 'dilute-pred-crystal-same', label: 'Same size' },
                   { id: 'grows', testId: 'dilute-pred-crystal-grow', label: 'Grows larger' },
                 ] as const).map((o) => (
                   <button
@@ -383,7 +383,7 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
                     data-testid={o.testId}
                     disabled={dilutionLocked}
                     onClick={() => setPredCrystal(o.id)}
-                    className={`block w-full rounded-md border px-2.5 py-1.5 text-left text-xs ${
+                    className={`block w-full rounded-md border px-2 py-1 text-left text-[11px] leading-tight ${
                       predCrystal === o.id
                         ? 'border-emerald-600 bg-emerald-50 font-semibold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
                         : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-700 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-300'
@@ -395,14 +395,14 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
               </div>
 
               {/* Prediction 3 */}
-              <div className="min-w-0 space-y-1.5">
-                <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-300">
-                  3. Final Concentration (at new equilibrium, 25 °C)
+              <div className="min-w-0 space-y-1">
+                <div className="text-[10.5px] font-bold text-zinc-600 dark:text-zinc-300">
+                  3. Final [NaCl]
                 </div>
                 {([
-                  { id: 'returns-to-6.15', testId: 'dilute-pred-final-same', label: 'Returns to 6.15 mol/L' },
-                  { id: 'stays-lower', testId: 'dilute-pred-final-lower', label: 'Ends permanently lower' },
-                  { id: 'ends-higher', testId: 'dilute-pred-final-higher', label: 'Ends higher than 6.15 mol/L' },
+                  { id: 'returns-to-6.15', testId: 'dilute-pred-final-same', label: 'Back to 6.15 M' },
+                  { id: 'stays-lower', testId: 'dilute-pred-final-lower', label: 'Stays lower' },
+                  { id: 'ends-higher', testId: 'dilute-pred-final-higher', label: 'Ends > 6.15 M' },
                 ] as const).map((o) => (
                   <button
                     key={o.id}
@@ -410,7 +410,7 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
                     data-testid={o.testId}
                     disabled={dilutionLocked}
                     onClick={() => setPredFinal(o.id)}
-                    className={`block w-full rounded-md border px-2.5 py-1.5 text-left text-xs ${
+                    className={`block w-full rounded-md border px-2 py-1 text-left text-[11px] leading-tight ${
                       predFinal === o.id
                         ? 'border-emerald-600 bg-emerald-50 font-semibold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
                         : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-700 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-300'
@@ -422,7 +422,7 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {!dilutionLocked ? (
                 <button
                   type="button"
@@ -432,11 +432,11 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
                     setDilutionLocked(true);
                     setDilutionStageIdx(1);
                   }}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-45"
+                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-45"
                 >
                   {allThreePicked
                     ? 'Lock 3 Predictions & Add 50 mL Water'
-                    : 'Choose all 3 predictions above to run experiment'}
+                    : 'Choose all 3 predictions above to run'}
                 </button>
               ) : (
                 <>
@@ -447,7 +447,7 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
                     onClick={() =>
                       setDilutionStageIdx((i) => Math.min(CRYSTAL_DILUTION_STAGES.length - 1, i + 1))
                     }
-                    className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                   >
                     Next Stage ({dilutionStageIdx + 1}/{CRYSTAL_DILUTION_STAGES.length})
                   </button>
@@ -457,10 +457,10 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
                       setDilutionLocked(false);
                       setDilutionStageIdx(0);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#D8D6CE] bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-300"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#D8D6CE] bg-white px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-300"
                   >
                     <RotateCcw className="h-3 w-3" />
-                    Revise Predictions
+                    Revise
                   </button>
                 </>
               )}
@@ -469,14 +469,14 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
 
           {/* Synchronized Stage Visualization once locked */}
           {dilutionLocked && (
-            <div className="space-y-3">
-              <div className="flex flex-wrap gap-1.5">
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-1">
                 {CRYSTAL_DILUTION_STAGES.map((st) => (
                   <button
                     key={st.id}
                     type="button"
                     onClick={() => setDilutionStageIdx(st.stepIndex)}
-                    className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold ${
+                    className={`rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${
                       dilutionStageIdx === st.stepIndex
                         ? 'border-emerald-600 bg-emerald-600 text-white'
                         : 'border-[#D8D6CE] bg-white text-zinc-700 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-300'
@@ -487,11 +487,11 @@ export const ChemCrystalEquilibriumWidget: React.FC<Props> = ({ config }) => {
                 ))}
               </div>
 
-              <div className="grid gap-3 md:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
                 {/* Macro Beaker + Crystal Size */}
-                <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-                  <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-                    1 · Macroscopic Beaker ({Math.round(stage.volumeL * 1000)} mL)
+                <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2 sm:p-3 dark:border-[#28303D] dark:bg-[#161B22]">
+                  <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
+                    1 · Beaker ({Math.round(stage.volumeL * 1000)} mL)
                   </div>
                   <svg viewBox="0 0 180 120" className="mt-1.5 h-28 w-full rounded bg-slate-50 dark:bg-[#0B0E14]">
                     {/* Water fill height */}

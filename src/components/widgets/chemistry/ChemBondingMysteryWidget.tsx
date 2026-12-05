@@ -42,16 +42,16 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
 
     return (
       <div
-        className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-4 dark:border-[#28303D] dark:bg-[#0E1117]"
+        className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-3 sm:p-4 dark:border-[#28303D] dark:bg-[#0E1117]"
         data-testid="chem-bonding-mystery"
       >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-              Unknown Substance Identification Lab · Evidence → Bonding Model
+              Unknown Substance Identification Lab · Evidence → Bonding
             </div>
             {config.promptHint && (
-              <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{config.promptHint}</p>
+              <p className="mt-0.5 text-[11px] text-zinc-600 sm:text-xs dark:text-zinc-400">{config.promptHint}</p>
             )}
           </div>
           <div className="flex flex-wrap gap-1">
@@ -60,7 +60,7 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
                 key={id}
                 type="button"
                 onClick={() => switchSample(id)}
-                className={`rounded-md border px-2 py-1 text-xs font-semibold ${
+                className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${
                   sampleId === id
                     ? 'border-emerald-600 bg-emerald-600 text-white'
                     : 'border-[#D8D6CE] bg-white text-zinc-700 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200'
@@ -73,20 +73,20 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
         </div>
 
         {/* Choose Lab Tests */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
           <button
             type="button"
             onClick={() => setTestedSolidCond(true)}
-            className="rounded-lg border border-[#D8D6CE] bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 hover:border-emerald-500 hover:bg-emerald-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-100"
+            className="rounded-lg border border-[#D8D6CE] bg-white px-2 py-1.5 text-xs font-semibold text-zinc-800 hover:border-emerald-500 hover:bg-emerald-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-100"
           >
-            Test Solid Conductivity
+            Solid Conductivity
           </button>
           <button
             type="button"
             onClick={() => setTestedSolubility(true)}
-            className="rounded-lg border border-[#D8D6CE] bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 hover:border-emerald-500 hover:bg-emerald-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-100"
+            className="rounded-lg border border-[#D8D6CE] bg-white px-2 py-1.5 text-xs font-semibold text-zinc-800 hover:border-emerald-500 hover:bg-emerald-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-100"
           >
-            Stir in Distilled Water
+            Stir in Water
           </button>
           <button
             type="button"
@@ -94,38 +94,37 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
               setTestedSolubility(true);
               setTestedAqCond(true);
             }}
-            className="rounded-lg border border-[#D8D6CE] bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 hover:border-emerald-500 hover:bg-emerald-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-100"
+            className="rounded-lg border border-[#D8D6CE] bg-white px-2 py-1.5 text-xs font-semibold text-zinc-800 hover:border-emerald-500 hover:bg-emerald-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-100"
           >
-            Test Aqueous Conductivity
+            Aqueous Conductivity
           </button>
           <button
             type="button"
             onClick={() => setTestedMelt(true)}
-            className="rounded-lg border border-[#D8D6CE] bg-white px-2.5 py-2 text-xs font-semibold text-zinc-800 hover:border-emerald-500 hover:bg-emerald-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-100"
+            className="rounded-lg border border-[#D8D6CE] bg-white px-2 py-1.5 text-xs font-semibold text-zinc-800 hover:border-emerald-500 hover:bg-emerald-50 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-100"
           >
-            Measure Melting Point
+            Melting Point
           </button>
         </div>
 
         {/* Evidence Table + Classification */}
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-              1 · Collected Lab Evidence ({sample.codeName})
+        <div className="mt-2.5 grid gap-2 md:grid-cols-2 md:gap-3">
+          <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
+              Collected Lab Evidence ({sample.codeName})
             </div>
-            <div className="mt-1.5 space-y-1 text-xs text-zinc-700 dark:text-zinc-300">
+            <div className="mt-1 space-y-0.5 text-[11px] text-zinc-700 sm:text-xs dark:text-zinc-300">
               <div>
                 Appearance: <strong className="text-zinc-900 dark:text-zinc-100">{sample.appearance}</strong>
               </div>
               <div className="font-mono">
-                Solid Conductivity:{' '}
-                {testedSolidCond ? (sample.solidConducts ? 'HIGH (Bulb bright!)' : 'ZERO (Bulb off)') : '—'}
+                Solid Cond: {testedSolidCond ? (sample.solidConducts ? 'HIGH (Bulb bright!)' : 'ZERO (Bulb off)') : '—'}
               </div>
               <div className="font-mono">
-                Water Solubility: {testedSolubility ? sample.solubilityInWater : '—'}
+                Solubility: {testedSolubility ? sample.solubilityInWater : '—'}
               </div>
               <div className="font-mono">
-                Aqueous Conductivity:{' '}
+                Aq Cond:{' '}
                 {testedAqCond
                   ? sample.aqueousConducts === null
                     ? 'N/A (Insoluble)'
@@ -135,16 +134,16 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
                   : '—'}
               </div>
               <div className="font-mono">
-                Melting Point: {testedMelt ? `${sample.meltingPointC} °C` : '—'}
+                Melt Pt: {testedMelt ? `${sample.meltingPointC} °C` : '—'}
               </div>
             </div>
           </div>
 
-          <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-              2 & 3 · Diagnose Particle Structure & Bonding
+          <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
+              Diagnose Bonding Class
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-1.5">
+            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
               {[
                 'Ionic Lattice',
                 'Polar Covalent Molecular',
@@ -155,7 +154,7 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
                   key={bType}
                   type="button"
                   onClick={() => setGuessBond(bType)}
-                  className={`rounded-md border px-2 py-1.5 text-left text-[11px] font-semibold ${
+                  className={`rounded-md border px-2 py-1 text-left text-[11px] font-semibold leading-tight ${
                     guessBond === bType
                       ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
                       : 'border-[#D8D6CE] bg-[#FAF9F6] text-zinc-700 dark:border-[#323B4B] dark:bg-[#0E1117] dark:text-zinc-300'
@@ -168,7 +167,7 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
 
             {guessBond && (
               <div
-                className={`mt-2.5 rounded-lg p-2.5 text-xs ${
+                className={`mt-2 rounded-lg p-2 text-[11px] sm:text-xs ${
                   isGuessRight
                     ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
                     : 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'
@@ -179,7 +178,7 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
                     ? `Confirmed: ${sample.trueIdentity} (${sample.formula})`
                     : 'Not quite—compare solid vs. aqueous conductivity and melting point!'}
                 </div>
-                {isGuessRight && <p className="mt-1 leading-relaxed">{sample.particleExplanation}</p>}
+                {isGuessRight && <p className="mt-0.5 leading-snug">{sample.particleExplanation}</p>}
               </div>
             )}
           </div>
@@ -192,16 +191,16 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
   const mol = MOLECULE_SHAPES[molId];
   return (
     <div
-      className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-4 dark:border-[#28303D] dark:bg-[#0E1117]"
+      className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-3 sm:p-4 dark:border-[#28303D] dark:bg-[#0E1117]"
       data-testid="chem-bonding-mystery"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-            Molecular Geometry, Polarity & Boiling Point Explorer
+            Molecular Geometry, Polarity &amp; Boiling Point
           </div>
           {config.promptHint && (
-            <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{config.promptHint}</p>
+            <p className="mt-0.5 text-[11px] text-zinc-600 sm:text-xs dark:text-zinc-400">{config.promptHint}</p>
           )}
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -210,7 +209,7 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
               key={id}
               type="button"
               onClick={() => setMolId(id)}
-              className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${
+              className={`rounded-md border px-2.5 py-0.5 font-mono text-xs font-semibold ${
                 molId === id
                   ? 'border-emerald-600 bg-emerald-600 text-white'
                   : 'border-[#D8D6CE] bg-white text-zinc-700 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200'
@@ -222,47 +221,46 @@ export const ChemBondingMysteryWidget: React.FC<Props> = ({ config }) => {
         </div>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-3">
-        <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-          <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-            1 · Observable Boiling Point
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3">
+        <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+          <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
+            Boiling Point &amp; IMF
           </div>
-          <div className="mt-1 font-mono text-xl font-bold text-zinc-900 dark:text-zinc-50">
+          <div className="mt-0.5 font-mono text-lg font-bold text-zinc-900 sm:text-xl dark:text-zinc-50">
             {mol.boilingPointC} °C
           </div>
-          <div className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
-            Dominant Attraction: <strong>{mol.dominantImf}</strong>
+          <div className="mt-0.5 text-[11px] text-zinc-600 sm:text-xs dark:text-zinc-300">
+            <strong>{mol.dominantImf}</strong>
           </div>
         </div>
 
-        <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-          <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-            2 · 3D Particle Shape
+        <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+          <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
+            Polarity Verdict
           </div>
-          <div className="mt-1 font-display text-sm font-bold text-zinc-900 dark:text-zinc-50">
-            {mol.shape}
+          <div className="mt-1 font-mono text-[11px] text-zinc-700 sm:text-xs dark:text-zinc-300">
+            Bonds: <strong>{mol.polarBonds ? 'Polar' : 'Nonpolar'}</strong>
           </div>
-          <div className="mt-1 font-mono text-xs text-emerald-700 dark:text-emerald-300">
-            Bond Angle: {mol.bondAngleDeg}°
-          </div>
-          <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-            {mol.explanation}
-          </p>
-        </div>
-
-        <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-          <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-            3 · Polarity Verdict
-          </div>
-          <div className="mt-1 font-mono text-xs text-zinc-700 dark:text-zinc-300">
-            Individual Bonds: <strong>{mol.polarBonds ? 'Polar' : 'Nonpolar'}</strong>
-          </div>
-          <div className="mt-1 font-mono text-xs text-zinc-700 dark:text-zinc-300">
-            Whole Molecule:{' '}
+          <div className="mt-0.5 font-mono text-[11px] text-zinc-700 sm:text-xs dark:text-zinc-300">
+            Molecule:{' '}
             <strong className={mol.overallPolar ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}>
-              {mol.overallPolar ? 'Net Polar Dipole' : 'Symmetrically Nonpolar'}
+              {mol.overallPolar ? 'Net Polar' : 'Nonpolar'}
             </strong>
           </div>
+        </div>
+
+        <div className="col-span-2 min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 md:col-span-1 dark:border-[#28303D] dark:bg-[#161B22]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
+              3D VSEPR Geometry
+            </span>
+            <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              {mol.shape} ({mol.bondAngleDeg}°)
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] leading-snug text-zinc-600 sm:text-xs dark:text-zinc-300">
+            {mol.explanation}
+          </p>
         </div>
       </div>
     </div>

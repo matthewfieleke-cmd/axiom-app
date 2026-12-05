@@ -75,14 +75,22 @@ const enrichedExpPhysicsMarsLander =
   PHYSICS_COURSE_LESSONS.find((l) => l.id === 'exp-physics-mars-lander') ??
   applyScholarlyEnrichment([expPhysicsMarsLanderLesson])[0];
 
+const enrichedChemBonding =
+  CHEMISTRY_COURSE_LESSONS.find((l) => l.id === 'chem-bonding') ??
+  applyScholarlyEnrichment([chemBondingLesson])[0];
+
+const enrichedExpChemIceFloats =
+  CHEMISTRY_COURSE_LESSONS.find((l) => l.id === 'exp-chem-ice-floats') ??
+  applyScholarlyEnrichment([expChemIceFloatsLesson])[0];
+
 export const FLAGSHIP_LESSONS: Lesson[] = [
   enrichedMathDerivative,
   enrichedCsBinarySearch,
   enrichedCeHalfAdder,
   enrichedEeOhmsLaw,
   enrichedPhysicsOrbit,
+  enrichedChemBonding,
   ...applyScholarlyEnrichment([
-    chemBondingLesson,
     bioCodeOfLifeLesson,
     bigHistoryStarsLesson,
   ]),
@@ -94,8 +102,8 @@ export const EXPLORER_LESSONS: Lesson[] = [
   enrichedExpCeVaultLock,
   enrichedExpEeLedCircuit,
   enrichedExpPhysicsMarsLander,
+  enrichedExpChemIceFloats,
   ...applyScholarlyEnrichment([
-    expChemIceFloatsLesson,
     expBioIceAgeCreatureLesson,
     expBigHistoryCosmicCalendarLesson,
   ]),
@@ -112,13 +120,15 @@ export const ALL_LESSONS: Lesson[] = [
   ...CE_COURSE_LESSONS,
   ...EE_COURSE_LESSONS,
   ...PHYSICS_COURSE_LESSONS,
+  ...CHEMISTRY_COURSE_LESSONS,
   ...FLAGSHIP_LESSONS.filter(
     (l) =>
       l.subjectId !== 'math' &&
       l.subjectId !== 'cs' &&
       l.subjectId !== 'ce' &&
       l.subjectId !== 'ee' &&
-      l.subjectId !== 'physics'
+      l.subjectId !== 'physics' &&
+      l.subjectId !== 'chemistry'
   ),
   ...EXPLORER_LESSONS.filter(
     (l) =>
@@ -126,9 +136,9 @@ export const ALL_LESSONS: Lesson[] = [
       l.subjectId !== 'cs' &&
       l.subjectId !== 'ce' &&
       l.subjectId !== 'ee' &&
-      l.subjectId !== 'physics'
+      l.subjectId !== 'physics' &&
+      l.subjectId !== 'chemistry'
   ),
-  ...CHEMISTRY_COURSE_LESSONS,
   ...BIGHISTORY_COURSE_LESSONS,
   ...BIOLOGY_COURSE_LESSONS,
 ];

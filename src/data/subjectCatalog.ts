@@ -106,7 +106,7 @@ function mapModules(
 
 /**
  * Every subject is cleanly organized into an even 6, 7, or 8 subtopics
- * covering all 402 lessons with integrated Flagship and Explorer labs.
+ * covering all 400 lessons with integrated Flagship and Explorer labs.
  */
 export const SUBJECT_SUBTOPICS: Record<SubjectId, SubtopicMeta[]> = {
   math: mapModules('math', MATH_COURSE_MODULES),
@@ -114,10 +114,7 @@ export const SUBJECT_SUBTOPICS: Record<SubjectId, SubtopicMeta[]> = {
   ce: mapModules('ce', CE_COURSE_MODULES),
   ee: mapModules('ee', EE_COURSE_MODULES),
   physics: mapModules('physics', PHYSICS_COURSE_MODULES),
-  chemistry: mapModules('chemistry', CHEMISTRY_COURSE_MODULES, {
-    'chem-m1': ['exp-chem-ice-floats'],
-    'chem-m3': ['chem-bonding'],
-  }),
+  chemistry: mapModules('chemistry', CHEMISTRY_COURSE_MODULES),
   biology: mapModules('biology', BIOLOGY_COURSE_MODULES, {
     'bio-u4': ['bio-code-of-life'],
     'bio-u7': ['exp-bio-ice-age-creature'],

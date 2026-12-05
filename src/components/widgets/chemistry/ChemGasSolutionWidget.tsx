@@ -30,27 +30,27 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
 
     return (
       <div
-        className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-4 dark:border-[#28303D] dark:bg-[#0E1117]"
+        className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-3 sm:p-4 dark:border-[#28303D] dark:bg-[#0E1117]"
         data-testid="chem-gas-solution"
       >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
               Kinetic Gas Chamber · PV = nRT
             </div>
             {config.promptHint && (
-              <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{config.promptHint}</p>
+              <p className="mt-0.5 text-[11px] text-zinc-600 sm:text-xs dark:text-zinc-400">{config.promptHint}</p>
             )}
           </div>
-          <span className="rounded-md bg-emerald-100 px-2.5 py-1 font-mono text-xs font-bold text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200">
+          <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-xs font-bold text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200">
             P = {gas.pressureAtm.toFixed(2)} atm
           </span>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
+          <label className="rounded-lg border border-[#E6E4DD] bg-white p-2 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
             <div className="flex justify-between font-semibold">
-              <span>Amount (n)</span>
+              <span>n</span>
               <span className="font-mono">{moles.toFixed(1)} mol</span>
             </div>
             <input
@@ -59,13 +59,14 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
               max={3.0}
               step={0.5}
               value={moles}
+              aria-label="Gas moles n"
               onChange={(e) => setMoles(Number(e.target.value))}
               className="mt-1 w-full accent-emerald-600"
             />
           </label>
-          <label className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
+          <label className="rounded-lg border border-[#E6E4DD] bg-white p-2 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
             <div className="flex justify-between font-semibold">
-              <span>Temperature (T)</span>
+              <span>T</span>
               <span className="font-mono">{tempK} K</span>
             </div>
             <input
@@ -74,13 +75,14 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
               max={600}
               step={50}
               value={tempK}
+              aria-label="Temperature in Kelvin"
               onChange={(e) => setTempK(Number(e.target.value))}
               className="mt-1 w-full accent-rose-600"
             />
           </label>
-          <label className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
+          <label className="rounded-lg border border-[#E6E4DD] bg-white p-2 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
             <div className="flex justify-between font-semibold">
-              <span>Volume (V)</span>
+              <span>V</span>
               <span className="font-mono">{volumeL.toFixed(1)} L</span>
             </div>
             <input
@@ -89,18 +91,19 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
               max={10.0}
               step={0.5}
               value={volumeL}
+              aria-label="Volume in Liters"
               onChange={(e) => setVolumeL(Number(e.target.value))}
               className="mt-1 w-full accent-sky-600"
             />
           </label>
         </div>
 
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <div className="rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-              2 · Particle Wall Collisions (Piston at V = {volumeL.toFixed(1)} L)
+        <div className="mt-2.5 grid gap-2 md:grid-cols-2 md:gap-3">
+          <div className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
+              Wall Collisions (V = {volumeL.toFixed(1)} L)
             </div>
-            <svg viewBox="0 0 280 120" className="mt-1.5 h-28 w-full rounded bg-slate-50 dark:bg-[#0B0E14]">
+            <svg viewBox="0 0 280 120" className="mt-1 h-24 w-full rounded bg-slate-50 sm:h-28 dark:bg-[#0B0E14]">
               <rect
                 x="14"
                 y="14"
@@ -132,16 +135,15 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
               })}
             </svg>
           </div>
-          <div className="rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
-              1 & 3 · Pressure Gauge & Ideal Gas Law
+          <div className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">
+              Pressure Gauge &amp; Ideal Gas Law
             </div>
-            <div className="mt-1 font-mono text-lg font-bold text-zinc-900 dark:text-zinc-50">
+            <div className="mt-0.5 font-mono text-base font-bold text-zinc-900 sm:text-lg dark:text-zinc-50">
               P = nRT / V = {gas.pressureAtm.toFixed(2)} atm
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-              Relative particle speed: <strong className="font-mono">{gas.avgSpeedRelative}×</strong>{' '}
-              (vs 300 K). Halving volume doubles collision frequency per wall area; doubling Kelvin temperature makes every collision both faster and more frequent!
+            <p className="mt-1 text-[11px] leading-snug text-zinc-600 sm:text-xs dark:text-zinc-300">
+              Speed: <strong className="font-mono">{gas.avgSpeedRelative}×</strong> (vs 300 K). Smaller V crowds wall impacts; higher K boosts both impact speed and frequency!
             </p>
           </div>
         </div>
@@ -160,29 +162,29 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
 
     return (
       <div
-        className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-4 dark:border-[#28303D] dark:bg-[#0E1117]"
+        className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-3 sm:p-4 dark:border-[#28303D] dark:bg-[#0E1117]"
         data-testid="chem-gas-solution"
       >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-              Dissolving Mechanism & Solubility Explorer
+              Dissolving &amp; Solubility Explorer
             </div>
             {config.promptHint && (
-              <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{config.promptHint}</p>
+              <p className="mt-0.5 text-[11px] text-zinc-600 sm:text-xs dark:text-zinc-400">{config.promptHint}</p>
             )}
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {([
-              { id: 'nacl', label: 'NaCl (Ionic)' },
-              { id: 'kno3', label: 'KNO₃ (Ionic)' },
-              { id: 'sucrose', label: 'Sucrose (Molecular)' },
+              { id: 'nacl', label: 'NaCl' },
+              { id: 'kno3', label: 'KNO₃' },
+              { id: 'sucrose', label: 'Sucrose' },
             ] as const).map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setSolute(s.id)}
-                className={`rounded-md border px-2 py-1 text-xs font-semibold ${
+                className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${
                   solute === s.id
                     ? 'border-emerald-600 bg-emerald-600 text-white'
                     : 'border-[#D8D6CE] bg-white text-zinc-700 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200'
@@ -207,39 +209,39 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
           />
         </label>
 
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
-          <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">1 · Solubility Limit</div>
-            <div className="mt-1 font-mono text-lg font-bold text-emerald-700 dark:text-emerald-300">
+        <div className="mt-2.5 grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3">
+          <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">Solubility Limit</div>
+            <div className="mt-0.5 font-mono text-sm font-bold text-emerald-700 sm:text-base dark:text-emerald-300">
               {solubilityGPer100g} g / 100 g H₂O
             </div>
-            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
+            <p className="mt-0.5 text-[11px] leading-snug text-zinc-600 dark:text-zinc-300">
               {solute === 'nacl'
-                ? 'NaCl solubility rises only slightly with temperature.'
+                ? 'Nearly flat vs. temperature.'
                 : solute === 'kno3'
-                ? 'KNO₃ solubility shoots upward steeply in hot water—ideal for recrystallization!'
-                : 'Sucrose dissolves abundantly via extensive hydrogen bonding with water.'}
+                ? 'Climbs steeply in hot water!'
+                : 'High H-bonding solubility.'}
             </p>
           </div>
-          <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">2 · Particle State in Water</div>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-              {solute === 'sucrose'
-                ? 'Intact neutral C₁₂H₂₂O₁₁ molecules disperse surrounded by H₂O—zero free ions, so solution is a non-electrolyte.'
-                : solute === 'nacl'
-                ? 'Crystal dissociates into mobile hydrated Na⁺ and Cl⁻ ions—strong electrolyte that conducts electricity.'
-                : 'Crystal dissociates into mobile hydrated K⁺ and NO₃⁻ ions—strong electrolyte.'}
-            </p>
-          </div>
-          <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-            <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">3 · Dissolving Equation</div>
-            <div className="mt-1 font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100">
+          <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">Dissolving Equation</div>
+            <div className="mt-1 font-mono text-[11px] font-bold text-zinc-900 sm:text-xs dark:text-zinc-100">
               {solute === 'nacl'
                 ? 'NaCl(s) → Na⁺(aq) + Cl⁻(aq)'
                 : solute === 'kno3'
                 ? 'KNO₃(s) → K⁺(aq) + NO₃⁻(aq)'
                 : 'C₁₂H₂₂O₁₁(s) → C₁₂H₂₂O₁₁(aq)'}
             </div>
+          </div>
+          <div className="col-span-2 min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 md:col-span-1 dark:border-[#28303D] dark:bg-[#161B22]">
+            <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">Particle State in Water</div>
+            <p className="mt-0.5 text-[11px] leading-snug text-zinc-700 sm:text-xs dark:text-zinc-300">
+              {solute === 'sucrose'
+                ? 'Intact neutral C₁₂H₂₂O₁₁ molecules disperse—zero free ions (non-electrolyte).'
+                : solute === 'nacl'
+                ? 'Dissociates into mobile hydrated Na⁺ and Cl⁻ ions (strong electrolyte).'
+                : 'Dissociates into mobile hydrated K⁺ and NO₃⁻ ions (strong electrolyte).'}
+            </p>
           </div>
         </div>
       </div>
@@ -249,28 +251,28 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
   // Mode 3: Molarity & Dilution (M1V1 = M2V2)
   return (
     <div
-      className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-4 dark:border-[#28303D] dark:bg-[#0E1117]"
+      className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] p-3 sm:p-4 dark:border-[#28303D] dark:bg-[#0E1117]"
       data-testid="chem-gas-solution"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-            Molarity & Dilution Bench · M₁V₁ = M₂V₂ (Solute Moles Conserved)
+            Molarity &amp; Dilution · M₁V₁ = M₂V₂
           </div>
           {config.promptHint && (
-            <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{config.promptHint}</p>
+            <p className="mt-0.5 text-[11px] text-zinc-600 sm:text-xs dark:text-zinc-400">{config.promptHint}</p>
           )}
         </div>
-        <span className="rounded-md bg-emerald-100 px-2.5 py-1 font-mono text-xs font-bold text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200">
+        <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-xs font-bold text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200">
           M₂ = {dilution.finalMolarity.toFixed(2)} mol/L
         </span>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <label className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
+        <label className="rounded-lg border border-[#E6E4DD] bg-white p-2 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
           <div className="flex justify-between font-semibold">
-            <span>Dissolved Solute (n)</span>
-            <span className="font-mono">{moles.toFixed(2)} mol</span>
+            <span>n</span>
+            <span className="font-mono">{moles.toFixed(1)} mol</span>
           </div>
           <input
             type="range"
@@ -278,13 +280,14 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
             max={2.0}
             step={0.2}
             value={moles}
+            aria-label="Dissolved solute moles"
             onChange={(e) => setMoles(Number(e.target.value))}
             className="mt-1 w-full accent-emerald-600"
           />
         </label>
-        <label className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
+        <label className="rounded-lg border border-[#E6E4DD] bg-white p-2 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
           <div className="flex justify-between font-semibold">
-            <span>Initial Volume (V₁)</span>
+            <span>V₁</span>
             <span className="font-mono">{volumeL.toFixed(2)} L</span>
           </div>
           <input
@@ -293,13 +296,14 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
             max={2.0}
             step={0.25}
             value={volumeL}
+            aria-label="Initial volume V1"
             onChange={(e) => setVolumeL(Number(e.target.value))}
             className="mt-1 w-full accent-sky-600"
           />
         </label>
-        <label className="rounded-lg border border-[#E6E4DD] bg-white p-2.5 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
+        <label className="rounded-lg border border-[#E6E4DD] bg-white p-2 text-xs dark:border-[#28303D] dark:bg-[#161B22]">
           <div className="flex justify-between font-semibold">
-            <span>Add Pure Water (+ΔV)</span>
+            <span>+H₂O</span>
             <span className="font-mono">+{addedWaterL.toFixed(2)} L</span>
           </div>
           <input
@@ -308,39 +312,40 @@ export const ChemGasSolutionWidget: React.FC<Props> = ({ config }) => {
             max={3.0}
             step={0.25}
             value={addedWaterL}
+            aria-label="Added water volume"
             onChange={(e) => setAddedWaterL(Number(e.target.value))}
             className="mt-1 w-full accent-indigo-600"
           />
         </label>
       </div>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-          <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">1 · Color & Concentration</div>
+      <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+        <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+          <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">Color &amp; Molarity</div>
           <div
-            className="mt-2 h-8 w-full rounded-md border border-sky-700/20"
+            className="mt-1.5 h-6 w-full rounded-md border border-sky-700/20"
             style={{
               backgroundColor: `rgba(2, 132, 199, ${Math.min(0.95, 0.12 + dilution.finalMolarity * 0.28)})`,
             }}
           />
-          <div className="mt-1 font-mono text-xs text-zinc-700 dark:text-zinc-300">
-            M₁ = {dilution.initialMolarity.toFixed(2)} M → M₂ = {dilution.finalMolarity.toFixed(2)} M
+          <div className="mt-1 font-mono text-[11px] text-zinc-700 dark:text-zinc-300">
+            {dilution.initialMolarity.toFixed(2)} → {dilution.finalMolarity.toFixed(2)} M
           </div>
         </div>
-        <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-          <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">2 · Particle Accounting</div>
-          <p className="mt-1 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-            Adding pure water increases total volume to <strong className="font-mono">{dilution.totalVolumeL.toFixed(2)} L</strong>, spreading the exact same <strong className="font-mono">{dilution.molesConserved} mol</strong> of solute particles further apart.
+        <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 dark:border-[#28303D] dark:bg-[#161B22]">
+          <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">Conservation</div>
+          <div className="mt-1 font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+            M₁V₁ = {dilution.molesConserved} mol
+          </div>
+          <div className="mt-0.5 font-mono text-[11px] text-zinc-700 dark:text-zinc-300">
+            M₂V₂ = {dilution.molesConserved} mol
+          </div>
+        </div>
+        <div className="col-span-2 min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-2.5 sm:col-span-1 dark:border-[#28303D] dark:bg-[#161B22]">
+          <div className="text-[10.5px] font-bold text-zinc-500 dark:text-zinc-400">Particle Accounting</div>
+          <p className="mt-0.5 text-[11px] leading-snug text-zinc-700 sm:text-xs dark:text-zinc-300">
+            Total volume <strong className="font-mono">{dilution.totalVolumeL.toFixed(2)} L</strong> spreads the exact same <strong className="font-mono">{dilution.molesConserved} mol</strong> of solute particles further apart.
           </p>
-        </div>
-        <div className="min-w-0 rounded-lg border border-[#E6E4DD] bg-white p-3 dark:border-[#28303D] dark:bg-[#161B22]">
-          <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">3 · Conservation Equation</div>
-          <div className="mt-1 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
-            M₁V₁ = ({dilution.initialMolarity.toFixed(2)})({volumeL.toFixed(2)}) = {dilution.molesConserved} mol
-          </div>
-          <div className="mt-1 font-mono text-xs text-zinc-700 dark:text-zinc-300">
-            M₂V₂ = ({dilution.finalMolarity.toFixed(2)})({dilution.totalVolumeL.toFixed(2)}) = {dilution.molesConserved} mol
-          </div>
         </div>
       </div>
     </div>

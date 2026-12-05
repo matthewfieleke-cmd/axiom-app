@@ -197,34 +197,6 @@ export const CHEMISTRY_LESSON_STORIES: LessonNarrativeRegistry = {
     storyResolution:
       'Brassy color can bluff your eyes, but nineteen grams per cubic centimeter never lies—intensive ratios expose impostors instantly.',
   },
-  'chem-c-1-6': {
-    storyTitle: 'Boiling Soup Bubbles vs. Baking Soda Fizzing in Vinegar',
-    storyHook:
-      'Watch tiny clear bubbles rise from a simmering pot of water, then watch vigorous bubbles foam up when baking soda hits lemon juice. Both make gas bubbles! Yet one mist condenses right back into plain water on a cool pot lid, while the other made a brand-new gas that snuffs out a candle.',
-    contextWhyItMatters:
-      'Telling physical rearrangements apart from true chemical reactions prevents misreading boiling or dissolving as bond-breaking.',
-    basicsPlainLanguage:
-      'In a *physical change* (melting, boiling, shredding, dissolving sugar), molecules keep their exact internal atomic partners—H₂O liquid turns into H₂O steam, never splitting into explosive H₂ + O₂! In a *chemical reaction* (rusting, burning, acid-base fizzing), old atomic partnerships break and rearrange into genuinely new substances with brand-new formulas and properties.',
-    foundationalPrinciples: [
-      {
-        title: 'Molecular Identity Test',
-        explanation:
-          'Boiling water breaks *intermolecular* attractions between H₂O neighbors while leaving strong *intramolecular* O–H covalent bonds 100% intact!',
-      },
-      {
-        title: 'Multi-Clue Evidence of Chemical Change',
-        explanation:
-          'Unexpected color shifts, solid precipitate formation from clear liquids, gas evolution at room T, and heat/light release signal bond rearrangement.',
-      },
-      {
-        title: 'Atoms Rearrange Without Vanishing',
-        explanation:
-          'Even in dramatic flames or explosions, every starting atom reappears rearranged inside the product molecules.',
-      },
-    ],
-    storyResolution:
-      'Bubbles alone don’t settle the question—asking whether H₂O stayed H₂O or rearranged into new molecules draws the bright line cleanly.',
-  },
   'chem-c-1-7': {
     storyTitle: 'Turning Muddy, Salty Beach Sand Into Clean Salt and Pure Drinking Water',
     storyHook:
@@ -588,34 +560,6 @@ export const CHEMISTRY_LESSON_STORIES: LessonNarrativeRegistry = {
     ],
     storyResolution:
       'That mobile sea of shared electrons explains in one stroke why metals shine, conduct while solid, and bend gracefully under a hammer.',
-  },
-  'chem-c-3-4': {
-    storyTitle: 'An Unequal Blanket-Sharing Tug-of-War on a Cold Night',
-    storyHook:
-      'Sharing isn’t always 50–50! Picture two campers sharing one sleeping blanket: two equally strong twins keep the blanket centered fairly, whereas pairing a blanket-hogger like oxygen or fluorine with tiny hydrogen pulls 80% of the warm electron blanket onto one side—leaving poor hydrogen shivering slightly positive!',
-    contextWhyItMatters:
-      'Bond polarity bridges pure equal covalent sharing to full ionic transfer, governing drug-receptor binding and solvent compatibility.',
-    basicsPlainLanguage:
-      'Linus Pauling’s **electronegativity** scale (0.7 up to 4.0 at fluorine) scores how fiercely a bonded atom tugs shared electrons toward itself. Zero difference (H–H, O=O, and tiny C–H ≈ 0.4) shares evenly (*nonpolar covalent*); moderate difference (O–H, C=O, H–Cl) creates permanent partial charges δ⁺ and δ⁻ (*polar covalent*); huge metal-nonmetal gaps (>~1.8) rip the blanket completely into ions!',
-    foundationalPrinciples: [
-      {
-        title: 'Electronegativity Difference ΔEN Spectrum',
-        explanation:
-          'Bonding forms a continuous spectrum from nonpolar covalent (ΔEN ≈ 0–0.4) through polar covalent (0.4–1.8) to predominantly ionic.',
-      },
-      {
-        title: 'Partial Charges δ⁺ and δ⁻ (Not Full ±1 Ions)',
-        explanation:
-          'In H–Cl, chlorine’s stronger pull shifts electron density to create δ⁺H—Clδ⁻ without breaking the shared covalent bond.',
-      },
-      {
-        title: 'Dipole Arrows Point Toward Higher Pull',
-        explanation:
-          'Bond dipole vectors (+→) point from the less electronegative δ⁺ atom toward the more electronegative δ⁻ atom.',
-      },
-    ],
-    storyResolution:
-      'Comparing two electronegativity numbers tells you immediately who hogs the shared electron cloud—setting up 3D molecular polarity next.',
   },
   'chem-c-3-5': {
     storyTitle: 'Why CO₂ and H₂O Both Have Three Atoms, Yet Only One Bends Into a Magnet!',

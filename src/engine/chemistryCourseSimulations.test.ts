@@ -189,28 +189,43 @@ test('Course Capstone C6.8: NaCl linear calibration recovers 0.065 M lake sample
   assert.ok(CACL2_MOLAR_CONDUCTIVITY > NACL_MOLAR_CONDUCTIVITY * 2);
 });
 
-test('Chemistry 48-lesson curriculum integrity: 6 modules, valid prerequisites, unique IDs, no raw backticks in titles, and 397 total Odyssey lessons', () => {
+test('Chemistry 48-lesson curriculum integrity: 6×8 modules, merged standalone labs, blank mathInputs, acyclic prerequisites, and 400 total Odyssey lessons', () => {
   assert.equal(CHEMISTRY_COURSE_MODULES.length, 6);
   assert.equal(CHEMISTRY_COURSE_LESSONS.length, 48);
 
+  for (const mod of CHEMISTRY_COURSE_MODULES) {
+    assert.equal(mod.lessons.length, 8, `Module ${mod.id} must have exactly 8 lessons`);
+  }
+
   const ids = new Set(CHEMISTRY_COURSE_LESSONS.map((l) => l.id));
   assert.equal(ids.size, 48);
+  assert.ok(ids.has('exp-chem-ice-floats'), 'Merged Explorer exp-chem-ice-floats must sit in C1.6');
+  assert.ok(ids.has('chem-bonding'), 'Merged Flagship chem-bonding must sit in C3.4');
+  assert.ok(!ids.has('chem-c-1-6'), 'Retired chem-c-1-6 must not appear');
+  assert.ok(!ids.has('chem-c-3-4'), 'Retired chem-c-3-4 must not appear');
 
   for (const lesson of CHEMISTRY_COURSE_LESSONS) {
     assert.equal(lesson.subjectId, 'chemistry');
     assert.equal(lesson.steps.length, 4);
     assert.ok(!lesson.title.includes('`'), `Raw backtick in title: ${lesson.title}`);
+    for (const step of lesson.steps) {
+      if (step.mathInput) {
+        assert.equal(step.mathInput.placeholder, undefined, `mathInput placeholder must be blank in ${lesson.id}`);
+      }
+    }
     for (const pid of lesson.prerequisiteIds ?? []) {
       assert.ok(CHEMISTRY_COURSE_BY_ID[pid], `Missing prerequisite ${pid} in ${lesson.id}`);
     }
   }
 
-  // Model lesson C6.4 and Capstone C6.8 exist with dedicated interactive widgets
+  // Merged labs + Model lesson C6.4 and Capstone C6.8 exist with dedicated interactive widgets
+  assert.equal(CHEMISTRY_COURSE_BY_ID['exp-chem-ice-floats'].steps[0].widget?.type, 'ice-lattice');
+  assert.equal(CHEMISTRY_COURSE_BY_ID['chem-bonding'].steps[0].widget?.type, 'chemistry-lab');
   assert.equal(CHEMISTRY_COURSE_BY_ID['chem-c-6-4'].steps[0].widget?.type, 'chem-crystal-equilibrium');
   assert.equal(CHEMISTRY_COURSE_BY_ID['chem-c-6-8'].steps[0].widget?.type, 'chem-lake-calibration');
 
-  // Math (60) + CS (56) + CE (56) + EE (48) + Physics (48) + remaining Flagships (3) + remaining Explorers (3) + Chemistry (48) + Big History (40) + Biology (40) = 402
+  // Math (60) + CS (56) + CE (56) + EE (48) + Physics (48) + Chemistry (48) + remaining Flagships (2) + remaining Explorers (2) + Big History (40) + Biology (40) = 400
   assert.equal(FLAGSHIP_LESSONS.length, 8);
   assert.equal(EXPLORER_LESSONS.length, 8);
-  assert.equal(ALL_LESSONS.length, 402);
+  assert.equal(ALL_LESSONS.length, 400);
 });
