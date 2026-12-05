@@ -10,6 +10,12 @@ interface NoScrollSlideViewportProps {
    * When false (interactive workbenches), wraps natural height and scales only if needed.
    */
   fillHeight?: boolean;
+  /**
+   * When true (used for rich reading slides like Slide 1 intro-overview), keeps the card
+   * at full native width and crisp full-size typography without CSS scale shrinkage,
+   * allowing smooth vertical scroll if content exceeds a compact mobile viewport.
+   */
+  allowVerticalScroll?: boolean;
   children: React.ReactNode;
 }
 
@@ -26,12 +32,15 @@ interface ScaleMetrics {
  *   never flashes at the previous slide's scale or jumps a frame later.
  * - Keeps the slide entrance animation on a separate child layer so CSS keyframe
  *   `transform` never collides with inline `scale(...)`.
+ * - Supports `allowVerticalScroll` for full-width, full-font reading cards so mobile
+ *   typography and card width are never shrunk down to fit tall text.
  */
 export const NoScrollSlideViewport: React.FC<NoScrollSlideViewportProps> = ({
   slideKey,
   maxWidthClass = 'max-w-3xl',
   animationClass = '',
   fillHeight = true,
+  allowVerticalScroll = false,
   children,
 }) => {
   const outerRef = useRef<HTMLDivElement | null>(null);
@@ -44,6 +53,7 @@ export const NoScrollSlideViewport: React.FC<NoScrollSlideViewportProps> = ({
   });
 
   useLayoutEffect(() => {
+    if (allowVerticalScroll) return;
     const outer = outerRef.current;
     const inner = innerRef.current;
     if (!outer || !inner) return;
@@ -103,7 +113,24 @@ export const NoScrollSlideViewport: React.FC<NoScrollSlideViewportProps> = ({
       ro.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [slideKey, fillHeight]);
+  }, [slideKey, fillHeight, allowVerticalScroll]);
+
+  if (allowVerticalScroll) {
+    return (
+      <div
+        ref={outerRef}
+        data-testid="lesson-stage-viewport"
+        className="relative flex min-h-0 flex-1 w-full flex-col overflow-y-auto overflow-x-hidden px-2.5 py-2.5 sm:px-6 sm:py-5"
+      >
+        <div
+          key={slideKey}
+          className={`my-auto mx-auto flex w-full ${maxWidthClass} flex-col ${animationClass}`}
+        >
+          {children}
+        </div>
+      </div>
+    );
+  }
 
   // Never carry over a previous slide's scale onto a newly mounted slide
   const activeMetrics =

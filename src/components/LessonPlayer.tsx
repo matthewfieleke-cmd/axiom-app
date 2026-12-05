@@ -699,66 +699,81 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         </div>
       </header>
 
-      {/* Zero-Scroll Paginated Slide Stage */}
+      {/* Paginated Slide Stage (Slide 1 uses full-width crisp typography without scale shrinkage) */}
       <NoScrollSlideViewport
         slideKey={activeSlide.id}
         maxWidthClass={
-          activeSlide.kind === 'step-explore' ? 'max-w-5xl' : 'max-w-3xl'
+          activeSlide.kind === 'step-explore' ||
+          activeSlide.kind === 'intro-overview'
+            ? 'max-w-5xl'
+            : 'max-w-3xl'
         }
-        fillHeight={activeSlide.kind !== 'step-explore'}
+        fillHeight={
+          activeSlide.kind !== 'step-explore' &&
+          activeSlide.kind !== 'intro-overview'
+        }
+        allowVerticalScroll={activeSlide.kind === 'intro-overview'}
         animationClass={animClass}
       >
         <main
           id="lesson-main"
           className={`w-full ${
-            activeSlide.kind !== 'step-explore' ? 'flex flex-1 flex-col' : ''
+            activeSlide.kind !== 'step-explore' &&
+            activeSlide.kind !== 'intro-overview'
+              ? 'flex flex-1 flex-col'
+              : ''
           }`}
         >
           {/* INTRO SLIDE 1: THE STORY + IN PLAIN WORDS + CENTRAL QUESTION */}
           {activeSlide.kind === 'intro-overview' && (
             <article
               data-testid="lesson-intro-view"
-              className="flex flex-1 flex-col justify-between rounded-3xl border border-[#D4C6B0] bg-[#FBF7F0] p-5 sm:p-8"
+              className="flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D4C6B0] bg-[#FBF7F0] px-4 py-4 sm:rounded-3xl sm:px-8 sm:py-6"
             >
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#476072]">
-                  <span className="font-semibold text-[#225D58]">
-                    {lesson.courseCode
-                      ? `${subject.name} · ${lesson.courseCode}`
-                      : subject.name}
+              <div className="space-y-3.5 sm:space-y-4">
+                <div className="flex items-center justify-between gap-3 font-mono text-[13px] text-[#476072] sm:text-sm">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="shrink-0 font-semibold text-[#225D58]">
+                      {lesson.courseCode
+                        ? `${subject.name} · ${lesson.courseCode}`
+                        : subject.name}
+                    </span>
+                    <span className="hidden sm:inline" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="hidden truncate sm:inline">
+                      {briefing.introduction.subtopicTitle ?? 'Story & Idea'}
+                    </span>
+                  </div>
+                  <span className="shrink-0 tabular-nums whitespace-nowrap">
+                    {lesson.durationMinutes} min
                   </span>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {briefing.introduction.subtopicTitle ?? 'Story & Idea'}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{lesson.durationMinutes} min</span>
                 </div>
 
-                <h1 className="text-balance font-display text-[23px] font-bold leading-[1.16] text-[#16364E] sm:text-[30px]">
+                <h1 className="text-balance font-display text-[25px] font-bold leading-[1.14] text-[#16364E] sm:text-[32px]">
                   <RichText text={lesson.title} />
                 </h1>
 
                 <div>
-                  <div className="font-mono text-xs font-semibold text-[#B84316]">
+                  <div className="font-mono text-[13px] font-semibold leading-snug text-[#B84316] sm:text-sm">
                     The Story · <RichText text={briefing.introduction.storyTitle} />
                   </div>
                   <p
                     data-testid="lesson-intro-paragraphs"
-                    className="mt-1.5 text-[15.5px] leading-[1.64] text-[#16364E] sm:text-[17px]"
+                    className="mt-1.5 text-[16.5px] leading-[1.58] text-[#16364E] sm:text-[18px] sm:leading-[1.6]"
                   >
                     <RichText text={activeSlide.paragraph} />
                   </p>
                 </div>
 
-                <div className="space-y-2.5 rounded-2xl bg-[#F4ECE0] px-4 py-3.5 sm:px-5 sm:py-4">
+                <div className="-mx-4 space-y-2.5 border-y border-[#E5DAC8] bg-[#F4ECE0]/85 px-4 py-3.5 sm:mx-0 sm:space-y-3 sm:rounded-2xl sm:border sm:border-[#E5DAC8] sm:px-6 sm:py-4">
                   <div>
-                    <div className="font-mono text-xs font-semibold text-[#225D58]">
+                    <div className="font-mono text-[13px] font-semibold text-[#225D58] sm:text-sm">
                       In Plain Words
                     </div>
                     <p
                       data-testid="lesson-intro-plain-words"
-                      className="mt-1 text-[14.5px] leading-[1.58] text-[#16364E] sm:text-[15.5px]"
+                      className="mt-1 text-[16px] leading-[1.56] text-[#16364E] sm:text-[17px] sm:leading-[1.58]"
                     >
                       <RichText text={briefing.introduction.basicsPlainLanguage} />
                     </p>
@@ -767,7 +782,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   {briefing.introduction.contextWhyItMatters && (
                     <p
                       data-testid="lesson-intro-why-matters"
-                      className="border-t border-[#DFD4C2] pt-2 text-[13.5px] leading-[1.52] text-[#334E63] sm:text-[14.5px]"
+                      className="border-t border-[#DFD4C2] pt-2.5 text-[15px] leading-[1.52] text-[#334E63] sm:text-[16px]"
                     >
                       <strong className="font-semibold text-[#B84316]">
                         Why it matters:{' '}
@@ -777,7 +792,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   )}
 
                   {lesson.centralQuestion && (
-                    <p className="border-t border-[#DFD4C2] pt-2 text-[14px] font-medium leading-[1.5] text-[#16364E] sm:text-[15px]">
+                    <p className="border-t border-[#DFD4C2] pt-2.5 text-[15.5px] font-medium leading-[1.5] text-[#16364E] sm:text-[16.5px]">
                       <strong className="font-semibold text-[#225D58]">
                         Question we will solve:{' '}
                       </strong>
@@ -787,14 +802,14 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 </div>
               </div>
 
-              <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-[#E1D6C3] pt-3 font-mono text-xs tabular-nums text-[#476072]">
+              <div className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1 font-mono text-[13px] tabular-nums text-[#476072] sm:mt-4 sm:border-t sm:border-[#E1D6C3] sm:pt-3 sm:text-sm">
                 <span>{interactiveStepCount} interactive steps</span>
                 <span aria-hidden="true">·</span>
                 <button
                   type="button"
                   data-testid="intro-principles-btn"
                   onClick={() => setActiveSheet('principles')}
-                  className="font-semibold text-[#225D58] underline decoration-[#225D58]/40 underline-offset-2 hover:decoration-[#225D58] whitespace-nowrap"
+                  className="inline-flex min-h-[36px] items-center font-semibold text-[#225D58] underline decoration-[#225D58]/40 underline-offset-4 hover:decoration-[#225D58] whitespace-nowrap"
                 >
                   {briefing.introduction.importantConcepts.length} foundational principles
                 </button>
