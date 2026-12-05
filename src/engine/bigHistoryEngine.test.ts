@@ -104,25 +104,31 @@ test('Capstone BH8.5 validates 3 distinct timescales, rejects distractors, and r
   }
 });
 
-test('Big History course has 8 units, 40 unique acyclic lessons, X.4 transfer & X.5 noticing/capstone, and How We Know on every Big History lesson', () => {
+test('Big History course has 8 units, 42 unique acyclic lessons, unified BH1.1/BH2.1 entries, Your Turn practice, and How We Know on every lesson', () => {
   assert.equal(BIGHISTORY_COURSE_MODULES.length, 8);
-  assert.equal(BIGHISTORY_COURSE_LESSONS.length, 40);
+  assert.equal(BIGHISTORY_COURSE_LESSONS.length, 42);
 
   const ids = new Set(BIGHISTORY_COURSE_LESSONS.map((l) => l.id));
-  assert.equal(ids.size, 40);
+  assert.equal(ids.size, 42);
 
-  // Verify every unit has 5 lessons, Lesson X.4 is Transfer Case, Lesson X.5 is Notice From Home or Course Capstone
+  assert.equal(BIGHISTORY_COURSE_MODULES[0].lessons[0].id, 'exp-bighistory-cosmic-calendar');
+  assert.equal(BIGHISTORY_COURSE_MODULES[0].lessons[0].courseCode, 'BH1.1');
+  assert.equal(BIGHISTORY_COURSE_MODULES[1].lessons[0].id, 'bighistory-stars');
+  assert.equal(BIGHISTORY_COURSE_MODULES[1].lessons[0].courseCode, 'BH2.1');
+
+  // Verify Units 1-2 have 6 lessons, Units 3-8 have 5 lessons, second-to-last is Transfer Case, last is Notice From Home or Course Capstone
   for (const mod of BIGHISTORY_COURSE_MODULES) {
-    assert.equal(mod.lessons.length, 5, `Unit ${mod.number} should have 5 lessons`);
-    const lesson4 = mod.lessons[3];
-    const lesson5 = mod.lessons[4];
-    assert.equal(lesson4.badgeLabel, 'Transfer Case', `${lesson4.courseCode} should be a Transfer Case`);
+    const expectedCount = mod.number <= 2 ? 6 : 5;
+    assert.equal(mod.lessons.length, expectedCount, `Unit ${mod.number} should have ${expectedCount} lessons`);
+    const transferLesson = mod.lessons[mod.lessons.length - 2];
+    const closingLesson = mod.lessons[mod.lessons.length - 1];
+    assert.equal(transferLesson.badgeLabel, 'Transfer Case', `${transferLesson.courseCode} should be a Transfer Case`);
     if (mod.number < 8) {
-      assert.equal(lesson5.badgeLabel, 'Notice From Home', `${lesson5.courseCode} should be Notice From Home`);
-      assert.equal(lesson5.steps[0].widget?.type, 'bh-notice-specimen');
+      assert.equal(closingLesson.badgeLabel, 'Notice From Home', `${closingLesson.courseCode} should be Notice From Home`);
+      assert.equal(closingLesson.steps[0].widget?.type, 'bh-notice-specimen');
     } else {
-      assert.equal(lesson5.badgeLabel, 'Course Capstone');
-      assert.equal(lesson5.steps[0].widget?.type, 'bh-object-capstone');
+      assert.equal(closingLesson.badgeLabel, 'Course Capstone');
+      assert.equal(closingLesson.steps[0].widget?.type, 'bh-object-capstone');
     }
   }
 
@@ -145,7 +151,7 @@ test('Big History course has 8 units, 40 unique acyclic lessons, X.4 transfer & 
     visit(lesson.id);
   }
 
-  // Verify ALL Big History lessons (40 course + flagship + explorer = 42) have How We Know with credible URLs
+  // Verify ALL 42 Big History lessons have How We Know with credible URLs and a blank-input Your Turn calculation step
   const allBhLessons = ALL_LESSONS.filter((l) => l.subjectId === 'bighistory');
   assert.equal(allBhLessons.length, 42);
   for (const lesson of allBhLessons) {
@@ -156,5 +162,12 @@ test('Big History course has 8 units, 40 unique acyclic lessons, X.4 transfer & 
     for (const src of lesson.howWeKnow.sources) {
       assert.ok(src.url.startsWith('https://'), `Invalid URL on ${lesson.id}: ${src.url}`);
     }
+    const mathStep = lesson.steps.find((s) => Boolean(s.mathInput));
+    assert.ok(mathStep, `Missing Your Turn calculation mathInput step on ${lesson.id}`);
+    assert.equal(
+      mathStep.mathInput?.placeholder,
+      undefined,
+      `mathInput placeholder should be blank (undefined) on ${lesson.id}`
+    );
   }
 });

@@ -1,38 +1,201 @@
 import type { Lesson } from '../../types/curriculum';
 import { buildBiologyLesson } from './lessonFactory';
 
+export const EXP_BIO_ICE_AGE_COURSE_LESSON: Lesson = buildBiologyLesson({
+  id: 'exp-bio-ice-age-creature',
+  unitId: 'bio-u7',
+  track: 'explorer',
+  courseCode: 'B7.1',
+  badgeLabel: 'Explorer Lab',
+  title: 'Natural Selection in an Ice Age',
+  subtitle: 'Adjust inherited fur, body size, and snow camouflage to see how cold and predators filter a population over 5 generations',
+  durationMinutes: 6,
+  difficulty: 'Foundational',
+  standardsTag: 'NGSS MS-LS4-4 · HS-LS4-2 · Natural Selection & Adaptation',
+  centralQuestion:
+    'Arctic foxes wear snow-white winter coats while desert foxes stay small with giant heat-dumping ears—if neither animal chose its outfit, how did populations match their habitats?',
+  interactionSummary:
+    'Tune inherited fur thickness, body size, and snow camouflage in the Ice Age herd simulator to keep at least 70 individuals thriving by Generation 5.',
+  observableOutcome:
+    'Explain how environmental pressures filter heritable traits across generations without individuals choosing to rewrite their own DNA.',
+  prerequisiteIds: ['bio-c-1-3', 'bio-c-4-3'],
+  prerequisites: ['Surface-area-to-volume scaling (B1.3) and inherited trait variation (B4.4)'],
+  learningObjectives: [
+    'Explain how cold temperatures and visual predators filter inherited traits across generations',
+    'Connect fur insulation, Bergmann’s body-size rule (A/V scaling), and snow camouflage to survival rates',
+    'Refute the myth that individual animals evolve on purpose by wishing for thicker fur',
+  ],
+  investigateTitle: 'Guide a Herd Through Five Freezing Generations',
+  investigatePrompt:
+    'Temperatures plunge from 8 °C to −25 °C while snow blankets 98% of the tundra! Adjust inherited {{term:trait|traits}}—Fur, Body Size, and Snow {{term:camouflage|camouflage}}—so {{term:natural-selection|natural selection}} leaves at least 70 survivors by Generation 5.',
+  investigateCallout:
+    'Individuals never rewrite their DNA mid-life; helpful {{term:adaptation|adaptations}} spread because better-insulated, better-hidden parents survive more often and leave more offspring!',
+  investigateWidget: {
+    type: 'creature-evo',
+    initialFur: 2,
+    initialSize: 2,
+    initialCamo: 1,
+    promptHint: 'Goal: Keep the Gen 5 herd above the Safe Survival Line (70 creatures)!',
+  },
+  explainTitle: 'Environment Writes the Rules of Survival',
+  explainPrompt:
+    'Thick fur slows heat loss, compact larger bodies shrink the {{term:surface-area-to-volume|surface-area-to-volume ratio}}, and white coats hide prey on snow. None of these traits is "best forever"—each wins only when the habitat rewards it.',
+  formulaEquation: 'Standing Variation + Environmental Filter + Heritability = Adaptation',
+  formulaCaption:
+    'Over generations, {{term:natural-selection|natural selection}} shifts population averages toward whichever inherited {{term:adaptation|adaptations}} survive and reproduce best in the current habitat.',
+  workedExample: {
+    title: 'Bergmann’s Rule: Why Larger Ice-Age Mammals Retain Heat Better',
+    problem:
+      'Model a mammal’s core as a cube of side L. Compare skin-area-to-volume ratio (A/V = 6/L) when linear body size doubles from L = 1 unit to L = 2 units.',
+    steps: [
+      {
+        expression: 'Small body (L = 1): A = 6, V = 1  ⇒  A/V = 6.0',
+        explanation: 'High skin area per unit volume dumps heat rapidly—great in a hot desert, costly in −25 °C snow.',
+      },
+      {
+        expression: 'Doubled body (L = 2): A = 24, V = 8  ⇒  A/V = 3.0 (cut in half!)',
+        explanation: 'Heat-making volume jumps 8× while heat-losing skin rises only 4×, explaining bulky polar bears and woolly mammoths.',
+      },
+    ],
+    takeaway: 'Simple geometry (A/V = 6/L) links Unit 1 cell scaling directly to Unit 7 Ice Age evolution!',
+  },
+  professorNoteTitle: 'Genetic Adaptation vs. Seasonal Coat Plasticity',
+  professorNoteFormula: 'Population Allele Shift (Generations)  vs.  Hormonal Molt (Within One Year)',
+  professorNoteBody:
+    'Real Arctic foxes and snowshoe hares combine both evolutionary adaptation AND developmental plasticity! Across thousands of generations, natural selection favored alleles that trigger a seasonal hormone switch when autumn daylight shortens—replacing brown summer fur with hollow white winter fur inside one animal’s lifetime. Today, conservation geneticists track whether molting switches can evolve fast enough as snow seasons shorten.',
+  professorNoteValidity:
+    'Natural selection only filters traits that already exist in the gene pool; if snow melts too abruptly and zero brown-coat alleles remain, small populations risk extinction.',
+  practiceTitle: 'Calculate Surface-to-Volume Heat Retention (Bergmann’s Rule)',
+  practicePrompt:
+    'For a cube-modeled mammal of linear body scale L, heat-losing skin area divided by heat-generating volume equals A/V = 6 / L. If an Ice Age lineage evolves from L = 1 unit to L = 3 units (3× larger linear dimensions), what does its A/V ratio drop to?',
+  mathInput: {
+    prompt: 'Enter the new surface-to-volume ratio A/V at L = 3:',
+    correctAnswer: '2',
+    tolerance: 0.05,
+    unit: '1/unit',
+    hint: 'Substitute L = 3 into A/V = 6 / L (or compute A = 6 × 3² = 54 and V = 3³ = 27, then divide 54 ÷ 27).',
+    explanation:
+      'At L = 3, surface area A = 6 × 9 = 54 and volume V = 27, so A/V = 54 ÷ 27 = 2 (a 3× lower heat-loss surface per unit of warm body mass than L = 1!).',
+    misconceptions: [
+      {
+        value: '18',
+        feedback: 'Divide 6 by L = 3 rather than multiplying 6 × 3: bigger bodies have LOWER surface area per unit volume!',
+      },
+      {
+        value: '3',
+        feedback: 'A/V = 3 was for L = 2 (6 ÷ 2 = 3). Plug in L = 3: 6 ÷ 3 = 2!',
+      },
+    ],
+  },
+  quizTitle: 'Predict What Happens After a Sudden Global Thaw',
+  quizPrompt:
+    'Your snow-white, thick-furred herd thrived through the Ice Age! Ten thousand years later, glaciers melt away into a warm 26 °C dark-brown pine forest.',
+  quizQuestion: 'Which individuals in the herd now hold the survival advantage?',
+  quizOptions: [
+    {
+      id: 'darker-thinner',
+      label: 'Individuals born with darker, thinner coats now blend against dark forest soil and avoid overheating at 26 °C',
+      isCorrect: true,
+      feedback:
+        'Correct. Fitness always depends on the match between trait and current environment—when snow turns to dark warm woods, selection flips direction!',
+    },
+    {
+      id: 'white-forever',
+      label: 'Still the giant snow-white ones because white fur is universally superior in every climate',
+      isCorrect: false,
+      feedback:
+        'Bright white fur stands out like a beacon against dark brown forest mud and traps dangerous excess heat at 26 °C.',
+    },
+    {
+      id: 'willpower',
+      label: 'Adult white animals consciously rewrite their sperm and egg DNA overnight to make brown babies',
+      isCorrect: false,
+      feedback:
+        'Animals cannot edit their own germline DNA by willpower; population shifts come from differential survival of existing variants.',
+    },
+    {
+      id: 'no-selection',
+      label: 'Predators and temperature stop affecting survival once glaciers melt',
+      isCorrect: false,
+      feedback:
+        'Forest predators and summer heat still act as strong selective filters favoring dark camouflage and heat dissipation.',
+    },
+  ],
+  howWeKnow: {
+    dataKind: 'simulated-model',
+    dataLabel: 'Mammalian Coat Polymorphism Studies (Mills et al., 2018)',
+    whatItEstablishes:
+      'Field tracking and genome sequencing of snowshoe hares, Arctic foxes, and deer mice (`Agouti` and `Mc1r` genes) confirm rapid predation-driven selection on coat color and insulation.',
+    whatRemainsUncertain:
+      'Whether wild winter-white populations harbor enough standing genetic variation in molt timing to keep pace with rapid modern snow loss is actively monitored.',
+    analogyLimit:
+      'Unlike instant button clicks in a simulator, real natural selection cannot summon helpful mutations on demand—it filters only existing heritable variation.',
+    sources: [
+      {
+        citation: 'Mills, L. S. et al. (2018). Winter color polymorphisms identify global hot spots for evolutionary rescue from climate change.',
+        institutionOrJournal: 'Science (AAAS)',
+        url: 'https://www.science.org/doi/10.1126/science.aan8097',
+      },
+    ],
+  },
+  connections: [
+    {
+      targetSubjectId: 'biology',
+      targetConcept: 'DNA Mutations & Proteins',
+      bridgeTitle: 'Where New Coat Variants Come From',
+      explanation:
+        'Single-letter edits in pigment genes (like Mc1r) build the raw coat-color variation that Ice Age predators filter.',
+      targetLessonId: 'bio-code-of-life',
+    },
+    {
+      targetSubjectId: 'biology',
+      targetConcept: 'Quantitative Finch Evolution',
+      bridgeTitle: 'Measure Heritability & Drift Next',
+      explanation:
+        'Next in Unit 7, step from visual Ice Age traits to homologous skeletons and Peter & Rosemary Grant’s finch equation R = h²S.',
+      targetLessonId: 'bio-c-7-2',
+    },
+  ],
+});
+
 export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
+  EXP_BIO_ICE_AGE_COURSE_LESSON,
+
   buildBiologyLesson({
     id: 'bio-c-7-1',
     unitId: 'bio-u7',
-    courseCode: 'B7.1',
-    title: 'Why Hands, Bat Wings, and Whale Flippers Share Bones',
-    subtitle: 'Homologous bone geometry as an unmistakable anatomical signature of common ancestry',
-    durationMinutes: 15,
+    courseCode: 'B7.2',
+    title: 'Why Hands, Bat Wings & Whale Flippers Share Bones',
+    subtitle: 'Homologous bone geometry as an unmistakable anatomical signature of shared ancestry',
+    durationMinutes: 6,
     difficulty: 'Foundational',
     standardsTag: 'NGSS HS-LS4-1 · Common Ancestry & Homology',
-    centralQuestion: 'Why do a human grasping hand, a bat’s paper-thin flying wing, and a whale’s paddle-like swimming flipper all contain the exact same one-bone, two-bones, wrist, five-finger layout?',
-    interactionSummary: 'Inspect color-coded skeletal anatomy across human, bat, whale, and robin limbs to distinguish shared ancestry (homology) from independent engineering (analogy).',
-    observableOutcome: 'Explain why matching bone arrangements across wildly different mechanical jobs testify to descent with modification from a shared tetrapod ancestor.',
-    prerequisiteIds: ['bio-c-5-1'],
-    prerequisites: ['Developmental morphogens and limb patterning (B5.1)'],
+    centralQuestion:
+      'Why do a human grasping hand, a bat’s thin flying wing, and a whale’s smooth swimming paddle all hide the exact same one-bone, two-bone, wrist, five-digit skeleton inside?',
+    interactionSummary:
+      'Inspect color-coded forelimb bones across human, bat, whale, and robin skeletons to separate shared ancestry (homology) from convergent function (analogy).',
+    observableOutcome:
+      'Explain why matching underlying bone series across wildly different mechanical jobs testify to descent with modification from a shared four-limbed ancestor.',
+    prerequisiteIds: ['bio-c-5-1', 'exp-bio-ice-age-creature'],
+    prerequisites: ['Limb morphogens (B5.1) and natural selection basics (B7.1)'],
     learningObjectives: [
-      'Trace the shared one-bone (humerus), two-bone (radius/ulna), wrist (carpals), and digit pattern across mammals and birds',
-      'Distinguish homologous structures (shared ancestor, modified for different jobs) from analogous structures (separate origins, similar job—like bat wing vs. dragonfly wing)',
-      'Connect shared skeletal blueprints to conserved limb-bud developmental genes (Sonic hedgehog, Hox) from Unit 5',
+      'Trace the shared humerus → radius/ulna → carpals → five-digit pattern across tetrapod forelimbs',
+      'Distinguish homologous structures (shared origin, varied jobs) from analogous structures (separate origins, similar job)',
+      'Connect shared bone order to conserved embryonic limb-bud toolkit genes from Unit 5',
     ],
     investigateTitle: 'Compare Four Vertebrate Forelimbs Bone by Bone',
     investigatePrompt:
-      'If an engineer started from scratch to build a typing hand, a flying wing, and a swimming hydrofoil, they would never reuse the exact same intricate wrist joints and five-finger joints inside a solid whale flipper! Tap each limb below to inspect the matching bones.',
+      'Tap each skeleton below. An engineer designing a solid whale paddle from scratch would never pack five separate finger bones inside blubber—yet {{term:evolution-homology|homologous}} mammalian bones sit right there!',
     investigateCallout:
-      'Whale flippers never wiggle separate fingers underwater, yet an X-ray reveals all five finger bones still stacked neatly inside the paddle—history written directly in bone.',
+      'Whale flippers never wiggle separate fingers underwater, yet X-rays reveal all five finger series neatly preserved inside—evolutionary history written in bone.',
     investigateWidget: {
       type: 'bio-specimen-lab',
       visualKind: 'homologous-limbs-svg',
       specimenTitle: 'Pentadactyl Forelimb Homology Across Tetrapods',
       dataKind: 'direct-measurement',
       scaleLabel: 'Comparative Osteology · Human, Bat, Whale & Bird Forelimbs',
-      caption: 'Color-coded matching bones (humerus, radius/ulna, carpals, phalanges) inherited from a single Devonian four-limbed ancestor (~375 million years ago).',
+      caption:
+        'Color-coded matching bones (humerus, radius/ulna, carpals, digits) inherited from a Devonian four-limbed ancestor (~375 million years ago).',
       hotspots: [
         {
           id: 'human',
@@ -40,105 +203,141 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
           xPct: 16,
           yPct: 50,
           scaleNote: '1 humerus · 2 forearm · 5 digits',
-          observation: 'Unfused flexible wrist bones and opposable thumb retain much of the ancestral climbing-and-grasping layout.',
-          biologicalRole: 'Precision manipulation; baseline reference for counting the ancestral bone series.',
+          observation: 'Flexible wrist carpals and five separate digits retain the generalized grasping layout.',
+          biologicalRole: 'Baseline reference showing the ancestral 1–2–wrist–5 bone sequence.',
         },
         {
           id: 'bat',
           label: 'Bat Wing',
           xPct: 40,
           yPct: 50,
-          scaleNote: 'Stretched fingers support flight membrane',
-          observation: 'Same humerus, radius/ulna, and five digits—except digits 2 through 5 grew extraordinarily long and thin to frame a skin airfoil.',
-          biologicalRole: 'Powered flight built by remodeling existing mammalian finger proportions rather than inventing new wing bones.',
+          scaleNote: 'Elongated fingers frame flight skin',
+          observation:
+            'Same humerus, radius/ulna, and 5 digits—with digits 2–5 stretched ultra-long to support a thin wing membrane.',
+          biologicalRole: 'Powered flight built by rescaling mammalian fingers rather than inventing new bones.',
         },
         {
           id: 'whale',
           label: 'Whale Flipper',
           xPct: 65,
           yPct: 50,
-          scaleNote: 'Shortened arm + five encased digits',
-          observation: 'Stubby flattened humerus and radius/ulna connect to five bony fingers hidden completely beneath smooth blubber and skin.',
-          biologicalRole: 'Hydrodynamic steering—retains ancestral land-mammal finger bones because evolution modifies existing embryos rather than starting over.',
+          scaleNote: 'Short arm + 5 encased digits',
+          observation:
+            'Short flattened arm bones connect to five bony fingers sealed smoothly inside a hydrodynamic paddle.',
+          biologicalRole: 'Testifies that whales descended from four-legged land mammals.',
         },
         {
           id: 'robin',
           label: 'American Robin Wing',
           xPct: 86,
           yPct: 50,
-          scaleNote: 'Fused outer digits anchor flight feathers',
-          observation: 'Still begins with 1 humerus and 2 forearm bones (radius + ulna), while outer digits fused into a rigid strut carrying primary feathers.',
-          biologicalRole: 'Reveals that birds and mammals both descended from earlier four-limbed tetrapods—and independently modified that shared arm into wings!',
+          scaleNote: 'Fused outer digits anchor feathers',
+          observation:
+            'Starts with 1 humerus + 2 forearm bones, while outer wrist and digit bones fuse into a stiff feather-carrying strut.',
+          biologicalRole: 'Shows birds and bats inherited the same arm, then independently evolved flight surfaces!',
         },
       ],
       analogyLimit:
-        'A bat wing and a bird wing are homologous AS FORELIMBS (both inherited the tetrapod arm from a common ancestor) yet analogous AS WINGS (flight evolved separately in bats and dinosaurs/birds—notice how bats stretch skin over 4 long fingers while birds anchor feathers on fused bones).',
+        'Bat wings and bird wings are homologous AS FORELIMBS (shared tetrapod arm) yet analogous AS WINGS (mammals and dinosaurs evolved flight independently).',
     },
-    explainTitle: 'Descent With Modification Leaves Historical Fingerprints',
+    explainTitle: 'Descent With Modification Leaves Fingerprints',
     explainPrompt:
-      'Why does nature preserve quirky historical constraints like five finger bones inside a whale’s paddle? Because natural selection can only edit the developmental embryos already present in each generation—it never erases the blueprint and starts over.',
-    formulaEquation: 'Homology = Shared Ancestral Origin (same bones, varied jobs)  vs.  Analogy = Convergent Function (different origins)',
-    formulaCaption: 'Independent evidence from fossils (Tiktaalik, Ambulocetus), limb embryos, and DNA sequences all converge on the exact same branching tree.',
+      'Natural selection never wipes an embryo clean to start from zero—it modifies the bone growth rates and timing of ancestors’ embryos generation by generation.',
+    formulaEquation: 'Homology = Shared Ancestor (Same Blueprint)  ≠  Analogy = Convergent Job (Separate Origins)',
+    formulaCaption:
+      'Fossils (Tiktaalik, Pakicetus), embryonic limb buds, and whole-genome DNA trees independently reconstruct the exact same branching family tree.',
     workedExample: {
-      title: 'Separating Homology From Analogy in Wings',
-      problem: 'Compare (1) a bat wing vs. a whale flipper, and (2) a bat wing vs. a dragonfly wing. Which pair shares homologous skeletal ancestry, and which shows convergent analogy?',
+      title: 'Homology vs. Analogy in Flying and Swimming',
+      problem:
+        'Classify (1) bat wing vs. whale flipper, and (2) bat wing vs. dragonfly insect wing.',
       steps: [
-        { expression: 'Bat wing vs. Whale flipper → HOMOLOGOUS limbs', explanation: 'Different jobs (flying vs. swimming), yet identical underlying mammalian bone sequence inherited from a shared ancestor.' },
-        { expression: 'Bat wing vs. Dragonfly wing → ANALOGOUS structures', explanation: 'Same job (flying), yet completely different origins (vertebrate bone + skin vs. chitinous insect exoskeleton outgrowths).' },
+        {
+          expression: 'Bat wing vs. Whale flipper → HOMOLOGOUS',
+          explanation: 'Different jobs (flight vs. swimming), same inherited mammalian 1–2–wrist–5 bone architecture.',
+        },
+        {
+          expression: 'Bat wing vs. Dragonfly wing → ANALOGOUS',
+          explanation: 'Same job (flight), completely separate origins (bony vertebrate limb vs. chitin exoskeleton fold).',
+        },
       ],
-      takeaway: 'Surface similarity for the same function can evolve independently; deep structural similarity across DIFFERENT functions is the smoking gun of common ancestry.',
+      takeaway: 'Deep structural matches across DIFFERENT lifestyles are the clearest anatomical proof of common ancestry.',
     },
-    professorNoteTitle: 'Why Molecular Trees Independently Verify Anatomical Trees',
-    professorNoteFormula: 'Fossil Transitional Series + Comparative Anatomy + Genome Phylogenetics → One Tree',
+    professorNoteTitle: 'Independent Confirmation From Genomes & Pseudogenes',
+    professorNoteFormula: 'Comparative Anatomy + Transitional Fossils + DNA Phylogenies → Identical Tree',
     professorNoteBody:
-      'Darwin deduced common ancestry from bones, embryos, and fossils before DNA was even discovered. A century later, sequencing whole genomes gave biologists an independent test: comparing conserved proteins and pseudogenes across humans, bats, whales, and robins reproduces the exact same nested branching tree—and even reveals inactive olfactory receptor and hind-limb developmental gene remnants inside modern whales.',
+      'Darwin inferred shared ancestry from bones and embryos a century before DNA sequencing existed. Today, comparing thousands of genes across humans, bats, whales, and birds reproduces that exact anatomical tree—and even uncovers broken air-smelling olfactory receptor pseudogenes and embryonic hind-limb bud remnants inside baleen whales whose ancestors walked on land ~50 million years ago.',
     professorNoteValidity:
-      'Convergent evolution can occasionally produce matching amino-acid substitutions (such as prestin echolocation genes in bats and toothed whales), so modern phylogenomics evaluates thousands of independent loci simultaneously.',
-    quizTitle: 'Identify the Strongest Evidence of Common Ancestry',
-    quizPrompt: 'A dolphin (marine mammal) and a shark (cartilaginous fish) both have streamlined torpedo bodies and dorsal fins, while a dolphin flipper and a human arm share identical humerus–radius–ulna–carpal–digit bones.',
-    quizQuestion: 'Which comparison reflects common ancestry (homology) versus convergent adaptation to swimming (analogy)?',
+      'Isolated genes can occasionally converge (like `Prestin` echolocation proteins in bats and dolphins), so modern phylogenomics compares thousands of loci across whole genomes.',
+    practiceTitle: 'Count the Ancestral Pentadactyl Digit Number',
+    practicePrompt:
+      'The classical vertebrate limb blueprint ("pentadactyl" limb, from Greek penta-) connects 1 upper-arm bone (humerus) and 2 forearm bones (radius & ulna) through wrist bones to how many ancestral digits (fingers/toes) visible inside human hands, bat wings, and whale flippers?',
+    mathInput: {
+      prompt: 'Enter the ancestral number of digits per pentadactyl limb:',
+      correctAnswer: '5',
+      tolerance: 0.01,
+      unit: 'digits',
+      hint: 'Count the digits on a human hand or inside the X-ray of a bat wing / five-fingered whale flipper ("penta-" = ?).',
+      explanation:
+        'Modern tetrapods inherited a 5-digit (pentadactyl) limb layout (~360 million years ago)—reshaped into 5 grasping human fingers, 5 bat wing digits, and 5 encased whale flipper digits!',
+      misconceptions: [
+        {
+          value: '1',
+          feedback: '1 is the upper-arm bone count (humerus); count the distal digits ("penta-" = 5).',
+        },
+        {
+          value: '2',
+          feedback: '2 is the forearm bone count (radius + ulna); count the ancestral finger digits (5).',
+        },
+      ],
+    },
+    quizTitle: 'Separate Homology From Convergent Analogy in Ocean Swimmers',
+    quizPrompt:
+      'A dolphin (mammal) and a shark (cartilaginous fish) both have torpedo-shaped bodies, while a dolphin flipper and a human arm share humerus–radius–ulna–wrist–five-finger bones.',
+    quizQuestion: 'Which statement accurately distinguishes homology from analogy here?',
     quizOptions: [
       {
-        id: 'correct-hom',
-        label: 'Dolphin flipper & human arm bones are homologous (inherited from a shared mammal ancestor); dolphin & shark streamlined fins are analogous (convergent swimming adaptations)',
+        id: 'hom-vs-ana',
+        label: 'Dolphin flipper and human arm bones are homologous (shared mammal ancestor); dolphin and shark torpedo bodies are analogous (convergent physics of fast swimming)',
         isCorrect: true,
-        feedback: 'Correct. Water physics pushed sharks and dolphins independently toward streamlined shapes (analogy), while hidden finger bones inside the dolphin flipper reveal its mammalian ancestry (homology).',
+        feedback:
+          'Correct. Water drag independently favored streamlined bodies in fish and marine mammals, while internal finger bones reveal the dolphin’s land-mammal heritage.',
       },
       {
-        id: 'shark-closer',
-        label: 'Dolphins and sharks must be closer evolutionary relatives than dolphins and humans because both live in the ocean',
+        id: 'shark-relative',
+        label: 'Dolphins and sharks are closer relatives than dolphins and humans because both swim in oceans',
         isCorrect: false,
-        feedback: 'Shared habitat often produces superficial convergent body shapes; skeletons, lungs, milk production, and DNA all place dolphins squarely inside mammals.',
+        feedback:
+          'Habitat similarity produces convergent body shapes; lungs, warm blood, milk, finger bones, and DNA all place dolphins inside mammals.',
       },
       {
-        id: 'both-analog',
-        label: 'Dolphin and human arm bones evolved completely independently from scratch because swimming and typing require identical wrist joints',
+        id: 'independent-wrist',
+        label: 'Swimming and typing independently require identical five-fingered wrist skeletons from scratch',
         isCorrect: false,
-        feedback: 'Swimming flippers actually work better as rigid paddles without flexible finger joints—retaining five encased digits makes sense strictly as inherited mammalian history.',
+        feedback:
+          'Stiff swimming paddles do not need five separate finger series—their presence inside whale and dolphin flippers reflects inherited history.',
       },
       {
-        id: 'no-bones',
-        label: 'Dolphin flippers contain pure cartilage like sharks rather than mammalian finger bones',
+        id: 'shark-fingers',
+        label: 'Shark fins contain the exact same five mammalian finger bones as humans',
         isCorrect: false,
-        feedback: 'X-rays and museum skeletons clearly show ossified mammalian humerus, radius, ulna, carpals, and five phalangeal finger series inside every dolphin and whale flipper.',
+        feedback:
+          'Sharks are cartilaginous fishes supported by radial fin cartilage rather than tetrapod finger bones.',
       },
     ],
     howWeKnow: {
       dataKind: 'direct-measurement',
-      dataLabel: 'Comparative Osteology, Fossil Transitional Series & Phylogenomics',
-      whatItEstablishes: 'Museum skeletons, Devonian-to-Eocene transitional fossils (Tiktaalik, Pakicetus, Dorudon), and genome-wide phylogenetic analyses independently establish vertebrate tetrapod common ancestry.',
-      whatRemainsUncertain: 'Fine-scale developmental timing shifts that lengthened bat digits (such as Bmp2/Fgf8 enhancer edits) continue to be dissected experimentally in evo-devo labs.',
-      analogyLimit: 'Avoid saying humans "evolved from whales" or "from bats"—all living species sit at the tips of modern branches descending from extinct shared ancestors.',
+      dataLabel: 'Comparative Osteology, Tiktaalik/Pakicetus Fossils & Genome Phylogenies',
+      whatItEstablishes:
+        'Museum skeletons, Devonian-to-Eocene transitional fossils, and genome-wide sequence alignments independently establish tetrapod common ancestry.',
+      whatRemainsUncertain:
+        'Exact enhancer mutations that stretched embryonic bat fingers into wings over ~50 million years continue to be mapped.',
+      analogyLimit:
+        'Living species never evolved "from" other living cousins (humans did not evolve from bats or whales)—modern cousins branch from extinct shared ancestors.',
       sources: [
         {
           citation: 'Shubin, N. H., Daeschler, E. B., & Jenkins, F. A. (2006). The pectoral fin of Tiktaalik roseae and the origin of the tetrapod limb.',
           institutionOrJournal: 'Nature',
           url: 'https://www.nature.com/articles/nature04637',
-        },
-        {
-          citation: 'Cooper, K. L. et al. (2012). Patterning and growth of the bat wing.',
-          institutionOrJournal: 'Nature Reviews Genetics / PubMed Central',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3579005/',
         },
       ],
     },
@@ -146,8 +345,9 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
       {
         targetSubjectId: 'bighistory',
         targetConcept: 'Tree of Life & Deep Time',
-        bridgeTitle: 'Placing Tetrapods on Earth’s 4-Billion-Year Timeline',
-        explanation: 'See how the tetrapod water-to-land transition fits inside Earth’s broader biological history in Odyssey’s Big History course.',
+        bridgeTitle: 'Place Tetrapods on Earth’s 4-Billion-Year Timeline',
+        explanation:
+          'See where the water-to-land tetrapod transition sits across deep cosmic and geological history.',
         targetLessonId: 'bh-c-4-4',
       },
     ],
@@ -156,27 +356,30 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
   buildBiologyLesson({
     id: 'bio-c-7-2',
     unitId: 'bio-u7',
-    courseCode: 'B7.2',
-    title: 'Variation, Heritability, and Selection Across Generations',
-    subtitle: 'Simulating Galápagos finch beaks to separate natural selection from non-heritable plasticity and genetic drift',
-    durationMinutes: 18,
+    courseCode: 'B7.3',
+    title: 'Finch Beaks, Heritability & Genetic Drift',
+    subtitle: 'Simulating Galápagos finches across 10 generations to test R = h²S and watch small-population genetic drift',
+    durationMinutes: 7,
     difficulty: 'Intermediate',
     standardsTag: 'NGSS HS-LS4-2 · HS-LS4-3 · Quantitative Evolution',
-    centralQuestion: 'When a severe Galápagos drought wipes out small soft seeds and leaves only large hard seeds, why do finch beaks shift deeper over generations—and what happens if heritability is zero or the flock is tiny?',
-    interactionSummary: 'Manipulate heritability (h²), selection strength, and population size (N) across 10 simulated generations of Galápagos finches and compare against Peter and Rosemary Grant’s field measurements.',
-    observableOutcome: 'Predict multi-generation evolutionary response using R = h²S and distinguish directional selection from random genetic drift in small populations.',
+    centralQuestion:
+      'When a Galápagos drought wipes out soft small seeds and leaves only tough seeds, how fast do finch beaks shift deeper—and why do tiny flocks wobble randomly even without selection?',
+    interactionSummary:
+      'Adjust heritability (h²), selection strength, and population size (N) across 10 generations and compare with Peter and Rosemary Grant’s Daphne Major data.',
+    observableOutcome:
+      'Predict generational trait shifts with the Breeder’s Equation (R = h²S) and contrast directional selection against random genetic drift.',
     prerequisiteIds: ['bio-c-4-3', 'bio-c-7-1'],
-    prerequisites: ['Polygenic variation and heritability h² (B4.3)'],
+    prerequisites: ['Polygenic heritability h² (B4.4) and natural selection (B7.1)'],
     learningObjectives: [
-      'Explain the three prerequisites for evolution by natural selection: standing variation, differential survival/reproduction, and heritability (h² > 0)',
-      'Demonstrate in simulation that strong selection produces ZERO evolutionary shift when heritability h² = 0',
-      'Show how small population size (N = 20) introduces unpredictable random drift across replicate runs even when selection is zero',
+      'Demonstrate that strong selection produces ZERO generational evolution if heritability h² = 0',
+      'Apply R = h² × S to predict next-generation beak shifts from drought survivor data',
+      'Show how small population size (N = 20) amplifies random genetic drift compared to large flocks (N = 500)',
     ],
-    investigateTitle: 'Simulate 10 Generations of Finch Beak Evolution',
+    investigateTitle: 'Simulate 10 Generations of Galápagos Finch Beaks',
     investigatePrompt:
-      'Use the workbench below to run three deliberate experiments: (1) set heritability h² = 0 while keeping drought selection strong—does the next generation evolve? (2) Raise h² to 0.74 and step to Gen 10—watch the distribution climb! (3) Set selection to 0 and compare a tiny flock (N = 20) against a large flock (N = 500) across 10 generations to witness how strongly random genetic drift shakes small populations.',
+      'Test three cases in the simulator: (1) set h² = 0 under strong selection; (2) set h² = 0.74 and step to Gen 10; (3) set selection = 0 and compare N = 20 vs. N = 500 to watch {{term:genetic-drift|genetic drift}} vs. {{term:natural-selection|natural selection}}!',
     investigateCallout:
-      'Individuals do NOT evolve during their lifetime—their beak bones stay fixed! Evolution happens between generations as survivors with heritable deeper beaks pass more of their alleles to offspring.',
+      'An adult bird’s beak never grows deeper mid-drought—the population mean shifts because deeper-beaked survivors leave a higher share of next year’s chicks!',
     investigateWidget: {
       type: 'bio-evolution-lab',
       scenarioId: 'finch-beak',
@@ -188,63 +391,101 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
       initialPopulationSize: 200,
       fieldReferenceLabel: 'Daphne Major Field Benchmark (Grant & Grant, 1977–1978)',
       fieldReferenceSummary:
-        'During the 1977 drought on Daphne Major, ~85% of medium ground finches died; survivors averaged ~0.5 mm deeper beaks (h² ≈ 0.74), and the very next generation hatched ~0.4 mm deeper on average—matching R = h²S closely.',
+        'During the 1977 drought, ~85% of finches died; survivors averaged +0.54 mm deeper beaks (h² ≈ 0.74), and 1978 chicks hatched +0.40 mm deeper—matching R = h²S.',
     },
-    explainTitle: 'The Breeder’s Equation and Genetic Drift',
+    explainTitle: 'The Breeder’s Equation (R = h²S) & Genetic Drift',
     explainPrompt:
-      'Quantitative evolutionary biology turns Darwin’s verbal logic into a crisp predictive equation: evolutionary change per generation (R) equals heritability (h²) times selection differential (S), plus random sampling drift when populations are small.',
-    formulaEquation: 'R = h² · S   (Response to Selection = Heritability × Selection Differential)',
-    formulaCaption: 'If either standing heritable variation (h²) OR differential survival (S) is zero, directional evolution R is strictly zero.',
+      'Evolutionary response per generation (R) equals narrow-sense heritability (h²) multiplied by the selection differential (S = survivor mean − starting mean), plus random sampling wobble in small populations.',
+    formulaEquation: 'R = h² · S   (Evolutionary Shift = Heritability × Selection Differential)',
+    formulaCaption:
+      'If either heritable variation (h² = 0) OR survival difference (S = 0) vanishes, directional selection R equals zero.',
     workedExample: {
-      title: 'Forecasting Daphne Major’s Next Finch Generation',
-      problem: 'Before the 1977 drought, finch beak depth averaged 9.42 mm. Drought survivors averaged 9.96 mm (so S = +0.54 mm). Given measured heritability h² = 0.74, predict the mean beak depth of the next generation.',
+      title: 'Predicting Daphne Major’s 1978 Finch Chicks',
+      problem:
+        'Pre-drought beaks averaged 9.42 mm; 1977 drought survivors averaged 9.96 mm (S = +0.54 mm). With measured heritability h² = 0.74, how much deeper did next year’s chicks hatch?',
       steps: [
-        { expression: 'R = h² × S = 0.74 × (+0.54 mm) = +0.40 mm', explanation: 'About 74% of the parental survival advantage transmits genetically to offspring.' },
-        { expression: 'Next-generation mean ≈ 9.42 + 0.40 = 9.82 mm', explanation: 'Observed field offspring averaged ~9.8 mm—striking quantitative agreement in a wild bird population!' },
+        {
+          expression: 'R = 0.74 × (+0.54 mm) = +0.40 mm shift',
+          explanation: '74% of the parents’ survival advantage was passed on genetically.',
+        },
+        {
+          expression: 'Predicted chick mean = 9.42 + 0.40 = 9.82 mm',
+          explanation: 'Peter and Rosemary Grant’s caliper measurements of 1978 offspring matched ~9.8 mm!',
+        },
       ],
-      takeaway: 'Evolution is not a vague story—it makes testable, numerical predictions that match wild field data.',
+      takeaway: 'Evolution makes crisp numerical predictions verified directly in wild populations.',
     },
-    professorNoteTitle: 'Why Random Genetic Drift Matters Alongside Selection',
-    professorNoteFormula: 'Drift Variance per Generation ≈ V_A / (2 N_e)',
+    professorNoteTitle: 'Why Small Endangered Populations Lose Diversity by Drift',
+    professorNoteFormula: 'Drift Fluctuation per Generation ∝ 1 / √N_e',
     professorNoteBody:
-      'Natural selection is the ONLY mechanism that consistently builds functional adaptation, yet it is not the only mechanism that changes allele frequencies. Whenever effective population size N_e shrinks (such as founder birds colonizing an island or endangered species bottlenecks), random chance over which individuals survive and reproduce causes trait means to wander erratically—sometimes even erasing beneficial alleles.',
+      'Flipping a coin 10 times easily yields 80% heads by pure luck, whereas flipping 1,000 times lands very close to 50%. Small biological populations (like 15 island-founder birds or bottlenecked cheetahs) work the same way: random luck in who nests or avoids a storm causes allele frequencies to wander erratically (genetic drift), sometimes fixing mildly harmful alleles and eroding genetic diversity.',
     professorNoteValidity:
-      'The single-trait breeder’s equation R = h²S assumes constant selection and no strong opposing genetic correlations with other selected traits (multivariate G-matrix effects).',
-    quizTitle: 'Diagnose a Non-Heritable Selection Scenario',
-    quizPrompt: 'Suppose a population of pond birds shows wide variation in feather brightness—yet controlled parent-offspring studies prove brightness depends 100% on how many carotenoid-rich shrimp each bird happens to eat (h² = 0.0). Predators suddenly eat all dull birds, leaving only bright birds to breed.',
-    quizQuestion: 'Assuming shrimp availability stays normal, how will the NEXT generation’s average feather brightness compare to the starting population?',
+      'When heavy El Niño rains returned small soft seeds in 1983, selection flipped negative (S < 0) and shallower beaks won—showing evolution tracks shifting environments dynamically.',
+    practiceTitle: 'Predict Beak Shift Using the Breeder’s Equation',
+    practicePrompt:
+      'In a dry year on a Galápagos island, surviving ground finches have beaks averaging S = 0.60 mm deeper than the pre-drought flock. If parent-offspring beak heritability is h² = 0.75, by how many millimeters (R = h² × S) will the next generation’s average beak depth increase?',
+    mathInput: {
+      prompt: 'Enter the predicted evolutionary response R (in mm):',
+      correctAnswer: '0.45',
+      tolerance: 0.01,
+      unit: 'mm',
+      hint: 'Multiply heritability (h² = 0.75) by the selection differential (S = 0.60 mm).',
+      explanation:
+        'R = h² × S = 0.75 × 0.60 mm = 0.45 mm increase in mean beak depth in a single generation!',
+      misconceptions: [
+        {
+          value: '0.6',
+          feedback: '0.60 mm is S (would require h² = 1.00); multiply 0.60 mm by h² = 0.75!',
+        },
+        {
+          value: '1.35',
+          feedback: 'Multiply h² × S (0.75 × 0.60 = 0.45 mm) rather than adding 0.75 + 0.60.',
+        },
+      ],
+    },
+    quizTitle: 'Test What Happens When Heritability Is Zero',
+    quizPrompt:
+      'Pond birds vary widely in pink feather brightness solely because some find more carotenoid-rich shrimp to eat (heritability h² = 0.0). Predators eat all pale birds, leaving only bright pink birds to breed.',
+    quizQuestion: 'If offspring grow up with normal average shrimp access, how will their feather brightness compare to the original flock?',
     quizOptions: [
       {
-        id: 'no-shift',
-        label: 'It will remain unchanged (R = 0 × S = 0) because feather brightness differences had zero heritable genetic variation',
+        id: 'unchanged',
+        label: 'Unchanged (R = 0 × S = 0) because the diet-driven brightness difference had zero heritable genetic basis',
         isCorrect: true,
-        feedback: 'Correct. Even intense survival selection cannot produce evolutionary change across generations unless the surviving advantage is genetically heritable (h² > 0).',
+        feedback:
+          'Correct. Selection on purely environmental differences leaves allele frequencies unchanged in the next generation.',
       },
       {
-        id: 'brighter-gen',
-        label: 'Offspring will hatch permanently bright neon red even with zero shrimp in their diet',
+        id: 'bright-pink',
+        label: 'Chicks hatch permanently neon pink even on a zero-shrimp diet',
         isCorrect: false,
-        feedback: 'Acquired dietary pigments are not written into egg or sperm DNA; with h² = 0, offspring brightness still depends entirely on what they eat.',
+        feedback:
+          'Dietary pigments eaten by parents do not rewrite gamete DNA sequences.',
       },
       {
         id: 'duller',
-        label: 'Offspring will automatically evolve dull feathers to hide from predators in one generation',
+        label: 'Chicks evolve dull feathers to hide from predators',
         isCorrect: false,
-        feedback: 'Populations cannot purposefully invent opposite traits on demand—selection only filters pre-existing heritable variation.',
+        feedback:
+          'With h² = 0, differential survival produces zero genetic shift in either direction.',
       },
       {
-        id: 'drift-only-large',
-        label: 'Large populations evolve faster purely by random drift than small populations',
+        id: 'drift-huge',
+        label: 'Large flocks of 10,000 birds will drift randomly faster than tiny flocks of 10 birds',
         isCorrect: false,
-        feedback: 'Random genetic drift is strongest in SMALL populations and weakens as population size N grows large.',
+        feedback:
+          'Random genetic drift is strongest in tiny populations (N = 10) and weak in large populations.',
       },
     ],
     howWeKnow: {
       dataKind: 'simulated-model',
-      dataLabel: 'Quantitative Genetics Model + 40-Year Daphne Major Field Archive',
-      whatItEstablishes: 'Peter and Rosemary Grant’s 40-year individual-banded study of Geospiza fortis on Daphne Major directly measured standing beak variation, parent-offspring heritability (h² ≈ 0.74), drought selection differentials, and multi-generation beak shifts (including rapid reversal during wet El Niño years).',
-      whatRemainsUncertain: 'Disentangling polygenic architecture (including key loci like HMGA2 and ALX1) and gene-flow hybridization effects across all Galápagos islands continues with whole-genome resequencing.',
-      analogyLimit: 'Saying nature "chooses" or "designs" deeper beaks is anthropomorphic shorthand—drought simply kills birds that cannot crack hard caltrop seeds fast enough, shifting the average of surviving breeders.',
+      dataLabel: '40-Year Daphne Major Finch Study & Whole-Genome Resequencing',
+      whatItEstablishes:
+        'The Grants’ 40-year banded-bird measurements and genome mapping of beak-shape genes (`ALX1`, `HMGA2`) directly document real-time natural selection in the wild.',
+      whatRemainsUncertain:
+        'How occasional hybridization between finch species injects fresh adaptive alleles continues to be tracked genomically.',
+      analogyLimit:
+        'Saying drought "designed" deeper beaks is shorthand—drought simply starved birds unable to crack hard seeds.',
       sources: [
         {
           citation: 'Grant, P. R. & Grant, B. R. (2002). Unpredictable Evolution in a 30-Year Study of Darwin’s Finches.',
@@ -260,11 +501,12 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
     },
     connections: [
       {
-        targetSubjectId: 'biology',
-        targetConcept: 'Ice Age Survival Filter',
-        bridgeTitle: 'Explore Visual Selection in the Ice Age Lab',
-        explanation: 'Want to watch coat-color variation filter visually across snowy terrain? Try Odyssey’s Explorer Ice Age Creature simulation.',
-        targetLessonId: 'exp-bio-ice-age-creature',
+        targetSubjectId: 'math',
+        targetConcept: 'Sampling Variance & Law of Large Numbers',
+        bridgeTitle: 'Why Coin-Flip Math Governs Genetic Drift',
+        explanation:
+          'Small-population genetic drift follows the exact binomial sampling variance studied in probability and statistics.',
+        targetLessonId: 'math-m8-2',
       },
     ],
   }),
@@ -272,27 +514,30 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
   buildBiologyLesson({
     id: 'bio-c-7-3',
     unitId: 'bio-u7',
-    courseCode: 'B7.3',
-    title: 'Microbes Evolving in Real Time: Antibiotic Resistance',
-    subtitle: 'Why bacteria do NOT mutate "on purpose" to beat medicine—and how selection transforms a Petri dish in days',
-    durationMinutes: 17,
+    courseCode: 'B7.4',
+    title: 'Antibiotic Resistance Evolving in Real Time',
+    subtitle: 'Why bacteria do NOT mutate on purpose to beat medicine—and how fast 20-minute doublings amplify rare mutants',
+    durationMinutes: 7,
     difficulty: 'Intermediate',
     standardsTag: 'NGSS HS-LS4-4 · Microbial Evolution & Medicine',
-    centralQuestion: 'When an antibiotic clears 99.9% of an infection yet resistant bacteria surge back a week later, did the antibiotic TEACH the bacteria how to resist—or filter rare mutants that were already there?',
-    interactionSummary: 'Simulate bacterial minimum inhibitory concentration (MIC) evolution under strong vs. zero antibiotic selection and connect directly to real agar-plate resistance zones.',
-    observableOutcome: 'Refute purposeful/need-based mutation misconceptions and explain antibiotic resistance via pre-existing random mutations + intense selection + rapid generation time.',
+    centralQuestion:
+      'When an antibiotic wipes out 99.9% of an infection yet resistant bacteria surge back days later, did the drug TEACH the bacteria to resist—or filter rare mutants already hiding in the crowd?',
+    interactionSummary:
+      'Simulate bacterial drug tolerance (MIC) under strong vs. zero antibiotic selection and connect to Harvard’s real-time MEGA-plate.',
+    observableOutcome:
+      'Explain antibiotic resistance via random pre-existing mutations + strong drug selection + rapid exponential bacterial doubling.',
     prerequisiteIds: ['bio-c-1-1', 'bio-c-7-2'],
-    prerequisites: ['Bacterial cell division (B1.1) and heritability/selection (B7.2)'],
+    prerequisites: ['Prokaryotic division (B1.1) and selection mechanics (B7.3)'],
     learningObjectives: [
-      'Distinguish random pre-existing mutation (occurs BEFORE antibiotic arrives) from deterministic selection (kills susceptible cells AFTER antibiotic arrives)',
-      'Explain why bacteria evolve resistance in days rather than centuries (huge N ≈ 10⁹ cells and 20-minute generation time)',
-      'Interpret Kirby–Bauer antibiotic disc diffusion zones and explain why stopping prescriptions early accelerates resistant survival',
+      'Separate random pre-existing mutation (before drug exposure) from non-random selection (after drug exposure)',
+      'Calculate bacterial doubling growth (N = N₀ · 2ⁿ) to see why one surviving mutant rebuilds a colony in hours',
+      'Explain why multi-drug combination therapy blocks resistance far better than a single drug',
     ],
-    investigateTitle: 'Simulate Microbial Resistance Evolution Across 10 Generations',
+    investigateTitle: 'Simulate Bacterial Resistance Evolution Over 10 Generations',
     investigatePrompt:
-      'Because E. coli divides every ~20 minutes inside a huge population (billions of cells), random DNA copying typos already produce rare variants with slightly higher drug tolerance BEFORE a single drop of antibiotic ever touches the dish. Run the simulator under strong antibiotic pressure, then test dropping selection to 0!',
+      'In a billion-cell E. coli colony, random {{term:dna|DNA}} copying typos already create rare higher-tolerance cells BEFORE medicine touches the dish. Run strong {{term:natural-selection|natural selection}} below, then test setting selection to 0!',
     investigateCallout:
-      'Antibiotics do NOT create resistance mutations out of thin air—they wipe out the susceptible majority, clearing the entire nutrient plate for rare pre-existing resistant variants to multiply unchecked!',
+      'Antibiotics never invent resistance genes—they clear away susceptible competitors so rare pre-existing resistant cells inherit the entire nutrient supply!',
     investigateWidget: {
       type: 'bio-evolution-lab',
       scenarioId: 'bacteria-antibiotic',
@@ -302,65 +547,103 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
       initialHeritability: 0.90,
       initialSelectionStrength: 0.75,
       initialPopulationSize: 400,
-      fieldReferenceLabel: 'Baym et al. (2016) MEGA-Plate Real-Time Evolution Benchmark',
+      fieldReferenceLabel: 'Baym et al. (2016) Harvard MEGA-Plate Time-Lapse',
       fieldReferenceSummary:
-        'On Harvard’s giant 1.2-meter trimethoprim gradient agar plate, E. coli evolved 1,000× higher antibiotic resistance in just 11 days via sequential selection of random pre-existing mutants at each concentration step.',
+        'Across a 1.2-meter trimethoprim agar gradient, E. coli evolved 1,000× higher antibiotic tolerance in just 11 days through stepwise selection of random mutants.',
     },
-    explainTitle: 'Mutation Is Random; Selection Is Non-Random',
+    explainTitle: 'Random Mutation First, Non-Random Selection Second',
     explainPrompt:
-      'In 1943 Salvador Luria and Max Delbrück designed a legendary fluctuation test—and Joshua and Esther Lederberg followed with velvet replica-plating—to prove once and for all that resistant bacterial mutants arise spontaneously BEFORE ever encountering a lethal drug or virus.',
-    formulaEquation: 'Mutants Present per 10⁹ Cells ≈ N · μ  (10⁹ × 10⁻⁹ ≈ 1+ pre-existing mutants at every base!)',
-    formulaCaption: 'In a single thriving bacterial colony of a billion cells, virtually every possible single-letter point mutation already exists by chance alone.',
+      'Luria & Delbrück (1943) and Joshua & Esther Lederberg’s velvet replica-plating (1952) proved resistant mutants exist BEFORE ever touching an antibiotic—and 20-minute doublings multiply one survivor explosively.',
+    formulaEquation: 'N(n) = N₀ · 2ⁿ   (Exponential Doubling of Surviving Mutants)',
+    formulaCaption:
+      'Dividing every 20 minutes (3 doublings per hour), a single surviving resistant cell multiplies to 2³⁶ ≈ 68 billion cells in just 12 hours if nutrients hold out!',
     workedExample: {
-      title: 'Why Combination Therapy Beats Single Antibiotics',
-      problem: 'Suppose a single mutation giving resistance to Drug A occurs with probability 10⁻⁸, and an independent mutation for Drug B also occurs at 10⁻⁸. What is the chance one single bacterium spontaneously carries BOTH mutations before treatment?',
+      title: 'Why Two-Drug Combination Therapy Stops Resistance',
+      problem:
+        'If random resistance to Drug A occurs in 1 in 10⁸ cells (10⁻⁸) and independent resistance to Drug B also occurs at 10⁻⁸, what fraction of cells spontaneously resists BOTH drugs at once?',
       steps: [
-        { expression: 'P(both A and B) = 10⁻⁸ × 10⁻⁸ = 10⁻¹⁶', explanation: 'Independent random mutations multiply in probability—making a double mutant astronomically unlikely in a 10⁹-cell infection!' },
-        { expression: 'Clinical strategy: multi-drug therapy (e.g., tuberculosis, HIV)', explanation: 'Evolutionary probability directly guides modern medicine: hitting microbes with two independent targets prevents resistance evolution.' },
+        {
+          expression: 'P(A and B) = 10⁻⁸ × 10⁻⁸ = 10⁻¹⁶ (1 in 100 quadrillion)',
+          explanation: 'In an infection of 10⁹ bacteria, ~10 cells resist A alone, ~10 resist B alone, and ZERO resist both!',
+        },
+        {
+          expression: 'Giving Drug A + Drug B together clears all cells cleanly',
+          explanation: 'This exact probability rule underpins modern tuberculosis and HIV combination therapies.',
+        },
       ],
-      takeaway: 'Understanding evolutionary probability saves millions of human lives every year.',
+      takeaway: 'Evolutionary math guides life-saving hospital medicine every day.',
     },
-    professorNoteTitle: 'Why Resistance Also Spreads Sideways (Horizontal Gene Transfer)',
-    professorNoteFormula: 'Vertical Inheritance (Division)  +  Horizontal Conjugation (Plasmids)',
+    professorNoteTitle: 'Horizontal Gene Transfer & Fitness Cost of Resistance',
+    professorNoteFormula: 'Vertical Binary Fission  +  Horizontal Plasmid Conjugation',
     professorNoteBody:
-      'Unlike birds or mammals that inherit genes strictly from parents, bacteria can also copy circular resistance plasmids sideways across species boundaries via conjugation pili, transformation of free DNA, and phage transduction. Moreover, because maintaining extra resistance pumps often carries a small ATP fitness cost in drug-free environments, cutting unnecessary antibiotic overuse allows faster-growing susceptible strains to regain ground.',
+      'Bacteria accelerate evolution even further by passing circular resistance plasmids sideways to neighbors through conjugation pili—even across different bacterial species! Fortunately, running extra drug-efflux pumps often costs ATP when no antibiotic is around; reducing unnecessary antibiotic prescriptions lets faster-dividing susceptible bacteria outcompete resistant strains.',
     professorNoteValidity:
-      'Some resistant strains later acquire compensatory mutations that erase the drug-free growth penalty, meaning resistance does not always vanish automatically once a drug is retired.',
-    quizTitle: 'Evaluate a Classic Misconception About Antibiotic Resistance',
-    quizPrompt: 'A friend reads about MRSA superbugs and says: "Bacteria are so smart—whenever doctors give them penicillin, the bacteria sense the poison and purposefully rewrite their DNA to become immune."',
-    quizQuestion: 'Which correction accurately replaces this misconception with evolutionary evidence?',
+      'Stopping an antibiotic course halfway kills the weakest bacteria while leaving moderately tolerant cells alive to multiply and accumulate stronger mutations.',
+    practiceTitle: 'Calculate Exponential Growth of One Resistant Bacterium',
+    practicePrompt:
+      'Suppose an antibiotic kills every susceptible cell, leaving just N₀ = 1 resistant E. coli bacterium alive in warm broth. If it divides once every 20 minutes for 2 hours (6 doublings total), how many resistant bacteria are present after 2 hours?',
+    mathInput: {
+      prompt: 'Enter the number of resistant bacteria after 6 doublings:',
+      correctAnswer: '64',
+      tolerance: 0.1,
+      unit: 'cells',
+      hint: 'Double 1 six times: 2⁶ = 2 × 2 × 2 × 2 × 2 × 2.',
+      explanation:
+        '2 hours ÷ 20 min = 6 doublings, so N = 1 × 2⁶ = 64 resistant bacteria—and after 10 hours (30 doublings) it would top 1 billion!',
+      misconceptions: [
+        {
+          value: '12',
+          feedback: 'Binary fission doubles exponentially (2⁶ = 64) rather than multiplying 2 × 6 = 12!',
+        },
+        {
+          value: '32',
+          feedback: '32 is 5 doublings (2⁵); double one more time for the 6th division at 120 minutes (64)!',
+        },
+      ],
+    },
+    quizTitle: 'Correct a Common Superbug Misconception',
+    quizPrompt:
+      'Someone says: "Whenever someone takes penicillin, bacteria sense the danger and purposefully mutate their DNA to become immune."',
+    quizQuestion: 'Which scientific explanation accurately corrects that statement?',
     quizOptions: [
       {
-        id: 'pre-existing',
-        label: 'Bacteria do not sense and rewrite DNA on purpose; random pre-existing mutations already create rare tolerant cells, and penicillin selectively kills susceptible competitors so resistant cells dominate',
+        id: 'filter-mutants',
+        label: 'Mutations arise randomly before treatment; penicillin kills susceptible bacteria, leaving rare pre-existing resistant cells to multiply',
         isCorrect: true,
-        feedback: 'Correct. Luria–Delbrück and Lederberg replica-plating experiments proved resistance mutations occur randomly prior to drug exposure; antibiotics act as the selective filter.',
+        feedback:
+          'Correct. Replica-plating experiments proved resistant colonies already existed on master plates that had never touched penicillin.',
       },
       {
-        id: 'immune-system',
-        label: 'Human bodies become immune to antibiotics rather than bacteria evolving',
+        id: 'human-immune',
+        label: 'It is the human patient’s own cells—not the bacteria—that evolve antibiotic resistance',
         isCorrect: false,
-        feedback: 'Antibiotic resistance evolves in the BACTERIAL population, not inside human cells—a resistant strain can infect a brand-new patient who has never taken an antibiotic.',
+        feedback:
+          'Bacteria evolve resistance, which is why a resistant bacterial strain can spread to another person who never took the drug.',
       },
       {
-        id: 'no-dna',
-        label: 'Bacteria lack DNA and only pass resistance through cell walls',
+        id: 'penicillin-genes',
+        label: 'Penicillin molecules carry resistance DNA and inject it into bacteria',
         isCorrect: false,
-        feedback: 'Bacteria possess circular chromosomal DNA and plasmids that encode resistance enzymes (such as β-lactamase) and efflux pumps.',
+        feedback:
+          'Penicillin is a small molecule that blocks bacterial cell-wall cross-linking; it contains zero DNA.',
       },
       {
-        id: 'antibiotic-mutagen',
-        label: 'Penicillin injects resistance genes straight into every bacterium it touches',
+        id: 'no-dna-bac',
+        label: 'Bacteria have no DNA so resistance is purely an acquired stain',
         isCorrect: false,
-        feedback: 'Penicillin disrupts peptidoglycan cell-wall cross-linking—it carries zero genes and kills cells that lack pre-existing resistance mechanisms.',
+        feedback:
+          'Bacteria carry chromosomal and plasmid DNA encoding resistance enzymes such as beta-lactamase.',
       },
     ],
     howWeKnow: {
       dataKind: 'simulated-model',
-      dataLabel: 'Lederberg Replica Plating & Harvard MEGA-Plate Time-Lapse',
-      whatItEstablishes: 'Replica-plating colonies onto untouched vs. drug-laced plates and Baym et al.’s (2016) time-lapse MEGA-plate video directly document pre-existing mutation plus step-wise selection in real time.',
-      whatRemainsUncertain: 'Predicting exactly which clinical stewardship schedules best delay multi-drug plasmid spread across hospital ecosystems remains a major public-health modeling effort.',
-      analogyLimit: 'Saying a superbug "outsmarted" doctors anthropomorphizes blind variation and differential survival; bacteria have zero intent or foresight.',
+      dataLabel: 'Lederberg Replica Plating (1952) & Harvard MEGA-Plate Video (2016)',
+      whatItEstablishes:
+        'Velvet-stamp replica plating and giant antibiotic-gradient time-lapse plates directly film pre-existing mutations + step-by-step selection.',
+      whatRemainsUncertain:
+        'Optimal antibiotic cycling and phage-therapy pairings to reverse hospital multi-drug plasmids remain active clinical trials.',
+      analogyLimit:
+        'Saying bacteria "outsmart" drugs is just a figure of speech—blind replication errors plus massive population numbers do all the work.',
       sources: [
         {
           citation: 'Baym, M. et al. (2016). Spatiotemporal microbial evolution on antibiotic landscapes.',
@@ -369,7 +652,7 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
         },
         {
           citation: 'Lederberg, J. & Lederberg, E. M. (1952). Replica plating and indirect selection of bacterial mutants.',
-          institutionOrJournal: 'Journal of Bacteriology / PubMed Central',
+          institutionOrJournal: 'Journal of Bacteriology / PMC',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC169282/',
         },
       ],
@@ -377,9 +660,10 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
     connections: [
       {
         targetSubjectId: 'biology',
-        targetConcept: 'Bacterial Cell Architecture',
-        bridgeTitle: 'Why Penicillin Targets Only Bacteria',
-        explanation: 'Penicillin blocks peptidoglycan cell-wall assembly—which is why it kills bacterial cells from Unit 1 safely without harming wall-less animal cells.',
+        targetConcept: 'Bacterial Peptidoglycan Walls',
+        bridgeTitle: 'Why Penicillin Leaves Human Cells Unharmed',
+        explanation:
+          'Penicillin blocks bacterial cell-wall building from Lesson B1.1—a structure human animal cells never possess.',
         targetLessonId: 'bio-c-1-1',
       },
     ],
@@ -388,161 +672,209 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
   buildBiologyLesson({
     id: 'bio-c-7-4',
     unitId: 'bio-u7',
-    courseCode: 'B7.4',
-    badgeLabel: 'Unfamiliar Case',
-    title: 'Unfamiliar Case: Blind Cavefish That Start Growing Eyes',
-    subtitle: 'Why pitch-black cavefish still form embryonic eyes that vanish—and how crosses separate drift from selection',
-    durationMinutes: 16,
+    courseCode: 'B7.5',
+    badgeLabel: 'Mystery Case',
+    title: 'Blind Cavefish & Embryonic Eye Remnants',
+    subtitle: 'Why eyeless cavefish still begin growing eyes as embryos—and how genetics separates selection from drift',
+    durationMinutes: 7,
     difficulty: 'Intermediate',
-    standardsTag: 'NGSS HS-LS4-2 · Vestigial Traits & Competing Hypotheses',
-    centralQuestion: 'Mexican cavefish (Astyanax mexicanus) live in pitch-black caves with zero eyes as adults—yet every cavefish embryo STILL begins forming an eye lens before skin seals over it. Why did eyes disappear, and how can scientists tell random drift from energy-saving selection?',
-    interactionSummary: 'Inspect an unfamiliar cave-evolution case where two genuine evolutionary hypotheses (neutral drift vs. pleiotropic selection) both explain eyelessness, then choose the decisive genetic test.',
-    observableOutcome: 'Recognize embryonic vestigial eyes as evidence of sighted ancestry and evaluate genetic experiments that separate neutral mutation accumulation from adaptive pleiotropy.',
+    standardsTag: 'NGSS HS-LS4-2 · Vestigial Traits & Selection vs. Drift',
+    centralQuestion:
+      'Mexican cavefish swim in pitch-black caves with no adult eyes—yet every cavefish embryo STILL starts building an eye before skin covers it! Did eyes vanish by random drift or energy-saving selection?',
+    interactionSummary:
+      'Compare neutral drift vs. energy-saving selection hypotheses for cavefish eye loss and choose the genetic crossing test that distinguishes them.',
+    observableOutcome:
+      'Interpret embryonic vestigial eyes as proof of sighted ancestry and see how genetic sign tests separate directional selection from random drift.',
     prerequisiteIds: ['bio-c-5-1', 'bio-c-7-1', 'bio-c-7-2'],
-    prerequisites: ['Developmental morphogens (B5.1), homology (B7.1), drift vs. selection (B7.2)'],
+    prerequisites: ['Embryonic morphogens (B5.1), homology (B7.2), drift vs. selection (B7.3)'],
     learningObjectives: [
-      'Explain why blind cavefish embryos still initiate eye development (shared descent from sighted surface river fish)',
-      'Compare two legitimate scientific hypotheses for trait loss: neutral mutation accumulation under relaxed selection vs. positive selection for metabolic/sensory trade-offs',
-      'Interpret genetic crossing & QTL directionality tests that distinguish pure random drift from directional selection',
+      'Explain why blind cavefish embryos initiate eye cups (inherited developmental pathway from sighted surface fish)',
+      'Compare neutral mutation drift against active selection for neural energy savings and extra taste buds',
+      'Calculate metabolic energy saved by shutting down visual brain tissue in food-scarce caves',
     ],
     investigateTitle: 'Investigate the Eyeless Cavefish Mystery',
     investigatePrompt:
-      'Inside dark Mexican limestone caves swim blind, pale Astyanax mexicanus fish belonging to the exact same species as sighted silver fish in sunlit surface streams right outside! Surprisingly, TWO legitimate evolutionary mechanisms could explain losing eyes in pitch darkness—and BOTH fit seeing blind adult fish. Evaluate them, then pick the decisive genetic test!',
+      'Blind cave Astyanax mexicanus and sighted surface-stream cousins belong to the SAME species and can interbreed! Both {{term:genetic-drift|genetic drift}} and energy-saving {{term:natural-selection|natural selection}} could explain adult eyelessness—pick one and select the decisive genetic test!',
     investigateCallout:
-      'When surface fish entered dark caves, eyes stopped helping them find food—but did eyes vanish by passive random decay (neutral drift), OR did active selection favor shutting eyes down to save brain energy and expand taste buds?',
+      'Surprise: inside the very same cavefish genome, directional selection actively shrank costly eyes (12/12 loci negative!) while random drift helped erase dark skin pigment!',
     investigateWidget: {
       type: 'bio-specimen-lab',
       visualKind: 'homologous-limbs-svg',
       specimenTitle: 'Vestigial Embryonic Eyes in Mexican Cavefish (Astyanax mexicanus)',
       dataKind: 'direct-measurement',
-      scaleLabel: 'Surface Sighted Morph vs. Cave Blind Morph (Same Species)',
-      caption: 'Both morphs share recent common ancestry and can still interbreed—allowing direct experimental genetic dissection of eye loss.',
+      scaleLabel: 'Sighted Surface Morph vs. Blind Cave Morph (Interbreeding)',
+      caption:
+        'Cavefish embryos still form early optic cups at 24 h before heightened Sonic hedgehog signaling halts lens survival and expands jaw taste buds.',
       hotspots: [
         {
           id: 'embryo-eye',
-          label: 'Embryonic Eye Rudiment',
-          xPct: 40,
+          label: 'Embryonic Eye Rudiment (24 h)',
+          xPct: 38,
           yPct: 48,
-          scaleNote: 'Forms at 24 h post-fertilization, then regresses',
-          observation: 'Cavefish embryos still activate early Pax6 eye genes and form an optic cup before Sonic hedgehog overexpression triggers lens cell death.',
-          biologicalRole: 'Vestigial developmental fingerprint proving blind cavefish descended from sighted surface ancestors.',
+          scaleNote: 'Starts forming, then regresses',
+          observation:
+            'Cavefish embryos switch on Pax6 and form an eye cup before lens apoptosis seals it beneath skin.',
+          biologicalRole: 'Vestigial developmental proof of descent from sighted surface river fish.',
         },
         {
           id: 'taste-tradeoff',
-          label: 'Expanded Taste Buds & Jaw',
-          xPct: 65,
+          label: 'Expanded Taste Buds & Neural Savings',
+          xPct: 68,
           yPct: 50,
-          scaleNote: 'Linked via shared Sonic hedgehog pathway',
-          observation: 'Cavefish have vastly wider jaws and 3–4× more facial taste buds than surface cousins, controlled by the exact same midline developmental signal that suppresses eyes!',
-          biologicalRole: 'Raises a testable evolutionary question: was eye loss passive decay, or a selected developmental trade-off?',
+          scaleNote: '~15% neural energy saved + 3× taste buds',
+          observation:
+            'Wider Sonic hedgehog signaling shrinks eyes while simultaneously packing 3–4× more food-finding taste buds onto the jaws!',
+          biologicalRole: 'Turns eye shutdown into a calorie-saving, food-finding advantage in dark caves.',
         },
       ],
       mysteryPrompt:
-        'Look closely: BOTH Hypothesis A (neutral drift / relaxed selection) AND Hypothesis B (active selection for energy savings / taste-bud trade-off) are consistent with seeing blind cavefish! Choose one, then pick the decisive genetic test.',
+        'Both Hypothesis A (active selection for energy/taste trade-offs) and Hypothesis B (pure neutral drift in darkness) fit blind adult cavefish. Pick one, then choose the decisive cross!',
       explanations: [
         {
           id: 'selection-tradeoff',
-          label: 'Hypothesis A: Active selection — shrinking costly eyes directly boosted energy savings and expanded taste buds/jaws (pleiotropy)',
-          summary: 'Predicts almost ALL cave eye-size gene variants (QTLs) will point consistently in ONE direction (smaller eyes), because directional selection pushed every locus the same way.',
+          label: 'Hypothesis A: Active selection — shutting down eyes saved ~15% brain calories and expanded taste buds',
+          summary:
+            'Predicts all independent eye-size gene loci (QTLs) in cavefish point uniformly in ONE direction (smaller eyes).',
           consistentWithInitialData: true,
         },
         {
           id: 'neutral-drift',
-          label: 'Hypothesis B: Neutral mutation accumulation (relaxed selection + drift) — in pitch dark, random eye-breaking mutations simply drifted to fixation without hurting survival',
-          summary: 'Predicts eye-size variants across the genome should have MIXED random signs (some cave alleles shrinking eyes, some neutral/slightly enlarging eyes) rather than uniform one-way shrinkage.',
+          label: 'Hypothesis B: Pure neutral drift — random eye mutations drifted freely once darkness removed visual benefit',
+          summary:
+            'Predicts mapped eye loci should show mixed + and − signs by chance rather than 12-for-12 one-way shrinkage.',
           consistentWithInitialData: true,
         },
         {
-          id: 'use-disuse',
-          label: 'Hypothesis C: Pure Lamarckian disuse — individual sighted fish stopped using their eyes in one lifetime and passed acquired blindness to babies without DNA change',
-          summary: 'Contradicted by raising cavefish eggs in bright sunlit aquaria: they STILL hatch blind, proving the difference is inherited in DNA!',
+          id: 'lamarck',
+          label: 'Hypothesis C: Non-genetic disuse — raising cavefish eggs in bright sunlight will restore full eyes immediately',
+          summary: 'Contradicted by sunlit aquarium rearing: cavefish eggs still hatch and mature completely blind!',
           consistentWithInitialData: false,
         },
       ],
       followUpObservations: [
         {
           id: 'qtl-sign-test',
-          label: 'Cross surface fish × cavefish to map ~12 independent eye-size genetic loci (QTLs) and check whether cave alleles ALL shrink eyes uniformly or mix plus/minus signs',
-          whatItMeasures: 'Orr’s sign test separating directional natural selection from random neutral genetic drift.',
-          observedOutcome: 'Every single mapped cave eye QTL (12 out of 12!) shifts eye size in the SAME negative direction—statistically impossible under pure random drift (p < 0.001)—while pigment loss loci show mixed signs consistent with drift!',
+          label: 'Cross surface × cavefish to map 12 independent eye-size gene loci and test whether all 12 shift eyes the same way',
+          whatItMeasures: 'Orr’s genetic sign test distinguishing directional selection from random drift.',
+          observedOutcome:
+            '12 out of 12 eye loci shrink eyes uniformly (p < 0.001, directional selection!), whereas pigment loci show mixed signs (drift)!',
           distinguishes: true,
-          interpretation: 'Remarkable result by Protas et al. (2007): eye regression was actively favored by selection (energy savings + taste-bud pleiotropy), whereas pale skin loss involved much more neutral drift!',
+          interpretation:
+            'Protas et al. (2007) proved selection actively favored eye regression while drift shaped pigment loss.',
         },
         {
           id: 'darken-tank',
-          label: 'Turn off the aquarium lights over adult cavefish for one week',
-          whatItMeasures: 'Behavior in darkness.',
-          observedOutcome: 'Cavefish swim and eat normally in darkness.',
+          label: 'Keep adult cavefish in a dark tank for a week',
+          whatItMeasures: 'Swimming in darkness.',
+          observedOutcome: 'Fish feed normally.',
           distinguishes: false,
-          interpretation: 'Confirms they thrive in the dark, but leaves neutral drift vs. adaptive selection completely unresolved.',
+          interpretation: 'Cannot separate historical drift from selection.',
         },
         {
-          id: 'count-scales',
-          label: 'Count tail fin rays on 20 cavefish',
-          whatItMeasures: 'Fin anatomy.',
-          observedOutcome: 'Same fin ray count as surface fish.',
+          id: 'count-rays',
+          label: 'Count tail fin rays on 20 fish',
+          whatItMeasures: 'Tail anatomy.',
+          observedOutcome: 'Matches surface fish.',
           distinguishes: false,
-          interpretation: 'Shows shared ancestry, but does not test what evolutionary force removed the eyes.',
+          interpretation: 'Leaves eye-loss mechanism untested.',
         },
       ],
       analogyLimit:
-        'Biologists never treat "selection vs. drift" as a religious all-or-nothing dogma—in the exact same cavefish genome, selection drove eye reduction while neutral drift played a major role in losing body pigment!',
+        'Vestigial embryonic structures are not "pointless mistakes"—early optic tissues help pattern the forebrain and skull before regressing.',
     },
-    explainTitle: 'How Geneticists Separate Selection From Neutral Drift',
+    explainTitle: 'Every Organ Carries a Calorie Price Tag',
     explainPrompt:
-      'Notice how sophisticated evolutionary thinking goes beyond "everything is an adaptation." Some traits vanish by active selection (saving a 15% visual-brain energy bill in starving caves), while others fade by random neutral drift when purifying selection relaxes.',
-    formulaEquation: 'Pure Drift Sign Test: P(all k independent loci shift same way by chance) = (1/2)ᵏ⁻¹',
-    formulaCaption: 'For k = 12 independent cave eye loci all shrinking eyes in the same direction, chance probability is 1/2,048 (< 0.05%)—strong evidence of directional selection.',
+      'Photoreceptors and optic brain lobes burn ATP nonstop even in pitch darkness! In food-poor caves where vision yields zero calories, mutations shutting down late eye growth save ~15% of neural energy.',
+    formulaEquation: 'Daily Energy Saved = E_neural × Fraction_vision   (p_drift = (1/2)^(k−1) for k loci)',
+    formulaCaption:
+      'Respirometry + genetic crosses work together: physiology measures the 15% calorie savings, and genetics confirms directional selection.',
     workedExample: {
-      title: 'Why Maintaining Eyes Costs Real Calories in Pitch Darkness',
-      problem: 'Physiologists measured oxygen consumption of sighted surface fish versus eyeless cavefish of equal mass: visual neural tissue accounts for ~15% of resting brain-and-eye energy demand. Why does that matter in a dark cave?',
+      title: 'Probability of 12 Independent Loci Shifting One Way by Pure Luck',
+      problem:
+        'Under pure random drift, each locus is equally likely (1/2) to nudge eye size slightly up or down. What is the chance 12 loci all align in the exact same shrinking direction?',
       steps: [
-        { expression: 'Zero photons in cave → 0% foraging benefit from eyes', explanation: 'Visual processing delivers zero return on investment underground.' },
-        { expression: 'Saving ~15% resting neural ATP + gaining 3× more taste buds → higher starvation survival', explanation: 'In food-scarce caves, mutations silencing eye growth via Sonic hedgehog directly boost fitness.' },
+        {
+          expression: 'P = (1/2)¹¹ = 1 / 2,048 ≈ 0.00049 (< 0.05%)',
+          explanation: 'Like flipping 12 coins and getting all 12 tails—extremely unlikely by chance alone!',
+        },
+        {
+          expression: 'Pigment loci showed mixed + and − effects',
+          explanation: 'Proves the genetic test readily detects drift when drift actually happened!',
+        },
       ],
-      takeaway: 'Every organ carries an energy price tag—when a benefit drops to zero, shutting down an expensive structure can be actively favored by natural selection.',
+      takeaway: 'Evolutionary biologists test selection vs. drift with mathematical rigor rather than guesswork.',
     },
-    professorNoteTitle: 'Why Cavefish Embryos Still Start Growing Eyes at All',
-    professorNoteFormula: 'Early Eye Induction (Pax6) → Conserved  |  Late Lens Maintenance → Halted (Shh ↑)',
+    professorNoteTitle: 'Rescuing an Adult Cavefish Eye by Lens Transplant',
+    professorNoteFormula: 'Surface Embryo Lens → Cavefish Optic Cup = Restored Adult Eye!',
     professorNoteBody:
-      'Even after ~100,000+ years of cave isolation, Astyanax cavefish embryos still start forming eyes at 24 hours post-fertilization—and remarkably, transplanting a tiny living lens from a surface-fish embryo into a cavefish embryo rescues a complete functioning adult eye! Evolution rarely deletes deep early embryonic pathways that are wired into brain and skull patterning; instead, it edits a downstream switch (elevated midline Sonic hedgehog) that aborts the eye safely later in development.',
+      'William Jeffery performed an astonishing embryology test: transplanting a tiny healthy lens from a 24-hour surface-fish embryo into a blind cavefish embryo prevented optic-cup degeneration and grew a large, structured adult eye with retina and cornea! That single experiment proved cavefish still carry most downstream eye-building genes intact—evolution simply flipped an upstream switch (`Sonic hedgehog`) that aborts the lens.',
     professorNoteValidity:
-      'Multiple independent Mexican caves colonized by Astyanax lost eyes via partially different genetic mutations—providing natural replicate experiments of convergent trait loss.',
-    quizTitle: 'Explain Why Raising Cavefish Under Bright Lights Still Yields Blind Adults',
-    quizPrompt: 'If you collect freshly fertilized eggs from blind Mexican cavefish and raise them from Day 0 in a brightly lit, crystal-clear aquarium, the hatchlings still grow up completely eyeless.',
-    quizQuestion: 'What does this controlled rearing result prove about cavefish eyelessness?',
+      'Separate Mexican caves colonized independently evolved eyelessness through partially different mutations—convergent evolution happening inside one species!',
+    practiceTitle: 'Calculate Daily Neural Energy Saved by Losing Vision',
+    practicePrompt:
+      'In laboratory respirometry (Moran et al., 2015), maintaining eyes and visual brain centers consumes 15% of a young fish’s resting neural energy budget. If a sighted fish’s resting neural budget is 200 joules (J) per day, how many joules per day does a cavefish save in a food-scarce cave by eliminating visual tissue?',
+    mathInput: {
+      prompt: 'Enter the daily neural energy saved (in J):',
+      correctAnswer: '30',
+      tolerance: 0.1,
+      unit: 'J',
+      hint: 'Compute 15% (0.15) of 200 J: 200 × 0.15.',
+      explanation:
+        '200 J × 0.15 = 30 J saved every single day—a decisive starvation buffer in subterranean caves where food arrives only in rare seasonal floods!',
+      misconceptions: [
+        {
+          value: '170',
+          feedback: '170 J is the remaining neural energy spent (200 − 30); enter the 15% energy SAVED (30 J)!',
+        },
+        {
+          value: '15',
+          feedback: '15% is the percentage saved on 100 J; double it for a 200 J budget (200 × 0.15 = 30 J).',
+        },
+      ],
+    },
+    quizTitle: 'Interpret Sunlit Aquarium Rearing of Cavefish Eggs',
+    quizPrompt:
+      'Fertilized eggs from blind cavefish are raised from Day 0 under bright aquarium lights, yet every fish still grows up eyeless.',
+    quizQuestion: 'What does this controlled rearing result prove?',
     quizOptions: [
       {
-        id: 'genetic-evolved',
-        label: 'Eyelessness is genetically encoded in cavefish DNA through generations of evolution, rather than a reversible developmental response to darkness',
+        id: 'heritable-dna',
+        label: 'Cavefish eyelessness is genetically encoded in inherited DNA rather than a reversible response to growing up in the dark',
         isCorrect: true,
-        feedback: 'Correct. Just like the common-garden experiments in Unit 4, when a trait persists unchanged across contrasting environments, it reflects evolved genetic differences rather than short-term plasticity.',
+        feedback:
+          'Correct. Just like a common-garden test, trait persistence in bright light proves evolved genetic divergence.',
       },
       {
-        id: 'need-sun-parents',
-        label: 'Aquarium lights are the wrong wavelength; sunlight would instantly grow eyes on adult cavefish',
+        id: 'wrong-bulbs',
+        label: 'Outdoor sunlight would instantly sprout eyes on adult cavefish',
         isCorrect: false,
-        feedback: 'Even in natural outdoor sunlight, purebred cavefish develop without eyes because their developmental alleles halt eye growth early in embryogenesis.',
+        feedback:
+          'Purebred cavefish remain eyeless under natural sunlight too unless crossed genetically or given embryonic lens grafts.',
       },
       {
-        id: 'never-had-eyes',
+        id: 'never-sighted',
         label: 'Cavefish ancestors never had eyes at any point in vertebrate history',
         isCorrect: false,
-        feedback: 'Their own embryonic optic cups, conserved Pax6 genes, and ability to interbreed with sighted surface fish prove they descended recently from sighted ancestors.',
+        feedback:
+          'Their 24-hour embryonic eye cups and fertile crosses with sighted surface fish prove sighted ancestry.',
       },
       {
-        id: 'virus',
-        label: 'Cave water contains a virus that blinds every fish embryo',
+        id: 'cave-bacteria',
+        label: 'Cave bacteria eat each fish’s eyes after hatching',
         isCorrect: false,
-        feedback: 'Eggs raised in sterile, cave-free laboratory water still grow eyeless, ruling out cave water microbes.',
+        feedback:
+          'Sterile laboratory water yields the exact same embryonic lens regression.',
       },
     ],
     howWeKnow: {
       dataKind: 'direct-measurement',
-      dataLabel: 'QTL Mapping, Lens-Transplant Embryology & Brain Respirometry',
-      whatItEstablishes: 'Jeffery’s lens-transplantation experiments, Protas et al.’s (2007) QTL sign test, and Moran et al.’s (2015) metabolic measurements directly quantify the roles of selection, pleiotropy, and drift in cavefish evolution.',
-      whatRemainsUncertain: 'Relative contributions of standing surface-fish genetic variation versus fresh cave mutations across all 30 independent cave populations are still being resolved by population genomics.',
-      analogyLimit: 'Vestigial structures are not always "useless junk"—cavefish optic tissues still help organize early forebrain and skull geometry before regressing.',
+      dataLabel: 'QTL Mapping (Protas 2007), Lens Transplants & Respirometry (Moran 2015)',
+      whatItEstablishes:
+        'Genetic sign tests, embryonic lens grafts, and direct oxygen-consumption measurements establish energy-saving and pleiotropic selection in cavefish eye regression.',
+      whatRemainsUncertain:
+        'How circadian sleep rhythms rewired across 30 separate Mexican cave populations remains an active neurogenetics research program.',
+      analogyLimit:
+        'Evolution is never a one-way ladder toward "more complex"—streamlining away costly unused organs is equally adaptive.',
       sources: [
         {
           citation: 'Protas, M. et al. (2007). Regressive evolution in the Mexican cave tetra, Astyanax mexicanus.',
@@ -561,7 +893,8 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
         targetSubjectId: 'biology',
         targetConcept: 'Common-Garden Plasticity Tests',
         bridgeTitle: 'Same Logic From Hydrangeas to Cavefish',
-        explanation: 'Raising cavefish in sunlight uses the exact same common-garden reasoning that separated soil chemistry from DNA in Unit 4’s hydrangeas.',
+        explanation:
+          'Raising cavefish in light applies the exact common-garden design that separated soil pH from DNA in Unit 4.',
         targetLessonId: 'bio-c-4-4',
       },
     ],
@@ -570,28 +903,31 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
   buildBiologyLesson({
     id: 'bio-c-7-5',
     unitId: 'bio-u7',
-    courseCode: 'B7.5',
-    badgeLabel: 'Daily-Life Observation',
-    title: 'Everyday Lens: Peppered Moths, City Pigeons & Local Variation',
-    subtitle: 'Spotting standing variation and rapid human-driven selection in parks, trees, and cities',
-    durationMinutes: 14,
+    courseCode: 'B7.6',
+    badgeLabel: 'Everyday Biology',
+    title: 'Peppered Moths & Rapid Urban Selection',
+    subtitle: 'How coal soot and Clean Air laws flipped moth camouflage twice—and how to spot standing variation in any city park',
+    durationMinutes: 6,
     difficulty: 'Foundational',
     standardsTag: 'NGSS HS-LS4-4 · Rapid Contemporary Evolution',
-    centralQuestion: 'Walk through any city park and look at a flock of rock pigeons—why are they mottled grey, white, bronze, and black instead of identical clones, and how fast can camouflage shift when bark color changes?',
-    interactionSummary: 'Simulate industrial melanism in peppered moths across soot-darkened vs. clean lichen-covered tree trunks, then connect variation to everyday city wildlife.',
-    observableOutcome: 'Explain how visual predation reverses trait frequencies rapidly when environments shift, and recognize standing variation in everyday urban species.',
+    centralQuestion:
+      'Why did dark peppered moths surge above 90% in smoky 19th-century British cities and then plunge back down after Clean Air laws—and why aren’t park pigeons all identical clones?',
+    interactionSummary:
+      'Simulate bidirectional bird-predation selection on peppered moths across sooty vs. clean lichen bark.',
+    observableOutcome:
+      'Explain reversible natural selection when human actions alter habitats, and recognize standing genetic variation as a population’s insurance policy.',
     prerequisiteIds: ['bio-c-7-2', 'bio-c-7-3'],
-    prerequisites: ['Standing variation, heritability, and directional selection (B7.2–B7.3)'],
+    prerequisites: ['Heritability and directional selection (B7.3–B7.4)'],
     learningObjectives: [
-      'Simulate how dark vs. pale moth camouflage shifts in both directions—rising under coal soot and reversing after Clean Air legislation',
-      'Identify standing heritable variation right outside your door (pigeon plumage, clover leaf chevrons, dandelion seed heights)',
-      'Explain why maintaining genetic diversity buffers wild populations against sudden environmental shifts',
+      'Simulate how dark moth frequency rises on soot-darkened bark and reverses once clean air restores pale lichens',
+      'Spot standing heritable variation in everyday urban species (pigeon plumage, white clover leaf chevrons)',
+      'Explain why preserving genetic diversity lets populations adapt when environments flip back',
     ],
     investigateTitle: 'Simulate Bidirectional Selection on Peppered Moths',
     investigatePrompt:
-      'In 19th-century England, coal smoke killed pale bark lichens and blackened oak trunks around Manchester; dark peppered moths jumped from <2% to >95%. Then 1956 Clean Air laws restored pale lichens—and dark moths plunged back down! Test BOTH positive selection (sooty bark) AND negative selection (clean pale bark) in the simulator below.',
+      'Coal soot blackened oak bark in 1850s England (favoring dark {{term:camouflage|camouflage}}); 1956 Clean Air laws restored pale lichens and reversed {{term:natural-selection|natural selection}}! Test both positive and negative selection in the simulator.',
     investigateCallout:
-      'Evolution has no fixed "forward" direction: when coal smoke darkened bark, selection favored dark wings; when clean air returned pale lichens, the exact same bird predators reversed selection back toward pale wings!',
+      'Evolution has no preset goal: when bark turned black, bird predators ate pale moths; when clean air lightened bark again, the exact same birds ate dark moths!',
     investigateWidget: {
       type: 'bio-evolution-lab',
       scenarioId: 'moth-camouflage',
@@ -603,66 +939,104 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
       initialPopulationSize: 250,
       fieldReferenceLabel: 'Cook & Saccheri (2013) · 50-Year Clean Air Reversal Archive',
       fieldReferenceSummary:
-        'Following UK Clean Air Acts, melanic (carbonaria) moth frequency near Liverpool fell steadily from ~94% in 1959 to under 5% by 2002 as bird predation shifted back against dark wings on restored pale lichen bark.',
+        'After UK Clean Air Acts scrubbed coal soot, dark (carbonaria) moths near Liverpool fell from ~92–94% in 1959 to <5% by 2002 as bird predation favored pale wings again.',
     },
-    explainTitle: 'Evolution Happens Right Outside Your Window',
+    explainTitle: 'Standing Variation Is Evolutionary Insurance',
     explainPrompt:
-      'Evolution is not locked inside distant fossils or remote Galápagos islands. Wherever organisms vary heritably and face uneven survival—city pigeons, roadside clover, backyard weeds, or forest moths—populations evolve on human timescales.',
-    formulaEquation: 'Δp = s · p(1 − p) / w̄   (Selection reverses sign whenever environment flips!)',
-    formulaCaption: 'Notice p(1 − p): selection runs fastest when BOTH variants exist in the population, and stalls if genetic diversity is lost completely.',
+      'Selection acts fastest when BOTH variants exist (`p(1 − p)` is large). Because clean rural woods kept pale moths alive during the smoky 1890s, moth populations rebounded rapidly once cities cleaned their air!',
+    formulaEquation: 'Δp ∝ s · p · (1 − p)   (Sign of s Flips When Bark Color Flips!)',
+    formulaCaption:
+      'If genetic diversity ever hits zero (p = 0 or p = 1), p(1 − p) = 0 and rapid adaptation stalls completely.',
     workedExample: {
-      title: 'Why Standing Variation Saved Peppered Moths Twice',
-      problem: 'If the pale allele had gone completely extinct (p = 0) during Britain’s smoky 1890s, what would have happened after Clean Air Acts turned tree bark pale again in the 1960s?',
+      title: 'What If Pale Moths Had Gone 100% Extinct in 1900?',
+      problem:
+        'Suppose 100% of pale alleles had vanished (p_pale = 0) during peak coal smoke. What would happen in 1965 when tree bark turned pale again?',
       steps: [
-        { expression: 'If p_pale = 0 → p(1 − p) = 0 → Δp = 0', explanation: 'Without any pale alleles left in the gene pool, clean-air selection would have had nothing to amplify until rare migration or brand-new mutation arrived.' },
-        { expression: 'Because rural areas preserved pale alleles → rapid 40-year recovery', explanation: 'Standing genetic variation acts as an evolutionary insurance policy against changing environments.' },
+        {
+          expression: 'p_pale = 0  ⇒  p(1 − p) = 0  ⇒  Δp = 0',
+          explanation: 'With zero pale alleles left in the gene pool, clean-air selection cannot restore camouflage quickly.',
+        },
+        {
+          expression: 'Standing variation in city parks (pigeons, clover) = resilience',
+          explanation: 'Maintaining diverse alleles buffers wild species against future climate and habitat shifts.',
+        },
       ],
-      takeaway: 'Every time you spot diverse colors, sizes, or leaf shapes within one backyard species, you are looking at that species’ evolutionary insurance policy.',
+      takeaway: 'Different colors and shapes within one species are not "imperfections"—they are evolutionary resilience.',
     },
-    professorNoteTitle: 'The Transposon Mutation Behind Industrial Melanism',
-    professorNoteFormula: 'cortex Gene Transposon Insertion (c. 1819) → Dominant Melanic Wing Scale Pattern',
+    professorNoteTitle: 'Pinpointing the Exact 1819 Jumping-Gene Mutation',
+    professorNoteFormula: 'cortex Intron Transposon Insertion (c. 1819) → Dominant Dark Melanic Wings',
     professorNoteBody:
-      'In 2016, Van’t Hof and colleagues sequenced the British carbonaria peppered moth genome and pinpointed the exact molecular event behind 19th-century industrial melanism: a single large transposable element jumped into the first intron of the wing-patterning gene cortex around 1819, boosting dark scale expression. Michael Majerus’s painstaking 6-year backyard bird-predation field experiment (4,864 moths) likewise confirmed strong differential avian predation on pale vs. dark resting moths.',
+      'In 2016 Arjen van’t Hof and colleagues sequenced British peppered moth genomes and dated the exact mutation behind industrial melanism to around 1819: a transposable DNA element jumped into the wing-patterning gene `cortex`. Paired with Michael Majerus’s 6-year experiment watching wild robins, tits, and warblers eat moths off tree branches, the peppered moth stands verified from single DNA insertion up to 50-year ecosystem surveys.',
     professorNoteValidity:
-      'Urban evolutionary shifts also include rapid changes in white clover cyanide defense along city-to-rural frost gradients and shorter-winged cliff swallows near highway bridges.',
-    quizTitle: 'Explain Why Dark Peppered Moths Declined After Clean Air Laws',
-    quizPrompt: 'Between 1960 and 2000, air pollution controls scrubbed coal soot off British birch and oak trunks, allowing pale lichens to regrow. Over those same 40 years, dark peppered moths dropped from ~90% to <5%.',
-    quizQuestion: 'What caused the dark moth population to shrink so dramatically?',
+      'Cities drive rapid contemporary evolution everywhere—from heat-tolerant urban acorns and clover cyanogenesis shifts to shorter-winged cliff swallows dodging highway traffic.',
+    practiceTitle: 'Quantify the Clean-Air Melanic Moth Reversal',
+    practicePrompt:
+      'In smoke-darkened woods outside Manchester, dark carbonaria peppered moths made up 92% of trapped moths in 1960. Thirty years after Clean Air laws restored pale bark lichens, dark moths made up only 14%. By how many percentage points did the dark moth frequency drop?',
+    mathInput: {
+      prompt: 'Enter the percentage-point drop in dark moth frequency:',
+      correctAnswer: '78',
+      tolerance: 0.1,
+      unit: 'pts',
+      hint: 'Subtract the post-Clean-Air frequency (14%) from the 1960 smoky-era frequency (92%).',
+      explanation:
+        '92% − 14% = 78 percentage-point decline in just 30 moth generations (~1 generation per year), driven by selective bird predation on lightened bark!',
+      misconceptions: [
+        {
+          value: '14',
+          feedback: '14% is the ending frequency; subtract 14 from 92 to find the drop (78 percentage points).',
+        },
+        {
+          value: '106',
+          feedback: 'Subtract rather than add: 92 − 14 = 78 percentage points.',
+        },
+      ],
+    },
+    quizTitle: 'Explain Why Dark Moths Declined After Clean Air Laws',
+    quizPrompt:
+      'Between 1960 and 2000, pollution controls cleared black soot off British birch and oak trees, and dark peppered moths dropped from >90% to under 5%.',
+    quizQuestion: 'What biological mechanism drove the decline of dark moths?',
     quizOptions: [
       {
-        id: 'predation-flip',
-        label: 'On restored pale lichen-covered bark, dark moths stood out clearly to predatory birds and were eaten at higher rates than camouflaged pale moths',
+        id: 'bird-predation',
+        label: 'On restored pale lichen bark, dark moths stood out sharply to insect-eating birds and survived to breed far less often than pale moths',
         isCorrect: true,
-        feedback: 'Correct. Bird predation reversed its selective direction as tree trunks lightened—demonstrating that fitness always depends on the match between trait and current environment.',
+        feedback:
+          'Correct. Bird predation reversed selective direction once tree bark lightened, shifting allele frequencies back toward pale camouflage.',
       },
       {
-        id: 'soot-wash',
-        label: 'Rain washed black coal soot directly off individual dark moths’ wings, turning them white',
+        id: 'rain-washed',
+        label: 'Clean rain washed black coal dust off dark moths’ wings and turned them white',
         isCorrect: false,
-        feedback: 'Dark wing color is inherited genetically via the cortex locus, not dirt stuck to wings—individual moths stay the same color for life.',
+        feedback:
+          'Dark wing pigment is genetically encoded by the cortex allele, not soot dust stuck on wings.',
       },
       {
-        id: 'moths-chose',
-        label: 'Dark moths decided to lay pale eggs once they saw the trees getting cleaner',
+        id: 'moth-choice',
+        label: 'Dark female moths chose to lay white eggs once they noticed cleaner air',
         isCorrect: false,
-        feedback: 'Moths cannot consciously edit their gamete alleles; differential survival against bird predators shifted allele frequencies across generations.',
+        feedback:
+          'Moths cannot edit the alleles inside their eggs; uneven survival against bird predators changed population frequencies.',
       },
       {
-        id: 'extinct-birds',
-        label: 'Clean air caused predatory birds to go extinct',
+        id: 'birds-left',
+        label: 'Clean air caused all insect-eating songbirds to vanish',
         isCorrect: false,
-        feedback: 'Insectivorous birds thrived as air cleaned up—and their selective hunting on pale bark drove the rapid decline of conspicuous dark moths.',
+        feedback:
+          'Songbirds thrived in cleaner air—and their sharp visual hunting drove the moth shift!',
       },
     ],
     howWeKnow: {
       dataKind: 'simulated-model',
-      dataLabel: 'Majerus Predation Field Trials, 50-Year Surveys & Cortex Genomics',
-      whatItEstablishes: 'Multi-decade moth trapping records, Majerus’s direct bird-predation trials (published 2012), and Van’t Hof et al.’s (2016) genomic mapping of the cortex insertion establish industrial melanism as one of the best-verified examples of natural selection.',
-      whatRemainsUncertain: 'How multiple visual predators (daytime birds vs. nocturnal bats) and fine microhabitat resting choices interact quantitatively across rural-urban gradients remains an active field ecology topic.',
-      analogyLimit: 'Peppered moths do not always rest exposed on flat lower trunks—many rest high on horizontal canopy branches where lichen cover shifts strongly with air quality.',
+      dataLabel: 'Majerus Bird-Predation Trials (2012) & cortex Genomics (2016)',
+      whatItEstablishes:
+        'Direct bird-predation measurements on 4,864 moths, 50-year light-trap surveys, and `cortex` genome mapping verify bidirectional natural selection.',
+      whatRemainsUncertain:
+        'How artificial nighttime LED streetlights alter moth predation by bats vs. daytime birds is an active urban ecology question.',
+      analogyLimit:
+        'Moths rest mostly under high horizontal canopy twigs rather than posed low on flat trunks—where Majerus confirmed birds still hunt them intensely.',
       sources: [
         {
-          citation: 'Cook, L. M., Grant, B. S., Saccheri, I. J., & Mallet, J. (2012). Selective bird predation on the peppered moth: the last experiment of Michael Majerus.',
+          citation: 'Cook, L. M., Grant, B. S., Saccheri, I. J., & Mallet, J. (2012). Selective bird predation on the peppered moth.',
           institutionOrJournal: 'Biology Letters (Royal Society)',
           url: 'https://royalsocietypublishing.org/doi/10.1098/rsbl.2011.1136',
         },
@@ -676,9 +1050,10 @@ export const MODULE_7_EVOLUTION_ANCESTRY: Lesson[] = [
     connections: [
       {
         targetSubjectId: 'biology',
-        targetConcept: 'Backyard Bird Foraging Ecology',
-        bridgeTitle: 'Watch Visual Hunters at Work on a Park Lawn',
-        explanation: 'Predatory birds hunting against patchy backgrounds connect directly into Unit 8’s ecology—starting with decomposers and backyard robins.',
+        targetConcept: 'Songbird Foraging Ecology',
+        bridgeTitle: 'Follow Visual Bird Hunters Into Unit 8 Ecology',
+        explanation:
+          'Watch how insect- and worm-hunting songbirds connect decomposers, plants, and food webs in Unit 8.',
         targetLessonId: 'bio-c-8-2',
       },
     ],

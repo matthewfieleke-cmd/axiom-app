@@ -3,14 +3,22 @@ import type { Lesson } from '../../../types/curriculum';
 export const expBigHistoryCosmicCalendarLesson: Lesson = {
   id: 'exp-bighistory-cosmic-calendar',
   subjectId: 'bighistory',
-  unitId: 'bh-u2',
+  unitId: 'bh-u1',
   track: 'explorer',
-  badgeLabel: '8th Grade Explorer',
+  courseCode: 'BH1.1',
+  badgeLabel: 'Explorer Entry',
+  centralQuestion:
+    'If all 13.8 billion years of cosmic history were squeezed into one calendar year, when would Earth, dinosaurs, and humans show up?',
+  interactionSummary:
+    'Scrub across Carl Sagan’s 365-day Cosmic Calendar from January 1 (Big Bang) to December 31 (Today) and calculate how many human years pack into a single cosmic second.',
+  observableOutcome:
+    'Locate Earth (Sep 2), dinosaurs (Dec 25), and Homo sapiens (Dec 31 at 11:49 PM) on the Cosmic Calendar and compute deep-time ratios.',
+  prerequisiteIds: [],
   title: 'The Cosmic Calendar',
   subtitle: 'Squeeze 13.8 billion years of cosmic history into a single year—and find where YOU show up.',
   durationMinutes: 6,
   difficulty: 'Foundational',
-  standardsTag: '8th Grade Explorer · Big History Scale & Deep Time',
+  standardsTag: 'Big History · Unit 1 · Deep Time & Cosmic Scale',
   prerequisites: ['Months of the Year'],
   learningObjectives: [
     'Compress 13.8 billion years onto a 365-day Cosmic Calendar (1 day ≈ 37.8 million years).',
@@ -35,7 +43,7 @@ export const expBigHistoryCosmicCalendarLesson: Lesson = {
     },
     {
       id: 'exp-bh-s1',
-      phase: 'The Intuition Trap',
+      phase: 'Predict First',
       title: 'When Do Humans Show Up on the Calendar?',
       prompt:
         'If the Big Bang happens at midnight on January 1 and right now is midnight at the end of December 31, when do the first modern humans (Homo sapiens) appear?',
@@ -69,20 +77,20 @@ export const expBigHistoryCosmicCalendarLesson: Lesson = {
     },
     {
       id: 'exp-bh-s2',
-      phase: 'Playable Mission Toy',
+      phase: 'Build & Discover',
       title: 'Scrub Through 13.8 Billion Years',
       prompt:
-        'Slide or tap + / − from January 1 to December 31! Jump to Sep 2, Dec 25, and Dec 31 to feel the true scale of cosmic history.',
+        'Slide or tap the months from January 1 to December 31, then jump straight to Sep 2, Dec 25, and Dec 31 to feel the true scale of deep time.',
       widget: {
         type: 'cosmic-calendar',
         initialDayOfYear: 1,
         promptHint:
-          'Explorer Check: Notice how empty January–August look before Earth forms—and how packed the final week of December is!',
+          'Notice how empty January–August look before Earth forms—and how packed the final week of December is!',
       },
     },
     {
       id: 'exp-bh-s3',
-      phase: 'The "Aha!" Reveal',
+      phase: 'Why It Works',
       title: 'Every Second Holds Centuries of History',
       prompt:
         'Because 13.8 billion years squeeze into 365 days, each Cosmic Second equals 438 real years! Dinosaurs ruled from Dec 25 until a {{term:extinction-event|mass extinction}} asteroid hit on Dec 30—opening the door for mammals and {{term:homo-sapiens|Homo sapiens}}.',
@@ -92,7 +100,7 @@ export const expBigHistoryCosmicCalendarLesson: Lesson = {
       },
       workedExample: {
         title: 'Worked Example: Placing Homo sapiens (~300,000 yr) on December 31',
-        problem: 'Using a 13.8-billion-year universe mapped linearly onto one 365-day year (525,600 minutes; 31,536,000 seconds), calculate when Homo sapiens (~300,000 yr ago, Jebel Irhoud fossils) appears.',
+        problem: 'Using a 13.8-billion-year universe mapped evenly onto one 365-day year (525,600 minutes; 31,536,000 seconds), calculate when Homo sapiens (~300,000 yr ago, Jebel Irhoud fossils) appears.',
         steps: [
           {
             expression: '1 Cosmic Minute = 13.8 × 10⁹ yr / 525,600 min ≈ 26,256 yr/min',
@@ -107,7 +115,7 @@ export const expBigHistoryCosmicCalendarLesson: Lesson = {
             explanation: 'All of written history (~5,500 yr) spans 5,500 / 437.6 ≈ 12.6 Cosmic Seconds!',
           },
         ],
-        takeaway: 'Exact unit scaling keeps deep-time analogies quantitatively faithful—older sources quoting "11:52 PM" (~8 min) used the earlier 200,000-year Omo Kibish estimate.',
+        takeaway: 'Exact unit scaling keeps deep-time analogies quantitatively faithful—older books quoting "11:52 PM" (~8 min) used the earlier 200,000-year fossil estimate.',
       },
       bigHistoryBadge: {
         title: 'Big History Connection · All 8 Subjects in One Story',
@@ -116,17 +124,41 @@ export const expBigHistoryCosmicCalendarLesson: Lesson = {
           'Physics and Chemistry built stars and planets (Jan–Sep), Biology bloomed across oceans (Sep–Dec), and Math, CS, and Engineering exploded in the final heartbeat of Dec 31!',
       },
       professorNote: {
-        title: 'Linear Deep-Time Projection vs. ΛCDM Chronology',
-        formula: 't_0 = 13.787 ± 0.020 Gyr (Planck 2018 ΛCDM)   |   Δt_cal = (t / t_0) · 365 d',
-        body: 'The Cosmic Calendar is an affine linear rescaling of cosmic proper time t since the Big Bang. Because it is linear, it excels at revealing the sheer duration of pre-planetary and microbial epochs (80% of Earth’s history was exclusively unicellular) while compressing human cultural acceleration into sub-second ticks—which is why Big History complements it with logarithmic timelines.',
+        title: 'Why Big History Needs Both Calendars & Zoomable Scales',
+        formula: 'Cosmic Age = 13.787 ± 0.020 Gyr  |  Calendar Day = (Time / 13.79 Gyr) × 365 days',
+        body: 'Because the Cosmic Calendar treats every million years as the exact same width, it tells the unvarnished truth about deep time: Earth did not exist until September 2, and single-celled microbes had the planet to themselves for nearly three billion years! The flip side is that all of human history gets squished into the final seconds of December 31—which is why in the next lesson (BH1.2) we add zoomable bands to inspect human centuries clearly too.',
         dimensionalOrEngineeringNote:
-          'Cosmological note: Earth’s formation (4.54 Gyr ago → Sep 2) and the K–Pg extinction (66 Myr ago → Dec 30, 06:24 AM) are anchored by U–Pb radiometric dating of zircons and shocked quartz, whereas t_0 comes from CMB angular power-spectrum fitting.',
+          'How the dates are anchored: Earth’s birthday (4.54 Gyr → Sep 2) and the dinosaur-ending asteroid (66 Myr → Dec 30) come from radioactive rock clocks, while the 13.79 Gyr cosmic age comes from the Planck satellite’s map of Big Bang light.',
+      },
+    },
+    {
+      id: 'exp-bh-s3-calc',
+      phase: 'Your Turn',
+      title: 'Clocking Written History in Cosmic Seconds',
+      prompt:
+        'On the Cosmic Calendar, 1 Cosmic Second equals 438 real human years. Humans invented the earliest cuneiform writing roughly 5,256 years ago.',
+      mathInput: {
+        prompt: 'How many Cosmic Seconds long is 5,256 years of written history? (Compute 5256 / 438)',
+        placeholder: undefined,
+        acceptedAnswers: ['12', '12.0'],
+        tolerance: 0.2,
+        unitSuffix: 's',
+        hint: 'Divide 5,256 real years by 438 years per Cosmic Second: 5256 / 438 =',
+        misconceptions: [
+          {
+            match: '2302128',
+            feedback: 'Divide instead of multiplying—each Cosmic Second packs 438 years inside it!',
+          },
+        ],
+        successFeedback:
+          'Exact! 5,256 / 438 = 12 seconds—every pyramid, empire, symphony, and computer chip fits inside the last 12 seconds of New Year’s Eve!',
+        fallbackFeedback: 'Not quite yet — compute 5256 / 438 = on the calculator keypad.',
       },
     },
     {
       id: 'exp-bh-s4',
-      phase: 'Mini-Boss Challenge',
-      title: 'Mini-Boss: An Entire Lifetime in Cosmic Time',
+      phase: 'Apply It',
+      title: 'An Entire Lifetime in Cosmic Time',
       prompt:
         'Remember: 1 Cosmic Second equals about 438 human years. Compare that scale to an entire 80-year human lifespan.',
       quiz: {
@@ -161,8 +193,16 @@ export const expBigHistoryCosmicCalendarLesson: Lesson = {
   connections: [
     {
       targetSubjectId: 'bighistory',
+      targetConcept: 'Zooming Across 13.8 Billion Years',
+      bridgeTitle: 'Next Up: Zoom Into Nested Timescales (BH1.2)',
+      explanation:
+        'Use our interactive 6-band zoomable timeline to step cleanly from 13.8 billion years down to a 100-year human lifetime.',
+      targetLessonId: 'bh-c-1-1',
+    },
+    {
+      targetSubjectId: 'bighistory',
       targetConcept: 'Stellar Nucleosynthesis',
-      bridgeTitle: 'Level Up: How Ancient Stars Forged Your Body',
+      bridgeTitle: 'How Ancient Stars Forged Your Body (BH2.1)',
       explanation:
         'Explore the flagship Big History timeline to see how dying stars forged the iron in your blood before Sep 2.',
       targetLessonId: 'bighistory-stars',
@@ -174,14 +214,6 @@ export const expBigHistoryCosmicCalendarLesson: Lesson = {
       explanation:
         'Whether folding paper 42 times or compressing 13.8 billion years, math gives our brains superpowers to see huge scales clearly.',
       targetLessonId: 'exp-math-paper-fold',
-    },
-    {
-      targetSubjectId: 'bighistory',
-      targetConcept: 'Zooming Across 13.8 Billion Years',
-      bridgeTitle: 'Start the 40-Lesson Big History Course (BH1.1)',
-      explanation:
-        'Use our interactive 6-band zoomable timeline from 13.8 billion years down to a 100-year human lifetime.',
-      targetLessonId: 'bh-c-1-1',
     },
   ],
   howWeKnow: {

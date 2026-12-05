@@ -31,8 +31,8 @@ test('Merged scientific glossary contains >= 185 accurate definitions with zero 
   );
 });
 
-test('Every single one of the 400 individual lessons has bespoke storytelling, clear plain-language basics, 1-slide opener, and 1-slide Takeaway', () => {
-  assert.equal(ALL_LESSONS.length, 400);
+test('Every single one of the 406 individual lessons has bespoke storytelling, clear plain-language basics, 1-slide opener, and 1-slide Takeaway', () => {
+  assert.equal(ALL_LESSONS.length, 406);
   const allLessonIds = new Set(ALL_LESSONS.map((l) => l.id));
   const failures: string[] = [];
 
@@ -118,11 +118,11 @@ test('Every single one of the 400 individual lessons has bespoke storytelling, c
     }
   }
 
-  assert.deepEqual(failures, [], `400-lesson storytelling & slide failures:\n${failures.slice(0, 20).join('\n')}`);
+  assert.deepEqual(failures, [], `406-lesson storytelling & slide failures:\n${failures.slice(0, 20).join('\n')}`);
 });
 
-test('Every one of the 400 lessons builds complete Introduction data, domain-pure Key Terms, and Summary with zero broken links', () => {
-  assert.equal(ALL_LESSONS.length, 400);
+test('Every one of the 406 lessons builds complete Introduction data, domain-pure Key Terms, and Summary with zero broken links', () => {
+  assert.equal(ALL_LESSONS.length, 406);
   const allLessonIds = new Set(ALL_LESSONS.map((l) => l.id));
   const failures: string[] = [];
 
@@ -246,16 +246,22 @@ test('Key term extraction matches domain-specific concepts accurately across sub
 });
 
 test('lessonFlow folds Ground Zero into Intro without duplication and appends Summary cleanly', () => {
+  const bhStars = getLessonById('bighistory-stars')!;
+  const bhStarsStages = buildLessonStages(bhStars);
+  assert.equal(bhStarsStages[0].kind, 'intro');
+  assert.equal(bhStarsStages[0].foldedGroundZeroStepIndex, 0);
+  assert.equal(bhStarsStages[1].kind, 'step');
+  if (bhStarsStages[1].kind === 'step') {
+    assert.equal(bhStarsStages[1].stepIndex, 1);
+  }
+  assert.equal(bhStarsStages[bhStarsStages.length - 1].kind, 'summary');
+  assert.equal(bhStarsStages.length, bhStars.steps.length + 1);
+
   const bioCode = getLessonById('bio-code-of-life')!;
   const bioCodeStages = buildLessonStages(bioCode);
   assert.equal(bioCodeStages[0].kind, 'intro');
-  assert.equal(bioCodeStages[0].foldedGroundZeroStepIndex, 0);
-  assert.equal(bioCodeStages[1].kind, 'step');
-  if (bioCodeStages[1].kind === 'step') {
-    assert.equal(bioCodeStages[1].stepIndex, 1);
-  }
-  assert.equal(bioCodeStages[bioCodeStages.length - 1].kind, 'summary');
-  assert.equal(bioCodeStages.length, bioCode.steps.length + 1);
+  assert.equal(bioCodeStages[0].foldedGroundZeroStepIndex, undefined);
+  assert.equal(bioCodeStages.length, bioCode.steps.length + 2);
 
   const chemBonding = getLessonById('chem-bonding')!;
   const chemStages = buildLessonStages(chemBonding);

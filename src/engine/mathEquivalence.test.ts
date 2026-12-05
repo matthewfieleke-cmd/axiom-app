@@ -64,4 +64,57 @@ describe('mathEquivalence — numeric expression parsing & equivalence', () => {
     const decimalCorrect = evaluateMathInput('0.83333', { ...q, tolerance: 0.005 });
     assert.equal(decimalCorrect.isCorrect, true);
   });
+
+  it('enforces selectable units with targeted coaching for missing or distractor units', () => {
+    const q = {
+      prompt: 'Enter mass of sodium in 200 g of pure NaCl:',
+      unitSuffix: 'g',
+      acceptedAnswers: ['78.6'],
+      hint: 'Multiply 200 × 0.393.',
+      fallbackFeedback: 'Check 200 × 0.393.',
+      successFeedback: 'Exact! 78.6 g of sodium.',
+    };
+
+    const missingUnit = evaluateMathInput('78.6', q, {
+      selectedUnit: null,
+      requireUnit: true,
+    });
+    assert.equal(missingUnit.isCorrect, false);
+    assert.equal(missingUnit.unitIssue, 'missing');
+    assert.match(missingUnit.feedback, /matching unit/i);
+
+    const wrongUnit = evaluateMathInput('78.6', q, {
+      selectedUnit: 'mL',
+      requireUnit: true,
+    });
+    assert.equal(wrongUnit.isCorrect, false);
+    assert.equal(wrongUnit.unitIssue, 'wrong');
+    assert.match(wrongUnit.feedback, /mL/);
+
+    const rightBoth = evaluateMathInput('78.6', q, {
+      selectedUnit: 'g',
+      requireUnit: true,
+    });
+    assert.equal(rightBoth.isCorrect, true);
+
+    const typedUnit = evaluateMathInput('78.6 g', q, {
+      selectedUnit: null,
+      requireUnit: true,
+    });
+    assert.equal(typedUnit.isCorrect, true);
+
+    const pctQuestion = {
+      prompt: 'Enter percent mass gain:',
+      unitSuffix: '%',
+      acceptedAnswers: ['13'],
+      hint: 'Divide change by initial mass and multiply by 100.',
+      fallbackFeedback: 'Check your percentage.',
+      successFeedback: '13% gain!',
+    };
+    const pctBoth = evaluateMathInput('13', pctQuestion, {
+      selectedUnit: '%',
+      requireUnit: true,
+    });
+    assert.equal(pctBoth.isCorrect, true);
+  });
 });

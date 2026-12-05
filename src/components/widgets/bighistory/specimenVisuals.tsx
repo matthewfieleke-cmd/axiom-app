@@ -505,18 +505,7 @@ export const SpecimenVisualFrame: React.FC<SpecimenVisualFrameProps> = ({
 
   return (
     <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FCFBF7] dark:bg-[#0F1B29] overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-200/80 dark:border-slate-800 bg-[#F6F2E9] dark:bg-[#132030]">
-        <span className="text-[11px] font-mono uppercase tracking-wider text-[#10253A] dark:text-slate-200 font-semibold">
-          {photoSpec ? photoSpec.photoNote : 'Schematic Evidence Diagram'}
-        </span>
-        {dataKind && (
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[#0F766E] dark:text-teal-300 font-semibold">
-            {formatDataKindLabel(dataKind)}
-          </span>
-        )}
-      </div>
-
-      <div className={`relative w-full ${photoSpec ? photoSpec.aspectClass : 'aspect-[16/8]'} bg-slate-900 overflow-hidden`}>
+      <div className="relative w-full h-[146px] sm:h-[196px] bg-slate-900 overflow-hidden">
         {photoSpec && !imgFailed ? (
           <img
             src={photoSpec.src}
@@ -526,12 +515,18 @@ export const SpecimenVisualFrame: React.FC<SpecimenVisualFrameProps> = ({
             className="w-full h-full object-cover select-none"
           />
         ) : photoSpec && imgFailed ? (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#10253A] text-slate-200">
+          <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-[#10253A] text-slate-200">
             <p className="text-sm font-serif font-semibold">Specimen visual unavailable</p>
             <p className="text-xs text-slate-300 mt-1 max-w-md">{photoSpec.alt}</p>
           </div>
         ) : (
           <SvgSpecimenDiagram kind={kind} />
+        )}
+
+        {dataKind && (
+          <span className="pointer-events-none absolute top-2 right-2 rounded-md bg-slate-950/75 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-teal-200 font-semibold backdrop-blur-xs">
+            {formatDataKindLabel(dataKind)}
+          </span>
         )}
 
         {points.map((pt, idx) => {
@@ -545,7 +540,7 @@ export const SpecimenVisualFrame: React.FC<SpecimenVisualFrameProps> = ({
               aria-label={`Inspect ${pt.label}`}
               data-testid={`specimen-hotspot-${pt.id}`}
               style={{ left: `${pt.xPct}%`, top: `${pt.yPct}%` }}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full font-mono text-xs font-bold flex items-center justify-center transition-transform cursor-pointer shadow-md border-2 ${
+              className={`absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full font-mono text-xs font-bold flex items-center justify-center transition-transform cursor-pointer shadow-md border-2 ${
                 isActive
                   ? 'bg-[#C47A14] text-white border-white scale-110 ring-4 ring-[#C47A14]/35'
                   : isVisited
@@ -560,8 +555,10 @@ export const SpecimenVisualFrame: React.FC<SpecimenVisualFrameProps> = ({
       </div>
 
       {caption && (
-        <div className="px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 border-t border-slate-200/80 dark:border-slate-800">
-          {caption}
+        <div className="px-3 py-1.5 border-t border-slate-200/80 dark:border-slate-800">
+          <p className="text-[11px] leading-snug text-slate-600 dark:text-slate-300 line-clamp-2">
+            {caption}
+          </p>
         </div>
       )}
     </div>

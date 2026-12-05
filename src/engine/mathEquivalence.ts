@@ -384,11 +384,77 @@ export interface MathInputEvaluation {
   isCorrect: boolean;
   feedback: string;
   matchedMisconception?: boolean;
+  unitIssue?: 'missing' | 'wrong';
+}
+
+export interface MathInputEvalOptions {
+  selectedUnit?: string | null;
+  requireUnit?: boolean;
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function normalizeUnitToken(u: string): string {
+  return u
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/μ/g, 'µ')
+    .replace(/degrees?|deg/i, '°')
+    .replace(/seconds?|secs?/i, 's')
+    .replace(/meters?|metres?/i, 'm')
+    .replace(/grams?/i, 'g')
+    .replace(/liters?|litres?/i, 'l')
+    .replace(/ohms?/i, 'Ω')
+    .replace(/volts?/i, 'v');
+}
+
+function unitsMatch(provided: string, expected: string): boolean {
+  const a = provided.trim();
+  const b = expected.trim();
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (a.toLowerCase() === b.toLowerCase()) return true;
+  if (a.replace(/μ/g, 'µ') === b.replace(/μ/g, 'µ')) return true;
+  // Exact normalized match only when single-word/symbol equivalents match cleanly (avoid confusing m vs m/s or mg vs g)
+  return normalizeUnitToken(a) === normalizeUnitToken(b);
+}
+
+/**
+ * Extracts a typed leading `$` or trailing unit from raw keyboard input when the learner
+ * typed the unit directly instead of tapping a unit button on the keypad.
+ */
+function extractTypedUnit(
+  raw: string,
+  expectedUnit?: string
+): { numericPart: string; typedUnit: string | null } {
+  const trimmed = raw.trim();
+  if (!trimmed) return { numericPart: '', typedUnit: null };
+
+  // Leading currency symbol like "$8"
+  if (trimmed.startsWith('$') && expectedUnit === '$') {
+    return { numericPart: trimmed.slice(1).trim(), typedUnit: '$' };
+  }
+
+  // Exact trailing match against expectedUnit (e.g. "78.6 g", "15%", "25 m/s", "27×")
+  if (expectedUnit) {
+    const exp = expectedUnit.trim();
+    const re = new RegExp(`^(.*?)\\s*(${escapeRegExp(exp)})$`, 'i');
+    const m = trimmed.match(re);
+    if (m && m[1].trim().length > 0) {
+      return { numericPart: m[1].trim(), typedUnit: m[2].trim() };
+    }
+  }
+
+  return { numericPart: trimmed, typedUnit: null };
 }
 
 export function evaluateMathInput(
   userRaw: string,
-  question: MathInputQuestion
+  question: MathInputQuestion,
+  options?: MathInputEvalOptions
 ): MathInputEvaluation {
   const trimmed = userRaw.trim();
   if (!trimmed) {
@@ -400,26 +466,109 @@ export function evaluateMathInput(
 
   const mode = question.mode ?? 'numeric';
   const tol = question.tolerance ?? 1e-3;
+  const expectedUnit = question.unitSuffix?.trim() || undefined;
+  const requireUnit = Boolean(options?.requireUnit && expectedUnit);
 
-  for (const accepted of question.acceptedAnswers) {
-    if (isEquivalentAnswer(trimmed, accepted, mode, tol)) {
+  // Determine the effective unit (keypad button takes priority; fallback to typed unit)
+  const { numericPart, typedUnit } = extractTypedUnit(trimmed, expectedUnit);
+  const effectiveUnit =
+    options?.selectedUnit?.trim() || typedUnit || null;
+
+  // When evaluating the numeric portion for a %-unit question, avoid double-dividing by 100
+  // if the learner typed "15%" and acceptedAnswers has "15"
+  const candidateStrings = [trimmed];
+  if (numericPart && numericPart !== trimmed) {
+    candidateStrings.push(numericPart);
+  }
+
+  let numericCorrect = false;
+  for (const candidate of candidateStrings) {
+    for (const accepted of question.acceptedAnswers) {
+      if (isEquivalentAnswer(candidate, accepted, mode, tol)) {
+        numericCorrect = true;
+        break;
+      }
+      // Special safeguard: if expectedUnit is '%' and accepted is e.g. '15' while user wrote '15%'
+      if (
+        expectedUnit === '%' &&
+        accepted.endsWith('%') &&
+        isEquivalentAnswer(candidate, accepted.slice(0, -1), mode, tol)
+      ) {
+        numericCorrect = true;
+        break;
+      }
+    }
+    if (numericCorrect) break;
+  }
+
+  let matchedMisconceptionFeedback: string | null = null;
+  if (!numericCorrect && question.misconceptions) {
+    for (const candidate of candidateStrings) {
+      for (const m of question.misconceptions) {
+        if (isEquivalentAnswer(candidate, m.match, mode, tol)) {
+          matchedMisconceptionFeedback = m.feedback;
+          break;
+        }
+      }
+      if (matchedMisconceptionFeedback) break;
+    }
+  }
+
+  // Enforce unit selection when requested by the interactive unit keypad
+  if (requireUnit && expectedUnit) {
+    if (!effectiveUnit) {
+      if (numericCorrect) {
+        return {
+          isCorrect: false,
+          unitIssue: 'missing',
+          feedback:
+            'Your number is right — now tap the matching unit on the keypad to complete your answer.',
+        };
+      }
+      if (matchedMisconceptionFeedback) {
+        return {
+          isCorrect: false,
+          matchedMisconception: true,
+          unitIssue: 'missing',
+          feedback: `${matchedMisconceptionFeedback} Also remember to select a unit on the keypad.`,
+        };
+      }
       return {
-        isCorrect: true,
-        feedback: question.successFeedback,
+        isCorrect: false,
+        unitIssue: 'missing',
+        feedback: `${question.fallbackFeedback} Remember to tap a unit on the keypad too.`,
+      };
+    }
+
+    if (!unitsMatch(effectiveUnit, expectedUnit)) {
+      if (numericCorrect) {
+        return {
+          isCorrect: false,
+          unitIssue: 'wrong',
+          feedback: `Your number is right, but check the unit — "${effectiveUnit}" doesn’t measure what this question asks for.`,
+        };
+      }
+      return {
+        isCorrect: false,
+        unitIssue: 'wrong',
+        feedback: `Check both your calculation and your unit — "${effectiveUnit}" doesn’t match the quantity asked here.`,
       };
     }
   }
 
-  if (question.misconceptions) {
-    for (const m of question.misconceptions) {
-      if (isEquivalentAnswer(trimmed, m.match, mode, tol)) {
-        return {
-          isCorrect: false,
-          feedback: m.feedback,
-          matchedMisconception: true,
-        };
-      }
-    }
+  if (numericCorrect) {
+    return {
+      isCorrect: true,
+      feedback: question.successFeedback,
+    };
+  }
+
+  if (matchedMisconceptionFeedback) {
+    return {
+      isCorrect: false,
+      feedback: matchedMisconceptionFeedback,
+      matchedMisconception: true,
+    };
   }
 
   return {

@@ -16,7 +16,7 @@ import {
 } from './lessonSlides';
 import { parseHashRoute, routeToHash } from '../hooks/useHashRoute';
 
-test('All 8 subjects have an even 6 or 8 subtopics, Math, CS, CE, EE, Physics & Chemistry cap every subtopic at 6–8 lessons, and all 400 lessons are covered without duplicates', () => {
+test('All 8 subjects have an even 6 or 8 subtopics, Math, CS, CE, EE, Physics, Chemistry & Biology cap every subtopic at 6–8 lessons, and all 406 lessons are covered without duplicates', () => {
   assert.equal(SUBJECTS.length, 8);
   const seenLessonIds = new Set<string>();
 
@@ -35,7 +35,8 @@ test('All 8 subjects have an even 6 or 8 subtopics, Math, CS, CE, EE, Physics & 
         subject.id === 'ce' ||
         subject.id === 'ee' ||
         subject.id === 'physics' ||
-        subject.id === 'chemistry'
+        subject.id === 'chemistry' ||
+        subject.id === 'biology'
       ) {
         assert.ok(
           sub.lessons.length >= 6 && sub.lessons.length <= 8,
@@ -85,6 +86,11 @@ test('All 8 subjects have an even 6 or 8 subtopics, Math, CS, CE, EE, Physics & 
   assert.equal(chemAll.length, 48);
   assert.equal(chemAll[0].id, 'chem-c-1-1');
   assert.equal(chemAll[chemAll.length - 1].id, 'chem-c-6-8');
+
+  const bioAll = getSubjectAllLessons('biology');
+  assert.equal(bioAll.length, 48);
+  assert.equal(bioAll[0].id, 'bio-c-1-1');
+  assert.equal(bioAll[bioAll.length - 1].id, 'bio-c-8-5');
 });
 
 test('paginateItems clamps page bounds and slices items cleanly', () => {
@@ -128,7 +134,7 @@ test('Hash routing round-trips home, subject, subtopic, and lesson routes cleanl
   );
 });
 
-test('buildLessonSlides produces 1 storytelling+plain-words opener, interactive step slides, and 1 crisp Takeaway slide for all 400 lessons', () => {
+test('buildLessonSlides produces 1 storytelling+plain-words opener, interactive step slides, and 1 crisp Takeaway slide for all 406 lessons', () => {
   for (const lesson of ALL_LESSONS) {
     const subject = SUBJECTS.find((s) => s.id === lesson.subjectId)!;
     const briefing = buildLessonBriefing(lesson, subject);

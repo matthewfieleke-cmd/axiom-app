@@ -180,16 +180,16 @@ test('Field Notebook Capstone validates all 4 organisms across 3 scales with sta
   }
 });
 
-test('Biology 40-lesson curriculum integrity: 8 units, acyclic DAG, Model B2.2 & Capstone B8.5, How we know on all 42 Biology lessons, and 400 total lessons', () => {
+test('Biology 48-lesson curriculum integrity: 8×6 units, acyclic DAG, blank mathInputs, Model B2.2 & Capstone B8.6, How we know on all 48 lessons, and 406 total lessons', () => {
   assert.equal(BIOLOGY_COURSE_MODULES.length, 8);
-  assert.equal(BIOLOGY_COURSE_LESSONS.length, 40);
-  assert.equal(ALL_LESSONS.length, 400);
+  assert.equal(BIOLOGY_COURSE_LESSONS.length, 48);
+  assert.equal(ALL_LESSONS.length, 406);
 
   const seenIds = new Set<string>();
   const seenCodes = new Set<string>();
 
   for (const mod of BIOLOGY_COURSE_MODULES) {
-    assert.equal(mod.lessons.length, 5, `Unit ${mod.number} should have 5 lessons`);
+    assert.equal(mod.lessons.length, 6, `Unit ${mod.number} (${mod.id}) should have 6 lessons`);
     assert.ok(mod.title.length <= 32, `Unit title too long for 1-line atlas tile: ${mod.title}`);
   }
 
@@ -208,6 +208,24 @@ test('Biology 40-lesson curriculum integrity: 8 units, acyclic DAG, Model B2.2 &
       !(lesson.centralQuestion ?? '').includes('`'),
       `Raw backtick in centralQuestion: ${lesson.id}`
     );
+
+    if (lesson.id === 'bio-c-2-2') {
+      assert.equal(lesson.steps.length, 6, 'Model lesson bio-c-2-2 must have 6 steps');
+    } else {
+      assert.equal(lesson.steps.length, 4, `Biology lesson ${lesson.id} must have 4 steps`);
+    }
+
+    const mathSteps = lesson.steps.filter((s) => Boolean(s.mathInput));
+    assert.equal(mathSteps.length, 1, `${lesson.id} must have exactly 1 mathInput step`);
+    assert.equal(
+      mathSteps[0].mathInput?.placeholder,
+      undefined,
+      `mathInput placeholder must be blank on ${lesson.id}`
+    );
+
+    const quizSteps = lesson.steps.filter((s) => Boolean(s.quiz));
+    assert.equal(quizSteps.length, 1, `${lesson.id} must have exactly 1 quiz step`);
+    assert.equal(quizSteps[0].quiz?.options.length, 4, `${lesson.id} quiz must have 4 options`);
 
     // Acyclic DAG check: every prerequisite must appear earlier in the ordered course
     for (const prereqId of lesson.prerequisiteIds ?? []) {
@@ -230,20 +248,24 @@ test('Biology 40-lesson curriculum integrity: 8 units, acyclic DAG, Model B2.2 &
     );
   }
 
-  // Model Lesson B2.2 has all 3 wooden spoon workbench modes
+  // Model Lesson B2.2 has all 3 wooden spoon workbench modes + Why It Works + Your Turn + Apply It
   const b22 = BIOLOGY_COURSE_BY_ID['bio-c-2-2'];
-  assert.equal(b22.steps.length, 4);
+  assert.equal(b22.steps.length, 6);
   assert.equal(b22.steps[0].widget?.type, 'bio-wooden-spoon-lab');
   assert.equal(b22.steps[1].widget?.type, 'bio-wooden-spoon-lab');
   assert.equal(b22.steps[2].widget?.type, 'bio-wooden-spoon-lab');
 
-  // Capstone B8.5 uses Field Notebook Capstone widget
+  // Capstone B8.6 (bio-c-8-5) uses Field Notebook Capstone widget + 4-step arc
   const b85 = BIOLOGY_COURSE_BY_ID['bio-c-8-5'];
+  assert.equal(b85.steps.length, 4);
+  assert.equal(b85.courseCode, 'B8.6');
   assert.equal(b85.steps[0].widget?.type, 'bio-field-notebook-capstone');
 
-  // Existing Flagship & Explorer Biology lessons also carry How we know + analogyLimit
+  // Integrated Flagship (B4.1) & Explorer (B7.1) Biology lessons sit in course and carry How we know + analogyLimit
   const flagshipBio = getLessonById('bio-code-of-life');
   const explorerBio = getLessonById('exp-bio-ice-age-creature');
+  assert.equal(flagshipBio?.courseCode, 'B4.1');
+  assert.equal(explorerBio?.courseCode, 'B7.1');
   assert.ok(flagshipBio?.howWeKnow?.sources.length);
   assert.ok(flagshipBio?.howWeKnow?.analogyLimit);
   assert.ok(explorerBio?.howWeKnow?.sources.length);

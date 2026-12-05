@@ -8,14 +8,14 @@ function stripCodeBlocks(text: string): string {
   return text.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]+`/g, ' ');
 }
 
-test('Odyssey contains all 400 lessons with unique IDs and complete scholarly coverage', () => {
-  assert.equal(ALL_LESSONS.length, 400);
+test('Odyssey contains all 406 lessons with unique IDs and complete scholarly coverage', () => {
+  assert.equal(ALL_LESSONS.length, 406);
   const ids = new Set(ALL_LESSONS.map((l) => l.id));
-  assert.equal(ids.size, 400);
+  assert.equal(ids.size, 406);
   assert.ok(Object.keys(ALL_SCHOLARLY_ENRICHMENTS).length >= 50);
 });
 
-test('Every one of the 400 lessons has a Deeper Seminar Note, validity note, worked example, and formula reveal', () => {
+test('Every one of the 406 lessons has a Deeper Seminar Note, validity note, worked example, and formula reveal', () => {
   const missingProfNote: string[] = [];
   const shortProfBody: string[] = [];
   const missingValidity: string[] = [];
@@ -73,7 +73,7 @@ test('Every one of the 400 lessons has a Deeper Seminar Note, validity note, wor
   assert.deepEqual(duplicateFormulas, [], `Duplicate formulaReveal & professorNote.formula: ${duplicateFormulas.join(', ')}`);
 });
 
-test('All quiz feedbacks across all 400 lessons are substantive (>= 30 chars) and correct options are balanced across positions', () => {
+test('All quiz feedbacks across all 406 lessons are substantive (>= 30 chars) and correct options are balanced across positions', () => {
   const terse: string[] = [];
   let totalQuizzes = 0;
   const correctCounts = [0, 0, 0, 0];
@@ -102,7 +102,7 @@ test('All quiz feedbacks across all 400 lessons are substantive (>= 30 chars) an
   assert.ok(correctCounts[1] > 40 && correctCounts[2] > 40, `Expected healthy spread across options B and C: ${correctCounts.join(', ')}`);
 });
 
-test('Junior-high Mathematics M1–M2, CS1–CS2, CE1–CE2, EE E1–E2, Physics P1–P2 & Chemistry C1–C2 Deeper notes scale appropriately without PhD jargon', () => {
+test('Junior-high Beginner Units across all 8 subjects (M1–M2, CS1–CS2, CE1–CE2, E1–E2, P1–P2, C1–C2, B1–B2 & BH1–BH2) Deeper notes scale appropriately without PhD jargon', () => {
   const jargonLeaks: string[] = [];
   for (const lesson of ALL_LESSONS) {
     const isBeginnerUnit =
@@ -117,7 +117,11 @@ test('Junior-high Mathematics M1–M2, CS1–CS2, CE1–CE2, EE E1–E2, Physics
       lesson.unitId === 'phys-m1' ||
       lesson.unitId === 'phys-m2' ||
       lesson.unitId === 'chem-m1' ||
-      lesson.unitId === 'chem-m2';
+      lesson.unitId === 'chem-m2' ||
+      lesson.unitId === 'bio-u1' ||
+      lesson.unitId === 'bio-u2' ||
+      lesson.unitId === 'bh-u1' ||
+      lesson.unitId === 'bh-u2';
     if (!isBeginnerUnit) continue;
     for (const step of lesson.steps) {
       if (!step.professorNote) continue;
@@ -218,4 +222,38 @@ test('Key scientific accuracy fixes remain intact across flagship, explorer, and
   assert.ok(c44.includes('6.02214076'), 'chem-c-4-4 should cite exact 2019 SI Avogadro constant');
   const c66 = JSON.stringify(getLessonById('chem-c-6-6'));
   assert.ok(c66.includes('6.14'), 'chem-c-6-6 should cite neutral water pH = 6.14 at 100 °C');
+});
+
+test('Every interactive slide across all 8 subjects has a concise bespoke upfront Goal and no lesson uses generic edge-of-model boilerplate', async () => {
+  const { getExploreGoal } = await import('../data/exploreGoals');
+  const { buildLessonBriefing } = await import('./lessonBriefing');
+  const { getSubjectById } = await import('../data/subjects');
+
+  const revisedSubjects = new Set(['math', 'cs', 'ce', 'ee', 'physics', 'chemistry', 'biology', 'bighistory']);
+  const missingGoals: string[] = [];
+  const overlyLongGoals: string[] = [];
+  const boilerplateLeaks: string[] = [];
+
+  for (const lesson of ALL_LESSONS) {
+    const subject = getSubjectById(lesson.subjectId);
+    const briefing = buildLessonBriefing(lesson, subject);
+    if (briefing.summary.curiositySpark.question.includes('Where does this clean model reach its edge')) {
+      boilerplateLeaks.push(lesson.id);
+    }
+
+    if (!revisedSubjects.has(lesson.subjectId)) continue;
+    for (const step of lesson.steps) {
+      if (!step.widget) continue;
+      const goal = getExploreGoal(step.id);
+      if (!goal || goal.trim().length < 40) {
+        missingGoals.push(`${lesson.id}:${step.id}`);
+      } else if (goal.trim().length > 195) {
+        overlyLongGoals.push(`${lesson.id}:${step.id} (${goal.length} chars)`);
+      }
+    }
+  }
+
+  assert.deepEqual(missingGoals, [], `Interactive steps missing bespoke exploreGoal: ${missingGoals.join(', ')}`);
+  assert.deepEqual(overlyLongGoals, [], `Explore goals too long (>195 chars): ${overlyLongGoals.join(', ')}`);
+  assert.deepEqual(boilerplateLeaks, [], `Lessons still emitting boilerplate curiositySpark: ${boilerplateLeaks.join(', ')}`);
 });

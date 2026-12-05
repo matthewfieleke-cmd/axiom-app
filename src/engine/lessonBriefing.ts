@@ -640,7 +640,7 @@ function buildLessonSummary(
       : 'Beyond the Idealized Model';
     question = parsedValidity.label
       ? `What happens when real-world conditions bring ${parsedValidity.label} into play?`
-      : 'Where does this clean model reach its edge—and what richer behavior takes over?';
+      : `How do real-world conditions extend ${lesson.title.replace(/[:?]+$/, '')} beyond this core rule?`;
     explorationNote = normalizeMathTypography(ensureTerminalPunctuation(parsedValidity.body));
   } else if (firstConn) {
     kicker = `Cross-Scale Surprise · ${firstConn.targetConcept}`;

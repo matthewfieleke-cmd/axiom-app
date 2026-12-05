@@ -170,9 +170,9 @@ test('stepSpatialCamera transitions smoothly through emerging, exploring, overvi
   assert.ok(cam.dollyZ > layout.radius * 0.75, 'Camera must dolly forward through the tapped card');
 });
 
-test('every subject has a custom 3D room theme and all 400 lessons + all subtopics resolve valid phenomenon previews', () => {
+test('every subject has a custom 3D room theme and all 406 lessons + all subtopics resolve valid phenomenon previews', () => {
   assert.equal(SUBJECTS.length, 8);
-  assert.equal(ALL_LESSONS.length, 400, `Expected full Odyssey catalog, found ${ALL_LESSONS.length}`);
+  assert.equal(ALL_LESSONS.length, 406, `Expected full Odyssey catalog, found ${ALL_LESSONS.length}`);
 
   const seenArchetypes = new Set<PhenomenonArchetype>();
 

@@ -17,9 +17,15 @@ import {
 import type { Lesson, LessonProgressRecord, SubjectId } from '../types/curriculum';
 import { getSubjectById } from '../data/subjects';
 import { ALL_LESSONS } from '../data/lessons';
+import { getExploreGoal } from '../data/exploreGoals';
 import { getNextLessonInSequence } from '../engine/progress';
 import { evaluateMathInput, type MathInputEvaluation } from '../engine/mathEquivalence';
-import { applyKeypadAction, type KeypadAction } from '../engine/mathKeypadModel';
+import {
+  applyKeypadAction,
+  buildUnitOptions,
+  evaluateCalculatorExpression,
+  type KeypadAction,
+} from '../engine/mathKeypadModel';
 import { buildLessonBriefing } from '../engine/lessonBriefing';
 import {
   buildLessonSlides,
@@ -100,6 +106,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   );
 
   const [mathInputValue, setMathInputValue] = useState('');
+  const [selectedMathUnit, setSelectedMathUnit] = useState<string | null>(null);
+  const [mathCalcTrace, setMathCalcTrace] = useState<string | null>(null);
   const [mathInputEval, setMathInputEval] = useState<MathInputEvaluation | null>(null);
   const [showMathHint, setShowMathHint] = useState(false);
 
@@ -126,6 +134,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     setFirstTryCorrectCount(0);
     setLessonCompletedRecorded(Boolean(savedProgress?.completed));
     setMathInputValue('');
+    setSelectedMathUnit(null);
+    setMathCalcTrace(null);
     setMathInputEval(null);
     setShowMathHint(false);
     setActiveSheet(null);
@@ -175,6 +185,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     setSelectedOptionId(null);
     setSubmittedOptionId(null);
     setMathInputValue('');
+    setSelectedMathUnit(null);
+    setMathCalcTrace(null);
     setMathInputEval(null);
     setShowMathHint(false);
     setActiveSheet(null);
@@ -228,10 +240,25 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     }
   };
 
+  const activeUnitOptions = useMemo(
+    () =>
+      currentStep?.mathInput?.unitSuffix
+        ? buildUnitOptions(
+            currentStep.mathInput.unitSuffix,
+            lesson.subjectId,
+            `${lesson.id}-${currentStep.id}`
+          )
+        : [],
+    [currentStep, lesson.id, lesson.subjectId]
+  );
+
   const handleCheckMathInput = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!currentStep?.mathInput || !mathInputValue.trim()) return;
-    const res = evaluateMathInput(mathInputValue, currentStep.mathInput);
+    const res = evaluateMathInput(mathInputValue, currentStep.mathInput, {
+      selectedUnit: selectedMathUnit,
+      requireUnit: Boolean(currentStep.mathInput.unitSuffix),
+    });
     setMathInputEval(res);
     const alreadyAttempted = Boolean(attemptedStepIds[currentStep.id]);
     if (!alreadyAttempted) {
@@ -603,10 +630,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   return (
     <div
       data-testid="lesson-player"
-      className="flex h-dvh w-full flex-col overflow-hidden bg-[#F4ECE0] text-[#16364E]"
+      className="flex h-dvh w-full flex-col overflow-clip bg-[#F4ECE0] text-[#16364E]"
     >
       {/* Slim Segmented Slide Progress Header */}
-      <header className="relative z-20 shrink-0 overflow-visible border-b border-[#DFD4C2] bg-[#F4ECE0] pt-safe">
+      <header className="relative z-20 shrink-0 overflow-x-clip overflow-y-visible border-b border-[#DFD4C2] bg-[#F4ECE0] pt-safe">
         <div className="mx-auto flex h-12 max-w-5xl items-center justify-between gap-2.5 px-3 sm:h-14 sm:px-6">
           <button
             type="button"
@@ -620,7 +647,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           {/* Horizontal Segmented Track */}
           <div
             data-testid="lesson-progress-track"
-            className={`flex max-w-md flex-1 items-center ${
+            className={`flex min-w-0 max-w-md flex-1 items-center ${
               totalSlides > 14 ? 'gap-[3px] sm:gap-1' : 'gap-1'
             }`}
             role="navigation"
@@ -716,7 +743,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       >
         <main
           id="lesson-main"
-          className={`w-full ${
+          className={`min-w-0 w-full ${
             activeSlide.kind !== 'step-explore'
               ? 'flex flex-1 flex-col'
               : ''
@@ -991,8 +1018,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
           {/* STEP EXPLORE SLIDE (DEDICATED INTERACTIVE WORKBENCH / SIMULATION) */}
           {activeSlide.kind === 'step-explore' && currentStep && (
-            <article className="w-full space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+            <article className="min-w-0 w-full space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div className="min-w-0">
                   <div className="font-mono text-[11px] font-semibold text-[#225D58]">
                     {currentStep.phase}
@@ -1029,15 +1056,31 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 </div>
               </div>
 
-              <p className="px-0.5 text-xs leading-snug text-[#476072] sm:text-sm">
-                <RichText text={currentStep.prompt} />
-                {activeStepGuide && currentStep.prompt.length < 135 && (
-                  <span className="text-[#225D58]">
-                    {' '}
-                    <RichText text={activeStepGuide.coachBridge} />
-                  </span>
-                )}
-              </p>
+              {(() => {
+                const exploreGoal = getExploreGoal(currentStep.id);
+                return (
+                  <div className="space-y-1 px-1">
+                    {exploreGoal && (
+                      <p
+                        data-testid="explore-slide-goal"
+                        className="text-[12.5px] leading-snug text-[#16364E] sm:text-sm"
+                      >
+                        <strong className="font-semibold text-[#225D58]">Goal: </strong>
+                        <RichText text={exploreGoal} />
+                      </p>
+                    )}
+                    <p className="text-xs leading-snug text-[#476072] sm:text-[13.5px]">
+                      <RichText text={currentStep.prompt} />
+                      {!exploreGoal && activeStepGuide && currentStep.prompt.length < 135 && (
+                        <span className="text-[#225D58]">
+                          {' '}
+                          <RichText text={activeStepGuide.coachBridge} />
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                );
+              })()}
 
               {currentStep.widget && (
                 <div data-testid="lesson-interactive-stage">
@@ -1377,15 +1420,25 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   <section
                     aria-label="Free-response mathematical check"
                     data-testid="math-input-section"
-                    className="space-y-3"
+                    className="space-y-2.5"
                   >
-                    <h1 className="font-display text-[20px] font-bold leading-snug text-[#16364E] sm:text-[23px]">
+                    <h1 className="font-display text-[19px] font-bold leading-snug text-[#16364E] sm:text-[22px]">
                       <RichText text={currentStep.mathInput.prompt} />
                     </h1>
                     <p className="text-xs text-[#476072] sm:text-sm">
-                      Equivalent forms are accepted automatically.
+                      {activeUnitOptions.length > 0
+                        ? 'Use the keypad to calculate with =, then tap the matching unit.'
+                        : 'Use the keypad to calculate with = — equivalent forms are accepted.'}
                     </p>
-                    <form onSubmit={handleCheckMathInput} className="space-y-2.5">
+                    <form onSubmit={handleCheckMathInput} className="space-y-2">
+                      {mathCalcTrace && (
+                        <div
+                          data-testid="math-calc-trace"
+                          className="px-1 font-mono text-xs text-[#476072] tabular-nums"
+                        >
+                          {mathCalcTrace}
+                        </div>
+                      )}
                       <div className="flex items-center gap-2">
                         <div className="relative flex-1">
                           <input
@@ -1399,16 +1452,22 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                             value={mathInputValue}
                             onChange={(e) => {
                               setMathInputValue(e.target.value);
+                              setMathCalcTrace(null);
                               if (mathInputEval && !mathInputEval.isCorrect) {
                                 setMathInputEval(null);
                               }
                             }}
                             placeholder=""
-                            className="w-full rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-4 py-3 font-mono text-lg font-bold tracking-wide text-[#16364E] tabular-nums focus:border-[#225D58] focus:outline-none focus:ring-2 focus:ring-[#225D58]/20"
+                            className={`w-full rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] py-2.5 pl-4 font-mono text-lg font-bold tracking-wide text-[#16364E] tabular-nums focus:border-[#225D58] focus:outline-none focus:ring-2 focus:ring-[#225D58]/20 ${
+                              selectedMathUnit ? 'pr-20' : 'pr-4'
+                            }`}
                           />
-                          {currentStep.mathInput.unitSuffix && (
-                            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-semibold text-[#476072]">
-                              {currentStep.mathInput.unitSuffix}
+                          {selectedMathUnit && (
+                            <span
+                              data-testid="math-selected-unit-display"
+                              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-[#E4EFEA] px-2 py-0.5 font-mono text-sm font-bold text-[#225D58]"
+                            >
+                              {selectedMathUnit}
                             </span>
                           )}
                         </div>
@@ -1417,7 +1476,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                           data-testid="toggle-math-hint-btn"
                           aria-expanded={showMathHint}
                           onClick={() => setShowMathHint((h) => !h)}
-                          className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 text-sm font-semibold text-[#16364E] hover:bg-[#EAE0CE]"
+                          className="inline-flex min-h-[46px] shrink-0 items-center gap-1.5 rounded-xl border border-[#CBBCA4] bg-[#F4ECE0] px-3.5 text-sm font-semibold text-[#16364E] hover:bg-[#EAE0CE]"
                         >
                           <HelpCircle className="h-4 w-4" aria-hidden="true" />
                           <span>Hint</span>
@@ -1426,8 +1485,27 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
                       <MathKeypad
                         customKeypad={currentStep.mathInput.keypad}
+                        unitOptions={activeUnitOptions}
+                        selectedUnit={selectedMathUnit}
                         onAction={(action: KeypadAction) => {
-                          setMathInputValue((prev) => applyKeypadAction(prev, action));
+                          if (action.type === 'select-unit') {
+                            setSelectedMathUnit((prev) =>
+                              prev === action.unit ? null : action.unit
+                            );
+                          } else if (action.type === 'clear') {
+                            setMathInputValue('');
+                            setSelectedMathUnit(null);
+                            setMathCalcTrace(null);
+                          } else if (action.type === 'evaluate') {
+                            const res = evaluateCalculatorExpression(mathInputValue);
+                            if (res.didEvaluate) {
+                              setMathInputValue(res.evaluated);
+                              setMathCalcTrace(res.trace);
+                            }
+                          } else {
+                            setMathInputValue((prev) => applyKeypadAction(prev, action));
+                            setMathCalcTrace(null);
+                          }
                           if (mathInputEval && !mathInputEval.isCorrect) {
                             setMathInputEval(null);
                           }
@@ -1448,9 +1526,11 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 )}
               </div>
 
-              <div className="mt-3 border-t border-[#E1D6C3] pt-2.5 font-mono text-xs text-[#476072]">
+              <div className="mt-2.5 border-t border-[#E1D6C3] pt-2 font-mono text-xs text-[#476072]">
                 {currentStep.mathInput
-                  ? 'Enter your answer and tap Check Answer'
+                  ? activeUnitOptions.length > 0
+                    ? 'Calculate, select a unit, and tap Check Answer'
+                    : 'Enter your answer and tap Check Answer'
                   : 'Select an answer and tap Check Answer'}
               </div>
             </article>
@@ -1513,13 +1593,21 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 )}
 
                 <div
-                  data-testid="summary-curiosity-spark"
-                  className="pt-1 text-[14px] leading-relaxed text-[#334E63] sm:text-[15px]"
+                  data-testid="summary-up-next-teaser"
+                  className="rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/65 px-4 py-3 text-[13.5px] leading-relaxed text-[#334E63] sm:text-[14.5px]"
                 >
-                  <strong className="font-semibold text-[#B84316]">
-                    Where curiosity leads:{' '}
-                  </strong>
-                  <RichText text={briefing.summary.curiositySpark.question} />
+                  <div className="font-mono text-xs font-semibold text-[#B84316]">
+                    {nextSequentialLesson
+                      ? `Up Next${nextSequentialLesson.courseCode ? ` · ${nextSequentialLesson.courseCode}` : ''} — ${nextSequentialLesson.title}`
+                      : `Track Complete · ${subject.name}`}
+                  </div>
+                  <p className="mt-1 text-[#16364E]">
+                    {nextSequentialLesson?.centralQuestion ? (
+                      <RichText text={nextSequentialLesson.centralQuestion} />
+                    ) : (
+                      `You’ve finished the ${subject.name} sequence—revisit any interactive lab or explore a connected Odyssey subject next.`
+                    )}
+                  </p>
                 </div>
               </div>
 

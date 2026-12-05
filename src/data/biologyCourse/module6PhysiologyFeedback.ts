@@ -6,120 +6,165 @@ export const MODULE_6_PHYSIOLOGY_FEEDBACK: Lesson[] = [
     id: 'bio-c-6-1',
     unitId: 'bio-u6',
     courseCode: 'B6.1',
-    title: 'Holding Steady in a Changing World: Negative Feedback',
-    subtitle: 'How an American robin stays 40 °C in winter snow and a maple leaf prevents midday dehydration',
-    durationMinutes: 15,
+    title: 'Holding Steady: Negative Feedback Loops',
+    subtitle: 'How an American robin stays 40 °C in winter snow and how your body opposes outside disturbances automatically',
+    durationMinutes: 6,
     difficulty: 'Foundational',
     standardsTag: 'NGSS HS-LS1-3 · Homeostasis & Feedback',
-    centralQuestion: 'Outside air swings from −10 °C at dawn to +30 °C in July, yet an American robin keeps its internal core near 40 °C within a single degree—how does a living body oppose outside disturbances automatically?',
-    interactionSummary: 'Inspect a four-element negative feedback loop (sensor, setpoint, effector, opposing response) across endothermic birds and plant stomata.',
-    observableOutcome: 'Trace negative feedback loops step by step and distinguish stabilizing negative feedback from runaway positive feedback.',
+    centralQuestion:
+      'Outside air swings from −10 °C in January to +32 °C in July, yet an American robin holds its core near 40 °C within a single degree—how does a living body push back automatically?',
+    interactionSummary:
+      'Inspect a four-part negative feedback loop (sensor, setpoint, integrator, opposing effector) across warm-blooded animals and plant stomata.',
+    observableOutcome:
+      'Trace negative feedback loops step by step and distinguish stabilizing negative feedback from amplifying positive feedback.',
     prerequisiteIds: ['bio-c-1-4', 'bio-c-3-1'],
     prerequisites: ['Osmoregulation (B1.4) and stomatal guard cells (B3.1)'],
     learningObjectives: [
-      'Identify the four components of a physiological negative feedback loop: sensor, integrator/setpoint, effector, and opposing correction',
-      'Compare endothermic thermoregulation in birds/mammals against water-balance feedback in plant guard cells',
-      'Distinguish stabilizing negative feedback (restores setpoint) from amplifying positive feedback (fruit ripening, labor, blood clotting)',
+      'Identify sensor, setpoint/integrator, effector, and opposing response inside a physiological feedback loop',
+      'Compare endothermic thermoregulation in birds and mammals with stomatal water balance in leaves',
+      'Distinguish stabilizing negative feedback from runaway positive feedback (ripening fruit, blood clotting)',
     ],
     investigateTitle: 'Trace a Physiological Negative Feedback Loop',
     investigatePrompt:
-      'Tap each station in this feedback control diagram. Notice the crucial minus sign: whenever a disturbance pushes an internal variable UP, the effector pushes it BACK DOWN—and vice versa.',
+      'Tap each station in this {{term:homeostasis-feedback|negative feedback}} control diagram. Notice the minus sign: whenever outside weather pushes internal temperature UP, effectors push it BACK DOWN—and vice versa.',
     investigateCallout:
-      'Homeostasis is NOT stillness; it is continuous dynamic correction—like steering a bicycle smoothly along a narrow path while wind gusts push from both sides.',
+      'Homeostasis is not frozen stillness—it is active, continuous steering, like keeping a bicycle centered along a narrow lane when crosswinds blow.',
     investigateWidget: {
       type: 'bio-specimen-lab',
       visualKind: 'feedback-loop-svg',
       specimenTitle: 'Homeostatic Negative Feedback Control Architecture',
       dataKind: 'scientific-reconstruction',
       scaleLabel: 'Physiological Systems · Seconds to Minutes',
-      caption: 'Sensor → Integrator/Setpoint → Effector loop continuously opposing deviations in body temperature, blood glucose, or leaf water potential.',
+      caption:
+        'Sensor → Integrator/Setpoint → Effector loop continuously opposing deviations in core temperature, blood sugar, or leaf water balance.',
       hotspots: [
         {
           id: 'sensor',
           label: 'Thermoreceptor / Sensor',
           xPct: 24,
           yPct: 48,
-          scaleNote: 'Detects deviation ΔT = T_actual − T_set',
-          observation: 'Temperature-sensitive ion channels in skin and hypothalamus fire faster when core temperature drifts away from setpoint.',
-          biologicalRole: 'Measures current internal state continuously rather than guessing outside weather.',
+          scaleNote: 'Measures error ΔT = T_actual − T_set',
+          observation:
+            'Temperature-sensitive ion channels in skin and hypothalamus change firing rate whenever core temperature drifts.',
+          biologicalRole: 'Measures real internal state continuously rather than guessing outside weather.',
         },
         {
           id: 'integrator',
           label: 'Integrator (Hypothalamus)',
           xPct: 50,
           yPct: 48,
-          scaleNote: 'Compares signal against ~40 °C (robin) or 37 °C (human)',
-          observation: 'Computes the sign and size of the error signal and recruits proportional responses.',
-          biologicalRole: 'Selects heat-conserving effectors when too cold (fluffing feathers, shivering) or heat-dumping effectors when too hot (panting, vasodilation).',
+          scaleNote: 'Compares to 37.0 °C (human) or 40.0 °C (robin)',
+          observation: 'Computes both the direction (+ or −) and size of the deviation from setpoint.',
+          biologicalRole:
+            'Recruits heat-saving effectors when chilled (fluffing feathers, shivering) or cooling effectors when hot (sweating, panting).',
         },
         {
           id: 'effector',
           label: 'Opposing Effector Output',
           xPct: 76,
           yPct: 48,
-          scaleNote: 'Negative feedback pushes error back toward zero',
-          observation: 'Piloerection/feather fluffing traps insulating air; skeletal shivering burns ATP into heat; sweating or panting cools via evaporation.',
-          biologicalRole: 'Restores core temperature smoothly—and automatically turns OFF once temperature returns to setpoint!',
+          scaleNote: 'Pushes error back toward 0',
+          observation:
+            'Shivering burns ATP into warmth; vasodilation and evaporative sweating dump excess heat—and shut OFF automatically once setpoint returns!',
+          biologicalRole: 'Prevents wild overshoot in either direction.',
         },
       ],
       analogyLimit:
-        'Comparing body temperature control to a house thermostat captures negative feedback cleanly, except living bodies also adjust their setpoint dynamically (raising it during fever or lowering it during overnight torpor!).',
+        'A house thermostat illustrates negative feedback well, except living brains also adjust their own setpoint dynamically (raising it in fever or lowering it in nightly torpor).',
     },
-    explainTitle: 'Negative Stabilizes, Positive Amplifies',
+    explainTitle: 'Negative Stabilizes; Positive Amplifies',
     explainPrompt:
-      'Engineers and physiologists use the exact same mathematical distinction: negative feedback opposes a change (keeping you alive minute by minute), whereas positive feedback amplifies a change to rush through a brief decisive event.',
-    formulaEquation: 'Correction Signal = −k · (X_measured − X_setpoint)',
-    formulaCaption: 'The negative sign (−k) guarantees that whenever X rises above setpoint, the body drives it downward; whenever X falls below, the body drives it upward.',
+      'Negative feedback opposes deviations to hold internal conditions steady, whereas positive feedback amplifies a change in the same direction to rush through a brief one-way event.',
+    formulaEquation: 'Error ΔX = X_measured − X_setpoint   →   Response = −k · ΔX',
+    formulaCaption:
+      'The negative sign (−k) guarantees opposition: positive error (+ΔX, too hot) triggers cooling (−), while negative error (−ΔX, too cold) triggers warming (+).',
     workedExample: {
-      title: 'Why One Ripe Banana Ripens the Whole Bunch (Positive Feedback)',
-      problem: 'A ripening banana emits ethylene gas, which signals neighboring banana cells to ripen faster and emit even MORE ethylene. Is this negative or positive feedback?',
+      title: 'Why One Ripe Banana Ripens the Whole Bowl (Positive Feedback)',
+      problem:
+        'A ripening banana releases ethylene gas, triggering nearby bananas to ripen faster and emit MORE ethylene. Is this negative or positive feedback?',
       steps: [
-        { expression: '↑ Ethylene → ↑ Ripening enzymes → ↑↑ More Ethylene', explanation: 'The output amplifies the original stimulus in the SAME direction (+ sign).' },
-        { expression: 'Result: Positive feedback cascade', explanation: 'Great for completing a one-way event rapidly (synchronized fruit ripening, blood clotting, nerve action potential), fatal if left running on body temperature!' },
+        {
+          expression: '↑ Ethylene → ↑ Ripening enzymes → ↑↑ Even More Ethylene',
+          explanation: 'Output amplifies the original change in the SAME direction (+ sign).',
+        },
+        {
+          expression: 'Classification: Positive feedback cascade',
+          explanation: 'Ideal for rapid all-or-nothing finishes (fruit ripening, blood clotting), dangerous if left unchecked on core temperature!',
+        },
       ],
-      takeaway: 'Knowing the sign of the loop predicts immediately whether a living system will hold steady or sprint to an all-or-nothing finish.',
+      takeaway: 'Checking whether the response opposes (−) or amplifies (+) the stimulus immediately predicts stability vs. cascade.',
     },
-    professorNoteTitle: 'Why Small Birds Pay a Steep Thermal Tax in Winter',
-    professorNoteFormula: 'Heat Loss Rate ∝ Surface Area (L²)  vs.  Heat Production ∝ Mass (L³)',
+    professorNoteTitle: 'Why Tiny Songbirds Pay a Steep Winter Heating Bill',
+    professorNoteFormula: 'Heat Loss ∝ Surface Area (L²)   vs.   Heat Production ∝ Mass (L³)',
     professorNoteBody:
-      'Connecting Unit 1’s surface-area-to-volume geometry directly to Unit 6 physiology explains why an 80 g American robin loses heat per gram vastly faster than a 70 kg human. Maintaining a 40 °C core in 0 °C winter air forces small songbirds to burn huge daily caloric budgets—explaining why they forage intensely at dawn and fluff their plumage into insulating spheres at dusk.',
+      'Unit 1’s surface-area-to-volume ratio directly drives Unit 6 physiology: an 80-gram robin exposes far more heat-leaking skin area per gram of warm tissue than a 70-kilogram human. Defending a 40 °C core in freezing winter air requires intense dawn foraging and fluffing contour feathers to trap an insulating blanket of still air.',
     professorNoteValidity:
-      'Linear proportional control −kΔX is an idealized first approximation; real physiological loops incorporate integral/derivative anticipation (feedforward signaling before core temperature even shifts).',
-    quizTitle: 'Diagnose a Broken Feedback Sign',
-    quizPrompt: 'When human body temperature climbs above 41.5 °C during severe heatstroke, hotter cells run metabolic reactions even faster, generating EXTRA internal heat that pushes temperature still higher.',
-    quizQuestion: 'Why does severe heatstroke become rapidly life-threatening once cooling effectors fail?',
+      'Real nervous systems add anticipatory feedforward cues—skin cold sensors trigger shivering BEFORE deep core blood temperature even drops!',
+    practiceTitle: 'Compute the Hypothalamic Temperature Error Signal',
+    practicePrompt:
+      'During a summer run, a student’s core body temperature climbs to 38.5 °C while her hypothalamic thermostat setpoint sits at 37.0 °C. How large is the temperature error signal (ΔT = T_measured − T_setpoint) driving sweat glands to cool her down?',
+    mathInput: {
+      prompt: 'Enter the temperature error ΔT above setpoint (in °C):',
+      correctAnswer: '1.5',
+      tolerance: 0.05,
+      unit: '°C',
+      hint: 'Subtract the normal hypothalamic setpoint (37.0 °C) from the measured core temperature (38.5 °C).',
+      explanation:
+        'ΔT = 38.5 °C − 37.0 °C = +1.5 °C above setpoint, triggering skin vasodilation and evaporative sweating until ΔT returns near 0 °C.',
+      misconceptions: [
+        {
+          value: '38.5',
+          feedback: '38.5 °C is the raw temperature; subtract the 37.0 °C setpoint to find the error deviation ΔT.',
+        },
+        {
+          value: '75.5',
+          feedback: 'Subtract setpoint from measured temperature (38.5 − 37.0 = 1.5 °C) rather than adding.',
+        },
+      ],
+    },
+    quizTitle: 'Diagnose Why Severe Heatstroke Turns Runaway',
+    quizPrompt:
+      'If dehydration stops sweating on a hot day and core temperature passes 41.5 °C, hotter cells run chemical reactions faster—generating EXTRA internal heat that pushes temperature higher still.',
+    quizQuestion: 'Why does severe heatstroke become life-threatening once evaporative cooling fails?',
     quizOptions: [
       {
         id: 'positive-runaway',
-        label: 'Without effective evaporative cooling, rising temperature accelerates metabolic heat production in a runaway positive feedback spiral that denatures enzymes',
+        label: 'Once negative-feedback cooling is overwhelmed, heat-accelerated metabolism flips the body into a runaway positive feedback spiral that denatures enzymes',
         isCorrect: true,
-        feedback: 'Correct. Once sweating/vasodilation are overwhelmed, temperature-driven metabolic acceleration flips thermal balance into a dangerous positive feedback loop.',
+        feedback:
+          'Correct. Higher temperature speeds exothermic cellular reactions, which raises temperature further—requiring urgent external cooling.',
       },
       {
         id: 'too-cold',
-        label: 'Sweating switches off because core temperature dropped below 37 °C',
+        label: 'Sweating stops because core temperature dropped below 37 °C',
         isCorrect: false,
-        feedback: 'In heatstroke core temperature is dangerously HIGH (>40.5 °C), not low; cooling fails from dehydration or humid air blocking evaporation.',
+        feedback:
+          'In heatstroke core temperature is dangerously high (>41 °C); cooling fails due to dehydration or extreme humidity.',
       },
       {
-        id: 'negative-too-strong',
-        label: 'Negative feedback pushed temperature too far downward',
+        id: 'neg-too-strong',
+        label: 'Negative feedback pushed body temperature too far downward',
         isCorrect: false,
-        feedback: 'Negative feedback opposes rising heat; runaway overheating occurs when negative feedback is overwhelmed and positive feedback takes over.',
+        feedback:
+          'Negative feedback opposes overheating; runaway warming occurs when negative feedback can no longer keep up.',
       },
       {
-        id: 'setpoint-zero',
-        label: 'The hypothalamus deletes its temperature sensors at 38 °C',
+        id: 'sensors-deleted',
+        label: 'The brain deletes all temperature sensors whenever you exercise',
         isCorrect: false,
-        feedback: 'Hypothalamic sensors remain active well past 38 °C (as in a normal 39 °C fever); heatstroke happens when physical cooling capacity is exceeded.',
+        feedback:
+          'Hypothalamic sensors stay active during exercise; heatstroke reflects physical cooling limits being exceeded.',
       },
     ],
     howWeKnow: {
       dataKind: 'direct-measurement',
-      dataLabel: 'Thermal Telemetry & Walter Cannon’s Homeostasis Framework',
-      whatItEstablishes: 'Implantable temperature loggers and hypothalamic lesion/stimulation experiments confirm closed-loop negative feedback regulation across endotherms and stomatal feedback in plants.',
-      whatRemainsUncertain: 'How multiple overlapping setpoints (fever, circadian dips, torpor) are integrated inside specific preoptic hypothalamic neuron populations continues to be mapped with optogenetics.',
-      analogyLimit: 'Homeostasis is sometimes misread as "rigid constancy"; physiologists now emphasize allostasis—predicting upcoming demand and shifting setpoints proactively.',
+      dataLabel: 'Thermal Telemetry & Hypothalamic Electrophysiology',
+      whatItEstablishes:
+        'Core thermal loggers and preoptic hypothalamic recordings confirm closed-loop negative feedback across endotherms and guard-cell feedback in leaves.',
+      whatRemainsUncertain:
+        'How specific hypothalamic circuits integrate competing demands (such as dehydration vs. overheating) continues to be mapped with optogenetics.',
+      analogyLimit:
+        'Homeostasis does not mean rigid constancy—allostasis shifts physiological setpoints proactively between sleep, exercise, and fever.',
       sources: [
         {
           citation: 'Morrison, S. F. & Nakamura, K. (2019). Central Mechanisms for Thermoregulation.',
@@ -132,8 +177,9 @@ export const MODULE_6_PHYSIOLOGY_FEEDBACK: Lesson[] = [
       {
         targetSubjectId: 'ee',
         targetConcept: 'Negative Feedback Control Loops',
-        bridgeTitle: 'Op-Amps & Living Brains Share Control Theory',
-        explanation: 'The exact same negative feedback math that keeps an electronic amplifier stable keeps your body temperature near 37 °C.',
+        bridgeTitle: 'Op-Amps & Living Brains Share Control Math',
+        explanation:
+          'Electronic feedback amplifiers use the exact same error-subtraction equation (−kΔX) that stabilizes body temperature.',
         targetLessonId: 'ee-c-6-4',
       },
     ],
@@ -143,158 +189,203 @@ export const MODULE_6_PHYSIOLOGY_FEEDBACK: Lesson[] = [
     id: 'bio-c-6-2',
     unitId: 'bio-u6',
     courseCode: 'B6.2',
-    title: 'Two Hormones on a Seesaw: Blood Glucose Regulation',
-    subtitle: 'How antagonistic hormones (insulin and glucagon) keep brain fuel steady after a meal or overnight fast',
-    durationMinutes: 16,
+    title: 'Two Hormones on a Seesaw: Blood Glucose',
+    subtitle: 'How antagonistic hormones (insulin and glucagon) keep brain fuel steady after pancakes or an overnight fast',
+    durationMinutes: 7,
     difficulty: 'Intermediate',
     standardsTag: 'NGSS HS-LS1-3 · Endocrine Homeostasis',
-    centralQuestion: 'Your brain consumes glucose nonstop whether you just ate a sweet pancake breakfast or slept 10 hours without food—how does your bloodstream stay right near 90 mg/dL in both states?',
-    interactionSummary: 'Predict blood glucose trajectories after a meal across healthy and impaired-insulin trial groups, inspecting replicate physiological curves.',
-    observableOutcome: 'Explain antagonistic insulin/glucagon feedback and diagnose why missing insulin or insulin resistance breaks blood glucose clearance.',
+    centralQuestion:
+      'Your brain burns glucose nonstop whether you just ate sweet pancakes or slept 8 hours without a bite—how does blood glucose stay near 90 mg/dL in both states?',
+    interactionSummary:
+      'Predict blood glucose recovery 2 hours after a glucose drink across healthy vs. impaired-insulin groups and inspect replicate clinical curves.',
+    observableOutcome:
+      'Explain push–pull insulin/glucagon feedback and distinguish missing insulin (Type 1) from blunted receptor response (Type 2).',
     prerequisiteIds: ['bio-c-6-1'],
-    prerequisites: ['Negative feedback loops (B6.1) and cellular respiration (B2.3)'],
+    prerequisites: ['Cellular respiration (B2.3) and negative feedback (B6.1)'],
     learningObjectives: [
-      'Trace how pancreatic beta cells release insulin after a meal to trigger glucose uptake and glycogen storage in liver and muscle',
-      'Trace how pancreatic alpha cells release glucagon during fasting to convert stored liver glycogen back into blood glucose',
-      'Interpret replicate oral glucose tolerance test (OGTT) data comparing normal vs. impaired insulin signaling',
+      'Trace how pancreatic beta cells release insulin after meals to store excess glucose as glycogen in liver and muscle',
+      'Trace how pancreatic alpha cells release glucagon during fasting to unpack liver glycogen back into blood glucose',
+      'Interpret oral glucose tolerance test (OGTT) replicates comparing healthy vs. impaired insulin signaling',
     ],
-    investigateTitle: 'Compare Replicate Blood Glucose Responses After a Meal',
+    investigateTitle: 'Compare Replicate Blood Glucose Curves After a Meal',
     investigatePrompt:
-      'When you drink a standardized 75 g glucose solution (an oral glucose tolerance test), blood glucose rises within 30 minutes as the gut absorbs sugar. Compare 5 healthy volunteers (fasting baseline vs. 30 min vs. 120 min) against impaired insulin-signaling trials—predict the 120-minute reading first!',
+      'In a 75 g oral glucose tolerance test, gut absorption raises blood sugar within 30 minutes. Predict how healthy {{term:homeostasis-feedback|negative feedback}} compares to impaired insulin signaling at 120 minutes!',
     investigateCallout:
-      'A single hormone can only push in one direction—like a gas pedal with no brake. Pairing insulin (stores glucose) with glucagon (releases glucose) lets the pancreas steer tightly from both sides.',
+      'One hormone pushes only one way—like a gas pedal without a brake. Pairing insulin (stores sugar) with glucagon (releases sugar) lets the pancreas steer tightly from both sides.',
     investigateWidget: {
       type: 'bio-trial-experiment',
       visualKind: 'feedback-loop-svg',
-      experimentTitle: 'Standardized 75 g Oral Glucose Tolerance Test (n = 5 replicates/group)',
+      experimentTitle: '75 g Oral Glucose Tolerance Test (n = 5 replicates/group)',
       dataKind: 'simulated-model',
-      dataSourceNote: 'Simulated clinical physiology dataset calibrated to ADA/WHO oral glucose tolerance reference ranges (plasma glucose in mg/dL).',
-      question: 'Two hours (120 min) after drinking 75 g of glucose, how does plasma glucose in healthy adults compare to impaired insulin-signaling subjects?',
+      dataSourceNote:
+        'Simulated clinical dataset calibrated to ADA/WHO oral glucose tolerance reference ranges (plasma glucose in mg/dL).',
+      question: 'Two hours (120 min) after drinking 75 g of glucose, how do healthy vs. impaired insulin-signaling groups compare?',
       predictionOptions: [
         {
           id: 'returns-baseline',
-          label: 'Healthy subjects return close to ~105 mg/dL as insulin clears glucose into liver and muscle, whereas impaired insulin signaling stays elevated >200 mg/dL',
+          label: 'Healthy subjects return near ~104 mg/dL via insulin-driven storage, while impaired insulin signaling stays >200 mg/dL',
           isSupported: true,
-          feedback: 'Supported! Insulin triggers GLUT4 glucose transporters to dock into muscle/fat membranes and activates liver glycogen storage, bringing blood glucose back near baseline within 2 hours.',
+          feedback:
+            'Supported! Insulin moves GLUT4 channels to muscle/fat membranes and activates liver glycogen storage, restoring normal glucose within 2 hours.',
         },
         {
           id: 'stays-high-all',
-          label: 'Both groups stay above 200 mg/dL until they run a marathon to burn off the sugar',
+          label: 'Both groups stay above 200 mg/dL unless they sprint a marathon',
           isSupported: false,
-          feedback: 'Even while sitting completely still, insulin rapidly clears excess blood glucose into liver and skeletal muscle glycogen stores.',
+          feedback:
+            'Even at rest in a chair, insulin clears excess blood glucose into liver and muscle glycogen banks.',
         },
         {
           id: 'drops-zero',
-          label: 'Healthy insulin drives blood glucose all the way down to 0 mg/dL within two hours',
+          label: 'Healthy insulin drives blood glucose all the way down to 0 mg/dL',
           isSupported: false,
-          feedback: 'Negative feedback shuts insulin secretion OFF as glucose approaches ~90 mg/dL, and glucagon steps in if glucose dips too low—preventing fatal hypoglycemia.',
+          feedback:
+            'Negative feedback turns insulin release down near ~90 mg/dL and releases glucagon if levels dip lower.',
         },
       ],
-      metricLabel: 'Plasma Glucose Concentration',
+      metricLabel: 'Plasma Glucose',
       unit: 'mg/dL',
       treatments: [
         {
           id: 'fasting-ctrl',
-          label: 'Healthy · Fasting Baseline (t = 0 min, Control)',
+          label: 'Healthy · Fasting (t = 0 min, Control)',
           isControl: true,
-          setupSummary: 'After an 8-hour overnight fast; glucagon steadily releases liver glycogen.',
+          setupSummary: 'After an 8-hour overnight fast; glucagon releases liver glycogen.',
           replicates: [84, 91, 88, 94, 86],
           unit: 'mg/dL',
           modelPrediction: 89,
-          interpretation: 'Tightly regulated ~85–95 mg/dL baseline despite zero food for 8 hours.',
+          interpretation: 'Steady ~85–95 mg/dL baseline despite 8 hours without food.',
         },
         {
           id: 'healthy-30',
-          label: 'Healthy · 30 min Post-Glucose',
-          setupSummary: 'Rapid intestinal glucose absorption triggers strong pancreatic insulin surge.',
+          label: 'Healthy · 30 min Post-Drink',
+          setupSummary: 'Gut absorption triggers rapid pancreatic insulin surge.',
           replicates: [134, 148, 141, 152, 139],
           unit: 'mg/dL',
           modelPrediction: 143,
-          interpretation: 'Temporary post-meal bump; insulin levels jump ~5–8× to open cellular uptake channels.',
+          interpretation: 'Brief post-meal rise; insulin opens cellular uptake channels.',
         },
         {
           id: 'healthy-120',
-          label: 'Healthy · 120 min Post-Glucose',
-          setupSummary: 'Two hours after drink; liver and muscle stored excess sugar as glycogen.',
+          label: 'Healthy · 120 min Post-Drink',
+          setupSummary: 'Liver and skeletal muscle stored excess glucose as glycogen.',
           replicates: [96, 112, 104, 108, 99],
           unit: 'mg/dL',
           modelPrediction: 104,
-          interpretation: 'Closed-loop negative feedback successfully restores normal glucose range (<140 mg/dL).',
+          interpretation: 'Negative feedback cleanly restores normal range (<140 mg/dL).',
         },
         {
           id: 'impaired-120',
-          label: 'Impaired Insulin Signaling · 120 min Post-Glucose',
-          setupSummary: 'Insufficient insulin release (Type 1) or reduced cellular response (Type 2).',
+          label: 'Impaired Insulin · 120 min Post-Drink',
+          setupSummary: 'Missing insulin (Type 1) or blunted receptor response (Type 2).',
           replicates: [212, 238, 224, 245, 219],
           unit: 'mg/dL',
           modelPrediction: 228,
-          interpretation: 'Without effective insulin signaling, glucose remains trapped in the bloodstream instead of entering storage cells.',
+          interpretation: 'Glucose stays backed up in blood (>200 mg/dL) instead of entering storage cells.',
         },
       ],
       revisionPrompt:
-        'Look at the healthy fasting baseline (~89 mg/dL) after 8 hours with NO food at all. Which hormone and which storage organ kept your blood glucose from plunging to zero while you slept?',
+        'Look at the fasting baseline (~89 mg/dL) after 8 hours asleep: which hormone and organ prevented blood sugar from crashing to zero overnight?',
       analogyLimit:
-        'Calling insulin a "key that unlocks cell doors" helps visualize GLUT4 translocation in muscle and fat cells, yet brain neurons and liver hepatocytes absorb glucose through insulin-independent GLUT1/GLUT2 transporters—insulin mainly shifts liver enzymes toward storage.',
+        'Calling insulin a "key unlocking every cell" applies to GLUT4 in muscle and fat, whereas brain neurons take up glucose without needing insulin.',
     },
-    explainTitle: 'Antagonistic Control: Push–Pull Homeostasis',
+    explainTitle: 'Antagonistic Push–Pull Homeostasis',
     explainPrompt:
-      'Dual opposing hormones give vertebrate physiology fast bidirectional accuracy: insulin lowers high blood glucose into glycogen storage, while glucagon raises low blood glucose by breaking liver glycogen back into free glucose.',
-    formulaEquation: 'High Glucose → ↑ Insulin → Glycogen Storage  |  Low Glucose → ↑ Glucagon → Glycogen Breakdown',
-    formulaCaption: 'Two antagonistic effectors keep fasting and post-meal glucose safely inside a narrow ~70–140 mg/dL operating band.',
+      'Opposing hormone pairs give fast two-way control: insulin packs post-meal glucose into polymer glycogen chains, and glucagon unpacks liver glycogen back into blood glucose between meals.',
+    formulaEquation: 'Post-Meal: ↑ Insulin → Glycogen Storage  |  Fasting: ↑ Glucagon → Liver Glucose Release',
+    formulaCaption:
+      'Push–pull endocrine control keeps blood glucose safely inside ~70–140 mg/dL so brain neurons never starve and blood vessels avoid sugar damage.',
     workedExample: {
-      title: 'Why Overnight Fasting Does Not Starve Your Brain',
-      problem: 'An adult human brain burns ~5 g of glucose per hour (~40 g over an 8-hour sleep), yet the entire bloodstream holds only ~4.5 g of dissolved glucose at any instant! How do you wake up alive?',
+      title: 'Why Sleeping 8 Hours Never Empties Your Bloodstream',
+      problem:
+        'All 5 liters of adult blood hold only ~4.5 g of dissolved glucose at one moment, yet the brain burns 5 g every single hour! Why doesn’t blood glucose hit zero in 55 minutes?',
       steps: [
-        { expression: 'Blood pool (~4.5 g) alone would empty in <1 hour', explanation: 'Blood is a delivery highway, not a warehouse.' },
-        { expression: 'Glucagon steadily draws ~40 g from the liver’s ~100 g glycogen bank', explanation: 'Every minute you sleep, liver hepatocytes drip glucose into blood at the exact pace your brain consumes it.' },
+        {
+          expression: 'Bloodstream (~4.5 g) = delivery highway, NOT the warehouse',
+          explanation: 'Without refilling, brain demand alone would drain circulating glucose in under an hour.',
+        },
+        {
+          expression: 'Glucagon taps the liver’s ~100 g glycogen bank steadily all night',
+          explanation: 'Liver hepatocytes release free glucose into blood at the exact pace tissues consume it.',
+        },
       ],
-      takeaway: 'Blood concentration stays flat because liver output matches brain consumption dynamically via glucagon feedback.',
+      takeaway: 'Steady blood glucose reflects balanced flow in vs. flow out, not a stagnant pool.',
     },
-    professorNoteTitle: 'Type 1 vs. Type 2 Diabetes as Distinct Loop Failures',
-    professorNoteFormula: 'Type 1: Missing Signal (β-cell loss)  |  Type 2: Blunted Receptor Response',
+    professorNoteTitle: 'Type 1 vs. Type 2 Diabetes: Signal Loss vs. Receptor Resistance',
+    professorNoteFormula: 'Type 1: Missing Insulin Signal (β-cells)  |  Type 2: Target Receptor Resistance',
     professorNoteBody:
-      'From a control-systems perspective, diabetes mellitus reveals two distinct failure modes inside the same negative feedback loop. In Type 1 diabetes, autoimmune destruction of pancreatic beta cells eliminates the insulin signal itself. In Type 2 diabetes, insulin is initially present (often elevated), but muscle, fat, and liver target tissues become resistant to the signal—producing the same high-glucose symptom from a downstream receptor/signaling defect.',
+      'Control engineering clarifies why Type 1 and Type 2 diabetes share high blood sugar yet need different treatments. In Type 1 diabetes, autoimmune loss of pancreatic beta cells removes the insulin signal itself (treated with replacement insulin). In Type 2 diabetes, beta cells still secrete insulin at first, but muscle, fat, and liver signaling pathways respond weakly—a downstream receptor sensitivity failure.',
     professorNoteValidity:
-      'During prolonged multi-day fasting (>24 hours), liver glycogen depletes and the liver shifts to gluconeogenesis and ketone-body production to sustain brain metabolism.',
-    quizTitle: 'Predict Blood Glucose If Glucagon Receptors Are Blocked Overnight',
-    quizPrompt: 'Suppose a researcher gives a fasting mammal a drug that selectively blocks liver glucagon receptors right before an 8-hour sleep while leaving insulin normal.',
-    quizQuestion: 'What happens to blood glucose concentration over the 8-hour fast?',
+      'After >24 hours of fasting, liver glycogen runs low and hepatocytes switch to gluconeogenesis and ketone production to fuel the brain.',
+    practiceTitle: 'Calculate Overnight Liver Glycogen Drawn by the Brain',
+    practicePrompt:
+      'While you sleep for 8 hours without eating, your brain steadily consumes 5 grams of glucose per hour. Assuming glucagon supplies all of that brain fuel from stored liver glycogen, how many grams of glucose does your liver release for the brain overnight?',
+    mathInput: {
+      prompt: 'Enter total overnight glucose supplied to the brain (in g):',
+      correctAnswer: '40',
+      tolerance: 0.1,
+      unit: 'g',
+      hint: 'Multiply the hourly brain glucose burn rate (5 g/hour) by the 8-hour sleep duration.',
+      explanation:
+        '5 g/hour × 8 hours = 40 g of glucose unpacked from the liver’s ~100 g glycogen reserve—nearly 9× the entire amount dissolved in blood at any single instant!',
+      misconceptions: [
+        {
+          value: '5',
+          feedback: '5 g is only 1 hour of brain consumption; multiply by 8 hours of sleep.',
+        },
+        {
+          value: '1.6',
+          feedback: 'Multiply rate × time (5 g/h × 8 h = 40 g) rather than dividing 8 by 5.',
+        },
+      ],
+    },
+    quizTitle: 'Predict Effect of Blocking Liver Glucagon Receptors Overnight',
+    quizPrompt:
+      'Suppose an experimental drug selectively blocks glucagon receptors on liver cells right before an 8-hour fast while leaving insulin completely normal.',
+    quizQuestion: 'What happens to blood glucose concentration during the 8-hour fast?',
     quizOptions: [
       {
         id: 'hypoglycemia',
-        label: 'Blood glucose drops dangerously low (hypoglycemia) because the liver cannot receive the glucagon signal to release stored glycogen',
+        label: 'Blood glucose drops dangerously low (hypoglycemia) because the liver cannot receive glucagon’s signal to unpack stored glycogen',
         isCorrect: true,
-        feedback: 'Correct. Without glucagon signaling glycogen breakdown, ongoing brain and tissue glucose consumption drains the small ~4.5 g bloodstream pool.',
+        feedback:
+          'Correct. Ongoing brain glucose uptake quickly drains the ~4.5 g blood pool when liver glycogen release is blocked.',
       },
       {
         id: 'spikes-high',
-        label: 'Blood glucose spikes above 300 mg/dL because glucagon normally lowers blood sugar',
+        label: 'Blood glucose spikes above 250 mg/dL because glucagon normally lowers blood sugar',
         isCorrect: false,
-        feedback: 'You reversed the two hormones: insulin lowers blood glucose after meals, whereas glucagon raises blood glucose during fasting.',
+        feedback:
+          'Insulin lowers high blood sugar after meals, whereas glucagon raises blood sugar during fasting.',
       },
       {
-        id: 'unchanged',
-        label: 'Nothing changes because muscles pump glycogen directly into the bloodstream',
+        id: 'muscle-saves',
+        label: 'Nothing changes because leg muscles pump free glucose directly into blood',
         isCorrect: false,
-        feedback: 'Skeletal muscle lacks glucose-6-phosphatase and keeps its glycogen strictly for itself—only the liver (and minor kidney contribution) exports free glucose to blood.',
+        feedback:
+          'Skeletal muscle lacks the enzyme glucose-6-phosphatase and keeps its glycogen strictly for its own contractions.',
       },
       {
-        id: 'turns-fat',
-        label: 'Blood glucose stays fixed because insulin converts air CO₂ into glucose',
+        id: 'co2-sugar',
+        label: 'Insulin converts breathed CO₂ into fresh blood glucose',
         isCorrect: false,
-        feedback: 'Animals cannot photosynthesize CO₂ into glucose; fasting glucose must come from stored liver glycogen or gluconeogenesis.',
+        feedback:
+          'Animals cannot fix CO₂ into sugar; fasting glucose comes from liver glycogen breakdown and gluconeogenesis.',
       },
     ],
     howWeKnow: {
       dataKind: 'simulated-model',
-      dataLabel: 'Banting–Best Endocrine Classics & Continuous Glucose Telemetry',
-      whatItEstablishes: 'Pancreatic extraction studies (1921), radioimmunoassays, and modern continuous glucose monitors directly document opposing insulin and glucagon oscillations across every meal-fast cycle.',
-      whatRemainsUncertain: 'Exact molecular triggers initiating autoimmune beta-cell attack in Type 1 diabetes and heterogeneous mechanisms of peripheral insulin resistance in Type 2 remain intensively researched.',
-      analogyLimit: 'Glucose homeostasis is never purely a two-hormone duet—epinephrine, cortisol, gut incretins (GLP-1), and autonomic nerves all modulate pancreatic output.',
+      dataLabel: 'Banting & Best (1921), Radioimmunoassays & Continuous Glucose Monitors',
+      whatItEstablishes:
+        'Pancreatic hormone isolation, clinical OGTT trials, and continuous wearable glucose sensors directly track opposing insulin and glucagon waves across meals and sleep.',
+      whatRemainsUncertain:
+        'What environmental triggers initiate autoimmune beta-cell loss in Type 1 diabetes remains an active immunology investigation.',
+      analogyLimit:
+        'Blood sugar control involves more than two hormones—adrenaline, cortisol, and gut incretins (GLP-1) also tune pancreatic secretion.',
       sources: [
         {
           citation: 'Röder, P. V. et al. (2016). Pancreatic regulation of glucose homeostasis.',
-          institutionOrJournal: 'Experimental & Molecular Medicine / Nature Portfolio',
+          institutionOrJournal: 'Experimental & Molecular Medicine',
           url: 'https://www.nature.com/articles/emm20166',
         },
       ],
@@ -304,7 +395,8 @@ export const MODULE_6_PHYSIOLOGY_FEEDBACK: Lesson[] = [
         targetSubjectId: 'biology',
         targetConcept: 'Cellular Respiration Fuel',
         bridgeTitle: 'Delivering Glucose to Every Mitochondrion',
-        explanation: 'Every gram of blood glucose steered by insulin and glucagon ultimately feeds the exact cellular respiration pathway you traced in Unit 2.',
+        explanation:
+          'Every gram of blood glucose balanced by insulin and glucagon feeds the mitochondrial ATP pathway from Unit 2.',
         targetLessonId: 'bio-c-2-3',
       },
     ],
@@ -314,124 +406,169 @@ export const MODULE_6_PHYSIOLOGY_FEEDBACK: Lesson[] = [
     id: 'bio-c-6-3',
     unitId: 'bio-u6',
     courseCode: 'B6.3',
-    title: 'Fast Wires vs. Broadcast Mail: Neurons and Hormones',
-    subtitle: 'How electrical ion spikes race down axons in milliseconds while hormones coordinate whole bodies over hours',
-    durationMinutes: 15,
+    title: 'Fast Wires vs. Broadcast Mail: Neurons & Hormones',
+    subtitle: 'How ion spikes race down axons in milliseconds while hormones coordinate whole bodies over hours',
+    durationMinutes: 7,
     difficulty: 'Intermediate',
     standardsTag: 'NGSS HS-LS1-2 · Nervous & Endocrine Signaling',
-    centralQuestion: 'An American robin dodges a swooping hawk in 40 milliseconds yet takes weeks to grow summer breeding plumage—why do animals run TWO completely different communication networks?',
-    interactionSummary: 'Inspect an axonal action potential and chemical synapse alongside endocrine broadcast signaling, comparing speed, targeting, and energy cost.',
-    observableOutcome: 'Explain how voltage-gated Na⁺/K⁺ channels fire all-or-nothing action potentials, how chemical synapses bridge gaps, and why hormones remain ideal for slow body-wide shifts.',
+    centralQuestion:
+      'An American robin banks away from a swooping hawk in 30 milliseconds yet takes weeks to grow breeding feathers—why do animals run TWO different communication systems?',
+    interactionSummary:
+      'Inspect an axonal action potential and chemical synapse alongside endocrine broadcast signaling to compare speed, targeting, and ATP cost.',
+    observableOutcome:
+      'Explain how Na⁺/K⁺ ion channels fire all-or-nothing action potentials, how neurotransmitters cross synapses, and why hormones handle long-term coordination.',
     prerequisiteIds: ['bio-c-1-2', 'bio-c-6-2'],
-    prerequisites: ['Membrane ion transport (Unit 1) and hormonal signaling (B6.2)'],
+    prerequisites: ['Membrane ion channels (B1.2) and endocrine hormones (B6.2)'],
     learningObjectives: [
-      'Explain how resting membrane potential (−70 mV) and voltage-gated Na⁺/K⁺ channels create self-regenerating action potentials',
-      'Trace signal conversion at a chemical synapse: electrical spike → Ca²⁺ influx → neurotransmitter release → receptor ion channel',
-      'Compare speed, spatial precision, duration, and ATP cost of neural wiring versus bloodstream hormones',
+      'Explain how resting voltage (−70 mV) and voltage-gated Na⁺/K⁺ channels generate self-renewing action potentials',
+      'Trace signal handoff across a 20 nm chemical synapse via Ca²⁺ influx and neurotransmitter vesicles',
+      'Calculate neural conduction delay (t = d / v) and compare against slower bloodstream hormones',
     ],
     investigateTitle: 'Inspect a Firing Neuron and Chemical Synapse',
     investigatePrompt:
-      'Tap the four stations along this neuron and synapse. Notice that nerves do NOT send electrons down copper wires—they propagate waves of Na⁺ and K⁺ ions jumping sideways across the plasma membrane!',
+      'Tap each station along this neuron. Nerves do NOT send electrons down copper wires—an {{term:action-potential|action potential}} is a domino wave of Na⁺ and K⁺ ions rushing sideways across the cell membrane!',
     investigateCallout:
-      'An action potential is a domino chain of ion channels: once local voltage crosses threshold (~−55 mV), voltage-gated Na⁺ channels fly open and regenerate a full-strength +30 mV pulse all the way to the synapse.',
+      'Once local voltage crosses threshold (−55 mV), voltage-gated Na⁺ channels snap open and regenerate a full +30 mV spike all the way down the axon without fading.',
     investigateWidget: {
       type: 'bio-specimen-lab',
       visualKind: 'neuron-synapse-svg',
       specimenTitle: 'Axonal Action Potential & Chemical Synapse Transmission',
       dataKind: 'scientific-reconstruction',
       scaleLabel: 'Membrane Voltage: −70 mV → +30 mV in ~2 ms · Synapse Gap ~20 nm',
-      caption: 'All-or-nothing electrical pulse racing down an axon and converting into neurotransmitter packets across a 20 nm synaptic cleft.',
+      caption:
+        'All-or-nothing electrical spike racing down an axon and converting into chemical neurotransmitter packets across a 20 nm synaptic cleft.',
       hotspots: [
         {
           id: 'resting',
           label: 'Resting Membrane (−70 mV)',
           xPct: 22,
           yPct: 48,
-          scaleNote: 'Na⁺/K⁺-ATPase maintains ion gradients',
-          observation: 'High Na⁺ outside and high K⁺ inside keep the neuron electrically charged like a tiny biological battery.',
-          biologicalRole: 'Stores ready potential energy so the axon can fire within 1 millisecond of danger.',
+          scaleNote: 'Na⁺/K⁺ pumps charge the battery',
+          observation:
+            'Pumping 3 Na⁺ out and 2 K⁺ in keeps the inside of the resting neuron at −70 mV relative to outside fluid.',
+          biologicalRole: 'Stores ready electrostatic energy so the neuron can fire in 1 millisecond.',
         },
         {
           id: 'spike',
           label: 'Action Potential (+30 mV)',
           xPct: 46,
           yPct: 38,
-          scaleNote: 'Voltage-gated Na⁺ rushes in → K⁺ rushes out',
-          observation: 'Depolarization flips membrane voltage positive in <1 ms; immediate K⁺ outflow resets voltage back to resting.',
-          biologicalRole: 'Self-regenerates at full height across meters of axon without fading—up to 100 m/s in myelinated fibers!',
+          scaleNote: 'Na⁺ rushes in → K⁺ rushes out',
+          observation:
+            'Crossing −55 mV opens Na⁺ gates (voltage shoots to +30 mV), then K⁺ gates open to reset voltage back to −70 mV.',
+          biologicalRole: 'Travels up to 60–100 m/s along myelin-insulated vertebrate axons without losing height!',
         },
         {
           id: 'synapse',
           label: 'Chemical Synapse (20 nm Gap)',
           xPct: 76,
           yPct: 50,
-          scaleNote: 'Neurotransmitter vesicles cross cleft',
-          observation: 'Arriving spike opens Ca²⁺ channels, fusing synaptic vesicles that release neurotransmitter molecules onto the next cell’s receptors.',
-          biologicalRole: 'Turns a simple wire into a programmable switch that can excite, inhibit, or strengthen with learning.',
+          scaleNote: 'Vesicles release neurotransmitters',
+          observation:
+            'Arriving spike opens Ca²⁺ gates, fusing vesicles that release neurotransmitters onto the next cell’s receptors.',
+          biologicalRole: 'Acts as a smart switch that can excite, inhibit, or strengthen during learning.',
         },
       ],
       analogyLimit:
-        'Calling neurons "electrical wires" hides two huge differences: ions flow radially across the membrane rather than electrons streaming down metal, and neural signals are ~3 million times slower than light in copper—yet synapses perform rich chemical computation at every junction.',
+        'Calling axons "wires" misses two key facts: ions move radially across the membrane rather than electrons down metal, and chemical synapses compute at every junction.',
     },
-    explainTitle: 'Matching the Communication Channel to the Biological Job',
+    explainTitle: 'Private Fast Wires vs. Body-Wide Broadcasts',
     explainPrompt:
-      'Animals keep both signaling systems because neither can replace the other: neurons deliver private millisecond bursts to exact muscle fibers, while hormones broadcast long-lasting instructions to millions of receptor-bearing cells everywhere.',
-    formulaEquation: 'Conduction Delay = Distance / v_axon   (v_axon ≈ 1–100 m/s)  vs.  Hormone Transit ≈ seconds to minutes',
-    formulaCaption: 'Myelin insulation lets large vertebrate axons sprint at 50–100 m/s—fast enough for a robin to bank away from a hawk mid-flight.',
+      'Neurons deliver private millisecond pulses to exact muscle fibers (high ATP upkeep), while bloodstream hormones broadcast durable instructions to millions of cells cheaply.',
+    formulaEquation: 'Conduction Time  t = d / v_axon   (Myelinated v_axon ≈ 50–100 m/s)',
+    formulaCaption:
+      'Insulating myelin sheaths let action potentials leap node to node, cutting reaction times down to tens of milliseconds.',
     workedExample: {
-      title: 'Why Your Brain Burns 20% of Your Resting Energy',
-      problem: 'Your brain is only ~2% of your body mass yet consumes ~20% of your resting oxygen and glucose. Where does most of that ATP actually go?',
+      title: 'Why Your Brain Uses 20% of Your Resting Calories',
+      problem:
+        'Your brain weighs ~2% of your body mass yet burns ~20% of your resting oxygen and ATP. What cellular machine spends most of that energy?',
       steps: [
-        { expression: 'Every action potential lets Na⁺ leak IN and K⁺ leak OUT', explanation: 'Individual spikes are passive downhill ion flows.' },
-        { expression: 'Na⁺/K⁺-ATPase pumps burn massive ATP to pump 3 Na⁺ out / 2 K⁺ in', explanation: 'Keeping billions of neurons charged at −70 mV accounts for roughly half of the brain’s total ATP bill.' },
+        {
+          expression: 'Each spike lets Na⁺ flow IN and K⁺ flow OUT passively',
+          explanation: 'Firing a spike runs downhill down pre-built ion gradients.',
+        },
+        {
+          expression: 'Na⁺/K⁺-ATPase pumps burn ATP nonstop to bail 3 Na⁺ out / 2 K⁺ in',
+          explanation: 'Recharging billions of neuronal membranes costs roughly half of all brain ATP!',
+        },
       ],
-      takeaway: 'Millisecond neural speed is astonishingly expensive—which helps explain why stationary plants rely on slower chemical hormones instead!',
+      takeaway: 'Millisecond speed carries a steep energy price—explaining why plants coordinate with hormones instead of brains.',
     },
-    professorNoteTitle: 'How Frequency Encodes Intensity in All-or-Nothing Spikes',
-    professorNoteFormula: 'Stimulus Strength → Firing Rate f (Hz), NOT Spike Amplitude (+30 mV fixed)',
+    professorNoteTitle: 'Frequency Coding: How Fixed-Size Spikes Signal Gentle vs. Strong Touch',
+    professorNoteFormula: 'Stimulus Intensity → Spike Rate f (Hz),  NOT Spike Height (+30 mV fixed)',
     professorNoteBody:
-      'Hodgkin and Huxley’s Nobel-winning squid giant axon measurements (1952) proved that once threshold is crossed, action potential height stays constant (+30 to +40 mV) regardless of whether a feather or a stone touched your skin. Nervous systems therefore encode stimulus intensity via spike frequency (rate coding, e.g., 10 Hz vs. 200 Hz) and the number of active parallel fibers—essentially frequency-modulated digital pulses.',
+      'Alan Hodgkin and Andrew Huxley proved in squid giant axons (1952) that action potentials are "all-or-nothing": brushing your finger with a feather or pressing hard with a rock produces spikes of the EXACT same +30 mV height. Your nervous system encodes intensity by firing RATE—a feather triggers ~10 spikes per second, whereas strong pressure fires ~150 spikes per second across more parallel axons.',
     professorNoteValidity:
-      'Short local sensory interneurons (such as retinal bipolar cells) use smooth graded analog potentials rather than all-or-nothing spikes because distances are tiny (<100 µm).',
-    quizTitle: 'Predict the Effect of Blocking Voltage-Gated Sodium Channels',
-    quizPrompt: 'Pufferfish tetrodotoxin (TTX) and local dental anesthetics (lidocaine) selectively plug voltage-gated Na⁺ channels along sensory and motor axons.',
-    quizQuestion: 'Why does plugging voltage-gated Na⁺ channels numb pain immediately?',
+      'Tiny local interneurons (like retinal bipolar cells <100 µm long) use smooth graded voltage shifts without spikes because travel distance is microscopic.',
+    practiceTitle: 'Calculate Motor Nerve Transit Time to Your Foot',
+    practicePrompt:
+      'A myelinated motor axon running from your lower spinal cord down to your foot muscles is d = 1.2 meters long and conducts action potentials at v = 60 m/s. How many milliseconds (ms) does one spike take to reach your foot? (Recall 1 s = 1,000 ms.)',
+    mathInput: {
+      prompt: 'Enter the conduction time down the 1.2 m axon (in ms):',
+      correctAnswer: '20',
+      tolerance: 0.1,
+      unit: 'ms',
+      hint: 'First divide distance by speed: 1.2 m ÷ 60 m/s = 0.02 seconds. Then multiply by 1,000 ms/s!',
+      explanation:
+        't = 1.2 m ÷ 60 m/s = 0.02 s = 20 ms—fast enough to catch your balance on an icy sidewalk before you fall!',
+      misconceptions: [
+        {
+          value: '0.02',
+          feedback: '0.02 is the exact time in SECONDS! Multiply 0.02 s × 1,000 to express it in milliseconds (20 ms).',
+        },
+        {
+          value: '50',
+          feedback: 'Divide distance by speed (1.2 ÷ 60 = 0.02 s = 20 ms) rather than dividing 60 by 1.2.',
+        },
+      ],
+    },
+    quizTitle: 'Predict How Dental Anesthetic Numbs Pain',
+    quizPrompt:
+      'Local dental anesthetics (like lidocaine) temporarily plug voltage-gated Na⁺ channels along sensory axons in your gum.',
+    quizQuestion: 'Why does plugging Na⁺ channels stop pain immediately?',
     quizOptions: [
       {
         id: 'blocks-ap',
-        label: 'Without Na⁺ rushing into the axon, membranes cannot depolarize to fire or propagate action potentials to the brain',
+        label: 'Without Na⁺ rushing into the axon, the membrane cannot depolarize to fire or propagate action potentials to the brain',
         isCorrect: true,
-        feedback: 'Correct. Blocking Na⁺ influx prevents the rising phase of the action potential, silencing pain signals cleanly until the anesthetic wears off.',
+        feedback:
+          'Correct. Blocking Na⁺ influx prevents the rising phase of the action potential, pausing pain transmission reversibly.',
       },
       {
         id: 'destroys-hormones',
-        label: 'It dissolves all bloodstream hormones inside the cheek within one second',
+        label: 'Lidocaine dissolves all bloodstream hormones inside the mouth',
         isCorrect: false,
-        feedback: 'Lidocaine targets membrane Na⁺ channel proteins locally along nerve fibers rather than destroying bloodstream hormones.',
+        feedback:
+          'Lidocaine binds locally to axonal Na⁺ channel pores rather than destroying bloodstream hormones.',
       },
       {
-        id: 'faster-spikes',
-        label: 'Plugging Na⁺ channels makes neurons fire continuously at infinite speed',
+        id: 'infinite-spikes',
+        label: 'Plugging Na⁺ channels forces the nerve to fire at infinite speed',
         isCorrect: false,
-        feedback: 'Opening Na⁺ channels drives depolarization; blocking them halts spikes altogether.',
+        feedback:
+          'Na⁺ entry creates the spike; blocking Na⁺ gates silences firing completely.',
       },
       {
-        id: 'melts-myelin',
-        label: 'It permanently digests the myelin sheath off every nerve',
+        id: 'eats-myelin',
+        label: 'It permanently strips myelin insulation off every jaw nerve',
         isCorrect: false,
-        feedback: 'Local anesthetics bind reversibly to Na⁺ channel pores without damaging myelin structure.',
+        feedback:
+          'Local anesthetics unbind harmlessly within a couple of hours without damaging myelin.',
       },
     ],
     howWeKnow: {
       dataKind: 'direct-measurement',
-      dataLabel: 'Voltage-Clamp Electrophysiology (Hodgkin & Huxley, 1952)',
-      whatItEstablishes: 'Microelectrode voltage-clamp recordings directly measure millisecond Na⁺ inward currents, K⁺ outward currents, and single-vesicle quantal neurotransmitter release.',
-      whatRemainsUncertain: 'How networks of billions of dynamically changing synapses integrate memory, attention, and conscious perception remains one of biology’s deepest open frontiers.',
-      analogyLimit: 'Comparing a brain to a digital computer captures threshold firing, yet unlike fixed silicon gates, biological synapses continuously rewrite their own chemical weights and physical connections.',
+      dataLabel: 'Voltage-Clamp & Patch-Clamp Electrophysiology',
+      whatItEstablishes:
+        'Hodgkin & Huxley’s (1952) voltage clamp and Neher & Sakmann’s single-channel patch clamp directly measure picoampere ion currents across single Na⁺ and K⁺ channel proteins.',
+      whatRemainsUncertain:
+        'How billions of plastic synapses coordinate long-term memory consolidation and perception remains a central frontier of neuroscience.',
+      analogyLimit:
+        'Unlike fixed silicon computer gates, living synapses physically grow, prune, and reweight their chemical sensitivity with experience.',
       sources: [
         {
           citation: 'Hodgkin, A. L. & Huxley, A. F. (1952). A quantitative description of membrane current and its application to conduction and excitation in nerve.',
-          institutionOrJournal: 'Journal of Physiology / PubMed Central',
+          institutionOrJournal: 'Journal of Physiology / PMC',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1392413/',
         },
       ],
@@ -440,8 +577,9 @@ export const MODULE_6_PHYSIOLOGY_FEEDBACK: Lesson[] = [
       {
         targetSubjectId: 'ee',
         targetConcept: 'RC Membrane Circuits',
-        bridgeTitle: 'Every Axon Obeys RC Circuit Equations',
-        explanation: 'Hodgkin and Huxley literally modeled a neuron’s lipid membrane as a parallel capacitor and ion-channel resistors—connecting neurobiology directly to Electrical Engineering.',
+        bridgeTitle: 'Every Axon Obeys RC Circuit Physics',
+        explanation:
+          'Hodgkin and Huxley modeled the lipid bilayer as a capacitor in parallel with variable ion-channel resistors—linking biology to Electrical Engineering.',
         targetLessonId: 'ee-c-3-1',
       },
     ],
@@ -451,160 +589,208 @@ export const MODULE_6_PHYSIOLOGY_FEEDBACK: Lesson[] = [
     id: 'bio-c-6-4',
     unitId: 'bio-u6',
     courseCode: 'B6.4',
-    badgeLabel: 'Unfamiliar Case',
-    title: 'Unfamiliar Case: The Freezing Hummingbird at Midnight',
-    subtitle: 'Why a healthy hummingbird drops its body temperature from 40 °C to 15 °C overnight—and how to tell controlled torpor from hypothermia',
-    durationMinutes: 16,
+    badgeLabel: 'Mystery Case',
+    title: 'Midnight Hummingbird Torpor vs. Hypothermia',
+    subtitle: 'Why a healthy 3-gram hummingbird drops from 40 °C to 15 °C overnight—and how to prove its thermostat is still on',
+    durationMinutes: 7,
     difficulty: 'Intermediate',
     standardsTag: 'NGSS HS-LS1-3 · Adaptive Setpoint Resetting',
-    centralQuestion: 'On a chilly 8 °C mountain night, a 3-gram hummingbird hangs motionless on a twig with a body temperature of 15 °C and a heart rate down 90%—is it dying of hypothermia, or executing an active survival strategy?',
-    interactionSummary: 'Weigh two competing explanations for a cold, unresponsive hummingbird at night, then choose the decisive physiological observation separating regulated torpor from accidental freezing.',
-    observableOutcome: 'Distinguish regulated physiological setpoint lowering (torpor) from homeostatic failure (hypothermia) using metabolic and spontaneous-rewarming evidence.',
+    centralQuestion:
+      'On a cold mountain night, a 3-gram hummingbird hangs motionless on a branch at 15 °C instead of 40 °C—is it freezing to death, or running an energy-saving night mode?',
+    interactionSummary:
+      'Compare regulated nocturnal torpor against accidental hypothermia and pick the continuous pre-dawn measurement that separates them.',
+    observableOutcome:
+      'Distinguish active setpoint lowering (torpor) from homeostatic failure (hypothermia) using defended-floor and spontaneous-rewarming evidence.',
     prerequisiteIds: ['bio-c-6-1', 'bio-c-6-2'],
-    prerequisites: ['Negative feedback setpoints (B6.1) and SA/V heat loss (B1.3)'],
+    prerequisites: ['SA/V heat loss (B1.3) and negative feedback setpoints (B6.1)'],
     learningObjectives: [
-      'Calculate why a 3-gram hummingbird’s enormous surface-area-to-volume ratio threatens overnight starvation at 40 °C',
-      'Compare competing initial hypotheses (uncontrolled hypothermic failure vs. regulated setpoint reduction / torpor)',
-      'Identify the decisive evidence—defended lower setpoint + spontaneous internal rewarming before dawn—that proves active regulation',
+      'Explain why a 3-gram hummingbird’s huge surface-area-to-volume ratio risks overnight starvation at 40 °C',
+      'Calculate how lowering core temperature shrinks the heat-loss gradient ΔT = T_body − T_air',
+      'Identify defended minimum temperature + pre-dawn shivering arousal as proof of regulated torpor',
     ],
-    investigateTitle: 'Investigate the 15 °C Hummingbird at Midnight',
+    investigateTitle: 'Investigate the Cold Motionless Hummingbird at 2:00 AM',
     investigatePrompt:
-      'A field biologist finds a tiny 3-gram hummingbird perched motionless at 2:00 AM with body temperature 15 °C (instead of its daytime 40 °C) and breathing only a few times a minute. At first glance, BOTH accidental freezing AND deliberate energy-saving torpor fit a cold motionless bird. Pick one hypothesis, then pick the decisive test!',
+      'At 2:00 AM in 10 °C mountain air, a 3 g hummingbird has a 15 °C body temperature. From one snapshot, BOTH lethal hypothermia AND regulated {{term:homeostasis-feedback|torpor}} look identical! Pick a hypothesis and choose the decisive test.',
     investigateCallout:
-      'True homeostasis does NOT mean holding 40 °C at all costs—if holding 40 °C overnight would starve the bird to death before dawn, natural selection evolved a controlled "sleep-mode" thermostat!',
+      'Smart homeostasis is flexible: when holding 40 °C all night would burn more fat than a tiny bird can carry, natural selection dials the thermostat down until dawn!',
     investigateWidget: {
       type: 'bio-specimen-lab',
       visualKind: 'feedback-loop-svg',
       specimenTitle: 'Overnight Hummingbird Thermoregulation Puzzle',
       dataKind: 'direct-measurement',
       scaleLabel: '3 g Endotherm · Daytime 40 °C vs. Nighttime 15 °C',
-      caption: 'Comparing unregulated thermal collapse (hypothermia) against actively regulated setpoint lowering (nocturnal torpor).',
+      caption:
+        'Separating unregulated thermal collapse (hypothermia) from actively defended setpoint reduction (nocturnal torpor).',
       hotspots: [
         {
           id: 'tiny-mass',
           label: 'Extreme SA/V Ratio (3 g Bird)',
           xPct: 24,
           yPct: 48,
-          scaleNote: 'Highest mass-specific metabolic rate of any vertebrate',
-          observation: 'Staying at 40 °C through a cold 10-hour night would require more nectar fat than the bird’s tiny body can store.',
-          biologicalRole: 'Creates intense evolutionary pressure to cut overnight oxygen consumption by up to 80–90%.',
+          scaleNote: 'Huge skin area per gram of tissue',
+          observation:
+            'Staying 40 °C through a 10-hour cold night would burn more nectar fat than the bird’s tiny crop and body can store.',
+          biologicalRole: 'Drives strong selection to slash overnight fuel burn by ~85%.',
         },
         {
           id: 'defended-floor',
-          label: 'Defended Lower Setpoint (~12–15 °C)',
-          xPct: 50,
+          label: 'Defended Night Setpoint (~12–15 °C)',
+          xPct: 68,
           yPct: 48,
-          scaleNote: 'Still actively regulated—not passive cooling!',
-          observation: 'If outside air chills below 10 °C, the torpid bird actually INCREASES its metabolic rate to prevent its core from dropping below its new ~12 °C floor.',
-          biologicalRole: 'Proves the negative feedback thermostat is still switched ON—just dialed down to a fuel-saving nighttime floor.',
+          scaleNote: 'Thermostat dialed down, NOT broken!',
+          observation:
+            'If night air chills to 5 °C, the torpid bird boosts O₂ burn to hold its core at its ~12 °C safety floor, then shivers back to 40 °C before sunrise.',
+          biologicalRole: 'Proves closed-loop negative feedback stays active all night.',
         },
       ],
       mysteryPrompt:
-        'From a single 2:00 AM snapshot (body temperature 15 °C, motionless), BOTH accidental hypothermia and regulated torpor look identical! Select one hypothesis, then choose the decisive follow-up measurement.',
+        'Both Hypothesis A (regulated torpor) and Hypothesis B (accidental hypothermia) match a motionless 15 °C bird at 2:00 AM. Select one, then pick the decisive observation.',
       explanations: [
         {
           id: 'torpor',
-          label: 'Hypothesis A: Regulated nocturnal torpor — the bird deliberately lowered its hypothalamic setpoint to save fuel until dawn',
-          summary: 'Predicts the bird will actively defend a safe minimum (~12 °C) if air gets colder AND spontaneously rewarm itself back to 40 °C before sunrise using internal shivering.',
+          label: 'Hypothesis A: Regulated torpor — hypothalamic setpoint lowered deliberately until dawn',
+          summary:
+            'Predicts the bird defends a ~12 °C floor if air chills further AND rewarms itself to 40 °C before dawn in darkness.',
           consistentWithInitialData: true,
         },
         {
           id: 'hypothermia',
-          label: 'Hypothesis B: Accidental lethal hypothermia — its thermoregulation failed and it is passively freezing to ambient air temperature',
-          summary: 'Predicts body temperature will keep sinking passively toward 0 °C if outside air drops, and it will be unable to rewarm without an external heat lamp.',
+          label: 'Hypothesis B: Accidental hypothermia — thermoregulation failed and the bird is passively freezing',
+          summary:
+            'Predicts core temperature sinks passively toward air temperature and cannot rewarm without external heat.',
           consistentWithInitialData: true,
         },
         {
           id: 'cold-blooded',
-          label: 'Hypothesis C: Hummingbirds are reptiles that never generate internal body heat',
-          summary: 'Contradicted by daytime measurements showing active 40 °C flight in chilly mountain air.',
+          label: 'Hypothesis C: Hummingbirds are cold-blooded ectotherms day and night',
+          summary: 'Contradicted by active 40 °C hovering flight in chilly mountain mornings.',
           consistentWithInitialData: false,
         },
       ],
       followUpObservations: [
         {
           id: 'dawn-and-chill',
-          label: 'Monitor core temperature and O₂ consumption continuously until 5:30 AM (still dark and 6 °C outside) without warming the bird externally',
-          whatItMeasures: 'Whether the bird defends a lower temperature floor and spontaneously generates internal heat to rewarm before sunrise.',
-          observedOutcome: 'At 6 °C air, body temp holds steady near 12 °C (O₂ rises slightly to defend the floor); then at 5:00 AM in pitch darkness, intense shivering rockets body temp from 12 °C → 40 °C in 25 minutes!',
+          label: 'Track core temperature and O₂ use continuously until 5:30 AM in 6 °C darkness without external warming',
+          whatItMeasures: 'Tests floor defense and endogenous pre-dawn rewarming.',
+          observedOutcome:
+            'Core holds steady at ~12 °C in 6 °C air, then at 5:00 AM internal shivering warms the bird from 12 °C → 40 °C in 25 minutes!',
           distinguishes: true,
-          interpretation: 'Decisive! Passive hypothermia can never defend a lower floor or spontaneously rewarm in 6 °C darkness—proving regulated torpor.',
+          interpretation:
+            'Decisive! Passive hypothermia can neither defend a floor nor rewarm spontaneously in cold darkness.',
         },
         {
-          id: 'weigh-feathers',
-          label: 'Weigh the bird once at 2:00 AM and leave',
-          whatItMeasures: 'Single-timepoint body mass.',
+          id: 'weigh-once',
+          label: 'Weigh the bird once at 2:00 AM (3.1 g)',
+          whatItMeasures: 'Single-point body mass.',
           observedOutcome: 'Mass is 3.1 g.',
           distinguishes: false,
-          interpretation: 'Matches a healthy hummingbird’s mass, but cannot distinguish active torpor from early hypothermia.',
+          interpretation: 'Cannot tell whether the thermostat is active or broken.',
         },
         {
           id: 'measure-beak',
-          label: 'Measure bill length with calipers',
-          whatItMeasures: 'Feeding morphology.',
-          observedOutcome: 'Bill is 19 mm long.',
+          label: 'Measure beak length with calipers',
+          whatItMeasures: 'Flower-feeding anatomy.',
+          observedOutcome: 'Bill is 19 mm.',
           distinguishes: false,
-          interpretation: 'Unrelated to overnight thermoregulatory control.',
+          interpretation: 'Unrelated to overnight temperature control.',
         },
       ],
       analogyLimit:
-        'Calling torpor "mini-hibernation" captures its shared physiology, yet daily torpor reverses every single morning whereas seasonal hibernation runs for weeks in mammals like ground squirrels.',
+        'Torpor is often called "mini-hibernation," yet hummingbirds rewarm every morning whereas hibernating ground squirrels stay cold for weeks.',
     },
-    explainTitle: 'Dynamic Setpoints Solve Energy Crises',
+    explainTitle: 'Dynamic Setpoints Solve Overnight Energy Crises',
     explainPrompt:
-      'Hummingbirds teach a crucial lesson about physiological engineering: negative feedback is even smarter when the brain can turn the thermostat dial DOWN during predictable overnight fasts and crank it back UP before breakfast.',
-    formulaEquation: 'Heat Loss = C · (T_body − T_air)   →   Dropping T_body from 40 °C to 15 °C cuts ΔT by ~75% in 6 °C air',
-    formulaCaption: 'Narrowing the temperature gap to cold night air slashes both heat loss and Q₁₀ biochemical demand simultaneously.',
+      'Heat leaks out of an animal in direct proportion to the temperature gap ΔT between its warm body and cold night air. Lowering T_body shrinks ΔT dramatically.',
+    formulaEquation: 'Heat Loss Rate  Q̇ = C · (T_body − T_air) = C · ΔT',
+    formulaCaption:
+      'Dialing T_body down toward T_air slashes conductive heat loss and slows enzymatic ATP burn simultaneously.',
     workedExample: {
-      title: 'Quantifying Overnight Energy Savings in Torpor',
-      problem: 'On a 10 °C night, compare the temperature gradient ΔT = T_body − T_air when a hummingbird stays normothermic (40 °C) versus entering torpor (15 °C).',
+      title: 'Comparing Daytime vs. Torpor Heat-Loss Gradients',
+      problem:
+        'In 10 °C night air, compare ΔT = T_body − T_air if a hummingbird defends 40 °C versus dropping into 15 °C torpor.',
       steps: [
-        { expression: 'Normothermic ΔT = 40 − 10 = 30 °C', explanation: 'Steep gradient bleeds body heat rapidly across tiny wings and torso.' },
-        { expression: 'Torpor ΔT = 15 − 10 = 5 °C (a 6× smaller gradient!)', explanation: 'Combined with slower enzymatic rates at 15 °C, overnight fat consumption plunges by ~80–90%.' },
+        {
+          expression: 'Normothermic (40 °C): ΔT = 40 − 10 = 30 °C gap',
+          explanation: 'A steep 30 °C gradient bleeds body heat rapidly across thin skin.',
+        },
+        {
+          expression: 'Torpor (15 °C): ΔT = 15 − 10 = 5 °C gap (6× smaller!)',
+          explanation: 'Cutting ΔT from 30 °C to 5 °C slashes overnight fat loss by ~85%.',
+        },
       ],
-      takeaway: 'Without daily torpor, tiny mountain hummingbirds would run out of body fat before sunrise on cool nights.',
+      takeaway: 'Adjusting the setpoint turns survival math from impossible to effortless.',
     },
-    professorNoteTitle: 'Why Regulated Fever and Regulated Torpor Are Mirror Images',
-    professorNoteFormula: 'Fever: ↑ Setpoint (+2 °C)  |  Torpor: ↓ Setpoint (−25 °C)  |  Both = Active Control',
+    professorNoteTitle: 'Fever and Torpor Are Mirror-Image Setpoint Shifts',
+    professorNoteFormula: 'Fever: ↑ Setpoint (+2 °C)  |  Torpor: ↓ Setpoint (−25 °C)',
     professorNoteBody:
-      'Physiologists distinguish regulated setpoint changes from homeostatic failure by a single operational test: does the organism actively defend the new temperature against further perturbation? During human fever, shivering actively defends 39 °C (regulated hyperthermia, unlike heatstroke). During hummingbird torpor, defending ~12 °C against 4 °C air and rewarming endogenously before dawn proves regulated hypothermia—not thermal collapse.',
+      'Physiologists separate regulated setpoint shifts from broken homeostasis with one crisp test: does the body actively defend the new temperature? In influenza fever, shivering at 38.5 °C proves your hypothalamus raised its setpoint to ~39.5 °C to slow viral replication. In hummingbird torpor, burning extra O₂ to stay at 12 °C when outside air hits 4 °C proves active regulation at a lowered floor.',
     professorNoteValidity:
-      'Torpor carries an ecological trade-off: a 15 °C hummingbird cannot fly away from nocturnal predators for ~20 minutes while rewarming, so well-fed birds on warm nights often skip torpor.',
-    quizTitle: 'Distinguish Regulated Fever From Dangerous Heatstroke',
-    quizPrompt: 'Two hikers both have a body temperature of 39.5 °C. Hiker A has influenza and is shivering violently under a blanket feeling freezing cold. Hiker B just collapsed after running in 42 °C humid heat and feels burning hot.',
-    quizQuestion: 'Using the setpoint framework from this lesson, what distinguishes Hiker A from Hiker B?',
+      'A 15 °C torpid bird needs ~20 minutes of shivering before it can fly from predators, so fat-rich birds on warm nights often skip torpor.',
+    practiceTitle: 'Calculate the Reduced Heat-Loss Gradient in Torpor',
+    practicePrompt:
+      'On a chilly 8 °C mountain night, an Andean hummingbird lowers its core temperature from 40 °C down to a defended torpor setpoint of 14 °C. What is the remaining temperature difference ΔT = T_body − T_air between the torpid bird and the night air?',
+    mathInput: {
+      prompt: 'Enter the torpor temperature gradient ΔT (in °C):',
+      correctAnswer: '6',
+      tolerance: 0.1,
+      unit: '°C',
+      hint: 'Subtract the outside night air temperature (8 °C) from the bird’s torpid body temperature (14 °C).',
+      explanation:
+        'ΔT = 14 °C − 8 °C = 6 °C (compared to 40 − 8 = 32 °C if it had stayed normothermic—more than a 5-fold drop in heat-loss gradient!).',
+      misconceptions: [
+        {
+          value: '26',
+          feedback: '26 °C is how much the bird cooled from daytime (40 − 14); subtract air temperature from torpid body temperature (14 − 8 = 6 °C).',
+        },
+        {
+          value: '32',
+          feedback: '32 °C is the daytime gradient (40 − 8); use the 14 °C torpor body temperature (14 − 8 = 6 °C).',
+        },
+      ],
+    },
+    quizTitle: 'Separate Regulated Fever From Unregulated Heatstroke',
+    quizPrompt:
+      'Hiker A (with the flu) and Hiker B (exhausted in 42 °C desert heat) both have a 39.5 °C core temperature. Hiker A is shivering under a blanket feeling cold; Hiker B is flushed and dizzy.',
+    quizQuestion: 'How do their hypothalamic setpoints differ?',
     quizOptions: [
       {
         id: 'setpoint-diff',
-        label: 'Hiker A’s hypothalamic setpoint was actively raised to ~39.5 °C (regulated fever), whereas Hiker B’s setpoint is still 37 °C and cooling effectors failed (unregulated hyperthermia)',
+        label: 'Hiker A’s setpoint was actively raised to ~40 °C (regulated fever), whereas Hiker B’s setpoint is still 37 °C with overwhelmed cooling (heat stress)',
         isCorrect: true,
-        feedback: 'Correct. Shivering at 39.5 °C proves Hiker A’s brain is actively defending a raised setpoint, whereas Hiker B is trapped above an unchanged 37 °C setpoint.',
+        feedback:
+          'Correct. Shivering at 39.5 °C shows Hiker A’s hypothalamus is actively pushing temperature up to a raised immune setpoint.',
       },
       {
         id: 'both-broken',
         label: 'Both hikers have identical broken thermostats',
         isCorrect: false,
-        feedback: 'Hiker A’s thermostat is functioning normally at an elevated immune-signaled setpoint; Hiker B is suffering mechanical cooling failure.',
+        feedback:
+          'Fever is an immune-regulated setpoint increase, whereas heat exhaustion/stroke is cooling-capacity failure.',
       },
       {
         id: 'b-torpor',
-        label: 'Hiker B has entered adaptive daytime torpor',
+        label: 'Hiker B has entered energy-saving torpor',
         isCorrect: false,
-        feedback: 'Torpor lowers core temperature deliberately to save energy; collapsing at 39.5 °C in extreme heat is unregulated heat stress.',
+        feedback:
+          'Torpor lowers core temperature below normal; overheating at 39.5 °C is the opposite.',
       },
       {
-        id: 'a-hypothermia',
-        label: 'Hiker A is hypothermic because they feel cold',
+        id: 'a-hypothermic',
+        label: 'Hiker A is hypothermic because they feel chilly',
         isCorrect: false,
-        feedback: 'Feeling cold while at 39.5 °C happens precisely because actual body temperature is still slightly below the newly raised 40 °C fever setpoint.',
+        feedback:
+          'Hiker A feels chilly only because 39.5 °C sits slightly below their newly raised 40 °C fever setpoint.',
       },
     ],
     howWeKnow: {
       dataKind: 'direct-measurement',
-      dataLabel: 'Open-Flow Respirometry & Thermal IR Video',
-      whatItEstablishes: 'Continuous overnight O₂ respirometry and infrared thermography on wild Andean and North American hummingbirds confirm defended minimum setpoints (down to ~3.3 °C in high-altitude black metaltails!) and spontaneous pre-dawn arousal.',
-      whatRemainsUncertain: 'Exact neural circuits triggering nightly torpor entry decisions based on evening crop-nectar stores continue to be mapped.',
-      analogyLimit: 'Torpor is not unconscious fainting—even at 12 °C the brainstem maintains steady heart rhythm, respiratory control, and an internal dawn alarm clock.',
+      dataLabel: 'Open-Flow Respirometry & Infrared Thermography',
+      whatItEstablishes:
+        'Overnight O₂ respirometry and thermal video of wild Andean hummingbirds confirm defended minimum setpoints (down to ~3.3 °C in black metaltails!) and spontaneous pre-dawn arousal.',
+      whatRemainsUncertain:
+        'How evening fat sensors in the hummingbird brain decide each night whether to enter torpor is actively researched.',
+      analogyLimit:
+        'Torpor is not fainting—heart rhythm, breathing, and circadian dawn clocks stay tightly controlled.',
       sources: [
         {
           citation: 'Wolf, B. O. et al. (2020). Extreme and variable torpor among high-elevation Andean hummingbird species.',
@@ -616,9 +802,10 @@ export const MODULE_6_PHYSIOLOGY_FEEDBACK: Lesson[] = [
     connections: [
       {
         targetSubjectId: 'biology',
-        targetConcept: 'Winter Energy Budgets of Birds',
-        bridgeTitle: 'From Overnight Torpor to Backyard Robin Foraging',
-        explanation: 'Larger backyard robins rarely enter deep torpor—instead, their high winter caloric demand drives the intense lawn-foraging behavior you will investigate in Unit 8.',
+        targetConcept: 'Songbird Foraging Budgets',
+        bridgeTitle: 'From Overnight Torpor to Robin Lawn Foraging',
+        explanation:
+          'Larger robins stay near 40 °C all night—driving the intense morning worm hunting you will test in Unit 8.',
         targetLessonId: 'bio-c-8-2',
       },
     ],
@@ -628,123 +815,168 @@ export const MODULE_6_PHYSIOLOGY_FEEDBACK: Lesson[] = [
     id: 'bio-c-6-5',
     unitId: 'bio-u6',
     courseCode: 'B6.5',
-    badgeLabel: 'Daily-Life Observation',
-    title: 'Everyday Lens: Pulse Recovery, Pupil Reflex & Midday Wilt',
-    subtitle: 'Observing negative feedback loops in your own body and backyard plants within 60 seconds',
-    durationMinutes: 13,
+    badgeLabel: 'Everyday Biology',
+    title: 'Pulse Recovery, Pupil Reflex & Midday Wilt',
+    subtitle: 'Observing negative feedback loops in your own body and garden plants across milliseconds, minutes, and hours',
+    durationMinutes: 6,
     difficulty: 'Foundational',
     standardsTag: 'NGSS HS-LS1-3 · Everyday Physiology',
-    centralQuestion: 'Why does your heart pound for two minutes AFTER you finish climbing stairs, why do your pupils snap smaller in bright sunlight, and why do squash leaves droop at 2 PM yet perk up by sunset?',
-    interactionSummary: 'Compare three everyday homeostatic responses across millisecond neural reflexes, minute-scale cardiovascular recovery, and hour-scale plant water balance.',
-    observableOutcome: 'Identify sensor, signal speed, and effector inside three observable daily-life feedback loops in humans and plants.',
+    centralQuestion:
+      'Why do your pupils shrink in 0.2 seconds in bright sun, why does your heart pound for two minutes AFTER climbing stairs, and why do squash leaves droop at 2 PM yet perk up by dusk?',
+    interactionSummary:
+      'Compare three everyday feedback loops across millisecond nerve reflexes, minute-scale CO₂/pulse recovery, and hour-scale plant turgor balance.',
+    observableOutcome:
+      'Identify sensor, timescale, and effector across three observable feedback loops and calculate cardiac output.',
     prerequisiteIds: ['bio-c-6-1', 'bio-c-6-3'],
     prerequisites: ['Negative feedback (B6.1) and neural vs. hormonal speeds (B6.3)'],
     learningObjectives: [
-      'Trace the autonomic neural pupil light reflex (retinal photoreceptors → brainstem → iris sphincter) operating in ~200 ms',
-      'Explain why heart rate and breathing stay elevated after exercise to clear CO₂, repay oxygen debt, and restore blood pH',
-      'Connect reversible midday leaf wilt to stomatal closure and transpirational demand outpacing root water supply',
+      'Trace the 200 ms neural pupil reflex protecting retinal photoreceptors',
+      'Explain why brainstem chemoreceptors track dissolved blood CO₂ (pH) to drive breathing and heart output',
+      'Explain reversible afternoon leaf wilt via evaporation temporarily outpacing root uptake',
     ],
-    investigateTitle: 'Inspect Three Feedback Loops You Can Observe Today',
+    investigateTitle: 'Inspect Three Feedback Loops Across Timescales',
     investigatePrompt:
-      'Tap each everyday physiological response below. Notice how the speed of every loop matches the physical urgency of the disturbance—from 0.2-second retinal protection to 2-hour plant recovery.',
+      'Tap each everyday response below. Notice how natural selection matched each {{term:homeostasis-feedback|negative feedback}} speed—from fast {{term:action-potential|action potentials}} to gradual {{term:turgor-pressure|turgor pressure}} refill—to the urgency of the risk.',
     investigateCallout:
-      'Every time you catch your breath on a staircase landing or watch a garden squash leaf perk back up at dusk, you are watching closed-loop feedback restore cellular equilibrium in real time.',
+      'Every time you catch your breath on a stair landing or watch a garden plant perk back up at sunset, you are watching live homeostatic recovery!',
     investigateWidget: {
       type: 'bio-specimen-lab',
       visualKind: 'neuron-synapse-svg',
-      specimenTitle: 'Timescales of Living Feedback: Milliseconds to Hours',
+      specimenTitle: 'Timescales of Living Feedback: 0.2 Seconds to 2 Hours',
       dataKind: 'direct-measurement',
-      scaleLabel: 'Pupil Reflex (~0.2 s) · Pulse Recovery (~2 min) · Midday Wilt (~2 h)',
-      caption: 'Fast neural arcs protect retinas in fractions of a second, cardiorespiratory reflexes balance blood CO₂ in minutes, and osmotic stomata rebalance leaves over hours.',
+      scaleLabel: 'Pupil Reflex (~0.2 s) · Stair Pulse (~2 min) · Leaf Wilt (~2 h)',
+      caption:
+        'Fast neural reflexes shield retinas in split seconds, brainstem sensors clear blood CO₂ over minutes, and osmotic stomata refill leaves over hours.',
       hotspots: [
         {
           id: 'pupil',
           label: 'Pupil Light Reflex (~200 ms)',
           xPct: 24,
           yPct: 48,
-          scaleNote: 'Fast neural negative feedback',
-          observation: 'Stepping into noon sun triggers retinal ganglion cells → midbrain → parasympathetic motor fibers that constrict iris muscles in ~0.2 s.',
-          biologicalRole: 'Stabilizes light intensity striking delicate photoreceptors across a million-fold range of outdoor brightness.',
+          scaleNote: 'Fast neural arc',
+          observation:
+            'Stepping into bright sun fires retinal sensors → midbrain → iris muscle constriction in ~0.2 seconds.',
+          biologicalRole: 'Protects delicate photoreceptors from sudden light overload.',
         },
         {
           id: 'pulse',
           label: 'Post-Stair Pulse & Breathing (~2 min)',
           xPct: 50,
           yPct: 42,
-          scaleNote: 'Chemoreceptors track blood CO₂ & pH',
-          observation: 'Even after your legs stop moving, brainstem chemoreceptors detect elevated dissolved CO₂ (acidic H⁺) and keep breathing and heart rate high until arterial gas levels return to setpoint.',
-          biologicalRole: 'Restores blood pH (~7.40), clears lactate, and refills muscle myoglobin oxygen stores.',
+          scaleNote: 'Medulla tracks blood CO₂ / H⁺',
+          observation:
+            'After climbing stairs, muscle CO₂ lowers blood pH slightly; brainstem sensors keep heart rate and breathing elevated until CO₂ clears.',
+          biologicalRole: 'Restores arterial pH (~7.40) and repays muscle oxygen stores.',
         },
         {
           id: 'wilt',
-          label: 'Reversible Midday Leaf Wilt (~2 hours)',
+          label: 'Reversible Midday Wilt (~2 h)',
           xPct: 76,
           yPct: 52,
-          scaleNote: 'Hormonal (ABA) + hydraulic plant feedback',
-          observation: 'At hot 2 PM sun, transpiration temporarily outpaces root uptake, dropping leaf turgor and collapsing squash leaves into a drooping shade-angle until cool evening lets roots catch up.',
-          biologicalRole: 'Drooping reduces direct solar angle and triggers abscisic acid stomatal closure—saving the plant without permanent damage.',
+          scaleNote: 'ABA hormone + osmotic refill',
+          observation:
+            'Hot 2 PM sun evaporates leaf water faster than roots pull it up; cooler dusk slows evaporation so roots refill leaf turgor.',
+          biologicalRole: 'Drooping cuts solar heat load and closes stomata without permanent damage.',
         },
       ],
       dailyLifePrompt:
-        'Try this safe 2-minute self-check (optional): count your wrist pulse for 15 seconds while seated (×4 = resting BPM), climb one flight of stairs briskly, then measure immediately and again 2 minutes later. Watch negative feedback pull your heart rate cleanly back toward baseline!',
+        'Quick self-lab: count your seated wrist pulse for 15 s (×4 = BPM), walk briskly up one flight of stairs, and measure immediately vs. 2 minutes later to watch feedback recovery!',
       analogyLimit:
-        'People often assume you breathe faster after stairs strictly because you "ran out of oxygen"; in healthy people at sea level, brainstem chemoreceptors respond far more sharply to rising CO₂ (falling blood pH) than to slight O₂ dips.',
+        'Healthy people at sea level breathe harder after stairs mainly because brainstem sensors detect rising CO₂ (acidic H⁺), not because blood O₂ hit zero!',
     },
-    explainTitle: 'Signal Speed Matches Physical Risk',
+    explainTitle: 'Matching Loop Speed to Physical Urgency',
     explainPrompt:
-      'Natural selection tunes loop speed to hazard speed: bright sunlight can bleach retinas in a second (requiring fast myelinated nerves), whereas midday soil drying unfolds over hours (handled cheaply by guard-cell osmosis and ABA hormone).',
-    formulaEquation: 'CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻   →   Brainstem pH Drop Drives Faster Breathing',
-    formulaCaption: 'Dissolved CO₂ directly lowers cerebrospinal fluid pH, giving your brainstem an instant chemical meter of cellular respiration.',
+      'Bright sun can bleach retinas in a second (requiring fast nerves), stair exercise dumps CO₂ into blood over minutes (cardiorespiratory loop), and afternoon leaf drying unfolds over hours (stomatal osmosis).',
+    formulaEquation: 'Cardiac Output  CO = Heart Rate (BPM) × Stroke Volume (mL/beat)',
+    formulaCaption:
+      'During stair climbing, sympathetic nerves boost BOTH heart rate and stroke volume—multiplying blood flow up to 4–5× to clear CO₂ and deliver O₂.',
     workedExample: {
-      title: 'Why Holding Your Breath Makes You Feel Urgent Panic Before Oxygen Runs Out',
-      problem: 'During a 45-second breath-hold, arterial O₂ saturation still sits near ~96%, yet your chest feels an overwhelming urge to inhale. Which chemical sensor is shouting?',
+      title: 'Why Holding Your Breath Triggers Urgent Drive While O₂ Is Still 96%',
+      problem:
+        'Forty-five seconds into holding your breath, blood oxygen is still ~96% full, yet your chest feels an intense urge to breathe. What sensor is firing?',
       steps: [
-        { expression: 'Continuous cellular respiration keeps dumping CO₂ into blood', explanation: 'Without exhaling, dissolved CO₂ rises quickly and pushes H⁺ up (pH drops).' },
-        { expression: 'Medullary chemoreceptors detect the tiny pH drop → trigger urgent breathing drive', explanation: 'Tracking rising CO₂ acts as an early-warning alarm well before brain oxygen becomes critically low.' },
+        {
+          expression: 'CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻ (rising CO₂ acidifies blood)',
+          explanation: 'Cells keep making CO₂ every second; trapped CO₂ lowers cerebrospinal fluid pH.',
+        },
+        {
+          expression: 'Brainstem pH sensors fire urgent inhale command',
+          explanation: 'Tracking CO₂ build-up warns your brain early—long before O₂ drops dangerously low!',
+        },
       ],
-      takeaway: 'Your urge to breathe is primarily a CO₂-clearance negative feedback loop.',
+      takeaway: 'Your breathing drive is primarily a tight CO₂/pH negative feedback loop.',
     },
-    professorNoteTitle: 'Why Heart Rate Recovery Time Indexes Cardiovascular Fitness',
-    professorNoteFormula: 'HR(t) ≈ HR_rest + (HR_peak − HR_rest) · e⁻ᵗ/τ',
+    professorNoteTitle: 'Autonomic Push–Pull on the Heart’s Pacemaker',
+    professorNoteFormula: 'Sympathetic (Norepinephrine ↑ BPM)  vs.  Parasympathetic Vagus (Acetylcholine ↓ BPM)',
     professorNoteBody:
-      'When exercise stops, parasympathetic vagus-nerve acetylcholine rapidly slows the heart’s sinoatrial pacemaker while sympathetic norepinephrine withdraws. A fast 1-minute drop (>20–30 bpm) reflects responsive autonomic negative-feedback balance and high stroke-volume efficiency—demonstrating how simple noninvasive pulse measurements probe deep neural-endocrine control.',
+      'Just like insulin and glucagon steer blood sugar from opposite sides, two branches of your autonomic nervous system steer your heart’s sinoatrial pacemaker beat by beat. Climbing stairs activates sympathetic accelerator fibers; sitting down activates the vagus nerve brake, pulling heart rate exponentially back to baseline.',
     professorNoteValidity:
-      'At high altitude (>3,000 m), low ambient O₂ engages peripheral carotid-body oxygen sensors directly alongside CO₂ chemoreceptors.',
-    quizTitle: 'Explain Reversible Evening Recovery of a Drooping Garden Plant',
-    quizPrompt: 'At 2:00 PM on a hot sunny day, a well-watered backyard squash plant’s broad leaves droop noticeably. By 7:00 PM (with zero extra watering from the gardener), the exact same leaves stand crisp and upright again.',
-    quizQuestion: 'What physiological sequence explains why the leaves recovered on their own without watering?',
+      'Above 3,000 meters on high mountains, low atmospheric O₂ strongly recruits carotid-artery O₂ sensors alongside brainstem CO₂ sensors.',
+    practiceTitle: 'Calculate Resting Cardiac Output',
+    practicePrompt:
+      'While sitting quietly at rest, an adult’s heart beats at 70 beats per minute (BPM) and pumps 70 mL of blood with each beat (stroke volume). How many milliliters of blood does the heart pump per minute?',
+    mathInput: {
+      prompt: 'Enter resting cardiac output (in mL/min):',
+      correctAnswer: '4900',
+      tolerance: 1,
+      unit: 'mL/min',
+      hint: 'Multiply heart rate (70 beats/min) by stroke volume (70 mL/beat).',
+      explanation:
+        '70 beats/min × 70 mL/beat = 4,900 mL/min (4.9 liters per minute—nearly your entire body’s blood volume circulated every single minute at rest!).',
+      misconceptions: [
+        {
+          value: '140',
+          feedback: 'Multiply 70 × 70 (= 4,900 mL/min) rather than adding 70 + 70.',
+        },
+        {
+          value: '4.9',
+          feedback: '4.9 is the volume in LITERS/min! Multiply by 1,000 to enter milliliters per minute (4,900 mL/min).',
+        },
+      ],
+    },
+    quizTitle: 'Explain Evening Recovery of a Drooping Squash Plant',
+    quizPrompt:
+      'At 2:00 PM on a hot sunny day, a backyard squash plant’s broad leaves droop noticeably. By 7:00 PM—with zero extra watering—the exact same leaves stand crisp and upright again.',
+    quizQuestion: 'Why did the leaves recover on their own by evening?',
     quizOptions: [
       {
         id: 'evening-turgor',
-        label: 'As evening light and air temperature fell, stomatal evaporation dropped below root water uptake, refilling leaf vacuoles and restoring turgor pressure',
+        label: 'Cooler evening air slowed leaf evaporation below root water uptake, refilling leaf vacuoles and restoring turgor pressure',
         isCorrect: true,
-        feedback: 'Correct. Temporary midday wilt occurs whenever afternoon transpiration rate briefly outstrips root absorption rate; once evening slows evaporation, intact roots restore turgor naturally.',
+        feedback:
+          'Correct. Midday wilt happens when afternoon transpiration briefly outpaces root uptake; once evening slows water loss, moist roots re-pressurize the cells.',
       },
       {
         id: 'new-leaves',
-        label: 'The plant shed its wilted afternoon leaves and grew brand-new ones in five hours',
+        label: 'The plant grew brand-new leaves in five hours',
         isCorrect: false,
-        feedback: 'Leaf development takes days to weeks; evening recovery happens inside the exact same leaves via osmotic rehydration.',
+        feedback:
+          'New leaves take days to grow; the existing leaves rehydrated osmotically.',
       },
       {
-        id: 'dew-roots',
-        label: 'Leaves absorbed liquid rain directly through their waxy upper cuticles',
+        id: 'cuticle-rain',
+        label: 'Waxy upper leaf surfaces drank humidity straight out of dry evening air',
         isCorrect: false,
-        feedback: 'Waxy leaf cuticles repel surface water; rehydration comes up from moist soil through roots and xylem.',
+        feedback:
+          'Waxy cuticles block water passage; water refilled upward from damp soil via xylem.',
       },
       {
-        id: 'wood-stiff',
-        label: 'Squash leaves turned into rigid woody bark at 7:00 PM',
+        id: 'turned-wood',
+        label: 'Squash leaves turned into rigid woody bark at sunset',
         isCorrect: false,
-        feedback: 'Herbaceous squash leaves stay soft and non-woody; their upright stiffness relies strictly on positive vacuolar turgor pressure.',
+        feedback:
+          'Soft squash leaves rely strictly on vacuolar water turgor rather than woody lignin.',
       },
     ],
     howWeKnow: {
       dataKind: 'direct-measurement',
-      dataLabel: 'Human Cardiorespiratory Physiology & Field Plant Hydraulics',
-      whatItEstablishes: 'Pupillometry, capnography (end-tidal CO₂), ECG heart-rate recovery curves, and leaf water-potential measurements directly confirm closed-loop negative feedback across everyday human and plant physiology.',
-      whatRemainsUncertain: 'Individual genetic variation in chemoreceptor sensitivity and autonomic recovery kinetics across diverse ages and athletic histories remains actively studied in clinical physiology.',
-      analogyLimit: 'Reversible midday wilt differs sharply from permanent wilting point—once soil dries below root water potential, evening cooling alone cannot refill the plant.',
+      dataLabel: 'Capnography, ECG Recovery & Leaf Water-Potential Gauges',
+      whatItEstablishes:
+        'End-tidal CO₂ monitors, heart-rate recovery curves, and pressure-chamber leaf gauges directly confirm closed-loop negative feedback across everyday physiology.',
+      whatRemainsUncertain:
+        'Genetic differences in vagal recovery speed and chemoreceptor sensitivity across athletic training states remain actively studied.',
+      analogyLimit:
+        'Temporary midday wilt differs from permanent drought wilting—if soil dries completely, evening shade alone cannot refill leaf turgor.',
       sources: [
         {
           citation: 'Guyenet, P. G. & Bayliss, D. A. (2015). Neural Control of Breathing and CO₂ Homeostasis.',
@@ -757,9 +989,219 @@ export const MODULE_6_PHYSIOLOGY_FEEDBACK: Lesson[] = [
       {
         targetSubjectId: 'biology',
         targetConcept: 'Living Leaf Cell Turgor',
-        bridgeTitle: 'Back to the 400× Micrograph',
-        explanation: 'Evening recovery of a drooping garden leaf is the whole-plant expression of the exact vacuolar turgor you inspected at 400× in Unit 1.',
+        bridgeTitle: 'Back to the 400× Leaf Micrograph',
+        explanation:
+          'Evening squash-leaf recovery is the whole-garden view of the exact vacuolar turgor you inspected at 400× in Unit 1.',
         targetLessonId: 'bio-c-1-5',
+      },
+    ],
+  }),
+
+  buildBiologyLesson({
+    id: 'bio-c-6-6',
+    unitId: 'bio-u6',
+    courseCode: 'B6.6',
+    badgeLabel: 'Molecular Physiology',
+    title: 'Oxygen Delivery & the Hemoglobin Bohr Shift',
+    subtitle: 'How red blood cells automatically unload 3× more oxygen right where sprinting muscles need it most',
+    durationMinutes: 7,
+    difficulty: 'Intermediate',
+    standardsTag: 'NGSS HS-LS1-2 · HS-LS1-3 · Gas Transport & Allostery',
+    centralQuestion:
+      'Red blood cells have no nuclei or brains—so how does hemoglobin know to grab O₂ tightly in your lungs yet let go of 3× more O₂ inside a hot, hard-working leg muscle than in a resting arm?',
+    interactionSummary:
+      'Predict hemoglobin oxygen unloading across lung, resting-tissue, and acidic sprinting-muscle conditions and inspect replicate dissociation measurements.',
+    observableOutcome:
+      'Explain the Bohr effect (CO₂/H⁺ and heat lowering hemoglobin O₂ affinity) as automatic molecular feedback matching oxygen delivery to cellular respiration.',
+    prerequisiteIds: ['bio-c-6-1', 'bio-c-6-5'],
+    prerequisites: ['CO₂ blood chemistry (B6.5) and protein shape/function (B4.1)'],
+    learningObjectives: [
+      'Explain why lungs (high O₂, pH 7.4) load hemoglobin to ~98% saturation while resting tissues unload ~25% of carried O₂',
+      'Explain how rising CO₂ (acidic H⁺, pH 7.1) and warmth in sprinting muscle reshape hemoglobin to unload ~75% of its O₂',
+      'Calculate mL of O₂ delivered per deciliter of blood across resting vs. sprinting muscle beds',
+    ],
+    investigateTitle: 'Test How Muscle CO₂ & Acid Reshape Hemoglobin Unloading',
+    investigatePrompt:
+      'In 1904 Christian Bohr discovered a built-in molecular {{term:homeostasis-feedback|feedback}} marvel: the waste products of hard-working mitochondria (CO₂, H⁺ acid, and heat) tug on hemoglobin’s folded {{term:amino-acid|amino acid}} chains so it releases extra O₂ on the spot! Predict the sprinting unloading fraction below.',
+    investigateCallout:
+      'Hemoglobin needs no central dispatcher: wherever muscles burn ATP fastest, local CO₂ and H⁺ automatically loosen hemoglobin’s grip on oxygen!',
+    investigateWidget: {
+      type: 'bio-trial-experiment',
+      visualKind: 'feedback-loop-svg',
+      experimentTitle: 'Hemoglobin O₂ Unloading Fraction Across Tissue Conditions (n = 5 blood samples)',
+      dataKind: 'simulated-model',
+      dataSourceNote:
+        'Simulated blood-gas physiology dataset calibrated to human oxyhemoglobin dissociation curves (pO₂ = 40 mmHg resting pH 7.4 vs. pO₂ = 20 mmHg, pH 7.1, 39 °C sprinting muscle).',
+      question: 'When arterial blood (~98% O₂-saturated) flows through a warm, CO₂-rich sprinting leg muscle (pH 7.1) versus a resting muscle (pH 7.4), how much of its carried O₂ unloads?',
+      predictionOptions: [
+        {
+          id: 'bohr-boost',
+          label: 'Unloading jumps from ~25% at rest up to ~75% in sprinting muscle as acidic H⁺ and low local O₂ loosen hemoglobin’s grip (the Bohr shift)',
+          isSupported: true,
+          feedback:
+            'Supported! Resting tissue leaves ~75% O₂ reserve on hemoglobin, whereas acidic, warm, low-pO₂ sprinting capillaries automatically extract ~75% of carried oxygen!',
+        },
+        {
+          id: 'acid-locks',
+          label: 'Acidic CO₂ locks oxygen tighter onto hemoglobin so sprinting muscles receive LESS oxygen (only ~5%)',
+          isSupported: false,
+          feedback:
+            'Binding H⁺ and CO₂ stabilizes hemoglobin’s low-affinity T-state, releasing MORE oxygen into active tissues, not less.',
+        },
+        {
+          id: 'always-100',
+          label: 'Hemoglobin dumps 100% of its oxygen in every tissue even while you sleep',
+          isSupported: false,
+          feedback:
+            'At rest, venous blood returns ~75% saturated—keeping a built-in safety reserve ready for sudden sprinting!',
+        },
+      ],
+      metricLabel: 'Fraction of Carried O₂ Unloaded',
+      unit: '%',
+      treatments: [
+        {
+          id: 'resting-ctrl',
+          label: 'Resting Muscle · pH 7.4, 37 °C (Control)',
+          isControl: true,
+          setupSummary: 'Normal venous pO₂ = 40 mmHg, normal pH 7.40.',
+          replicates: [23, 26, 25, 24, 27],
+          unit: '%',
+          modelPrediction: 25,
+          interpretation: 'Unloads ~25% of bound O₂ for basal ATP demand; retains ~75% safety reserve.',
+        },
+        {
+          id: 'moderate-jog',
+          label: 'Brisk Jogging · pH 7.25, 38 °C',
+          setupSummary: 'Rising CO₂ and H⁺ shift the dissociation curve rightward.',
+          replicates: [51, 55, 53, 56, 50],
+          unit: '%',
+          modelPrediction: 53,
+          interpretation: 'Rightward Bohr shift more than doubles oxygen extraction per mL of blood.',
+        },
+        {
+          id: 'sprint-acid',
+          label: 'Sprinting Muscle · pH 7.10, 39 °C',
+          setupSummary: 'High mitochondrial CO₂, lactic H⁺, warmth, and low local pO₂ (20 mmHg).',
+          replicates: [73, 77, 75, 76, 74],
+          unit: '%',
+          modelPrediction: 75,
+          interpretation: 'Unloads ~75% of bound O₂—delivering 3× more O₂ per heartbeat right to sprinting fibers!',
+        },
+      ],
+      revisionPrompt:
+        'When that venous blood returns to your lungs and you exhale CO₂, blood pH rises back to 7.4—what happens to hemoglobin’s O₂ affinity inside lung capillaries?',
+      analogyLimit:
+        'Hemoglobin does not "sense need" consciously—H⁺ ions simply form salt bridges on histidine amino acids that favor the open oxygen-releasing shape.',
+    },
+    explainTitle: 'The Bohr Effect: Local Chemistry Directs Delivery',
+    explainPrompt:
+      'Active mitochondria consume O₂ and release CO₂ + heat. CO₂ forms H⁺ ions (`CO₂ + H₂O ⇌ H⁺ + HCO₃⁻`) that bind hemoglobin and nudge it to release extra O₂—then exhaling CO₂ in the lungs flips affinity right back high!',
+    formulaEquation: 'Hb(O₂)₄  +  H⁺ (from active muscle CO₂)  ⇌  HbH⁺  +  4 O₂ (Released to Muscle)',
+    formulaCaption:
+      'Reversible equilibrium: high H⁺ in working muscle pushes the reaction RIGHT (releasing O₂); high O₂ and exhaled CO₂ in lungs push it LEFT (reloading O₂).',
+    workedExample: {
+      title: 'Multiplying Cardiac Output Gain by Bohr Extraction Gain',
+      problem:
+        'During hard sprinting, cardiac blood flow increases ~4× AND local hemoglobin O₂ extraction rises 3× (from 25% to 75%). By what total factor does O₂ delivery to muscles increase?',
+      steps: [
+        {
+          expression: 'Blood flow multiplier (4×) × Extraction multiplier (3×) = 12× total O₂ delivery!',
+          explanation: 'Pumping faster and unloading smarter multiply together.',
+        },
+        {
+          expression: 'In the lungs: CO₂ exhaled → pH returns to 7.4 → Hb reloads to 98%',
+          explanation: 'Reversibility keeps pickup at the lungs nearly complete.',
+        },
+      ],
+      takeaway: 'Cooperative protein folding + local negative feedback boosts muscle O₂ supply >10-fold within seconds.',
+    },
+    professorNoteTitle: 'Why Fetal Hemoglobin Has Higher O₂ Affinity Than Maternal Blood',
+    professorNoteFormula: 'HbF (α₂γ₂) Affinity  >  Adult HbA (α₂β₂) Affinity Across the Placenta',
+    professorNoteBody:
+      'Across the placenta, a developing fetus must pull oxygen from its mother’s bloodstream rather than air. Human fetuses solve this by expressing gamma-globin chains (`HbF`) instead of adult beta-globin (`HbA`, the same gene mutated in sickle-cell disease from Lesson B4.1!). Because `HbF` binds oxygen slightly more tightly at the exact same pO₂, oxygen flows smoothly from maternal `HbA` onto fetal `HbF`—and that insight inspired modern gene therapies reactivating `HbF` to treat sickle-cell disease!',
+    professorNoteValidity:
+      'Carbon monoxide (CO) is lethal because it binds hemoglobin ~200× tighter than O₂ AND locks remaining subunits so tightly they cannot unload O₂ to tissues.',
+    practiceTitle: 'Calculate Oxygen Volume Unloaded in Sprinting Muscle',
+    practicePrompt:
+      'Every deciliter (100 mL) of fully oxygenated arterial blood carries 20 mL of bound O₂ gas. When that blood flows through warm, CO₂-rich sprinting leg capillaries and the Bohr shift triggers 75% unloading, how many mL of O₂ are delivered per deciliter of blood?',
+    mathInput: {
+      prompt: 'Enter the volume of O₂ unloaded per dL in sprinting muscle (in mL):',
+      correctAnswer: '15',
+      tolerance: 0.1,
+      unit: 'mL',
+      hint: 'Take 75% (0.75) of the 20 mL carried per deciliter: 20 × 0.75.',
+      explanation:
+        '20 mL/dL × 0.75 = 15 mL of O₂ delivered per deciliter of blood (3× the 5 mL/dL unloaded in resting tissue at 25%!).',
+      misconceptions: [
+        {
+          value: '5',
+          feedback: '5 mL/dL is the resting delivery (25% of 20 mL), or the remaining reserve left on venous blood during sprinting. Compute 75% of 20 mL!',
+        },
+        {
+          value: '75',
+          feedback: '75% is the percentage unloaded; multiply 20 mL × 0.75 to find milliliters of O₂.',
+        },
+      ],
+    },
+    quizTitle: 'Connect Unit 4 Gene Switching to Placental Oxygen Transfer',
+    quizPrompt:
+      'Inside the placenta, maternal red blood cells and fetal red blood cells pass close by without mixing, yet oxygen moves reliably from mother to fetus.',
+    quizQuestion: 'What molecular difference ensures oxygen transfers from maternal hemoglobin to fetal hemoglobin?',
+    quizOptions: [
+      {
+        id: 'fetal-affinity',
+        label: 'Fetal hemoglobin (HbF) uses gamma subunits with higher O₂-binding affinity than adult maternal hemoglobin (HbA), pulling dissolved O₂ onto fetal cells',
+        isCorrect: true,
+        feedback:
+          'Correct. Higher-affinity fetal HbF + maternal CO₂ transfer (double Bohr shift) drives efficient O₂ loading into fetal blood.',
+      },
+      {
+        id: 'fetus-lungs',
+        label: 'Fetal lungs breathe amniotic water to make extra oxygen',
+        isCorrect: false,
+        feedback:
+          'Amniotic fluid does not supply breathable O₂; 100% of fetal oxygen arrives across the placenta from maternal blood.',
+      },
+      {
+        id: 'active-o2-pump',
+        label: 'ATP-powered oxygen pumps actively push O₂ against its gradient',
+        isCorrect: false,
+        feedback:
+          'No biological membrane has an active O₂ pump—O₂ always moves by passive diffusion aided by hemoglobin affinity.',
+      },
+      {
+        id: 'no-hemoglobin',
+        label: 'Maternal blood lacks hemoglobin during pregnancy',
+        isCorrect: false,
+        feedback:
+          'Maternal red blood cells are packed with adult HbA carrying O₂ from her lungs to the placenta.',
+      },
+    ],
+    howWeKnow: {
+      dataKind: 'simulated-model',
+      dataLabel: 'Christian Bohr’s Blood-Gas Tonometry (1904) & Max Perutz X-Ray Crystallography',
+      whatItEstablishes:
+        'Blood tonometry curves and Max Perutz’s atomic X-ray structures of T-state (deoxy) vs. R-state (oxy) hemoglobin directly reveal the histidine salt bridges driving the Bohr effect.',
+      whatRemainsUncertain:
+        'Engineering stable cell-free artificial hemoglobin oxygen carriers for trauma ambulances without nitric-oxide side effects remains an active biomedical challenge.',
+      analogyLimit:
+        'Calling hemoglobin an "oxygen truck" is useful, except real trucks do not automatically dump 3× more cargo wherever road CO₂ rises!',
+      sources: [
+        {
+          citation: 'Perutz, M. F. (1970). Stereochemistry of cooperative effects in haemoglobin.',
+          institutionOrJournal: 'Nature',
+          url: 'https://www.nature.com/articles/228726a0',
+        },
+      ],
+    },
+    connections: [
+      {
+        targetSubjectId: 'biology',
+        targetConcept: 'Hemoglobin Codons & Sickle-Cell Therapy',
+        bridgeTitle: 'Revisit the Hemoglobin Gene in Unit 4',
+        explanation:
+          'Connect hemoglobin’s physiological Bohr shift directly back to the GAG → GUG beta-globin codon mutation in Lesson B4.1!',
+        targetLessonId: 'bio-code-of-life',
       },
     ],
   }),

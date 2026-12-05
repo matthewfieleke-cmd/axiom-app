@@ -40,7 +40,8 @@ test('All 16 core lessons (8 Flagship + 8 Explorer) start with Ground Zero and v
       lesson.subjectId === 'ce' ||
       lesson.subjectId === 'ee' ||
       lesson.subjectId === 'physics' ||
-      lesson.subjectId === 'chemistry'
+      lesson.subjectId === 'chemistry' ||
+      lesson.subjectId === 'biology'
     ) {
       assert.equal(firstStep.phase, 'Build & Discover', `${lesson.id} opens directly with Build & Discover`);
       assert.ok(firstStep.widget, `${lesson.id} Step 0 must launch immediately into an interactive widget`);
@@ -130,6 +131,25 @@ test('All 8 Explorer lessons follow the 5-step Brilliant-style mission arc with 
       assert.ok(lesson.steps[0].widget, `${lesson.id} Step 0 must launch immediately into interactive Ice Lattice widget`);
       assert.ok(lesson.steps[2].mathInput, `${lesson.id} Step 2 must have interactive iceberg buoyancy mathInput`);
       assert.ok(lesson.steps[3].quiz, `${lesson.id} Step 3 must have Apply It quiz`);
+      continue;
+    } else if (lesson.subjectId === 'biology') {
+      assert.equal(lesson.track, 'explorer');
+      assert.equal(lesson.courseCode, 'B7.1');
+      assert.equal(lesson.steps.length, 4, `${lesson.id} must have 4 steps`);
+      assert.ok(lesson.steps[0].widget, `${lesson.id} Step 0 must launch immediately into interactive Creature Evolution widget`);
+      assert.ok(lesson.steps[2].mathInput, `${lesson.id} Step 2 must have interactive survival mathInput`);
+      assert.ok(lesson.steps[3].quiz, `${lesson.id} Step 3 must have Apply It quiz`);
+      continue;
+    } else if (lesson.subjectId === 'bighistory') {
+      assert.equal(lesson.track, 'explorer');
+      assert.equal(lesson.courseCode, 'BH1.1');
+      assert.equal(lesson.badgeLabel, 'Explorer Entry');
+      assert.equal(lesson.steps.length, 6, `${lesson.id} must have 6 steps`);
+      assert.ok(lesson.steps[1].quiz, `${lesson.id} Step 1 must have Intuition Trap quiz`);
+      assert.ok(lesson.steps[2].widget, `${lesson.id} Step 2 must have Cosmic Calendar widget`);
+      assert.ok(lesson.steps[3].bigHistoryBadge, `${lesson.id} Step 3 must include Big History badge`);
+      assert.ok(lesson.steps[4].mathInput, `${lesson.id} Step 4 must have interactive Cosmic Calendar mathInput`);
+      assert.ok(lesson.steps[5].quiz, `${lesson.id} Step 5 must have Mini-Boss Challenge quiz`);
       continue;
     } else {
       assert.equal(lesson.track, 'explorer');

@@ -25,7 +25,7 @@ export const BIGHISTORY_COURSE_MODULES: BigHistoryCourseModule[] = [
     title: 'Cosmic Light & Deep Time',
     summary: 'Zoom cleanly from 13.8 billion years down to a human lifetime and read starlight, redshift, and the 2.725 K microwave sky.',
     puzzleQuestion: 'How can light tell us what the universe was like before Earth existed?',
-    estimatedHours: 2.5,
+    estimatedHours: 1.2,
     lessons: BH_MODULE_1_LESSONS,
   },
   {
@@ -34,7 +34,7 @@ export const BIGHISTORY_COURSE_MODULES: BigHistoryCourseModule[] = [
     title: 'Stars & the Origins of Elements',
     summary: 'Trace how fusion inside stars, supernova explosions, and neutron-star mergers forged carbon, oxygen, iron, and gold.',
     puzzleQuestion: 'Why does Earth have iron and gold when the early universe was almost all hydrogen and helium?',
-    estimatedHours: 2.5,
+    estimatedHours: 1.2,
     lessons: BH_MODULE_2_LESSONS,
   },
   {
@@ -43,7 +43,7 @@ export const BIGHISTORY_COURSE_MODULES: BigHistoryCourseModule[] = [
     title: 'Earth, Stone & Provenance',
     summary: 'Clock a 4.54-billion-year planet, prove moving continents, and separate where a rock formed from how it reached an inland city step.',
     puzzleQuestion: 'Do the seashells in these city steps mean the city was once underwater?',
-    estimatedHours: 3.0,
+    estimatedHours: 1.0,
     lessons: BH_MODULE_3_LESSONS,
   },
   {
@@ -52,7 +52,7 @@ export const BIGHISTORY_COURSE_MODULES: BigHistoryCourseModule[] = [
     title: 'Life & Lost Atmospheres',
     summary: 'Read banded iron formations, endosymbiosis, the 2-cm K–Pg clay layer, and Antarctic coal to see how life and contingency remade Earth.',
     puzzleQuestion: 'How can rocks preserve evidence of an atmosphere nobody breathed and worlds long gone?',
-    estimatedHours: 2.5,
+    estimatedHours: 1.0,
     lessons: BH_MODULE_4_LESSONS,
   },
   {
@@ -61,7 +61,7 @@ export const BIGHISTORY_COURSE_MODULES: BigHistoryCourseModule[] = [
     title: 'Human Origins & Shared Knowledge',
     summary: 'Follow pan-African Homo sapiens origins, Ice-Age sea crossings, Lake Otero footprints, and why human knowledge lives in connected networks.',
     puzzleQuestion: 'How did one African species cross open oceans and accumulate knowledge across generations?',
-    estimatedHours: 2.5,
+    estimatedHours: 1.0,
     lessons: BH_MODULE_5_LESSONS,
   },
   {
@@ -70,7 +70,7 @@ export const BIGHISTORY_COURSE_MODULES: BigHistoryCourseModule[] = [
     title: 'Regional Origins of Agriculture',
     summary: 'Inspect microscopic rachis scars, ten independent regional cradles, real trade-offs of early farming, and the 11,000-year story in sourdough bread.',
     puzzleQuestion: 'Why did farming begin at different times and take such different forms around the world?',
-    estimatedHours: 2.5,
+    estimatedHours: 1.0,
     lessons: BH_MODULE_6_LESSONS,
   },
   {
@@ -79,7 +79,7 @@ export const BIGHISTORY_COURSE_MODULES: BigHistoryCourseModule[] = [
     title: 'Cities, Writing & Connected Worlds',
     summary: 'Decode Uruk accounting tablets, compare diverse city plans, dive onto the Uluburun shipwreck, and trace Potosí silver and the Columbian Exchange.',
     puzzleQuestion: 'How did dense cities organize strangers and what changed when separate hemispheres reconnected?',
-    estimatedHours: 2.5,
+    estimatedHours: 1.0,
     lessons: BH_MODULE_7_LESSONS,
   },
   {
@@ -88,7 +88,7 @@ export const BIGHISTORY_COURSE_MODULES: BigHistoryCourseModule[] = [
     title: 'Energy, Earth Systems & Capstone',
     summary: 'Connect buried Carboniferous coal, Mauna Loa CO₂, stratospheric fingerprints, synthetic nitrogen, and build your own 3-timescale everyday object history.',
     puzzleQuestion: 'How did fossil energy reshape Earth systems—and how can you trace your own morning across scales?',
-    estimatedHours: 3.0,
+    estimatedHours: 1.0,
     lessons: BH_MODULE_8_LESSONS,
   },
 ];

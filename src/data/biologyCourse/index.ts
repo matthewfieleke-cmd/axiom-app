@@ -24,96 +24,96 @@ export const BIOLOGY_COURSE_MODULES: BiologyCourseModule[] = [
     id: 'bio-u1',
     number: 1,
     title: 'Cells & Membranes',
-    subtitle: 'Boundaries, Osmosis & Microscopy',
+    subtitle: 'Boundaries, Osmosis & Endosymbiosis',
     puzzleQuestion: 'What do a bacterium, yeast, maple leaf, and robin share—and why doesn’t a pond cell burst?',
     summary:
-      'Inspect cells across four kingdoms, measure replicate osmosis trials, calculate surface-to-volume limits, and connect living 400× leaf micrographs to everyday crisp produce.',
+      'Inspect cells across four kingdoms, measure replicate osmosis trials, calculate surface-to-volume limits, watch active Paramecium pumps, read 400× leaf micrographs, and uncover endosymbiosis.',
     description:
-      'Inspect cells across four kingdoms, measure replicate osmosis trials, calculate surface-to-volume limits, and connect living 400× leaf micrographs to everyday crisp produce.',
+      'Inspect cells across four kingdoms, measure replicate osmosis trials, calculate surface-to-volume limits, watch active Paramecium pumps, read 400× leaf micrographs, and uncover endosymbiosis.',
     lessons: MODULE_1_CELLS_MEMBRANES,
   },
   {
     id: 'bio-u2',
     number: 2,
     title: 'Metabolism & Carbon',
-    subtitle: 'Enzymes, Wood Carbon & Respiration',
+    subtitle: 'Enzymes, Wood Carbon & Leaf Pigments',
     puzzleQuestion: 'Where did the carbon in a wooden spoon come from—and how can a seedling grow in total darkness?',
     summary:
-      'Trace carbon atoms from air CO₂ into solid maple wood via ¹³C isotopes, solve the dark-sprouting bean dry-mass paradox, investigate white Ghost Pipe, and measure yeast fermentation.',
+      'Explore enzyme catalysis, trace wooden-spoon carbon from air CO₂ via ¹³C isotopes, solve the dark-sprouted bean mass paradox, investigate white Ghost Pipe, test fermentation, and decode autumn leaf colors.',
     description:
-      'Trace carbon atoms from air CO₂ into solid maple wood via ¹³C isotopes, solve the dark-sprouting bean dry-mass paradox, investigate white Ghost Pipe, and measure yeast fermentation.',
+      'Explore enzyme catalysis, trace wooden-spoon carbon from air CO₂ via ¹³C isotopes, solve the dark-sprouted bean mass paradox, investigate white Ghost Pipe, test fermentation, and decode autumn leaf colors.',
     lessons: MODULE_2_METABOLISM_CARBON,
   },
   {
     id: 'bio-u3',
     number: 3,
     title: 'Plant Plumbing & Growth',
-    subtitle: 'Stomata, Xylem & Radial Cambium',
+    subtitle: 'Stomata, Xylem, Cambium & Roots',
     puzzleQuestion: 'How does water climb a 30-meter maple without a heart—and how does a tree swallow a metal fence?',
     summary:
-      'Explore leaf gas-exchange trade-offs, test transpiration pull in potometers, read annual cambium rings, investigate nocturnal desert cacti, and decode fence-swallowing street trees.',
+      'Balance leaf stomatal trade-offs, test xylem transpiration pull, read annual cambium rings, investigate night-breathing desert cacti, decode fence-swallowing trees, and inspect root-hair Casparian gates.',
     description:
-      'Explore leaf gas-exchange trade-offs, test transpiration pull in potometers, read annual cambium rings, investigate nocturnal desert cacti, and decode fence-swallowing street trees.',
+      'Balance leaf stomatal trade-offs, test xylem transpiration pull, read annual cambium rings, investigate night-breathing desert cacti, decode fence-swallowing trees, and inspect root-hair Casparian gates.',
     lessons: MODULE_3_PLANT_PLUMBING_GROWTH,
   },
   {
     id: 'bio-u4',
     number: 4,
     title: 'DNA & Inheritance',
-    subtitle: 'Cell Division, Gene Switches & Variation',
-    puzzleQuestion: 'If a maple leaf and root share identical DNA, why do they look nothing alike—and why do clones bloom two colors?',
+    subtitle: 'Codons, Division, Switches & Variation',
+    puzzleQuestion: 'How do four DNA letters fold proteins—and why do genetically identical hydrangea clones bloom two colors?',
     summary:
-      'Contrast mitosis and meiosis, inspect gene-regulatory switches, connect Mendelian crosses to smooth polygenic curves, and solve clonal hydrangea plasticity with common-garden tests.',
+      'Translate DNA codons into hemoglobin, contrast mitosis and meiosis, inspect gene switches, connect Mendelian crosses to polygenic bell curves, and test clonal plasticity.',
     description:
-      'Contrast mitosis and meiosis, inspect gene-regulatory switches, connect Mendelian crosses to smooth polygenic curves, and solve clonal hydrangea plasticity with common-garden tests.',
+      'Translate DNA codons into hemoglobin, contrast mitosis and meiosis, inspect gene switches, connect Mendelian crosses to polygenic bell curves, and test clonal plasticity.',
     lessons: MODULE_4_DNA_INHERITANCE,
   },
   {
     id: 'bio-u5',
     number: 5,
     title: 'Growth & Development',
-    subtitle: 'Morphogens, Auxin & Light Switches',
-    puzzleQuestion: 'How does a plant bend toward a window without eyes—and why does a dark-sprouted bean stretch pale and tall?',
+    subtitle: 'Morphogens, Auxin, Clocks & Apoptosis',
+    puzzleQuestion: 'How does a plant bend toward light without eyes—and how were five fingers carved out of an embryonic paddle?',
     summary:
-      'Map embryonic morphogen gradients, recreate Darwin’s phototropism tip controls, analyze seasonal dormancy clocks, test wind-sculpted oak clones, and read dark vs. sunlit bean sprouts.',
+      'Map embryonic morphogen gradients, run Darwin’s auxin tip controls, count winter dormancy chill hours, test wind-sculpted oak clones, compare dark vs. sunlit beans, and sculpt digits via apoptosis.',
     description:
-      'Map embryonic morphogen gradients, recreate Darwin’s phototropism tip controls, analyze seasonal dormancy clocks, test wind-sculpted oak clones, and read dark vs. sunlit bean sprouts.',
+      'Map embryonic morphogen gradients, run Darwin’s auxin tip controls, count winter dormancy chill hours, test wind-sculpted oak clones, compare dark vs. sunlit beans, and sculpt digits via apoptosis.',
     lessons: MODULE_5_GROWTH_DEVELOPMENT,
   },
   {
     id: 'bio-u6',
     number: 6,
     title: 'Physiology & Feedback',
-    subtitle: 'Homeostasis, Hormones & Neurons',
-    puzzleQuestion: 'How does a robin stay 40 °C in winter snow—and why does a healthy hummingbird cool to 15 °C overnight?',
+    subtitle: 'Homeostasis, Hormones, Nerves & O₂',
+    puzzleQuestion: 'How does a robin stay 40 °C in winter snow—and how does blood unload 3× more O₂ in sprinting legs?',
     summary:
-      'Trace negative feedback loops, inspect replicate blood-glucose curves, compare millisecond neurons with hormones, separate hummingbird torpor from hypothermia, and test everyday reflexes.',
+      'Trace negative feedback loops, inspect insulin/glucagon curves, compare fast axons with hormones, separate hummingbird torpor from hypothermia, test reflexes, and quantify the hemoglobin Bohr shift.',
     description:
-      'Trace negative feedback loops, inspect replicate blood-glucose curves, compare millisecond neurons with hormones, separate hummingbird torpor from hypothermia, and test everyday reflexes.',
+      'Trace negative feedback loops, inspect insulin/glucagon curves, compare fast axons with hormones, separate hummingbird torpor from hypothermia, test reflexes, and quantify the hemoglobin Bohr shift.',
     lessons: MODULE_6_PHYSIOLOGY_FEEDBACK,
   },
   {
     id: 'bio-u7',
     number: 7,
     title: 'Evolution & Ancestry',
-    subtitle: 'Homology, Selection & Genetic Drift',
-    puzzleQuestion: 'Why do my hand, a bat’s wing, and a whale’s flipper share the same bones—and how fast can microbes evolve?',
+    subtitle: 'Selection, Homology & Genetic Drift',
+    puzzleQuestion: 'Why do hands, bat wings, and whale flippers share bones—and how fast do finches and microbes evolve?',
     summary:
-      'Compare tetrapod limb homology, simulate finch beak heritability and drift across generations, watch antibiotic resistance unfold, solve blind cavefish genetics, and track peppered moth reversals.',
+      'Guide an Ice Age herd through selection, compare tetrapod limb homology, simulate finch heritability and drift, track antibiotic resistance, test blind cavefish genetics, and reverse peppered moth camouflage.',
     description:
-      'Compare tetrapod limb homology, simulate finch beak heritability and drift across generations, watch antibiotic resistance unfold, solve blind cavefish genetics, and track peppered moth reversals.',
+      'Guide an Ice Age herd through selection, compare tetrapod limb homology, simulate finch heritability and drift, track antibiotic resistance, test blind cavefish genetics, and reverse peppered moth camouflage.',
     lessons: MODULE_7_EVOLUTION_ANCESTRY,
   },
   {
     id: 'bio-u8',
     number: 8,
     title: 'Ecology & Field Notebook',
-    subtitle: 'Decomposers, Food Webs & 3-Scale Capstone',
-    puzzleQuestion: 'Where do last autumn’s leaves go—and why are five robins gathered on one damp patch of lawn?',
+    subtitle: 'Decomposers, Cascades, K & Capstone',
+    puzzleQuestion: 'Where do autumn leaves go, why does removing one sea star collapse a shore, and what sets carrying capacity?',
     summary:
-      'Follow white-rot fungi cycling fallen wood, test competing explanations for backyard robin aggregations, analyze keystone sea star removals, and finish with your 3-Scale Organism Field Notebook.',
+      'Follow white-rot fungi cycling dead wood, solve park robin foraging clusters, trace 10% pyramids, analyze Paine’s keystone sea stars, model S-curve carrying capacity K, and build your 3-Scale Field Notebook.',
     description:
-      'Follow white-rot fungi cycling fallen wood, test competing explanations for backyard robin aggregations, analyze keystone sea star removals, and finish with your 3-Scale Organism Field Notebook.',
+      'Follow white-rot fungi cycling dead wood, solve park robin foraging clusters, trace 10% pyramids, analyze Paine’s keystone sea stars, model S-curve carrying capacity K, and build your 3-Scale Field Notebook.',
     lessons: MODULE_8_ECOLOGY_CAPSTONE,
   },
 ];

@@ -1,5 +1,6 @@
 import type { Lesson } from '../../types/curriculum';
 import { buildBigHistoryLesson } from './lessonFactory';
+import { BIG_HISTORY_PRACTICE_BY_ID, toBigHistoryMathInput } from './bigHistoryPractice';
 
 const CAPSTONE_LESSON_BH85: Lesson = {
   id: 'bh-c-8-5',
@@ -14,8 +15,8 @@ const CAPSTONE_LESSON_BH85: Lesson = {
   observableOutcome:
     'Construct a verified 3-timescale history of an everyday object backed by dating methods and archives, including an explicit honest limit on what current evidence cannot yet establish.',
   prerequisiteIds: ['bh-c-8-4'],
-  prerequisites: ['BH8.4 Synthetic Nitrogen & Coastal Waters'],
-  title: 'Course Capstone: Trace One Everyday Object Across Three Timescales',
+  prerequisites: ['BH8.4 How Synthetic Nitrogen Feeds Billions & Alters Coasts'],
+  title: 'Trace One Everyday Object Across Three Timescales',
   subtitle:
     'Return to our opening question: “How did the world I woke up in this morning come to exist, and how could anyone know?” Pick an everyday object, assemble its evidence across scales, and mark one honest boundary where your evidence stops.',
   durationMinutes: 10,
@@ -29,7 +30,7 @@ const CAPSTONE_LESSON_BH85: Lesson = {
   steps: [
     {
       id: 'bh-c-8-5-s1',
-      phase: 'Capstone Workbench',
+      phase: 'Build & Discover',
       title: 'Build Your Three-Timescale Object History',
       prompt:
         'Select ONE everyday object below (a loaf of sourdough bread, a limestone city step, a ceramic mug of tap water, or the copper wire and glass in a smartphone). Select valid evidence-backed links covering all 3 timescales (Cosmic/Geological, Biological/Agricultural, Historical/Industrial), reject any unsupported distractor, and choose ONE honest link you still cannot establish without further lab or archival evidence.',
@@ -42,7 +43,7 @@ const CAPSTONE_LESSON_BH85: Lesson = {
     },
     {
       id: 'bh-c-8-5-s2',
-      phase: 'Evidence & Scale',
+      phase: 'Why It Works',
       title: 'The Unified Method Behind Every Unit of This Course',
       prompt:
         'Whether you are examining starlight from 13 billion years ago, fossil shells in an Atlanta step, charred grass scars in Jordan, or CO₂ bubbles in Antarctic ice, the same four-question discipline powers all of Big History:',
@@ -103,8 +104,15 @@ const CAPSTONE_LESSON_BH85: Lesson = {
       },
     },
     {
+      id: 'bh-c-8-5-s3-calc',
+      phase: 'Your Turn',
+      title: BIG_HISTORY_PRACTICE_BY_ID['bh-c-8-5'].title,
+      prompt: BIG_HISTORY_PRACTICE_BY_ID['bh-c-8-5'].prompt,
+      mathInput: toBigHistoryMathInput(BIG_HISTORY_PRACTICE_BY_ID['bh-c-8-5']),
+    },
+    {
       id: 'bh-c-8-5-s3',
-      phase: 'Final Reflection',
+      phase: 'Apply It',
       title: 'Spotting Honest Evidence Boundaries',
       prompt: 'Before completing the Big History course, test the capstone habit one last time.',
       quiz: {
@@ -603,7 +611,7 @@ export const BH_MODULE_8_LESSONS: Lesson[] = [
     unitId: 'bh-u8',
     courseCode: 'BH8.4',
     badgeLabel: 'Transfer Case',
-    title: 'Transfer Case: How Synthetic Nitrogen Feeds Billions & Alters Coasts',
+    title: 'How Synthetic Nitrogen Feeds Billions & Alters Coasts',
     subtitle: 'Air is 78% nitrogen, yet plants cannot breathe N₂ directly—discover the 1913 chemical breakthrough inside half the protein atoms in your body and its unexpected Earth-system footprint.',
     durationMinutes: 7,
     difficulty: 'Intermediate',

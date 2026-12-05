@@ -83,6 +83,22 @@ const enrichedExpChemIceFloats =
   CHEMISTRY_COURSE_LESSONS.find((l) => l.id === 'exp-chem-ice-floats') ??
   applyScholarlyEnrichment([expChemIceFloatsLesson])[0];
 
+const enrichedBioCodeOfLife =
+  BIOLOGY_COURSE_LESSONS.find((l) => l.id === 'bio-code-of-life') ??
+  applyScholarlyEnrichment([bioCodeOfLifeLesson])[0];
+
+const enrichedExpBioIceAgeCreature =
+  BIOLOGY_COURSE_LESSONS.find((l) => l.id === 'exp-bio-ice-age-creature') ??
+  applyScholarlyEnrichment([expBioIceAgeCreatureLesson])[0];
+
+const enrichedBigHistoryStars =
+  BIGHISTORY_COURSE_LESSONS.find((l) => l.id === 'bighistory-stars') ??
+  applyScholarlyEnrichment([bigHistoryStarsLesson])[0];
+
+const enrichedExpBigHistoryCosmicCalendar =
+  BIGHISTORY_COURSE_LESSONS.find((l) => l.id === 'exp-bighistory-cosmic-calendar') ??
+  applyScholarlyEnrichment([expBigHistoryCosmicCalendarLesson])[0];
+
 export const FLAGSHIP_LESSONS: Lesson[] = [
   enrichedMathDerivative,
   enrichedCsBinarySearch,
@@ -90,10 +106,8 @@ export const FLAGSHIP_LESSONS: Lesson[] = [
   enrichedEeOhmsLaw,
   enrichedPhysicsOrbit,
   enrichedChemBonding,
-  ...applyScholarlyEnrichment([
-    bioCodeOfLifeLesson,
-    bigHistoryStarsLesson,
-  ]),
+  enrichedBioCodeOfLife,
+  enrichedBigHistoryStars,
 ];
 
 export const EXPLORER_LESSONS: Lesson[] = [
@@ -103,10 +117,8 @@ export const EXPLORER_LESSONS: Lesson[] = [
   enrichedExpEeLedCircuit,
   enrichedExpPhysicsMarsLander,
   enrichedExpChemIceFloats,
-  ...applyScholarlyEnrichment([
-    expBioIceAgeCreatureLesson,
-    expBigHistoryCosmicCalendarLesson,
-  ]),
+  enrichedExpBioIceAgeCreature,
+  enrichedExpBigHistoryCosmicCalendar,
 ];
 
 export const CORE_DISCOVERY_LESSONS: Lesson[] = [
@@ -121,26 +133,8 @@ export const ALL_LESSONS: Lesson[] = [
   ...EE_COURSE_LESSONS,
   ...PHYSICS_COURSE_LESSONS,
   ...CHEMISTRY_COURSE_LESSONS,
-  ...FLAGSHIP_LESSONS.filter(
-    (l) =>
-      l.subjectId !== 'math' &&
-      l.subjectId !== 'cs' &&
-      l.subjectId !== 'ce' &&
-      l.subjectId !== 'ee' &&
-      l.subjectId !== 'physics' &&
-      l.subjectId !== 'chemistry'
-  ),
-  ...EXPLORER_LESSONS.filter(
-    (l) =>
-      l.subjectId !== 'math' &&
-      l.subjectId !== 'cs' &&
-      l.subjectId !== 'ce' &&
-      l.subjectId !== 'ee' &&
-      l.subjectId !== 'physics' &&
-      l.subjectId !== 'chemistry'
-  ),
-  ...BIGHISTORY_COURSE_LESSONS,
   ...BIOLOGY_COURSE_LESSONS,
+  ...BIGHISTORY_COURSE_LESSONS,
 ];
 
 export const LESSONS_BY_ID: Record<string, Lesson> = Object.fromEntries(

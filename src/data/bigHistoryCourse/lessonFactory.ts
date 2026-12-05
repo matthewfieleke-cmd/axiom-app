@@ -7,6 +7,11 @@ import type {
   WidgetConfig,
   WorkedExample,
 } from '../../types/curriculum';
+import {
+  BIG_HISTORY_PRACTICE_BY_ID,
+  toBigHistoryMathInput,
+  type BigHistoryPracticeSpec,
+} from './bigHistoryPractice';
 
 export interface BigHistoryLessonSpec {
   id: string;
@@ -24,12 +29,12 @@ export interface BigHistoryLessonSpec {
   prerequisites: string[];
   learningObjectives: string[];
   badgeLabel?: string;
-  /** Step 1: Investigate Before Explaining */
+  /** Step 1: Build & Discover */
   investigateTitle: string;
   investigatePrompt: string;
   investigateWidget: WidgetConfig;
   investigateCallout: string;
-  /** Step 2: Distinguish & Formalize */
+  /** Step 2: Why It Works */
   explainTitle: string;
   explainPrompt: string;
   formulaEquation: string;
@@ -39,7 +44,9 @@ export interface BigHistoryLessonSpec {
   professorNoteFormula: string;
   professorNoteBody: string;
   professorNoteValidity: string;
-  /** Step 3: Diagnostic Transfer Check */
+  /** Optional Step 3 override: Your Turn (Calculator + Units) */
+  practice?: BigHistoryPracticeSpec;
+  /** Step 4: Apply It */
   quizTitle: string;
   quizPrompt: string;
   quizQuestion: string;
@@ -50,10 +57,12 @@ export interface BigHistoryLessonSpec {
 }
 
 export function buildBigHistoryLesson(spec: BigHistoryLessonSpec): Lesson {
+  const practiceSpec = spec.practice ?? BIG_HISTORY_PRACTICE_BY_ID[spec.id];
+
   const steps: LessonStep[] = [
     {
       id: `${spec.id}-s1`,
-      phase: 'Investigate First',
+      phase: 'Build & Discover',
       title: spec.investigateTitle,
       prompt: spec.investigatePrompt,
       insightCallout: spec.investigateCallout,
@@ -61,7 +70,7 @@ export function buildBigHistoryLesson(spec: BigHistoryLessonSpec): Lesson {
     },
     {
       id: `${spec.id}-s2`,
-      phase: 'Evidence & Scale',
+      phase: 'Why It Works',
       title: spec.explainTitle,
       prompt: spec.explainPrompt,
       formulaReveal: {
@@ -77,18 +86,29 @@ export function buildBigHistoryLesson(spec: BigHistoryLessonSpec): Lesson {
       },
       howWeKnow: spec.howWeKnow,
     },
-    {
-      id: `${spec.id}-s3`,
-      phase: 'Your Turn',
-      title: spec.quizTitle,
-      prompt: spec.quizPrompt,
-      quiz: {
-        prompt: spec.quizQuestion,
-        allowRetry: true,
-        options: spec.quizOptions,
-      },
-    },
   ];
+
+  if (practiceSpec) {
+    steps.push({
+      id: `${spec.id}-s3-calc`,
+      phase: 'Your Turn',
+      title: practiceSpec.title,
+      prompt: practiceSpec.prompt,
+      mathInput: toBigHistoryMathInput(practiceSpec),
+    });
+  }
+
+  steps.push({
+    id: `${spec.id}-s3`,
+    phase: 'Apply It',
+    title: spec.quizTitle,
+    prompt: spec.quizPrompt,
+    quiz: {
+      prompt: spec.quizQuestion,
+      allowRetry: true,
+      options: spec.quizOptions,
+    },
+  });
 
   return {
     id: spec.id,

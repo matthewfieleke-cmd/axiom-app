@@ -1,11 +1,13 @@
 import type { Lesson } from '../../types/curriculum';
 import { buildBigHistoryLesson } from './lessonFactory';
+import { expBigHistoryCosmicCalendarLesson } from '../lessons/explorer/expBigHistoryCosmicCalendar';
 
 export const BH_MODULE_1_LESSONS: Lesson[] = [
+  expBigHistoryCosmicCalendarLesson,
   buildBigHistoryLesson({
     id: 'bh-c-1-1',
     unitId: 'bh-u1',
-    courseCode: 'BH1.1',
+    courseCode: 'BH1.2',
     title: 'Zooming Across 13.8 Billion Years',
     subtitle: 'Before explaining how the world you woke up in formed, learn to move cleanly between cosmic, geological, and human timescales.',
     durationMinutes: 7,
@@ -14,8 +16,8 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
     centralQuestion: 'How can one timeline hold both the birth of stars and a single human lifetime without hiding either?',
     interactionSummary: 'Zoom from 13.8 Gyr down to 100 yr, toggle linear vs. log₁₀ scale, and place Earth’s formation before revealing the dated anchor.',
     observableOutcome: 'Place major cosmic, planetary, and human events accurately on both linear and logarithmic scales.',
-    prerequisiteIds: [],
-    prerequisites: ['Basic arithmetic and reading a number line'],
+    prerequisiteIds: ['exp-bighistory-cosmic-calendar'],
+    prerequisites: ['BH1.1 The Cosmic Calendar'],
     learningObjectives: [
       'Compare linear and logarithmic projections across 10 orders of magnitude of time.',
       'Explain why human written history disappears on a linear cosmic axis unless you zoom in.',
@@ -52,12 +54,12 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
       ],
       takeaway: 'Linear timelines expose the vastness of pre-human time; nested zoom bands and log scales make human agency visible again.',
     },
-    professorNoteTitle: 'Orders of Magnitude & Multi-Proxy Chronometry',
-    professorNoteFormula: 'log₁₀(t_max / t_min) = log₁₀(1.38 × 10¹⁰ / 10²) ≈ 8.14 decades of time',
+    professorNoteTitle: 'Matching the Right Clock to Every Era',
+    professorNoteFormula: 'Cosmic Light (13.8 Gyr) → Uranium–Lead (4.5 Gyr) → Carbon-14 (<50 kyr) → Tree Rings & Written Records',
     professorNoteBody:
-      'No single dating technique spans eight orders of magnitude. Cosmologists constrain t₀ via CMB angular acoustics, geologists use long-lived U–Pb and Ar–Ar radiometric clocks, archaeologists combine AMS ¹⁴C and optically stimulated luminescence (OSL), and modern historians cross-check written archives with dendrochronology and ice-core tephra layers.',
+      'No single stopwatch can measure both 13.8 billion years and 100 years! Cosmologists read the age of the universe from ancient microwave light, geologists use slow uranium-to-lead radioactive clocks in meteorites and crystals, archaeologists use Carbon-14 and trapped light in buried sand grains for human sites, and historians cross-check written records with tree rings and volcanic ash layers in ice cores.',
     professorNoteValidity:
-      'Scale-selection rule: always verify that the dating method’s half-life or archive span overlaps the event being dated (e.g., ¹⁴C stops working beyond ~50 kyr).',
+      'Clock-matching rule: Always check whether a dating tool fits the event’s age—for example, Carbon-14 decays away too completely to date anything older than ~50,000 years (so it can never date dinosaurs!).',
     quizTitle: 'Check Your Scale Sense',
     quizPrompt: 'Test what zooming across scales reveals about Earth’s place in cosmic time.',
     quizQuestion: 'Roughly what fraction of cosmic history had ALREADY elapsed before Earth and our Solar System even formed?',
@@ -138,7 +140,7 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
   buildBigHistoryLesson({
     id: 'bh-c-1-2',
     unitId: 'bh-u1',
-    courseCode: 'BH1.2',
+    courseCode: 'BH1.3',
     title: 'Lookback Time: Why Starlight Is Ancient News',
     subtitle: 'Because light travels at a finite speed, looking deeper into space literally means looking backward in time.',
     durationMinutes: 7,
@@ -148,7 +150,7 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
     interactionSummary: 'Inspect Orion stars in a deep-sky visual, test two competing hypotheses for star color and distance, and request trigonometric parallax data.',
     observableOutcome: 'Calculate lookback time from distance in light-years and separate intrinsic color from distance.',
     prerequisiteIds: ['bh-c-1-1'],
-    prerequisites: ['BH1.1 Zooming Across 13.8 Billion Years'],
+    prerequisites: ['BH1.2 Zooming Across 13.8 Billion Years'],
     learningObjectives: [
       'Use c = 299,792 km/s to translate astronomical distance into lookback time.',
       'Explain how stellar parallax measures distance without leaving Earth’s orbit.',
@@ -248,12 +250,12 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
       ],
       takeaway: 'Every patch of night sky layers multiple historical epochs onto one view.',
     },
-    professorNoteTitle: 'Parallax Geometry & Cosmological Lookback Time',
-    professorNoteFormula: 'd (parsecs) = 1 / p (arcseconds)   |   1 pc ≈ 3.2616 light-years',
+    professorNoteTitle: 'Measuring Star Distances With Your Thumb (Parallax)',
+    professorNoteFormula: 'Distance (parsecs) = 1 / Parallax Angle (arcseconds)   |   1 parsec ≈ 3.26 light-years',
     professorNoteBody:
-      'Within the Milky Way, trigonometric parallax (Hipparcos and ESA Gaia) yields model-independent distances by measuring a star’s apparent angular shift against background quasars as Earth orbits the Sun. At cosmological distances (billions of light-years), metric expansion stretches both wavelengths and travel paths, so light-travel time diverges from present comoving distance.',
+      'Hold your thumb out at arm’s length and blink one eye, then the other—your thumb appears to jump against the far wall! Astronomers do the exact same trick using Earth’s orbit: by photographing a nearby star in January and again in July (300 million km apart!), the tiny apparent shift reveals its distance directly by geometry—no guessing required.',
     professorNoteValidity:
-      'Precision boundary: Supergiants like Betelgeuse have giant convective cells that shift their photocenter by ~1 milliarcsecond, causing ~15–20% distance uncertainty compared to Gaia’s microarcsecond precision on compact stars.',
+      'Measurement honesty: Supergiant stars like Betelgeuse are so huge and bubbly that their bright center wobbles slightly, giving Betelgeuse a ~15% distance uncertainty compared to sharper stars mapped by the Gaia space telescope.',
     quizTitle: 'Apply Lookback Reasoning',
     quizPrompt: 'Suppose a distant galaxy’s light took 10 billion years to reach our telescope.',
     quizQuestion: 'What are astronomers actually seeing in that telescope image tonight?',
@@ -315,7 +317,7 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
   buildBigHistoryLesson({
     id: 'bh-c-1-3',
     unitId: 'bh-u1',
-    courseCode: 'BH1.3',
+    courseCode: 'BH1.4',
     title: 'Stretched Light: Redshift vs. Dusty Space',
     subtitle: 'Distant galaxies look redder than nearby ones—how did astronomers prove space is expanding instead of merely dusty?',
     durationMinutes: 8,
@@ -325,7 +327,7 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
     interactionSummary: 'Compare laboratory and galaxy absorption lines, pick between two hypotheses, and request multi-line fractional wavelength shifts.',
     observableOutcome: 'Compute redshift z = Δλ / λ₀ and explain why uniform fractional line shifts rule out dust scattering.',
     prerequisiteIds: ['bh-c-1-2'],
-    prerequisites: ['BH1.2 Lookback Time'],
+    prerequisites: ['BH1.3 Lookback Time'],
     learningObjectives: [
       'Read atomic absorption lines as wavelength rulers rather than vague color tints.',
       'Explain why dust reddens broad color without shifting sharp spectral line wavelengths.',
@@ -466,9 +468,9 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
   buildBigHistoryLesson({
     id: 'bh-c-1-4',
     unitId: 'bh-u1',
-    courseCode: 'BH1.4',
+    courseCode: 'BH1.5',
     badgeLabel: 'Transfer Case',
-    title: 'Transfer Case: Reading the 2.725 K Cosmic Afterglow',
+    title: 'Reading the 2.725 K Cosmic Afterglow',
     subtitle: 'Carry your evidence-testing skills to a famous 1964 puzzle: mysterious microwave static coming equally from every direction in the sky.',
     durationMinutes: 7,
     difficulty: 'Intermediate',
@@ -477,7 +479,7 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
     interactionSummary: 'Test local antenna interference vs. a primordial cosmic afterglow by requesting all-sky isotropy and COBE/FIRAS blackbody spectrum data.',
     observableOutcome: 'Apply hypothesis-eliminating evidence reasoning to explain why the CMB clinched the hot Big Bang model over Steady State.',
     prerequisiteIds: ['bh-c-1-3'],
-    prerequisites: ['BH1.3 Stretched Light'],
+    prerequisites: ['BH1.4 Stretched Light'],
     learningObjectives: [
       'Transfer distinguishing-evidence reasoning to the discovery of the Cosmic Microwave Background.',
       'Explain why an isotropic 2.725 K Planck blackbody spectrum rules out local urban, solar, or Milky Way dust sources.',
@@ -551,12 +553,12 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
       ],
       takeaway: 'A single precision temperature curve links today’s cold sky directly to a glowing 3,000 K cosmic fog.',
     },
-    professorNoteTitle: 'Why Steady State Could Not Mimic a Planckian CMB',
-    professorNoteFormula: 'B_ν(T) = (2hν³ / c²) · [exp(hν / k_B T) − 1]⁻¹   (μ < 9 × 10⁻⁵, y < 1.5 × 10⁻⁵)',
+    professorNoteTitle: 'Why an Eternal Unchanging Universe Couldn’t Fake This Glow',
+    professorNoteFormula: 'COBE Precision: Matches a 2.7255 K thermal curve to better than 0.005% across the whole sky',
     professorNoteBody:
-      'In a Steady State cosmos, starlight thermalized by iron whiskers or dust grains produces graybody deviations and strong anisotropy aligned with galaxies. COBE/FIRAS bounded spectral distortions to <50 parts per million, proving the universe was once in tight thermal equilibrium at optical depth τ ≫ 1—and Planck’s acoustic peaks subsequently measured cosmic geometry, baryon density, and dark-matter density independently.',
+      'Before 1965, many scientists favored the "Steady State" theory—an eternal universe with no hot beginning. Trying to explain the microwave glow with warm cosmic dust failed because dust leaves lumpy, imperfect color curves concentrated near galaxies. Instead, the COBE satellite measured the cleanest, smoothest heat curve ever recorded in nature—proving the entire universe once glowed evenly like the inside of a hot oven.',
     professorNoteValidity:
-      'Observational caveat: The Milky Way DOES emit foreground microwave synchrotron and dust radiation along the galactic plane; cosmologists subtract those foregrounds using multi-frequency maps (30–857 GHz).',
+      'Sky-cleaning step: Our own Milky Way galaxy DOES glow faintly in microwaves along its dusty band, so space telescopes scan multiple frequencies to cleanly subtract our galaxy and reveal the ancient background behind it.',
     quizTitle: 'Transfer Check: Eliminating Local Explanations',
     quizPrompt: 'Suppose a researcher suggests the 2.725 K signal is emitted by warm dust in our own Solar System’s asteroid belt.',
     quizQuestion: 'Which observation immediately refutes the asteroid-belt explanation?',
@@ -618,9 +620,9 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
   buildBigHistoryLesson({
     id: 'bh-c-1-5',
     unitId: 'bh-u1',
-    courseCode: 'BH1.5',
+    courseCode: 'BH1.6',
     badgeLabel: 'Notice From Home',
-    title: 'Notice From Home: Reading a Patch of Night Sky',
+    title: 'Reading a Patch of Night Sky',
     subtitle: 'Step outside tonight (or explore the specimen right here) and learn what star colors, nebulae, and dark sky tell you.',
     durationMinutes: 6,
     difficulty: 'Foundational',
@@ -629,7 +631,7 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
     interactionSummary: 'Click 5 clues across the Orion deep-sky photograph to connect star color, lookback time, star-forming gas, and the dark night sky.',
     observableOutcome: 'Identify temperature differences, lookback depths, and Olbers’ dark-sky clue in any clear night sky.',
     prerequisiteIds: ['bh-c-1-4'],
-    prerequisites: ['BH1.4 Reading the 2.725 K Afterglow'],
+    prerequisites: ['BH1.5 Reading the 2.725 K Afterglow'],
     learningObjectives: [
       'Read star colors directly as surface temperature indicators (cool red vs. hot blue-white).',
       'Recognize why a dark night sky itself is evidence for a finite-age, expanding cosmos.',
@@ -716,12 +718,12 @@ export const BH_MODULE_1_LESSONS: Lesson[] = [
       ],
       takeaway: 'Star color is a direct thermometer—even from your backyard.',
     },
-    professorNoteTitle: 'Olbers’ Paradox & the Finite Cosmic Light Horizon',
-    professorNoteFormula: 'I_sky = ∫₀^{t₀} n_star(t) · L(t) · c / (1 + z)⁴ dt  <  ∞',
+    professorNoteTitle: 'Olbers’ Paradox: Why the Night Sky Is Dark',
+    professorNoteFormula: 'Finite Cosmic Age (13.8 Gyr)  +  Expanding Space (Redshift)  →  Dark Night Sky',
     professorNoteBody:
-      'In a static, eternal, uniform Euclidean universe, concentric shells of thickness dr contain star counts growing as r² while individual flux drops as 1/r², so every shell contributes equal light and the total sky brightness diverges to stellar surface temperature (~6,000 K). Finite stellar lifetimes (~10¹⁰ yr) and cosmological (1 + z)⁴ surface-brightness dimming jointly keep our night sky dark.',
+      'For centuries astronomers wondered: if the universe were infinitely old and filled everywhere with eternal stars, every direction you looked would eventually hit a star’s surface—making the midnight sky as blindingly bright as the Sun! The fact that night is dark is itself cosmic proof: our universe is only 13.8 billion years old (so far-away starlight hasn’t reached us yet), and expanding space stretches the earliest glowing light into invisible microwaves.',
     professorNoteValidity:
-      'Visual perception note: Human rod cells are color-blind in dim light, so naked-eye star colors appear subtly pastel and stand out best on bright magnitude 0–1 stars like Betelgeuse and Rigel.',
+      'Stargazing tip: Your night-vision eye cells barely detect color on dim stars, so star hues stand out most vividly on bright stars like orange Betelgeuse and blue-white Rigel—or through binoculars.',
     quizTitle: 'Field Check: Reading the Night Sky',
     quizPrompt: 'A friend notices one bright star looks distinctly orange-red while another nearby looks crisp blue-white.',
     quizQuestion: 'What is the most direct physical inference you can make from their colors alone?',

@@ -1,5 +1,6 @@
 import type { Lesson } from '../../types/curriculum';
 import { buildBigHistoryLesson } from './lessonFactory';
+import { BIG_HISTORY_PRACTICE_BY_ID, toBigHistoryMathInput } from './bigHistoryPractice';
 
 const MODEL_LESSON_BH32: Lesson = {
   id: 'bh-c-3-2',
@@ -30,7 +31,7 @@ const MODEL_LESSON_BH32: Lesson = {
   steps: [
     {
       id: 'bh-c-3-2-s1',
-      phase: 'Inspect First',
+      phase: 'Build & Discover',
       title: 'Examine the Step Before Naming an Explanation',
       prompt:
         'You are standing on the pale stone steps of the Georgia State Capitol in Atlanta—more than 350 kilometers inland from the Atlantic Ocean and ~320 meters above sea level. Click markers 1–4 on this close-up specimen to log what you actually see, then propose a working hypothesis.',
@@ -56,7 +57,7 @@ const MODEL_LESSON_BH32: Lesson = {
     },
     {
       id: 'bh-c-3-2-s3',
-      phase: 'Evidence & Scale',
+      phase: 'Why It Works',
       title: 'Two Nested Histories Inside One Everyday Block',
       prompt:
         'Every quarried building stone combines at least two independent timelines: its geological formation in deep time and its human extraction, transport, and construction in recent centuries. Confusing the two turns real fossils into a false conclusion about local geography.',
@@ -131,8 +132,15 @@ const MODEL_LESSON_BH32: Lesson = {
       },
     },
     {
-      id: 'bh-c-3-2-s4',
+      id: 'bh-c-3-2-s3-calc',
       phase: 'Your Turn',
+      title: BIG_HISTORY_PRACTICE_BY_ID['bh-c-3-2'].title,
+      prompt: BIG_HISTORY_PRACTICE_BY_ID['bh-c-3-2'].prompt,
+      mathInput: toBigHistoryMathInput(BIG_HISTORY_PRACTICE_BY_ID['bh-c-3-2']),
+    },
+    {
+      id: 'bh-c-3-2-s4',
+      phase: 'Apply It',
       title: 'Test the Reasoning in a New City',
       prompt:
         'Suppose you visit a museum in Denver, Colorado (1,600 meters elevation) and notice ammonite fossils embedded in the polished marble floor tiles inside the lobby.',
@@ -527,7 +535,7 @@ export const BH_MODULE_3_LESSONS: Lesson[] = [
     unitId: 'bh-u3',
     courseCode: 'BH3.4',
     badgeLabel: 'Transfer Case',
-    title: 'Transfer Case: A Giant Granite Boulder Sitting on Limestone Soil',
+    title: 'A Giant Granite Boulder Sitting on Limestone Soil',
     subtitle: 'Apply your stone-step provenance reasoning to a natural puzzle: a 50-ton pink granite boulder resting in the middle of a flat Midwestern limestone farm field.',
     durationMinutes: 7,
     difficulty: 'Intermediate',
@@ -679,7 +687,7 @@ export const BH_MODULE_3_LESSONS: Lesson[] = [
     unitId: 'bh-u3',
     courseCode: 'BH3.5',
     badgeLabel: 'Notice From Home',
-    title: 'Notice From Home: Granite Countertop vs. Sidewalk Curbstone',
+    title: 'Granite Countertop vs. Sidewalk Curbstone',
     subtitle: 'Look closely at two stones you walk past or touch every week—crystal texture tells you whether rock cooled from magma or settled in water.',
     durationMinutes: 6,
     difficulty: 'Foundational',

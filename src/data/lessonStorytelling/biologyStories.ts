@@ -1177,4 +1177,173 @@ export const BIOLOGY_LESSON_STORIES: LessonNarrativeRegistry = {
     storyResolution:
       'One clover patch, three interlocking scales: every lesson in biology connects into a single living story.',
   },
+  'bio-c-1-6': {
+    storyTitle: 'Two Ancient Bacteria Living Peacefully Inside Every Leaf Cell',
+    storyHook:
+      'Zoom deep inside a green maple leaf cell and you find a stunning plot twist: its powerhouses (mitochondria) and solar panels (chloroplasts) carry their own tiny circular DNA rings, wear bacterial-sized ribosomes, and split in half just like free-living bacteria!',
+    contextWhyItMatters:
+      'Endosymbiosis explains how complex plant, fungal, and animal cells gained big energy budgets—and why some antibiotics can affect human mitochondria at high doses.',
+    basicsPlainLanguage:
+      'Roughly two billion years ago, a host cell swallowed an oxygen-breathing bacterium without digesting it: the guest supplied abundant ATP while the host supplied shelter, becoming our mitochondria! Later, a lineage of those cells partnered with a sunlit cyanobacterium too, creating the chloroplasts of algae and plants.',
+    foundationalPrinciples: [
+      {
+        title: 'Double Membranes Record Ancient Engulfment',
+        explanation:
+          'Mitochondria and chloroplasts wear both their ancestral bacterial inner membrane and a host-derived outer wrapper.',
+      },
+      {
+        title: 'Circular DNA & Binary Fission',
+        explanation:
+          'Both organelles copy their own circular DNA rings and pinch in two independently inside the cell.',
+      },
+      {
+        title: 'Two-Step Origin Separates Animals From Plants',
+        explanation:
+          'Mitochondria arrived first in the shared ancestor of animals, fungi, and plants; chloroplasts arrived second in the plant/algal branch.',
+      },
+    ],
+    storyResolution:
+      'Life’s biggest leap in complexity came not from warfare alone, but from ancient microbes moving in together permanently.',
+  },
+  'bio-c-2-6': {
+    storyTitle: 'Why Summer Leaves Reject Green Light—and Reveal Hidden Gold Each Autumn',
+    storyHook:
+      'Hold a bright flashlight behind a summer maple leaf and green light glows right through! Surprisingly, plants look green because green is the color of sunlight chlorophyll bounces *away* while feasting on red and blue!',
+    contextWhyItMatters:
+      'Leaf absorption spectra explain indoor grow-light engineering, ocean depth colors, and how deciduous trees rescue scarce nitrogen before winter.',
+    basicsPlainLanguage:
+      'Chlorophyll packs leaf cells all summer, absorbing blue and red light strongly to build sugars while reflecting green to our eyes. Hidden underneath all along sit golden-orange carotenoid helper pigments! When autumn nights lengthen, the tree dismantles green chlorophyll first to pull valuable nitrogen back into its trunk—unmasking the gold and scarlet underneath.',
+    foundationalPrinciples: [
+      {
+        title: 'Blue and Red Drive Peak Sugar Building',
+        explanation:
+          'Engelmann’s prism experiment showed oxygen-loving bacteria crowding around algae lit by blue and red bands, not green.',
+      },
+      {
+        title: 'Reflected Wavelengths Set Visible Color',
+        explanation:
+          'Pigments appear the color of the light wavelengths they reflect and transmit rather than absorb.',
+      },
+      {
+        title: 'Autumn Color Unmasks Helper Pigments During Nitrogen Rescue',
+        explanation:
+          'Breaking down abundant green chlorophyll reclaims ~50%+ of leaf nitrogen into woody branches before leaf drop.',
+      },
+    ],
+    storyResolution:
+      'Autumn gold isn’t painted on at the last minute—it was hiding behind summer green all season while the tree rescues its nitrogen savings.',
+  },
+  'bio-c-3-6': {
+    storyTitle: 'Microscopic Root Fuzz and the Waterproof Security Gate Underground',
+    storyHook:
+      'Gently sprout a radish seed on dark wet paper and a snowy halo of fuzz—thousands of single-celled root hairs—fluffs out behind the tip! Pull carelessly when transplanting and the seedling wilts even in soggy mud because you tore off 90% of its drinking surface.',
+    contextWhyItMatters:
+      'Root-hair surface area and Casparian-strip selectivity explain fertilizer uptake, transplant shock, and how plants exclude toxic heavy metals.',
+    basicsPlainLanguage:
+      'Thin root hairs poke between tiny soil grains to multiply absorptive surface area dramatically. Water and ions can seep freely through spongy outer walls until they hit the **Casparian strip**—a waxy ring sealing every gap between endodermis cells—forcing every drop to cross a selective living plasma membrane where ATP pumps hoard scarce minerals and block toxins!',
+    foundationalPrinciples: [
+      {
+        title: 'Root Hairs Multiply Soil Contact Area',
+        explanation:
+          'Thousands of microscopic tubular extensions pack vast SA:V exchange area into millimeters of root tip.',
+      },
+      {
+        title: 'The Casparian Strip Enforces Membrane Inspection',
+        explanation:
+          'Waxy suberin seals cell-wall shortcuts so no soil water or ion enters xylem pipes without passing selective membrane proteins.',
+      },
+      {
+        title: 'Active Mineral Pumping Costs Root Respiration ATP',
+        explanation:
+          'Roots burn oxygen and phloem sugar underground to pump nitrate, potassium, and phosphate 10–100× higher than dilute soil water.',
+      },
+    ],
+    storyResolution:
+      'Fluffy root hairs gather soil water wide, and a waterproof wax gasket inspects every ion before lifting it skyward.',
+  },
+  'bio-c-5-6': {
+    storyTitle: 'Carving Five Fingers Out of a Mitten—and Turning Tadpoles Into Frogs',
+    storyHook:
+      'Six weeks into development in the womb, your hands looked like flat webbed paddles—not five separate fingers! Instead of growing fingers outward like branches, your cells *carved* the four strips of webbing away cleanly from the inside.',
+    contextWhyItMatters:
+      'Programmed cell death (apoptosis) and tissue-specific hormone receptors sculpt healthy organs and guard adult tissues against cancer.',
+    basicsPlainLanguage:
+      'Building bodies requires tidy subtraction alongside cell division! During frog metamorphosis, one rising bloodstream hormone (thyroxine) tells leg buds to divide rapidly while telling tail cells to run **apoptosis**—neatly dismantling and recycling their proteins with caspase enzymes! Ducks keep webbed swimming feet simply by blocking that webbing-removal signal between their toes.',
+    foundationalPrinciples: [
+      {
+        title: 'One Hormone, Tissue-Specific Outcomes',
+        explanation:
+          'Thyroxine triggers limb proliferation and gill/tail resorption simultaneously because target tissues wire distinct gene programs downstream.',
+      },
+      {
+        title: 'Apoptosis vs. Messy Necrosis',
+        explanation:
+          'Programmed caspase disassembly packages cell parts neatly for neighbor recycling without swelling or inflammation.',
+      },
+      {
+        title: 'Evolution Toggles Sculpting Signals',
+        explanation:
+          'Activating BMP removes interdigital webbing in chicks and humans; blocking BMP with Gremlin preserves swimming webs in ducks.',
+      },
+    ],
+    storyResolution:
+      'Living architecture is half bricklaying by mitosis and half fine sculpture by programmed cell recycling.',
+  },
+  'bio-c-6-6': {
+    storyTitle: 'How Blood Automatically Unloads 3× More Oxygen Inside Sprinting Legs',
+    storyHook:
+      'Red blood cells have no brains, nerves, or nuclei—yet as they zip through your body in seconds, they hold oxygen stingily past resting organs and dump triple the oxygen the instant they enter a hot, sprinting calf muscle!',
+    contextWhyItMatters:
+      'Christian Bohr’s hemoglobin shift links protein shape chemistry to athletic performance, high-altitude physiology, and placental oxygen transfer.',
+    basicsPlainLanguage:
+      'Hard-working muscle mitochondria pour out CO₂ and heat; dissolved CO₂ forms mild carbonic acid (H⁺). Those extra H⁺ ions and warmth tug directly on hemoglobin’s folded protein chains (**the Bohr effect**), loosening its grip so ~75% of carried O₂ pops free right where ATP demand is highest—then exhaling CO₂ at the lungs snaps hemoglobin’s tight grip right back on!',
+    foundationalPrinciples: [
+      {
+        title: 'Acidic CO₂ & Heat Shift Hemoglobin to Unload O₂',
+        explanation:
+          'Lower pH and higher temperature inside active capillaries stabilize deoxyhemoglobin, boosting local O₂ extraction from ~25% to ~75%.',
+      },
+      {
+        title: 'Exhaling CO₂ at the Lungs Restores High Affinity',
+        explanation:
+          'Clearing CO₂ raises lung capillary pH back to 7.4 so hemoglobin reloads to ~98% saturation.',
+      },
+      {
+        title: 'Fetal Hemoglobin (HbF) Pulls O₂ Across the Placenta',
+        explanation:
+          'Expressing higher-affinity gamma-globin subunits lets fetal blood capture oxygen cleanly from maternal adult hemoglobin.',
+      },
+    ],
+    storyResolution:
+      'Mitochondrial exhaust (CO₂ + heat) acts as the exact chemical key unlocking extra oxygen from passing red blood cells.',
+  },
+  'bio-c-8-6': {
+    storyTitle: 'Why Duckweed Covers Half a Pond Yesterday, Full Today—Then Stops',
+    storyHook:
+      'Drop ten tiny green duckweed fronds onto a sunny garden tub: at first they double explosively every couple of days—10, 20, 40, 80—looking ready to conquer the continent, yet two weeks later growth slows to a crawl and hovers calmly near one steady ceiling!',
+    contextWhyItMatters:
+      'Logistic S-curves and carrying capacity K govern sustainable fisheries, wildlife conservation, and bacterial culture growth.',
+    basicsPlainLanguage:
+      'While a pond is mostly open, each individual enjoys abundant light and nutrients, driving J-shaped exponential doubling (`rN`). As crowding climbs toward the environment’s **carrying capacity (`K`)**, shading and nutrient competition multiply exponential growth by the remaining open fraction `(1 − N/K)`—bending the curve smoothly into an S-shape where births balance deaths!',
+    foundationalPrinciples: [
+      {
+        title: 'Carrying Capacity K Belongs to the Environment',
+        explanation:
+          'Doubling daily food supply in Gause’s Paramecium tubes doubled K proportionally—K reflects limiting resources, not a fixed species wish.',
+      },
+      {
+        title: 'Peak Daily Additions Occur at Half Capacity (N = K / 2)',
+        explanation:
+          'Logistic rate rN(1 − N/K) peaks at midpoint N = K/2 and drops to zero as N reaches K.',
+      },
+      {
+        title: 'Density-Dependent Feedback vs. Weather Shocks',
+        explanation:
+          'Food competition and disease tighten as crowding rises (stabilizing N near K), whereas freezes strike regardless of density.',
+      },
+    ],
+    storyResolution:
+      'Exponential math launches every boom, and finite pond space bends every boom into nature’s S-curve balance.',
+  },
 };
+

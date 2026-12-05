@@ -1,11 +1,13 @@
 import type { Lesson } from '../../types/curriculum';
 import { buildBigHistoryLesson } from './lessonFactory';
+import { bigHistoryStarsLesson } from '../lessons/bigHistoryStars';
 
 export const BH_MODULE_2_LESSONS: Lesson[] = [
+  bigHistoryStarsLesson,
   buildBigHistoryLesson({
     id: 'bh-c-2-1',
     unitId: 'bh-u2',
-    courseCode: 'BH2.1',
+    courseCode: 'BH2.2',
     title: 'Why the Big Bang Stopped at Mass-7',
     subtitle: 'If the early universe was blazing hot for three minutes, why didn’t it cook up the carbon, silicon, and iron that build Earth?',
     durationMinutes: 7,
@@ -14,8 +16,8 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
     centralQuestion: 'How do we know heavy elements were NOT made in the Big Bang itself?',
     interactionSummary: 'Compare pristine ancient halo stars against our younger Sun to test whether heavy elements existed from t = 0 or built up across generations.',
     observableOutcome: 'Explain the mass-5/mass-8 nuclear bottleneck and interpret primordial light-element abundances.',
-    prerequisiteIds: ['bh-c-1-5'],
-    prerequisites: ['BH1.5 Reading a Patch of Night Sky'],
+    prerequisiteIds: ['bighistory-stars'],
+    prerequisites: ['BH2.1 Goldilocks Conditions: How Stars Forged the Atoms in Your Body'],
     learningObjectives: [
       'Distinguish primordial Big Bang nuclei (¹H, ⁴He, trace ²H/⁷Li) from stellar heavy elements.',
       'Explain how rapid cosmic cooling plus unstable mass-5 and mass-8 nuclei halted primordial fusion.',
@@ -89,12 +91,12 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
       ],
       takeaway: 'Gravity-confined stars provided the long, dense furnace needed to cross the mass-8 barrier.',
     },
-    professorNoteTitle: 'BBN Baryometer & the Lithium-7 Open Question',
-    professorNoteFormula: '(D / H)_primordial ≈ 2.55 × 10⁻⁵   ↔   η = n_b / n_γ ≈ 6.1 × 10⁻¹⁰',
+    professorNoteTitle: 'Heavy Hydrogen as an Early-Universe Thermometer',
+    professorNoteFormula: 'Early Gas Ratio: ~2.5 Heavy Hydrogen (²H) atoms for every 100,000 regular Hydrogen atoms',
     professorNoteBody:
-      'Primordial deuterium (²H) is so fragile that stars only destroy it; therefore D/H measured in distant metal-poor quasar absorption clouds gives an independent baryon-density thermometer that matches the Planck CMB acoustic peak ratio to ~1%. Meanwhile, observed ⁷Li in old halo star atmospheres sits ~3× lower than standard BBN predicts—a celebrated open tension likely involving stellar atmospheric diffusion or nuclear reaction nuances.',
+      'Heavy hydrogen (deuterium, 1 proton + 1 neutron) is so fragile that stars only destroy it—never make more! So measuring how much deuterium survives in untouched distant gas clouds lets astronomers independently weigh how much ordinary matter existed in the early universe, matching the Planck microwave sky map to within 1%. Meanwhile, ancient stars contain slightly less lithium-7 than predicted—a real puzzle scientists are still investigating.',
     professorNoteValidity:
-      'Precision boundary: While SMSS J0313-6708 has [Fe/H] < −7.1, it DOES contain carbon and magnesium—consistent with enrichment by a single faint first-generation supernova.',
+      'Subtle clue: Even the ultra-ancient iron-free star SMSS J0313 contains a tiny pinch of carbon and magnesium—suggesting it formed from gas brushed by a single faint first-generation supernova.',
     quizTitle: 'Check Your Nucleosynthesis Logic',
     quizPrompt: 'Astronomers discover a newly cataloged gas cloud 12 billion light-years away containing virtually zero iron or carbon, just hydrogen, ~25% helium, and deuterium.',
     quizQuestion: 'What does that measurement tell us about that gas cloud?',
@@ -156,7 +158,7 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
   buildBigHistoryLesson({
     id: 'bh-c-2-2',
     unitId: 'bh-u2',
-    courseCode: 'BH2.2',
+    courseCode: 'BH2.3',
     title: 'How Stars Cook Carbon & Oxygen',
     subtitle: 'Gravity crushes hydrogen clouds into fusion furnaces—turning light gas into the building blocks of biology and rock.',
     durationMinutes: 7,
@@ -166,7 +168,7 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
     interactionSummary: 'Test gravitational contraction vs. nuclear fusion by requesting solar neutrino detections and aged red-giant surface spectra.',
     observableOutcome: 'Explain how solar neutrinos and stellar spectra directly verify core nuclear fusion.',
     prerequisiteIds: ['bh-c-2-1'],
-    prerequisites: ['BH2.1 Why the Big Bang Stopped at Mass-7'],
+    prerequisites: ['BH2.2 Why the Big Bang Stopped at Mass-7'],
     learningObjectives: [
       'Explain why Lord Kelvin’s gravitational-contraction Sun could shine for only ~30 Myr—far younger than Earth’s rocks.',
       'Interpret solar neutrino detections and red-giant dredge-up spectra as direct evidence of stellar fusion.',
@@ -240,12 +242,12 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
       ],
       takeaway: 'Stellar fusion provides both the long steady clock and the chemical ingredients for biological history.',
     },
-    professorNoteTitle: 'Direct Detection of the CNO & pp Solar Neutrino Chains',
-    professorNoteFormula: 'L_⊙ = 3.828 × 10²⁶ W   |   Φ_pp ≈ 6.0 × 10¹⁰ ν cm⁻² s⁻¹ at 1 AU',
+    professorNoteTitle: 'Catching Ghost Particles Straight From the Sun’s Core',
+    professorNoteFormula: '60+ billion solar neutrinos pass through your thumbnail every single second',
     professorNoteBody:
-      'The 2001 Sudbury Neutrino Observatory (SNO) resolved the three-decade "solar neutrino problem" by showing that total neutrino flux across all three flavors matches standard solar model fusion rates while individual electron neutrinos oscillate en route. In 2020, Borexino directly detected CNO-cycle neutrinos too, confirming the carbon-catalyzed fusion pathway that dominates stars more massive than the Sun.',
+      'Sunlight takes roughly 100,000 years to bounce its way from the Sun’s center to the surface—but tiny ghostlike particles called neutrinos zip straight through solid rock and reach Earth in 8 minutes! Underground labs in Canada (SNO) and Italy (Borexino) caught these neutrinos and confirmed both the Sun’s main hydrogen-fusion chain and a secondary carbon-assisted chain that dominates heavier stars.',
     professorNoteValidity:
-      'Stellar-mass threshold: Stars below ~0.08 solar masses (brown dwarfs) never achieve sustained proton–proton core fusion; stars above ~8 solar masses advance beyond carbon/oxygen to neon, oxygen, and silicon burning.',
+      'Mass rule: Gas balls lighter than ~8% of our Sun’s mass (brown dwarfs) never get hot enough to sustain hydrogen fusion, while stars heavier than ~8 Suns keep fusing all the way to iron.',
     quizTitle: 'Verify Core Fusion Evidence',
     quizPrompt: 'In 1952 astronomer Paul Merrill spotted spectral lines of radioactive Technetium-99 (half-life ~211,000 years) in the atmosphere of billion-year-old red giant stars.',
     quizQuestion: 'Why was finding Technetium in an ancient star a smoking gun for active stellar nucleosynthesis?',
@@ -306,7 +308,7 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
   buildBigHistoryLesson({
     id: 'bh-c-2-3',
     unitId: 'bh-u2',
-    courseCode: 'BH2.3',
+    courseCode: 'BH2.4',
     title: 'The Iron Wall & Exploding Stars',
     subtitle: 'Why ordinary fusion hits a brick wall at iron—and how dying stars blast carbon, oxygen, calcium, and iron back into space.',
     durationMinutes: 8,
@@ -316,7 +318,7 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
     interactionSummary: 'Explore the cosmic zoom timeline from Cosmic Dawn to Solar System accretion, connecting multiple supernova generations to planet formation.',
     observableOutcome: 'Explain why iron-peak fusion absorbs energy, triggering core-collapse supernovae that seed rocky planets.',
     prerequisiteIds: ['bh-c-2-2'],
-    prerequisites: ['BH2.2 How Stars Cook Carbon & Oxygen'],
+    prerequisites: ['BH2.3 How Stars Cook Carbon & Oxygen'],
     learningObjectives: [
       'Explain why fusing nuclei past the iron-nickel peak consumes rather than releases energy.',
       'Trace how core-collapse and Type Ia supernovae disperse heavy elements into star-forming clouds.',
@@ -420,9 +422,9 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
   buildBigHistoryLesson({
     id: 'bh-c-2-4',
     unitId: 'bh-u2',
-    courseCode: 'BH2.4',
+    courseCode: 'BH2.5',
     badgeLabel: 'Transfer Case',
-    title: 'Transfer Case: Catching Gold Being Forged (GW170817)',
+    title: 'Catching Gold Being Forged (GW170817)',
     subtitle: 'For 60 years astronomers debated where the heaviest elements like gold and platinum come from—until August 17, 2017.',
     durationMinutes: 7,
     difficulty: 'Intermediate',
@@ -431,7 +433,7 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
     interactionSummary: 'Compare ordinary supernovae vs. binary neutron-star mergers using multi-messenger observations of GW170817.',
     observableOutcome: 'Explain how combining two independent messengers (spacetime ripples + kilonova spectra) solved an astrophysical origin puzzle.',
     prerequisiteIds: ['bh-c-2-3'],
-    prerequisites: ['BH2.3 The Iron Wall & Exploding Stars'],
+    prerequisites: ['BH2.4 The Iron Wall & Exploding Stars'],
     learningObjectives: [
       'Explain why rapid neutron capture (r-process) requires extreme free-neutron densities.',
       'Analyze how GW170817’s gravitational-wave chirp plus red kilonova spectrum identified newly forged heavy elements.',
@@ -584,9 +586,9 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
   buildBigHistoryLesson({
     id: 'bh-c-2-5',
     unitId: 'bh-u2',
-    courseCode: 'BH2.5',
+    courseCode: 'BH2.6',
     badgeLabel: 'Notice From Home',
-    title: 'Notice From Home: A Stainless-Steel Spoon & a Gold Ring',
+    title: 'A Stainless-Steel Spoon & a Gold Ring',
     subtitle: 'Look in your kitchen drawer: two everyday metals sitting side by side were born in completely different cosmic catastrophes.',
     durationMinutes: 6,
     difficulty: 'Foundational',
@@ -595,7 +597,7 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
     interactionSummary: 'Inspect three clues on a stainless-steel spoon and gold ring to connect alloy chemistry, supernova iron, and r-process gold.',
     observableOutcome: 'Explain the distinct cosmic and human-metallurgical histories combined inside everyday kitchen metals.',
     prerequisiteIds: ['bh-c-2-4'],
-    prerequisites: ['BH2.4 Catching Gold Being Forged'],
+    prerequisites: ['BH2.5 Catching Gold Being Forged (GW170817)'],
     learningObjectives: [
       'Identify iron, chromium, and nickel in stainless steel as supernova-forged iron-peak elements.',
       'Contrast iron-peak supernovae with neutron-star-merger r-process gold.',
@@ -664,12 +666,12 @@ export const BH_MODULE_2_LESSONS: Lesson[] = [
       ],
       takeaway: 'Every gold ring links neutron-star mergers, planetary core formation, late asteroid impacts, and human mining.',
     },
-    professorNoteTitle: 'Tungsten-182 Isotopes & the "Late Veneer" Hypothesis',
-    professorNoteFormula: '¹⁸²Hf → ¹⁸²W (t₁/₂ = 8.9 Myr)  |  Pre-Late-Veneer Rocks: +13 ppm ε¹⁸²W excess',
+    professorNoteTitle: 'Why Any Gold Is Left Near Earth’s Surface',
+    professorNoteFormula: 'Early Core Sinking (~4.5 Ga)  +  Late Meteorite Dusting (~4.4–3.8 Ga)  →  Surface Gold Mines',
     professorNoteBody:
-      'Geochemists tested the Late Veneer hypothesis by measuring tungsten-182 in 3.8-billion-year-old Isua rocks from Greenland (Willbold et al., 2011). Those ancient rocks carry a slight excess of ¹⁸²W compared to modern mantle rock—exactly matching the dilution expected when ~0.5% of Earth’s mass arrived as chondritic meteorites AFTER Earth’s core finished sealing.',
+      'Because gold dissolves easily in liquid iron, almost all of young Earth’s gold sank into our planet’s iron core 4.5 billion years ago! Geologists proved how accessible gold returned by measuring tiny tungsten-182 isotope clues in 3.8-billion-year-old Greenland rocks: after Earth’s core finished sealing, a late shower of meteorites ("the Late Veneer") re-dusted the outer planet with fresh gold and platinum.',
     professorNoteValidity:
-      'Scope check: Not all crustal gold abundance is cosmic alone—plate tectonics and hot hydrothermal fluids must still concentrate trace ppb mantle gold by ~1,000× into mineable quartz veins.',
+      'Geology bonus: Even after meteorites dusted the mantle, plate tectonics and superheated underground water had to concentrate trace gold 1,000-fold into quartz veins before humans could mine it.',
     quizTitle: 'Field Check: Cosmic Origins in Everyday Metals',
     quizPrompt: 'Compare an iron frying pan and a gold earring.',
     quizQuestion: 'Why is iron vastly more abundant in our Solar System than gold?',

@@ -133,7 +133,7 @@ export const CHEM_MODULE_1_LESSONS: Lesson[] = [
     buildDiscover: {
       title: 'Inspect Pure Particles Packed Into One Mixture',
       prompt:
-        'Test the magnet and water tools on the `Fe + SiO₂ + NaCl` beaker to see how a {{term:matter-classification|mixture}} holds pure elements and compounds without bonding them to each other.',
+        'Use the magnet, water, filter paper, and heat tools below to see how a {{term:matter-classification|mixture}} separates by physical properties without breaking chemical bonds.',
       widget: {
         type: 'chem-matter-separation',
         mode: 'mixture-separation',

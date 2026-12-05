@@ -1,37 +1,49 @@
 import type { Lesson } from '../../types/curriculum';
-import { buildBiologyLesson } from './lessonFactory';
+import { buildBiologyLesson, toBiologyMathInput } from './lessonFactory';
 
-const CAPSTONE_LESSON_B8_5: Lesson = {
+const CAPSTONE_LESSON_B8_6: Lesson = {
   id: 'bio-c-8-5',
   subjectId: 'biology',
   unitId: 'bio-u8',
   track: 'course',
-  courseCode: 'B8.5',
+  courseCode: 'B8.6',
   badgeLabel: 'Course Capstone',
-  centralQuestion: 'Can you look at one ordinary living thing—a maple tree, bean plant, robin, or bracket fungus—connect its cells, whole body, and ecosystem, and ask an unanswered biological question of your own?',
-  interactionSummary: 'Assemble a 3-scale Field Notebook for one recurring organism, verify evidence across Cells → Organism → Ecology, and design a realistic follow-up investigation.',
-  observableOutcome: 'Synthesize verified multi-scale biological explanations across one familiar organism and formulate a testable question with controls and measurable outcomes.',
-  prerequisiteIds: ['bio-c-2-2', 'bio-c-3-5', 'bio-c-5-5', 'bio-c-7-1', 'bio-c-8-1', 'bio-c-8-2', 'bio-c-8-4'],
-  title: 'Field Notebook Capstone: One Ordinary Organism Across Three Scales',
-  subtitle: 'Connect cellular mechanisms, whole-organism physiology, and ecology—and pose your own real biological question',
-  durationMinutes: 20,
+  centralQuestion:
+    'Can you pick one ordinary living organism—a sugar maple, bean plant, robin, or bracket fungus—connect its cells, whole body, and ecosystem, and design your own biological test?',
+  interactionSummary:
+    'Assemble a 3-scale Field Notebook for one recurring organism, verify evidence across Cells → Organism → Ecology, and design a controlled follow-up investigation.',
+  observableOutcome:
+    'Synthesize verified multi-scale explanations across one familiar organism and formulate a testable biological question with controls and replicates.',
+  prerequisiteIds: [
+    'bio-c-2-2',
+    'bio-c-3-5',
+    'bio-c-5-5',
+    'bio-c-7-1',
+    'bio-c-8-1',
+    'bio-c-8-2',
+    'bio-c-8-4',
+    'bio-c-8-6',
+  ],
+  title: 'Field Notebook Capstone: One Organism Across Three Scales',
+  subtitle: 'Connect cellular mechanisms, whole-organism physiology, and ecology—and pose your own testable biological question',
+  durationMinutes: 7,
   difficulty: 'Honors',
   learningObjectives: [
-    'Select a recurring course organism and verify valid observations across Cells & Molecules, Whole Organism, and Ecological Relationships',
-    'Reject unsupported or scientifically inaccurate claims while citing specific evidence from earlier Biology units',
-    'Formulate a genuine unanswered biological question (starter or original) paired with a realistic, controlled investigation plan',
+    'Verify accurate claims across Cells & Molecules, Whole Organism, and Ecosystem scales for one course organism',
+    'Reject unsupported claims using evidence from Units 1–8',
+    'Design a controlled follow-up field or lab investigation specifying comparison groups and measurable outcomes',
   ],
-  prerequisites: ['Completion of Biology Units 1–8 (especially Model Lesson B2.2 and B8.1–B8.4)'],
+  prerequisites: ['Biology Units 1–8 (especially Signature Lab B2.2 and Ecology B8.1–B8.5)'],
   standardsTag: 'NGSS HS-LS1 · HS-LS2 · HS-LS4 · Multi-Scale Biological Synthesis',
   steps: [
     {
       id: 'bio-c-8-5-s1',
-      phase: 'Capstone Workbench',
+      phase: 'Build & Discover',
       title: 'Assemble Your 3-Scale Organism Field Notebook',
       prompt:
-        'Pick one of the four familiar living organisms you revisited throughout Odyssey Biology—Sugar Maple Tree, Common Bean Plant, American Robin, or Turkey-Tail Bracket Fungus. Select the verified observation at EACH of the three scales (leaving unsupported claims unchecked), then finish by choosing or writing an unanswered biological question of your own and designing a realistic way to investigate it.',
+        'Choose a recurring organism—Sugar Maple, Common Bean, American Robin, or Turkey-Tail Fungus. Check the verified claim at EACH scale ({{term:cell-architecture|cells}}, {{term:homeostasis-feedback|organism}}, and {{term:ecology-decomposers|ecosystem}}), then choose or write your own research question!',
       insightCallout:
-        'Thinking like a biologist means seeing three scales at once in a single living thing: invisible molecules and membranes inside cells, coordinated tissues in the whole body, and flows of carbon, energy, and interactions across its neighborhood.',
+        'Thinking like a biologist means holding three lenses at once: molecules and membranes inside cells, coordinated organs in the whole body, and carbon/energy webs outside.',
       widget: {
         type: 'bio-field-notebook-capstone',
         defaultOrganismId: 'sugar-maple',
@@ -39,84 +51,120 @@ const CAPSTONE_LESSON_B8_5: Lesson = {
     },
     {
       id: 'bio-c-8-5-s2',
-      phase: 'Evidence & Scale',
-      title: 'How Biologists Connect Scales Without Skipping Mechanisms',
+      phase: 'Why It Works',
+      title: 'Connecting Proximate "How" With Ultimate "Why"',
       prompt:
-        'Every great question in modern biology—from forest carbon storage to bird migration and microbial medicine—bridges molecular mechanisms up through whole organisms into living communities.',
+        'Every deep biological explanation links cellular mechanisms ("how it works right now") with ecological and evolutionary history ("why that strategy persisted").',
       formulaReveal: {
-        equation: 'Molecules & Cells (10⁻⁹–10⁻⁵ m)  ↔  Whole Organism (10⁻²–10¹ m)  ↔  Ecosystem & Evolution (10²–10⁷ m)',
-        caption: 'Biological explanation works in both directions: cellular chemistry explains HOW an organism works (proximate), while ecology and evolution explain WHY that strategy persists (ultimate).',
+        equation: 'Cells & Molecules (10⁻⁹–10⁻⁵ m)  ↔  Whole Organism (10⁻²–10¹ m)  ↔  Ecosystem (10²–10⁷ m)',
+        caption:
+          'Cellular chemistry explains proximate mechanism, while {{term:natural-selection|natural selection}} and ecology explain ultimate function.',
       },
       workedExample: {
-        title: 'Connecting All Three Scales in One Sugar Maple Leaf',
-        problem: 'Trace a single autumn sugar maple leaf across all three biological scales you studied in this course.',
+        title: 'One Autumn Sugar Maple Leaf Across All Three Scales',
+        problem:
+          'Connect a single falling sugar maple leaf across cellular, organismal, and ecosystem scales.',
         steps: [
-          { expression: 'Scale 1 (Cells & Molecules): Chlorophyll breaks down → nitrogen rescavenged; cellulose walls hold CO₂-fixed carbon', explanation: 'Unit 1 & Unit 2 explain the cell walls, vacuoles, and ¹³CO₂-traced carbon atoms inside the leaf.' },
-          { expression: 'Scale 2 (Whole Organism): Day length triggers abscission layer at leaf base before winter freeze', explanation: 'Unit 3 & Unit 5 explain vascular plumbing shutdown and photoperiod dormancy switches.' },
-          { expression: 'Scale 3 (Ecosystem): Fallen leaf feeds bracket fungi, earthworms, soil microbes, and ultimately backyard robins', explanation: 'Unit 8 closes the carbon and nutrient loop back to the sky and next spring’s roots.' },
+          {
+            expression: 'Cells → Organism: Chlorophyll N reclaimed; photoperiod seals leaf-base abscission zone',
+            explanation: 'Units 1–5 explain how the tree rescues leaf nitrogen and plugs xylem pipes before winter freeze.',
+          },
+          {
+            expression: 'Ecosystem: Bracket fungi & worms respire leaf C → CO₂ and release N/P to spring roots',
+            explanation: 'Unit 8 closes the carbon and mineral loop feeding robins and next year’s canopy!',
+          },
         ],
-        takeaway: 'An ordinary fallen leaf on a sidewalk is no longer ordinary once you can read its cellular, physiological, evolutionary, and ecological history at a glance.',
+        takeaway: 'Once you connect scales, no sidewalk leaf, bird, bean, or mushroom ever looks "ordinary" again.',
       },
       professorNote: {
-        title: 'Proximate "How" vs. Ultimate "Why" Questions (Tinbergen’s Framework)',
-        formula: 'Complete Explanation = Mechanism + Development + Function + Evolutionary History',
+        title: 'Tinbergen’s Four Complementary Questions',
+        formula: 'Complete Biology = Mechanism + Development + Ecological Function + Phylogeny',
         body:
-          'Nobel-winning ethologist Niko Tinbergen showed that biological phenomena never have just one single "correct" level of explanation. Asking why American robins gather on a damp morning lawn invites four complementary answers: sensory mechanism (visual/acoustic cue detection), development (learned foraging sites), ecological function (higher earthworm intake per minute), and evolutionary history (ancestral thrush bill and hindlimb anatomy). Great field notebooks ask questions that explicitly name which level they are testing.',
+          'Nobel laureate Niko Tinbergen showed that asking "why do robins cluster on damp grass?" invites four complementary, non-competing answers: sensory mechanism (visual worm detection), development (learned lawn patches), ecological function (higher kJ/min intake), and evolutionary history (ancestral thrush anatomy). Strong scientific questions state clearly which scale and comparison group they test.',
         dimensionalOrEngineeringNote:
-          'Field rigor rule: every strong empirical plan specifies what you will manipulate or compare (treatment vs. control), what you will measure quantitatively, and how many replicates separate trend from biological noise.',
+          'Experimental design rule: always pair a manipulated or contrasted group with a matched control, a quantitative metric, and replicates (n ≥ 5).',
       },
       howWeKnow: {
         dataKind: 'direct-measurement',
-        dataLabel: 'Multi-Scale Integrative Biology & Tinbergen’s Four Questions',
-        whatItEstablishes: 'Linking microscopy, physiology, controlled replicate trials, isotope tracing, and field ecology allows beginners and PhDs alike to build falsifiable multi-scale explanations of any living organism.',
-        whatRemainsUncertain: 'Predicting how multi-scale feedbacks (from gene expression to forest-wide fungal networks) respond simultaneously to rapid 21st-century climate shifts remains one of biology’s grandest open challenges.',
-        analogyLimit: 'Organisms are never isolated machines sitting inside neat boxes—every boundary between cell, organism, microbiome, and ecosystem is porous and dynamic.',
+        dataLabel: 'Multi-Scale Integrative Biology & Tinbergen’s Framework',
+        whatItEstablishes:
+          'Combining microscopy, isotope tracing, controlled replicate trials, and field surveys builds falsifiable multi-scale explanations across all living kingdoms.',
+        whatRemainsUncertain:
+          'Forecasting how cellular gene switches, physiology, and food webs respond together to rapid 21st-century climate shifts remains biology’s grandest open frontier.',
+        analogyLimit:
+          'Dividing life into three tidy scales is a human study tool—in nature, molecules, bodies, and ecosystems interact continuously.',
         sources: [
           {
             citation: 'Tinbergen, N. (1963). On aims and methods of Ethology.',
             institutionOrJournal: 'Zeitschrift für Tierpsychologie / Wiley',
             url: 'https://onlinelibrary.wiley.com/doi/10.1111/j.1439-0310.1963.tb01161.x',
           },
-          {
-            citation: 'Campbell, N. A. et al. (2020). Campbell Biology, 12th ed., Ch. 1: Evolution, the Themes of Biology, and Scientific Inquiry.',
-            institutionOrJournal: 'Pearson',
-            url: 'https://www.pearson.com/en-us/subject-catalog/p/campbell-biology/P200000006825',
-          },
         ],
       },
     },
     {
       id: 'bio-c-8-5-s3',
-      phase: 'Final Reflection',
-      title: 'Final Transfer Check: Asking a Better Biological Question',
-      prompt: 'Imagine spotting a moss-covered rotting branch in a park with bright fan-shaped bracket fungi growing along only the damp shaded side facing north.',
+      phase: 'Your Turn',
+      title: 'Plan Sample Size Across a Multi-Scale Field Study',
+      prompt:
+        'In your Field Notebook Capstone, each of the 4 recurring organisms (Sugar Maple, Common Bean, American Robin, Bracket Fungus) is analyzed across 3 biological scales (Cells, Whole Organism, Ecosystem), with 1 verified core observation per scale. How many verified scale observations span all 4 organisms combined?',
+      mathInput: toBiologyMathInput({
+        prompt: 'Enter total verified observations across all 4 organisms × 3 scales:',
+        correctAnswer: '12',
+        tolerance: 0.01,
+        unit: 'claims',
+        hint: 'Multiply 4 organisms by 3 biological scales per organism (4 × 3).',
+        explanation:
+          '4 organisms × 3 biological scales = 12 verified multi-scale observations weaving every unit of Odyssey Biology into one connected web!',
+        misconceptions: [
+          {
+            value: '7',
+            feedback: 'Multiply 4 organisms × 3 scales (= 12) rather than adding 4 + 3.',
+          },
+          {
+            value: '3',
+            feedback: '3 is the number of scales for a single organism; multiply by all 4 recurring organisms (4 × 3 = 12).',
+          },
+        ],
+      }),
+    },
+    {
+      id: 'bio-c-8-5-s4',
+      phase: 'Apply It',
+      title: 'Final Check: Designing a Testable Biological Investigation',
+      prompt:
+        'You spot fan-shaped bracket fungi growing thickly along only the damp, shaded north side of a fallen park branch.',
       quiz: {
-        prompt: 'Which follow-up question and test best demonstrates thinking like a biologist across scales?',
+        prompt: 'Which follow-up plan best demonstrates rigorous biological inquiry?',
         allowRetry: true,
         options: [
           {
             id: 'best-plan',
-            label: 'Test whether north-side moisture—rather than compass direction itself—controls fruiting by measuring wood moisture and tracking fungal fruiting on 10 matched shaded-south vs. sunlit-north logs',
+            label: 'Test whether wood moisture—rather than compass direction itself—drives fruiting by measuring moisture and bracket counts across 10 shaded-south vs. sunlit-north logs',
             isCorrect: true,
-            feedback: 'Correct. You isolated a testable causal variable (wood moisture/shade) from a confounded correlation (compass direction), included multiple replicates, and specified measurable outcomes!',
+            feedback:
+              'Correct. You separated a testable physical mechanism (moisture) from a confounded correlation (north compass direction) using matched replicates!',
           },
           {
             id: 'compass-magic',
-            label: 'Conclude immediately that fungi have magnetic compasses pointing north because one branch had brackets on its north face',
+            label: 'Declare that fungi use magnetic compasses to face north based on that single log',
             isCorrect: false,
-            feedback: 'Jumping to an unsupported mechanism from a single observation ignores obvious confounders like sunlight, evaporation, and wood moisture.',
+            feedback:
+              'Drawing a sweeping conclusion from n = 1 log ignores obvious sun and moisture confounders.',
           },
           {
             id: 'only-name',
-            label: 'Look up the Latin species name in a guidebook and consider the biological mystery completely solved',
+            label: 'Look up the Latin species name and consider the spatial pattern explained',
             isCorrect: false,
-            feedback: 'Naming an organism helps you find prior research, but naming alone never explains the physiological or ecological cause of a spatial pattern.',
+            feedback:
+              'Identifying Trametes versicolor is a helpful start, but naming alone never tests why fruiting clustered on one side.',
           },
           {
-            id: 'one-photo',
-            label: 'Take a single close-up photograph of one bracket without checking any other logs or measuring moisture',
+            id: 'single-photo',
+            label: 'Snap one close-up photo without checking other logs or measuring moisture',
             isCorrect: false,
-            feedback: 'One static snapshot without comparison sites or environmental measurements cannot separate rival explanations.',
+            feedback:
+              'Without comparison logs and measurements, rival explanations remain untestable.',
           },
         ],
       },
@@ -125,25 +173,30 @@ const CAPSTONE_LESSON_B8_5: Lesson = {
   connections: [
     {
       targetSubjectId: 'biology',
-      targetConcept: 'Model Lesson: Wooden Spoon Carbon',
-      bridgeTitle: 'Revisit Where This Carbon Journey Began',
-      explanation: 'From tracing ¹³CO₂ into a maple spoon to assembling your own three-scale field notebook, every living observation now connects into one coherent scientific picture.',
+      targetConcept: 'Wooden Spoon Carbon Signature Lab',
+      bridgeTitle: 'Revisit Where Our Carbon Journey Started',
+      explanation:
+        'From tracing ¹³CO₂ into a wooden spoon in B2.2 to your 3-scale capstone notebook, all 8 units connect into one living story.',
       targetLessonId: 'bio-c-2-2',
     },
     {
       targetSubjectId: 'bighistory',
       targetConcept: 'Everyday Object Across Deep Time',
-      bridgeTitle: 'Pair Living Scales With Deep Cosmic Time',
-      explanation: 'Want to trace ordinary objects even further back—to stars, tectonic limestone, and human civilizations? Visit the Big History Capstone.',
+      bridgeTitle: 'Extend Your Scales Into Cosmic Deep Time',
+      explanation:
+        'Trace everyday matter all the way back to stellar nucleosynthesis and planetary history in the Big History Capstone.',
       targetLessonId: 'bh-c-8-5',
     },
   ],
   howWeKnow: {
     dataKind: 'direct-measurement',
     dataLabel: 'Multi-Scale Integrative Biology & Field Investigation Design',
-    whatItEstablishes: 'Integrating cellular mechanisms, whole-organism physiology, and controlled ecological comparisons lets observers move systematically from everyday curiosity to testable biology.',
-    whatRemainsUncertain: 'Every living backyard ecosystem still harbors unstudied microbial symbioses, micro-evolutionary shifts, and behavioral interactions waiting for careful observers.',
-    analogyLimit: 'Dividing biology into three neat scales ("cells, body, ecosystem") is an analytical lens—in reality, all three operate simultaneously inside every living moment.',
+    whatItEstablishes:
+      'Connecting cellular mechanisms, organismal feedback, and replicated field tests empowers anyone to investigate living questions systematically.',
+    whatRemainsUncertain:
+      'Every neighborhood park and soil patch still holds unstudied fungal symbioses and micro-evolutionary dynamics waiting to be tested.',
+    analogyLimit:
+      'Three neat notebook tabs are a lens for clarity—real cells, bodies, and ecosystems operate as one unbroken continuum.',
     sources: [
       {
         citation: 'Tinbergen, N. (1963). On aims and methods of Ethology.',
@@ -160,128 +213,170 @@ export const MODULE_8_ECOLOGY_CAPSTONE: Lesson[] = [
     unitId: 'bio-u8',
     courseCode: 'B8.1',
     title: 'Where Do Last Autumn’s Leaves Go?',
-    subtitle: 'How bracket fungi, soil bacteria, and detritivores dismantle billions of tons of dead wood and leaves every year',
-    durationMinutes: 15,
+    subtitle: 'How bracket fungi, soil bacteria, and detritivores dismantle dead wood and recycle nutrients to roots',
+    durationMinutes: 6,
     difficulty: 'Foundational',
     standardsTag: 'NGSS HS-LS2-3 · HS-LS2-4 · Decomposition & Nutrient Cycling',
-    centralQuestion: 'A single deciduous forest drops several metric tons of dead leaves and branches per hectare every autumn—why aren’t woodlands buried 50 meters deep in century-old leaves?',
-    interactionSummary: 'Inspect a field photograph of turkey-tail bracket fungus (Trametes versicolor) and white mycelial threads colonizing a fallen hardwood log.',
-    observableOutcome: 'Explain how fungi secrete extracellular lignin-and-cellulose enzymes, respire carbon back to CO₂, and release mineral N and P back to tree roots.',
+    centralQuestion:
+      'A deciduous forest drops metric tons of dead leaves and branches per hectare every autumn—why aren’t woods buried 50 meters deep in century-old leaves?',
+    interactionSummary:
+      'Inspect a field specimen of turkey-tail bracket fungus (Trametes versicolor) and white mycelial hyphae digesting a fallen hardwood log.',
+    observableOutcome:
+      'Explain how fungal decomposers digest wood externally, respire carbon back to air CO₂, and recycle mineral N and P into soil.',
     prerequisiteIds: ['bio-c-2-2', 'bio-c-2-5'],
-    prerequisites: ['Carbon cycling and fungal respiration (B2.2, B2.5)'],
+    prerequisites: ['Carbon mass balance (B2.2) and compost respiration (B2.5)'],
     learningObjectives: [
-      'Identify visible fungal fruiting bodies (brackets) versus the much larger hidden absorptive network of white hyphae (mycelium)',
-      'Explain why fungi digest food EXTERNALLY by secreting enzymes into wood before absorbing soluble sugars',
-      'Trace the dual fate of autumn leaf litter: carbon returns to air as CO₂ while mineral nutrients (N, P, K) recycle into topsoil',
+      'Distinguish spore-dropping fruiting brackets from the vast hidden network of absorptive mycelial hyphae',
+      'Explain external fungal digestion via secreted lignin-peroxidase and cellulase enzymes',
+      'Calculate steady-state forest litter depth from annual leaf fall divided by decay rate (L = I / k)',
     ],
-    investigateTitle: 'Inspect a White-Rot Fungus Dismantling a Fallen Branch',
+    investigateTitle: 'Inspect a White-Rot Fungus Dismantling a Fallen Log',
     investigatePrompt:
-      'Tap all four markers on this fallen forest log. Most hikers notice only the striped fan-shaped brackets—yet the real chemical demolition crew is hiding right beneath the mossy bark!',
+      'Tap all four markers on this mossy log. Hikers notice the striped brackets, yet the main {{term:ecology-decomposers|decomposers}} work beneath the bark as microscopic threads with huge {{term:surface-area-to-volume|surface-area-to-volume}} reach!',
     investigateCallout:
-      'Without white-rot fungi evolving specialized lignin-peroxidase enzymes ~300 million years ago, dead wood piled up for millions of years without fully decaying—forming Earth’s great Carboniferous coal beds!',
+      'Before white-rot fungi evolved lignin-breaking enzymes ~295 million years ago, dead swamp trees piled up without decaying fully—forming Earth’s Carboniferous coal beds!',
     investigateWidget: {
       type: 'bio-specimen-lab',
       visualKind: 'bracket-fungus-photo',
-      specimenTitle: 'Turkey-Tail Bracket Fungus (Trametes versicolor) on Decaying Hardwood',
+      specimenTitle: 'Turkey-Tail Bracket Fungus (Trametes versicolor) on Hardwood',
       dataKind: 'direct-measurement',
-      scaleLabel: 'Field Specimen · Fruiting Brackets (cm) & Hyphal Mycelium (µm–m)',
-      caption: 'Layered fan-shaped spore brackets emerging from a hidden white mycelial web enzymatically digesting lignified wood.',
+      scaleLabel: 'Field Specimen · Spore Brackets (cm) & Hyphal Mycelium (µm–m)',
+      caption:
+        'Fan-shaped reproductive brackets emerging from a hidden white mycelial network enzymatically unlocking lignified wood.',
       hotspots: [
         {
           id: 'brackets',
           label: 'Spore-Bearing Brackets',
           xPct: 52,
           yPct: 36,
-          scaleNote: 'Reproductive tip of the fungal iceberg',
-          observation: 'Tough leathery striped fans carry thousands of tiny pores underneath that drop microscopic airborne spores.',
-          biologicalRole: 'Disperses new fungal colonizers to freshly fallen branches across the woodland.',
+          scaleNote: 'Reproductive fans',
+          observation: 'Underside pores release millions of microscopic wind-carried spores.',
+          biologicalRole: 'Colonizes newly fallen branches across the forest.',
         },
         {
           id: 'mycelium',
-          label: 'White Branching Mycelium',
+          label: 'White Mycelial Threads',
           xPct: 52,
           yPct: 68,
-          scaleNote: 'Microscopic hyphae with vast SA/V ratio',
-          observation: 'Cottony white thread networks thread directly through microscopic xylem vessels inside the rotting branch.',
-          biologicalRole: 'Secretes lignin peroxidases and cellulases externally, then absorbs released glucose monomers across thin cell walls.',
+          scaleNote: 'Vast absorptive SA/V web',
+          observation: 'Fine hyphae thread through wood vessels, secreting enzymes outward and absorbing freed sugars.',
+          biologicalRole: 'Main feeding body of the fungus.',
         },
         {
           id: 'bark-moss',
-          label: 'Damp Mossy Bark Microhabitat',
+          label: 'Damp Mossy Microhabitat',
           xPct: 22,
           yPct: 34,
-          scaleNote: 'Holds moisture for extracellular enzymes',
-          observation: 'Moss cushions trap rainwater like sponges, keeping wood moist enough for fungal enzymes and woodlice to operate.',
-          biologicalRole: 'Illustrates why arid desert wood lasts centuries while warm damp forest logs crumble within 5–10 years.',
+          scaleNote: 'Retains water for enzymes',
+          observation: 'Moss holds rainwater so extracellular fungal enzymes stay active.',
+          biologicalRole: 'Explains why damp forest logs crumble in years while dry desert wood lasts centuries.',
         },
         {
           id: 'soft-wood',
-          label: 'Spongy Bleached White-Rot Wood',
+          label: 'Bleached White-Rot Wood',
           xPct: 76,
           yPct: 70,
-          scaleNote: 'Lignin stripped away → pale soft fibers',
-          observation: 'Once hard brown lignin glue is oxidized, rock-hard maple wood softens into crumbly pale humus.',
-          biologicalRole: 'Releases locked nitrogen, phosphorus, and potassium back into topsoil while venting ~70–85% of wood carbon to atmospheric CO₂.',
+          scaleNote: 'Lignin oxidized → crumbly humus',
+          observation: 'Hard brown lignin breaks down, venting ~75% of carbon as CO₂ and freeing N, P, and K.',
+          biologicalRole: 'Refills topsoil nutrients for spring seedlings.',
         },
       ],
       analogyLimit:
-        'Calling fungi "nature’s garbage collectors" understates their role: without decomposers unlocking mineral nitrogen and phosphorus from dead leaves, green plants would quickly exhaust topsoil nutrients and forest growth would grind to a halt.',
+        'Calling fungi "garbage collectors" undersells them: without decomposers unlocking mineral nitrogen and phosphorus, every forest would starve its own roots!',
     },
-    explainTitle: 'Matter Cycles; Energy Flows One Way',
+    explainTitle: 'Atoms Cycle Endlessly; Energy Flows One Way',
     explainPrompt:
-      'Every autumn leaf drop closes the exact planetary conservation loop you began in Lesson B2.2: photosynthesis pulls carbon out of air into leaves and wood, while fungi, bacteria, springtails, and earthworms return carbon to air and minerals to soil.',
-    formulaEquation: 'Dead Litter (C, N, P) + O₂  —[Fungi & Bacteria]→  CO₂ (to air) + NH₄⁺ / PO₄³⁻ (to soil) + Heat',
-    formulaCaption: 'Atoms recycle endlessly between living bodies, soil, and sky, whereas solar energy dissipates irreversibly as respiratory heat.',
+      'Photosynthesis pulls CO₂ out of air into leaves; fungal and bacterial respiration returns CO₂ to air and mineral ions (`NH₄⁺`, `PO₄³⁻`) to soil, while solar energy exits one-way as heat.',
+    formulaEquation: 'Steady-State Litter Mass  M* = Annual Leaf Input (I) / Decay Rate (k)',
+    formulaCaption:
+      'Warm, wet tropical forests have huge leaf input I yet tiny litter mats M* because fungal decay rate k is so fast!',
     workedExample: {
-      title: 'Why Tropical Rainforests Have Surprisingly Thin Leaf Litter',
-      problem: 'A tropical rainforest drops twice as many leaves per year as a cold boreal spruce forest, yet its forest floor has a much THINNER mat of dead leaves. Why?',
+      title: 'Why Tropical Rainforest Floors Have Thin Leaf Mats',
+      problem:
+        'Compare steady-state litter M* = I / k when I = 800 g/m²/yr in a hot wet rainforest (k = 2.0/yr) vs. I = 400 g/m²/yr in a cold spruce forest (k = 0.2/yr).',
       steps: [
-        { expression: 'Decomposition rate k increases sharply with warmth and moisture (Q₁₀ ≈ 2)', explanation: 'Warm, humid tropical fungi and termites digest fallen leaves in months rather than decades.' },
-        { expression: 'Litter Standing Stock = Input Rate / k', explanation: 'Even with huge leaf input, a 10× higher decomposition rate k keeps the forest floor swept nearly clean!' },
+        {
+          expression: 'Rainforest: M* = 800 ÷ 2.0 = 400 g/m² (thin mat)',
+          explanation: 'Warm humid fungi digest fallen leaves within months.',
+        },
+        {
+          expression: 'Cold spruce forest: M* = 400 ÷ 0.2 = 2,000 g/m² (5× thicker!)',
+          explanation: 'Slow cold enzyme kinetics let undecayed needles pile deep.',
+        },
       ],
-      takeaway: 'Seeing a thin litter layer does NOT mean few leaves fell—it means decomposers are working at top speed.',
+      takeaway: 'Standing litter depth reflects input divided by microbial speed, not leaf fall alone.',
     },
-    professorNoteTitle: 'How Fungi Changed Earth’s Geology and Atmosphere',
-    professorNoteFormula: 'Lignin Peroxidase Origin (~295 Ma) → End of Massive Coal-Swamp Carbon Burial',
+    professorNoteTitle: 'How Fungal Enzymes Ended the Coal-Swamp Era',
+    professorNoteFormula: 'Class II Lignin Peroxidases (~295 Ma) → Global Wood Carbon Recycling',
     professorNoteBody:
-      'Comparative genomics of 31 fungal species (Floudas et al., 2012) revealed that class II lignin-degrading peroxidases expanded dramatically near the end of the Carboniferous period (~295 million years ago). Before white-rot agaricomycetes unlocked efficient enzymatic breakdown of tough woody lignin, vast amounts of undecayed swamp trees buried carbon underground as coal—showing how a single microbial enzymatic innovation reshaped Earth’s global carbon cycle.',
+      'Sequencing 31 fungal genomes (Floudas et al., 2012) dated the evolutionary burst of lignin-degrading peroxidases to the end of the Carboniferous period (~295 million years ago). Once white-rot fungi could crack wood’s tough lignin armor back into CO₂, global coal-swamp burial plunged—proof that microscopic fungal enzymes steer planetary atmosphere chemistry!',
     professorNoteValidity:
-      'In waterlogged anoxic peat bogs where O₂ is absent, even modern white-rot fungi cannot oxidize lignin—allowing peat carbon to accumulate for millennia.',
-    quizTitle: 'Predict Litter Accumulation in Two Contrasting Forests',
-    quizPrompt: 'Two forests drop the exact same mass of leaves every year (400 g/m²/yr). Forest A is warm and humid (decomposition rate k = 1.6/yr), while Forest B is cold and dry (k = 0.2/yr).',
-    quizQuestion: 'At steady state, which forest builds a thicker blanket of undecayed leaves on the ground, and why?',
+      'In flooded oxygen-free peat bogs, white-rot peroxidases stall without O₂—making northern peatlands critical carbon vaults.',
+    practiceTitle: 'Calculate Steady-State Woodland Leaf Litter',
+    practicePrompt:
+      'A temperate sugar-maple woodland drops I = 400 g/m²/yr of autumn leaves, and decomposer fungi/bacteria break down fraction k = 0.5 per year. Using M* = I / k, what steady-state mass of leaf litter (in g/m²) sits on the forest floor?',
+    mathInput: {
+      prompt: 'Enter steady-state leaf litter mass M* (in g/m²):',
+      correctAnswer: '800',
+      tolerance: 1,
+      unit: 'g/m²',
+      hint: 'Divide annual leaf input (400 g/m²/yr) by the annual decay rate constant (0.5 /yr).',
+      explanation:
+        'M* = 400 ÷ 0.5 = 800 g/m²—at 800 g/m², decomposing half the mat each year (800 × 0.5 = 400 g/m²/yr) exactly balances fresh autumn leaf fall!',
+      misconceptions: [
+        {
+          value: '200',
+          feedback: 'Divide by k = 0.5 (400 ÷ 0.5 = 800) rather than multiplying 400 × 0.5!',
+        },
+        {
+          value: '400',
+          feedback: '400 g/m² would only hold if k = 1.0/yr; with slower k = 0.5/yr, litter builds to 400 ÷ 0.5 = 800 g/m².',
+        },
+      ],
+    },
+    quizTitle: 'Predict Effect of Soil Fungicide on a Forest Plot',
+    quizPrompt:
+      'Researchers treat an experimental forest-floor plot with a chemical that selectively halts fungal hyphal enzymes while leaving adult trees unharmed at first.',
+    quizQuestion: 'What two changes appear over the next few years in that plot?',
     quizOptions: [
       {
-        id: 'cold-dry-thicker',
-        label: 'Forest B (cold and dry) builds an 8× thicker litter blanket because cold dry conditions slow fungal enzyme activity and microbial respiration dramatically',
+        id: 'litter-piles-nutrients-drop',
+        label: 'Undecayed dead leaves pile thicker on the ground while available soil mineral nitrogen and phosphorus drop for tree roots',
         isCorrect: true,
-        feedback: 'Correct. Steady-state litter stock equals annual input divided by decay rate k: 400/0.2 = 2,000 g/m² in cold dry Forest B versus just 250 g/m² in warm humid Forest A.',
+        feedback:
+          'Correct. Blocking fungal decomposers simultaneously stalls litter breakdown AND cuts off recycled mineral nutrients to plant roots.',
       },
       {
-        id: 'warm-thicker',
-        label: 'Forest A builds a thicker blanket because warm fungi glue dead leaves into permanent rock',
+        id: 'leaves-vanish',
+        label: 'Dead leaves vanish faster because sunlight evaporates solid cellulose',
         isCorrect: false,
-        feedback: 'Warm moist conditions accelerate fungal extracellular digestion and respiration, clearing leaf litter much faster.',
+        feedback:
+          'Cellulose and lignin require microbial enzymatic breakdown rather than evaporating in sunlight.',
       },
       {
-        id: 'equal',
-        label: 'Both forests have identical litter depth because they drop the exact same amount of leaves',
+        id: 'extra-nitrogen',
+        label: 'Soil mineral nitrogen triples without fungi',
         isCorrect: false,
-        feedback: 'Accumulation depends on BOTH input rate AND removal (decomposition) rate, not input alone.',
+        feedback:
+          'Decomposers mineralize organic leaf nitrogen back into root-usable ammonium and nitrate.',
       },
       {
-        id: 'sun-evaporates',
-        label: 'Forest A has less litter purely because sunlight evaporates solid cellulose directly into thin air without microbes',
+        id: 'no-effect',
+        label: 'Nothing changes because trees recycle dead leaves directly through their bark',
         isCorrect: false,
-        feedback: 'Cellulose does not evaporate at forest temperatures; enzymatic breakdown by living fungi and bacteria converts leaf carbon into CO₂ gas.',
+        feedback:
+          'Roots can only absorb dissolved inorganic ions released into soil water by decomposers.',
       },
     ],
     howWeKnow: {
       dataKind: 'direct-measurement',
-      dataLabel: 'Litterbag Decomposition Studies & Fungal Phylogenomics',
-      whatItEstablishes: 'Weighed mesh litterbag decay trials across global climate gradients and fungal genome reconstructions directly quantify how temperature, moisture, and fungal peroxidases control ecosystem carbon return.',
-      whatRemainsUncertain: 'How warming permafrost and shifting rainfall regimes will alter fungal versus bacterial carbon-use efficiency globally remains a centerpiece of climate-biosphere research.',
-      analogyLimit: 'Fungi do not "intend" to help trees by recycling nitrogen—each mycelium breaks down wood strictly for its own ATP and growth, releasing excess inorganic minerals as a byproduct.',
+      dataLabel: 'Mesh Litterbag Decay Networks & Fungal Comparative Genomics',
+      whatItEstablishes:
+        'Global mesh-bag decay experiments and 31-genome fungal phylogenomics quantify climate and enzymatic controls over terrestrial carbon cycling.',
+      whatRemainsUncertain:
+        'How warming Arctic soils will shift fungal vs. bacterial respiration rates is actively measured at tundra flux towers.',
+      analogyLimit:
+        'Fungi digest logs to fuel their own ATP and spores—releasing plant nutrients is an ecological byproduct, not charity.',
       sources: [
         {
           citation: 'Floudas, D. et al. (2012). The Paleozoic Origin of Enzymatic Lignin Decomposition Reconstructed from 31 Fungal Genomes.',
@@ -293,9 +388,10 @@ export const MODULE_8_ECOLOGY_CAPSTONE: Lesson[] = [
     connections: [
       {
         targetSubjectId: 'biology',
-        targetConcept: 'Model Lesson: Returning Spoon Carbon to Air',
-        bridgeTitle: 'From One Branch to an Entire Forest Floor',
-        explanation: 'This exact Trametes versicolor fungal pathway closed the carbon loop in Model Lesson B2.2—and returns as a selectable organism in Capstone B8.5.',
+        targetConcept: 'Wooden Spoon Carbon Loop',
+        bridgeTitle: 'Closing the Loop From B2.2',
+        explanation:
+          'This exact Trametes versicolor pathway returned wooden-spoon carbon to air CO₂ in Lesson B2.2.',
         targetLessonId: 'bio-c-2-2',
       },
     ],
@@ -305,177 +401,224 @@ export const MODULE_8_ECOLOGY_CAPSTONE: Lesson[] = [
     id: 'bio-c-8-2',
     unitId: 'bio-u8',
     courseCode: 'B8.2',
-    title: 'Why Are Birds Gathering on One Patch of Lawn?',
-    subtitle: 'Investigating an ordinary park mystery where more than one ecological explanation fits the first glance',
-    durationMinutes: 16,
+    badgeLabel: 'Mystery Case',
+    title: 'Why Five Robins Crowd Onto One Damp Patch',
+    subtitle: 'Testing competing foraging vs. social-vigilance explanations in an everyday park lawn mystery',
+    durationMinutes: 7,
     difficulty: 'Intermediate',
     standardsTag: 'NGSS HS-LS2-1 · HS-LS2-8 · Behavioral Ecology',
-    centralQuestion: 'Walk across a park after a morning drizzle and you spot five American robins crowded onto one damp dark-green patch of grass while the dry lawn ten paces away is completely empty—what is actually pulling them there?',
-    interactionSummary: 'Inspect a field photo of robins foraging on a damp lawn patch, evaluate two plausible initial hypotheses (prey density vs. social safety), and choose the decisive field test.',
-    observableOutcome: 'Explain optimal patch foraging and multi-hypothesis field testing, recognizing when prey distribution and social vigilance both contribute to animal aggregation.',
+    centralQuestion:
+      'After a morning drizzle, five American robins crowd onto one damp dark-green patch of grass while dry lawn ten steps away sits empty—what is pulling them together?',
+    interactionSummary:
+      'Inspect foraging robins on damp vs. dry turf, weigh prey-patchiness vs. pure social flocking, and pick the experimental sprinkler + soil-core test.',
+    observableOutcome:
+      'Apply optimal foraging rate math (kJ/min) and design controlled field tests separating prey abundance from social vigilance.',
     prerequisiteIds: ['bio-c-6-1', 'bio-c-8-1'],
-    prerequisites: ['Endothermic energy demand (B6.1) and soil decomposition (B8.1)'],
+    prerequisites: ['40 °C songbird energy demand (B6.1) and soil decomposers (B8.1)'],
     learningObjectives: [
-      'Recognize why a static wildlife sighting (birds clustered on one patch) leaves multiple ecological hypotheses viable at first glance',
-      'Compare prey-abundance foraging (earthworms near damp surface) against social flocking / predator-vigilance cues',
-      'Choose a decisive field comparison (matched soil-core earthworm counts + vigilance timing across damp vs. dry patches) that tests both drivers',
+      'Explain why damp topsoil brings skin-breathing earthworms into a robin’s 2 cm bill reach',
+      'Compare prey-density aggregation against social predator-vigilance ("many eyes") hypotheses',
+      'Calculate foraging energy intake rate (kJ/min) across rich vs. poor patches',
     ],
-    investigateTitle: 'Investigate Five American Robins on One Patch of Lawn',
+    investigateTitle: 'Investigate Five Robins on One Patch of Park Lawn',
     investigatePrompt:
-      'Tap all four markers on this park lawn photograph. Notice both WHERE the birds stand (dark damp grass vs. dry pale grass) and WHAT they are doing (some probing down, one scanning upright). Notice that TWO real ecological hypotheses fit this first snapshot—select one, then pick the decisive field investigation!',
+      'Tap all four markers on this park lawn scene. Notice how earthworm {{term:ecology-decomposers|decomposers}} and bird {{term:homeostasis-feedback|thermoregulation}} budgets intersect here—pick a hypothesis and select the decisive field test!',
     investigateCallout:
-      'Real ecology rarely has cartoon single causes—controlled soil-core counts prove damp grass packs 6× more accessible earthworms near the surface, while group foraging also lets each robin spend less time scanning for hawks!',
+      'Soil cores + experimental sprinklers prove damp turf holds ~6× more surface worms (primary driver), while flocking adds shared hawk-watch safety as a bonus!',
     investigateWidget: {
       type: 'bio-specimen-lab',
       visualKind: 'robins-lawn-photo',
       specimenTitle: 'Patchy Foraging Aggregation of American Robins (Turdus migratorius)',
       dataKind: 'direct-measurement',
-      scaleLabel: 'Field Observation · Damp Foreground Patch vs. Dry Background Lawn',
-      caption: 'Five robins concentrated within a 4 m² damp shaded turf zone while adjoining dry sunlit lawn holds zero foraging birds.',
+      scaleLabel: 'Field Observation · Damp Foreground Turf vs. Dry Background Lawn',
+      caption:
+        'Five robins probing and scanning inside a 4 m² damp turf patch while adjoining dry sunlit grass holds zero birds.',
       hotspots: [
         {
           id: 'probing',
           label: 'Head-Cocked Probing Robin',
           xPct: 24,
           yPct: 58,
-          scaleNote: 'Visual & tactile prey detection',
-          observation: 'Pauses motionless with head tilted slightly—a classic thrush posture focusing one monocular eye sharply on tiny soil movements before stabbing.',
-          biologicalRole: 'Directly tests whether prey (earthworms, beetle grubs) are active in the top 2 cm of moist turf.',
+          scaleNote: 'Sharp monocular vision',
+          observation: 'Tilts head to focus one eye sharply on tiny soil castings and worm movements.',
+          biologicalRole: 'Tests surface prey capture rate directly.',
         },
         {
           id: 'vigilant',
           label: 'Upright Scanning Robin',
           xPct: 38,
           yPct: 48,
-          scaleNote: 'Vigilance posture · predator watch',
-          observation: 'Stands tall scanning the treeline and sky while neighbors keep heads down probing.',
-          biologicalRole: 'Raises a second valid hypothesis: do robins cluster partly for shared hawk vigilance (many-eyes effect) or social information?',
+          scaleNote: 'Hawk vigilance watch',
+          observation: 'Stands tall scanning trees while neighbors probe downward.',
+          biologicalRole: 'Suggests shared predator watch ("many-eyes effect") could also encourage grouping.',
         },
         {
           id: 'cluster',
-          label: 'Grouped Foragers on Damp Turf',
+          label: 'Damp Turf Cluster',
           xPct: 64,
           yPct: 56,
-          scaleNote: 'High soil moisture · dark green grass',
-          observation: 'Three more robins work within two meters of each other strictly inside the damp sprinkler/drizzle footprint.',
-          biologicalRole: 'Earthworms breathe through moist skin and stay deep below dry crusted soil, surging near the surface only where topsoil is damp.',
+          scaleNote: 'Moist topsoil · worms in top 2 cm',
+          observation: 'Earthworms breathe through wet skin and surface only where soil is damp.',
+          biologicalRole: 'Concentrates high-calorie prey inside moist patches.',
         },
         {
           id: 'dry-empty',
-          label: 'Empty Dry Background Lawn',
+          label: 'Empty Dry Lawn',
           xPct: 78,
           yPct: 28,
-          scaleNote: 'Dry compacted turf · 0 birds',
-          observation: 'Identical grass species just 10 meters away, sun-baked and dry, completely ignored by the flock.',
-          biologicalRole: 'Provides an immediate natural comparison zone for a controlled field test!',
+          scaleNote: 'Dry crust · worms deep >20 cm',
+          observation: 'Same grass 10 m away sits empty because worms retreated deep underground.',
+          biologicalRole: 'Natural control zone for soil-core and sprinkler experiments!',
         },
       ],
       mysteryPrompt:
-        'From this single park sighting alone, BOTH Hypothesis A (patchy earthworm prey brought up by soil moisture) AND Hypothesis B (social safety / copying neighbors regardless of soil) are consistent with seeing 5 robins clustered together! Pick one, then select the decisive follow-up test.',
+        'Both Hypothesis A (damp-soil earthworm hotspot) and Hypothesis B (random social clustering regardless of soil) fit one snapshot. Pick one, then choose the decisive test!',
       explanations: [
         {
           id: 'prey-patch',
-          label: 'Hypothesis A: Resource patchiness — damp soil brings earthworms and grubs close to the surface, pulling robins into the richest food patch',
-          summary: 'Predicts standardized soil cores from the damp patch will hold far more surface worms than dry lawn—and watering a dry patch experimentally will shift robins there the next morning.',
+          label: 'Hypothesis A: Prey patchiness — damp soil brings worms near the surface, maximizing calories/min',
+          summary:
+            'Predicts damp cores hold far more surface worms AND watering a random dry patch recruits robins there next morning.',
           consistentWithInitialData: true,
         },
         {
           id: 'social-only',
-          label: 'Hypothesis B: Pure social flocking — prey are spread evenly everywhere, and robins simply cluster wherever the first bird happens to land for hawk safety',
-          summary: 'Predicts damp and dry lawn cores will hold EQUAL earthworm counts, and clustering locations will land randomly on dry grass just as often as damp grass across mornings.',
+          label: 'Hypothesis B: Pure social copying — worms are equal everywhere; birds just copy where the first bird lands',
+          summary:
+            'Predicts equal worm counts in damp and dry cores and random patch locations across mornings.',
           consistentWithInitialData: true,
         },
         {
-          id: 'eating-grass',
-          label: 'Hypothesis C: Robins are grazing herbivores eating green grass blades like miniature cows',
-          summary: 'Contradicted by direct bill-capture sightings and dietary analyses showing robins eat earthworms, insects, and berries—never grass blades.',
+          id: 'grass-eaters',
+          label: 'Hypothesis C: Robins graze green grass blades for cellulose',
+          summary: 'Contradicted by bill observations: robins eat worms, insects, and berries—never grass.',
           consistentWithInitialData: false,
         },
       ],
       followUpObservations: [
         {
           id: 'soil-and-sprinkler',
-          label: 'Sample 10 paired soil cores (damp occupied patches vs. dry empty patches) for surface invertebrates AND experimentally sprinkle 5 random dry plots to see if robins shift onto them',
-          whatItMeasures: 'Separates underlying prey density from random social clustering via both measurement and experimental manipulation.',
-          observedOutcome: 'Damp patches hold ~6× more earthworms in the top 3 cm (mean 4.8 vs. 0.8/core), AND robins reliably move onto experimentally watered plots within 24 hours—while still showing slightly faster vigilance-sharing in groups of 4+!',
+          label: 'Take 10 paired soil cores (damp vs. dry) AND sprinkle 5 random dry plots overnight to test if robins shift',
+          whatItMeasures: 'Tests both prey density and causal patch switching.',
+          observedOutcome:
+            'Damp cores hold 6× more top-3-cm worms, AND robins move onto newly watered plots within 24 hours!',
           distinguishes: true,
-          interpretation: 'Decisive! Prey accessibility drives WHERE the patch forms (Hypothesis A), while social copying and shared hawk vigilance add a secondary bonus once birds gather.',
+          interpretation:
+            'Decisive! Moisture-driven worm accessibility sets patch location, with group vigilance as a secondary perk.',
         },
         {
-          id: 'count-feathers',
-          label: 'Count whether the five robins are males or females by breast redness',
-          whatItMeasures: 'Sex ratio of the five birds.',
-          observedOutcome: 'Three males and two females.',
+          id: 'sex-ratio',
+          label: 'Count male vs. female robins by breast plumage shade',
+          whatItMeasures: 'Flock sex ratio.',
+          observedOutcome: '3 males, 2 females.',
           distinguishes: false,
-          interpretation: 'Interesting demographic detail, but cannot distinguish patchy prey availability from social flocking.',
+          interpretation: 'Does not separate prey density from social copying.',
         },
         {
-          id: 'watch-sky',
-          label: 'Record cloud cover percentage for the morning',
-          whatItMeasures: 'Weather snapshot.',
-          observedOutcome: 'Partly cloudy.',
+          id: 'cloud-log',
+          label: 'Write down morning cloud cover once',
+          whatItMeasures: 'Sky cover.',
+          observedOutcome: '40% clouds.',
           distinguishes: false,
-          interpretation: 'Does not measure earthworm abundance or compare damp vs. dry turf experimentally.',
+          interpretation: 'Cannot explain why birds picked the damp 4 m² patch over dry grass.',
         },
       ],
       analogyLimit:
-        'Remember the old myth that robins tilt their heads to "listen" for worms underground? Controlled acoustic-vs-visual field experiments (Montgomerie & Weatherhead, 1997) proved American robins hunt primarily by sharp monocular VISION, using hearing only as a backup!',
+        'Despite the old folk tale that head-tilting robins "listen" for worms, controlled field trials (Montgomerie & Weatherhead, 1997) proved they hunt mainly by sharp monocular sight!',
     },
-    explainTitle: 'Optimal Foraging Meets Soil Moisture Ecology',
+    explainTitle: 'Optimal Foraging Meets Cutaneous Worm Respiration',
     explainPrompt:
-      'Every animal walking across a park is solving a real-time energy budget: gain more calories per minute than you spend hopping, scanning, and staying warm.',
-    formulaEquation: 'Net Energy Gain Rate = (E_prey × Capture Rate) / (Search Time + Handling Time)',
-    formulaCaption: 'Optimal Foraging Theory predicts predators concentrate where capture rate per minute peaks—abandoning a patch once returns drop to the landscape average.',
+      'Earthworms breathe O₂ across wet skin (Unit 1 diffusion!), surfacing only in moist turf. Robins defending a 40 °C core concentrate where calorie intake per minute is highest.',
+    formulaEquation: 'Intake Rate  R = (N_worms × E_worm) / Time   (kJ / min)',
+    formulaCaption:
+      'Optimal Foraging Theory predicts animals stay in a patch while intake rate R beats the surrounding landscape average.',
     workedExample: {
-      title: 'Comparing Two Lawn Patches by Calories per Minute',
-      problem: 'On damp turf a robin finds 1 earthworm (~2 kJ) every 2 minutes; on dry turf it takes 12 minutes per worm. Compare the energy intake rate.',
+      title: 'Damp vs. Dry Patch Intake Rates',
+      problem:
+        'Each worm yields 2 kJ. Compare catching 1 worm every 2 min on damp grass vs. 1 worm every 12 min on dry grass.',
       steps: [
-        { expression: 'Damp patch intake = 2 kJ / 2 min = 1.0 kJ/min', explanation: 'Rapid prey capture easily pays for the robin’s 40 °C endothermic metabolism.' },
-        { expression: 'Dry patch intake = 2 kJ / 12 min = 0.17 kJ/min (6× lower!)', explanation: 'Spending an afternoon on dry turf would leave the bird dangerously short of calories before nightfall.' },
+        {
+          expression: 'Damp grass: 2 kJ ÷ 2 min = 1.0 kJ/min',
+          explanation: 'Fuels basal metabolism plus chick provisioning.',
+        },
+        {
+          expression: 'Dry grass: 2 kJ ÷ 12 min = 0.17 kJ/min (6× slower)',
+          explanation: 'Hunting dry crust costs more hopping energy than it returns.',
+        },
       ],
-      takeaway: 'Once you see the hidden soil ecology beneath the grass, a flock of robins on one dark patch stops looking random and becomes a live map of underground invertebrate life.',
+      takeaway: 'Surface bird clusters map hidden underground moisture and invertebrate life.',
     },
-    professorNoteTitle: 'Why Earthworms Come Up in Damp Grass (Gas Exchange Physics)',
-    professorNoteFormula: 'Cutaneous Respiration: O₂ Diffusion Across Moist Epidermis',
+    professorNoteTitle: 'The Many-Eyes Effect: Sharing Vigilance Without Starving',
+    professorNoteFormula: 'Individual Scan Time ↓  as  Flock Size N ↑,  While Total Hawk Detection ↑',
     professorNoteBody:
-      'Notice how Unit 1’s membrane diffusion physics resurfaces inside Unit 8’s park lawn! Earthworms lack lungs and breathe O₂ directly across a thin film of moisture covering their skin. When upper lawn soil dries out, earthworms retreat 20–50 cm underground to avoid lethal desiccation—well beyond a robin’s 2 cm bill. Morning dew, rain, or a lawn sprinkler restores surface moisture and brings decomposers straight into the robin’s foraging reach.',
+      'Behavioral ecologists found a neat synergy when food patches are rich enough to share: a solitary robin must lift its head every few seconds to scan for Cooper’s hawks, cutting feeding time. In a group of five robins, each bird lowers its own head-up scan fraction while at least one pair of eyes stays up—boosting both safety AND worms eaten per minute until competition depletes the patch.',
     professorNoteValidity:
-      'In winter and late autumn when frozen ground locks earthworms deep underground, American robins switch diets sharply toward winter berries (hawthorn, crabapple, holly) and form large nomadic flocks.',
-    quizTitle: 'Predict Robin Movement After a Week-Long Drought',
-    quizPrompt: 'After seven hot rainless days, the entire park lawn dries out except for a single 10-meter circle around a leaking drinking fountain.',
-    quizQuestion: 'What pattern should you expect—and what simple observation tests whether moisture-driven prey drives it?',
+      'When winter freezes topsoil solid, robins switch from territorial worm hunting to nomadic berry-eating flocks.',
+    practiceTitle: 'Calculate a Foraging Robin’s Energy Intake Rate',
+    practicePrompt:
+      'On a rain-soaked lawn patch, an American robin catches 3 earthworms in 4 minutes. If each earthworm provides 2 kilojoules (kJ) of digestible energy, what is the robin’s energy intake rate in kJ per minute?',
+    mathInput: {
+      prompt: 'Enter the foraging energy intake rate (in kJ/min):',
+      correctAnswer: '1.5',
+      tolerance: 0.05,
+      unit: 'kJ/min',
+      hint: 'First find total energy from 3 worms (3 × 2 kJ = 6 kJ), then divide by 4 minutes (6 ÷ 4).',
+      explanation:
+        'Total energy = 3 worms × 2 kJ/worm = 6 kJ; dividing by 4 minutes gives 6 ÷ 4 = 1.5 kJ/min!',
+      misconceptions: [
+        {
+          value: '6',
+          feedback: '6 kJ is total energy over 4 minutes; divide 6 kJ by 4 min to find kJ per minute (1.5 kJ/min)!',
+        },
+        {
+          value: '0.75',
+          feedback: '0.75 worms/min is the worm capture rate; multiply by 2 kJ per worm to get 1.5 kJ/min!',
+        },
+      ],
+    },
+    quizTitle: 'Predict Robin Distribution During a Dry Week',
+    quizPrompt:
+      'After 7 hot rainless days, an entire park lawn dries out except for a damp 8-meter ring around a leaky drinking fountain.',
+    quizQuestion: 'What pattern will emerge, and what measurement verifies the mechanism?',
     quizOptions: [
       {
-        id: 'fountain-cluster',
-        label: 'Robins concentrate tightly around the damp leaking fountain circle; checking soil cores or capture rates per minute confirms far higher surface worm availability there than on the dry grass',
+        id: 'fountain-hotspot',
+        label: 'Robins cluster around the damp fountain ring; paired soil cores confirm far higher top-3-cm worm density there than in dry turf',
         isCorrect: true,
-        feedback: 'Correct. Linking animal spatial distribution to measured capture rates and soil-prey abundance turns an everyday park walk into quantitative field ecology.',
+        feedback:
+          'Correct. Pairing spatial bird counts with soil-core prey sampling tests resource-driven foraging quantitatively.',
       },
       {
-        id: 'spread-even',
-        label: 'Robins space themselves mathematically evenly across the entire bone-dry lawn because territory always overrides food',
+        id: 'even-grid',
+        label: 'Robins space out evenly across bone-dry grass regardless of worm depth',
         isCorrect: false,
-        feedback: 'When prey vanish from dry turf, breeding and non-breeding robins concentrate sharply around remaining moist foraging patches or switch to fruiting shrubs.',
+        feedback:
+          'High 40 °C metabolic demand forces birds onto remaining moist prey hotspots or fruiting shrubs.',
       },
       {
-        id: 'stop-eating',
-        label: 'Robins enter deep winter hibernation until the next rainstorm',
+        id: 'hibernate',
+        label: 'Robins burrow underground to hibernate until rain returns',
         isCorrect: false,
-        feedback: 'American robins do not hibernate; their high 40 °C endothermic metabolism demands daily caloric intake.',
+        feedback:
+          'Robins never hibernate; they forage daily year-round.',
       },
       {
-        id: 'eat-gravel',
-        label: 'Robins start digesting dry soil minerals for energy instead of invertebrates',
+        id: 'eat-dirt',
+        label: 'Robins digest dry quartz sand grains for ATP',
         isCorrect: false,
-        feedback: 'Minerals supply zero chemical free energy for animal respiration; birds must obtain organic prey or fruit.',
+        feedback:
+          'Inorganic sand holds zero chemical energy for cellular respiration.',
       },
     ],
     howWeKnow: {
       dataKind: 'direct-measurement',
-      dataLabel: 'Experimental Foraging Ecology & Sensory Field Trials',
-      whatItEstablishes: 'Montgomerie & Weatherhead’s (1997) controlled visual/acoustic worm-detection experiments and optimal-foraging patch studies confirm how robins combine visual prey detection, soil moisture patches, and group vigilance.',
-      whatRemainsUncertain: 'How urban lawn pesticides and shifting urban heat-island rainfall patterns alter fledgling robin survival across cities is actively tracked by community science networks (eBird / NestWatch).',
-      analogyLimit: 'Saying robins "calculate" optimal foraging rates does not mean birds do algebra; natural selection wired simple behavioral rules ("stay where capture rate is high; hop elsewhere when misses pile up") that closely approximate optimal math.',
+      dataLabel: 'Sensory Field Experiments & Marginal Value Patch Trials',
+      whatItEstablishes:
+        'Montgomerie & Weatherhead’s (1997) sensory exclusion trials and Charnov’s patch-residence measurements confirm visual worm hunting and intake-rate optimization.',
+      whatRemainsUncertain:
+        'How suburban lawn chemicals affect urban songbird chick survival is tracked across thousands of yards via NestWatch.',
+      analogyLimit:
+        'Robins do not solve fractions in their heads—simple evolved rules ("move on after several misses") approximate optimal foraging math.',
       sources: [
         {
           citation: 'Montgomerie, R. & Weatherhead, P. J. (1997). How robins find worms.',
@@ -492,9 +635,10 @@ export const MODULE_8_ECOLOGY_CAPSTONE: Lesson[] = [
     connections: [
       {
         targetSubjectId: 'biology',
-        targetConcept: 'American Robin Across Three Scales',
-        bridgeTitle: 'Take the American Robin Into Your Capstone Notebook',
-        explanation: 'You can pick the American Robin in Lesson B8.5 to connect its cellular mitochondria, 40 °C negative feedback, homologous wings, and lawn foraging into one synthesis.',
+        targetConcept: 'American Robin Capstone Synthesis',
+        bridgeTitle: 'Synthesize the Robin Across All Three Scales',
+        explanation:
+          'Pick the American Robin in Capstone B8.6 to weave its mitochondria, 40 °C homeostasis, homologous wings, and lawn foraging together.',
         targetLessonId: 'bio-c-8-5',
       },
     ],
@@ -504,120 +648,162 @@ export const MODULE_8_ECOLOGY_CAPSTONE: Lesson[] = [
     id: 'bio-c-8-3',
     unitId: 'bio-u8',
     courseCode: 'B8.3',
-    title: 'Food Webs, Energy Pyramids, and Hidden Alliances',
-    subtitle: 'Why hawks are rare, caterpillars are abundant, and mutualisms weave ecosystems together',
-    durationMinutes: 15,
+    title: 'Food Webs, 10% Energy Pyramids & Cascades',
+    subtitle: 'Why hawks are rare, caterpillars are abundant, and top predators indirectly protect green forests',
+    durationMinutes: 6,
     difficulty: 'Intermediate',
-    standardsTag: 'NGSS HS-LS2-4 · Trophic Pyramids & Interactions',
-    centralQuestion: 'A wooded park holds thousands of sugar maples, millions of caterpillars, dozens of robins, and maybe two nesting Cooper’s hawks—why can’t an ecosystem support just as many hawks as caterpillars?',
-    interactionSummary: 'Inspect an ecological energy pyramid and trophic cascade network connecting producers, herbivores, predators, and underground fungal mutualists.',
-    observableOutcome: 'Explain the ~10% trophic energy transfer rule directly from cellular respiration waste heat and trace indirect trophic cascades across three levels.',
+    standardsTag: 'NGSS HS-LS2-4 · Trophic Pyramids & Cascades',
+    centralQuestion:
+      'A woodland holds thousands of maples, millions of caterpillars, dozens of robins, and just two Cooper’s hawks—why can’t an ecosystem support as many hawks as caterpillars?',
+    interactionSummary:
+      'Inspect a four-level trophic energy pyramid and trace indirect top-down cascades from predators down to tree leaves.',
+    observableOutcome:
+      'Calculate available energy across trophic levels using the ~10% transfer rule and predict three-level trophic cascades.',
     prerequisiteIds: ['bio-c-2-3', 'bio-c-2-4', 'bio-c-8-2'],
-    prerequisites: ['Cellular respiration energy loss (B2.3), mycorrhizal fungi (B2.4), foraging (B8.2)'],
+    prerequisites: ['Respiration heat loss (B2.3), mycorrhizae (B2.4), foraging (B8.2)'],
     learningObjectives: [
-      'Calculate biomass/energy available across 4 trophic levels using ~10% ecological transfer efficiency',
-      'Explain why ~90% of consumed energy fails to reach the next predator (respiratory heat + indigestible waste)',
-      'Trace both direct interactions (predation, mutualism, competition) and indirect trophic cascades ("enemy of my enemy")',
+      'Apply the ~10% trophic transfer rule across 4 levels from producers to apex predators',
+      'Explain why ~90% of energy is lost at each step (cellular respiration heat + indigestible waste)',
+      'Predict indirect trophic cascades ("the enemy of my enemy helps plants") when predators are excluded',
     ],
     investigateTitle: 'Inspect Energy Flow & Trophic Cascades Across Four Levels',
     investigatePrompt:
-      'Tap each layer of this ecological web. Notice how the exact second-law respiratory heat loss you measured in Unit 2’s compost pile explains why top predators like hawks and wolves are always naturally scarce!',
+      'Tap each trophic tier below. Notice how {{term:photosynthesis-respiration|respiration}} heat loss at every step narrows the pyramid sharply upward while {{term:ecology-decomposers|decomposers}} recycle atoms at the base!',
     investigateCallout:
-      'Roughly 90% of chemical energy vanishes as heat and unassimilated waste at every trophic step—so feeding 1 kg of top predator requires ~1,000 kg of green plants at the base!',
+      'Because ~90% of chemical energy turns to heat and waste at every link, supporting 1 kg of hawk requires ~1,000 kg of sunlit plant leaves below!',
     investigateWidget: {
       type: 'bio-specimen-lab',
       visualKind: 'trophic-cascade-svg',
       specimenTitle: 'Trophic Energy Pyramid & Three-Level Cascade Network',
       dataKind: 'scientific-reconstruction',
       scaleLabel: 'Community Scale · ~10% Net Energy Transfer per Step',
-      caption: 'Energy narrows sharply upward from photosynthetic producers through herbivores to apex predators while decomposers recycle atoms back to soil.',
+      caption:
+        'Energy narrows 10-fold per trophic step from producers through herbivores to predators, while top-down predation shields plants.',
       hotspots: [
         {
           id: 'producers',
-          label: 'Primary Producers (10,000 kJ)',
+          label: 'Level 1: Producers (10,000 kJ)',
           xPct: 30,
           yPct: 76,
-          scaleNote: 'Sugar maples, grasses & algae',
-          observation: 'Fix solar energy into organic carbon via photosynthesis, anchoring 100% of the food web’s chemical energy.',
-          biologicalRole: 'Also partner underground with mycorrhizal fungi (mutualism) trading sugars for phosphorus.',
+          scaleNote: 'Maples, beans & grasses',
+          observation: 'Capture solar energy into chemical bonds via photosynthesis, fueling the entire web.',
+          biologicalRole: 'Base of the energy pyramid; partners with mycorrhizal fungi.',
         },
         {
           id: 'herbivores',
-          label: 'Primary Consumers (~1,000 kJ)',
+          label: 'Level 2: Herbivores (~1,000 kJ)',
           xPct: 30,
           yPct: 54,
-          scaleNote: 'Caterpillars, beetles & earthworms',
-          observation: 'Only ~10% of plant production turns into new herbivore body mass; the rest goes to plant respiration, uneaten wood, feces, and herbivore respiration heat.',
-          biologicalRole: 'Converts cellulose-rich vegetation into protein-rich prey for songbirds.',
+          scaleNote: 'Caterpillars & beetles (~10% transferred)',
+          observation: '~90% of eaten leaf energy exits as heat and frass; ~10% builds new caterpillar tissue.',
+          biologicalRole: 'Converts plant matter into prey for songbirds.',
         },
         {
           id: 'predators',
-          label: 'Top Predators (~10–100 kJ)',
+          label: 'Levels 3–4: Robins (100 kJ) → Hawks (10 kJ)',
           xPct: 30,
           yPct: 26,
-          scaleNote: 'Robins (~100 kJ) → Hawks (~10 kJ)',
-          observation: 'By the fourth trophic level, only ~0.1% of original producer energy remains—strictly capping apex predator numbers and explaining why food chains rarely exceed 4–5 steps.',
-          biologicalRole: 'Despite tiny biomass, top predators exert outsized top-down control on herbivores below them (trophic cascades)!',
+          scaleNote: '0.1% reaches level 4 apex predators',
+          observation: 'Tiny energy slice caps hawk numbers, yet hawks & songbirds keep herbivores from stripping forests bare!',
+          biologicalRole: 'Exerts top-down trophic cascade protection on trees.',
         },
       ],
       analogyLimit:
-        'The "10% rule" is an order-of-magnitude average—actual transfer efficiency ranges from ~2–5% in warm-blooded birds/mammals (which burn huge calories staying 40 °C) up to ~15–20% in cold-blooded aquatic invertebrates.',
+        'The "10% rule" is a handy average—warm-blooded birds transfer only ~2–5% (high heating bill!), whereas cold-blooded aquatic insects transfer ~15–20%.',
     },
     explainTitle: 'Thermodynamics Shapes Every Food Web',
     explainPrompt:
-      'Ecology is physiology multiplied across populations: every organism burns fuel into heat just to stay alive, guaranteeing an upright energy pyramid and explaining why losing top predators reshapes entire plant landscapes below.',
-    formulaEquation: 'E_level(n) ≈ E_producers × (0.10)ⁿ⁻¹   (n = trophic level)',
-    formulaCaption: 'Each extra trophic link multiplies energy availability by ~0.10—making apex predators ~1,000× rarer in energy terms than the plants supporting them.',
+      'Every organism burns fuel into irrecoverable heat just to stay alive, guaranteeing upright energy pyramids and limiting food chains to ~4–5 steps.',
+    formulaEquation: 'E_n ≈ E_1 × (0.10)^(n − 1)   (Level 1 → 2 → 3 → 4)',
+    formulaCaption:
+      'Three 10% transfers (0.10³ = 0.001) leave only 1 part in 1,000 of plant energy at trophic level 4.',
     workedExample: {
-      title: 'How Much Maple Leaf Energy Supports One Hawk?',
-      problem: 'Suppose 100,000 kJ of new maple leaf tissue grows in a woodland patch. At 10% trophic transfer efficiency per step (Leaf → Caterpillar → Robin → Hawk), how much energy becomes new hawk tissue?',
+      title: 'Tracing 100,000 kJ of Maple Leaves Up to Hawks',
+      problem:
+        'If 100,000 kJ of maple leaves grow in a woodlot, how much new tissue energy reaches Level 4 hawks at 10% efficiency per step?',
       steps: [
-        { expression: 'Caterpillars: 100,000 × 0.10 = 10,000 kJ  |  Robins: 1,000 kJ', explanation: 'Each step loses ~90% to respiration heat and unassimilated matter.' },
-        { expression: 'Hawks (Level 4): 1,000 × 0.10 = 100 kJ (0.1% of starting leaves)', explanation: 'That is why a single breeding pair of hawks requires hundreds of hectares of forest territory.' },
+        {
+          expression: 'Level 2 caterpillars = 10,000 kJ  →  Level 3 robins = 1,000 kJ',
+          explanation: 'Each step multiplies available energy by 0.10.',
+        },
+        {
+          expression: 'Level 4 hawks = 1,000 × 0.10 = 100 kJ',
+          explanation: 'Explains why one pair of hawks patrols hundreds of hectares of forest!',
+        },
       ],
-      takeaway: 'Thermodynamics—not luck—is why big fierce predators are always rare.',
+      takeaway: 'Apex predators are rare by thermodynamic law, not coincidence.',
     },
-    professorNoteTitle: 'Why Top-Down Cascades Ripple Down Through Three Levels',
-    professorNoteFormula: 'Predator (↑) → Herbivore (↓) → Producer Plant Biomass (↑)',
+    professorNoteTitle: '"Why Is the World Green?" — Trophic Cascades',
+    professorNoteFormula: 'Songbirds (↑)  →  Leaf Caterpillars (↓)  →  Oak Growth (↑)',
     professorNoteBody:
-      'Hairston, Smith, and Slobodkin famously asked in 1960: "Why is the world green?"—why don’t swarms of herbivores strip every forest bare? Part of the answer is plant chemical defenses, and part is top-down trophic cascades: birds, spiders, wolves, and sea otters suppress herbivore populations enough for plants to flourish. Removing a top predator therefore flips the signs all the way down the chain.',
+      'Ecologists Hairston, Smith, and Slobodkin famously asked why herbivores don’t eat every forest down to bare dirt. Robert Marquis and Christopher Whelan tested this directly by placing bird-excluding mesh cages over white oak saplings (letting caterpillars in while keeping insect-eating birds out): bird-excluded oaks lost twice as much leaf area and grew smaller shoots the next year—proving birds indirectly help trees grow!',
     professorNoteValidity:
-      'Biomass pyramids can occasionally look inverted in open oceans (tiny standing mass of fast-dividing phytoplankton feeding larger standing mass of slower-living zooplankton), yet ENERGY-FLOW pyramids per year are ALWAYS upright by the second law of thermodynamics.',
-    quizTitle: 'Predict a Three-Level Trophic Cascade in a Woodland',
-    quizPrompt: 'In a controlled forest field study, ecologists drape bird-proof mesh cages over young oak saplings (keeping caterpillars inside while keeping insect-eating birds like robins and warblers OUT).',
-    quizQuestion: 'What happens to caterpillar abundance and oak leaf damage inside the bird-excluded cages compared to uncaged control saplings?',
+      'Plants are not passive victims either: bitter tannins, caffeine, and nicotine evolved as chemical shields alongside top-down bird predation.',
+    practiceTitle: 'Calculate Fourth-Level Energy in a Woodland Pyramid',
+    practicePrompt:
+      'Suppose sunlit plants (Level 1) store 50,000 kJ of new biomass energy. Assuming a 10% energy transfer at each step (Plants → Caterpillars → Robins → Cooper’s Hawks), how many kJ of energy reach Level 4 Cooper’s Hawks?',
+    mathInput: {
+      prompt: 'Enter the energy reaching Level 4 hawks (in kJ):',
+      correctAnswer: '50',
+      tolerance: 0.1,
+      unit: 'kJ',
+      hint: 'Divide by 10 three times: 50,000 (L1) → 5,000 (L2) → 500 (L3) → ? (L4).',
+      explanation:
+        '50,000 kJ × 0.10 × 0.10 × 0.10 = 50 kJ at trophic level 4 (0.1% of starting producer energy).',
+      misconceptions: [
+        {
+          value: '500',
+          feedback: '500 kJ is Level 3 (Robins); divide by 10 one more time for Level 4 Cooper’s Hawks (50 kJ)!',
+        },
+        {
+          value: '5',
+          feedback: 'You divided by 10 four times (Level 5); Level 1 → Level 4 is three transfers (50,000 ÷ 1,000 = 50 kJ).',
+        },
+      ],
+    },
+    quizTitle: 'Predict Effect of Bird-Proof Cages Around Oak Saplings',
+    quizPrompt:
+      'Ecologists place wide-mesh cages over oak saplings that keep insect-eating warblers and robins OUT while allowing leaf-chewing caterpillars free entry.',
+    quizQuestion: 'Compared to uncaged control saplings, what happens inside the cages?',
     quizOptions: [
       {
-        id: 'more-damage',
-        label: 'Caterpillar numbers surge and oak saplings lose significantly more leaf area because removing bird predation triggers a trophic cascade',
+        id: 'cascade-damage',
+        label: 'Caterpillar density rises and oak saplings lose roughly twice as much leaf area because removing predators triggers a trophic cascade',
         isCorrect: true,
-        feedback: 'Correct. Marquis & Whelan’s (1994) classic Ozark oak-cage experiment directly measured roughly double the leaf damage when insectivorous birds were excluded!',
+        feedback:
+          'Correct. Marquis & Whelan (1994) measured doubled leaf herbivory and reduced biomass growth inside bird-exclusion cages.',
       },
       {
-        id: 'less-damage',
-        label: 'Oak leaves suffer zero damage because birds normally eat oak leaves themselves',
+        id: 'zero-damage',
+        label: 'Oak leaves suffer zero damage because songbirds normally chew oak leaves',
         isCorrect: false,
-        feedback: 'Insectivorous songbirds suppress leaf-chewing insects; removing birds releases herbivores rather than protecting leaves.',
+        feedback:
+          'Warblers and robins eat caterpillars rather than oak leaves; excluding birds releases caterpillars.',
       },
       {
-        id: 'no-change',
-        label: 'Nothing changes because predators represent less than 1% of forest biomass so they cannot affect plants',
+        id: 'too-small-biomass',
+        label: 'Nothing changes because birds weigh less than 1% of the forest so they cannot influence trees',
         isCorrect: false,
-        feedback: 'Low biomass never means low ecological impact—top-down predator pressure strongly shapes herbivore density and plant growth.',
+        feedback:
+          'Small predator biomass routinely exerts powerful top-down control on herbivore numbers.',
       },
       {
-        id: 'energy-reverses',
+        id: 'reverse-pyramid',
         label: 'Energy begins flowing backward from caterpillars into oak leaves',
         isCorrect: false,
-        feedback: 'Energy flows strictly one way from producers to consumers; trophic cascades alter population sizes, not thermodynamic direction.',
+        feedback:
+          'Energy flow stays strictly one-way; cascades change population densities, not thermodynamics.',
       },
     ],
     howWeKnow: {
       dataKind: 'direct-measurement',
-      dataLabel: 'Lindeman Trophic Energetics & Bird-Exclusion Cage Experiments',
-      whatItEstablishes: 'Raymond Lindeman’s (1942) Cedar Bog Lake energy budgets and Marquis & Whelan’s (1994) oak-sapling bird exclosures directly measure trophic transfer efficiency and terrestrial trophic cascades.',
-      whatRemainsUncertain: 'Predicting exactly how strong top-down predation versus bottom-up soil nutrients will be across complex multi-species webs with omnivores remains a vibrant ecology research topic.',
-      analogyLimit: 'Real ecosystems are tangled webs—not neat linear chains—since organisms like robins eat both primary consumers (worms/insects) and plant berries across seasons.',
+      dataLabel: 'Lindeman Lake Budgets (1942) & Marquis–Whelan Bird Exclosures (1994)',
+      whatItEstablishes:
+        'Ecosystem calorimetry and replicated predator-exclosure cages directly quantify ~10% trophic efficiency and terrestrial cascades.',
+      whatRemainsUncertain:
+        'Predicting cascade strength inside complex omnivorous webs with warming insect generations remains an active field research area.',
+      analogyLimit:
+        'Real nature weaves branched food webs rather than single straight chains—robins eat both worms (detritivores) and autumn berries (producers).',
       sources: [
         {
           citation: 'Marquis, R. J. & Whelan, C. J. (1994). Insectivorous birds increase growth of white oak through consumption of leaf-chewing insects.',
@@ -634,9 +820,10 @@ export const MODULE_8_ECOLOGY_CAPSTONE: Lesson[] = [
     connections: [
       {
         targetSubjectId: 'biology',
-        targetConcept: 'Keystone Predator Experiment',
-        bridgeTitle: 'Test a Famous Predator Removal Next',
-        explanation: 'In the next lesson you will analyze Robert Paine’s iconic intertidal sea star removal experiment—one of the most famous controlled field experiments in ecology.',
+        targetConcept: 'Keystone Predator Removal',
+        bridgeTitle: 'Test Robert Paine’s Tidepool Experiment Next',
+        explanation:
+          'See what happens when removing one predator species collapses 15 tidepool species down to a monoculture!',
         targetLessonId: 'bio-c-8-4',
       },
     ],
@@ -646,147 +833,191 @@ export const MODULE_8_ECOLOGY_CAPSTONE: Lesson[] = [
     id: 'bio-c-8-4',
     unitId: 'bio-u8',
     courseCode: 'B8.4',
-    badgeLabel: 'Unfamiliar Case',
-    title: 'Unfamiliar Case: Removing One Sea Star Collapses a Coastline',
-    subtitle: 'Analyzing Robert Paine’s controlled intertidal removal trials and the discovery of keystone species',
-    durationMinutes: 16,
+    badgeLabel: 'Field Experiment',
+    title: 'Removing One Sea Star Collapses a Coastline',
+    subtitle: 'Analyzing Robert Paine’s rocky tidepool removal trials and the discovery of keystone species',
+    durationMinutes: 7,
     difficulty: 'Intermediate',
     standardsTag: 'NGSS HS-LS2-2 · HS-LS2-6 · Keystone Species & Biodiversity',
-    centralQuestion: 'On a rocky Pacific tidepool shore, 15 species of barnacles, algae, limpets, and anemones live packed together. If you remove ONLY ONE predator—the purple ochre sea star (Pisaster)—does species diversity go UP or crash DOWN?',
-    interactionSummary: 'Predict intertidal species richness in control vs. sea-star-removal plots, then inspect replicate ecological survey counts modeled on Robert Paine’s classic experiment.',
-    observableOutcome: 'Explain how a keystone predator maintains high biodiversity by preventing a single superior competitor (mussels) from monopolizing all space.',
+    centralQuestion:
+      'Fifteen species of barnacles, limpets, algae, and anemones share a rocky Pacific shore. If you remove ONLY ONE predator—the purple ochre sea star—does species diversity rise or crash?',
+    interactionSummary:
+      'Predict tidepool species richness across intact control vs. sea-star removal plots and inspect Paine’s replicate quadrat counts.',
+    observableOutcome:
+      'Explain how keystone predators preserve biodiversity by preventing a single dominant competitor (mussels) from monopolizing limited space.',
     prerequisiteIds: ['bio-c-8-3'],
     prerequisites: ['Trophic cascades and competition (B8.3)'],
     learningObjectives: [
-      'Predict the counterintuitive biodiversity collapse caused by removing a top predator from a space-limited community',
-      'Explain competitive exclusion (California mussels crowding out 14 other species once sea star predation stops)',
-      'Evaluate why paired control rocks beside removal rocks were essential to rule out weather or tidal fluctuations',
+      'Predict biodiversity collapse when a keystone predator is removed from a space-limited shore',
+      'Explain competitive exclusion as California mussels crowd out barnacles, algae, and grazers',
+      'Explain why untouched neighboring control rocks were essential to rule out storm or El Niño effects',
     ],
     investigateTitle: 'Analyze Robert Paine’s Sea Star Removal Experiment',
     investigatePrompt:
-      'In 1963 ecologist Robert Paine began prying purple ochre sea stars (Pisaster ochraceus) off designated rocky intertidal stretches in Washington State while leaving identical neighboring rocks untouched as controls. Before revealing the 5-year species-count replicates, predict what happened to total species richness!',
+      'In 1963 ecologist Robert Paine pried purple sea stars (Pisaster) off designated Washington tidepool rocks while leaving neighboring rocks untouched as controls. Predict what happened to total species diversity!',
     investigateCallout:
-      'Counterintuitively, removing the predator SLASHED biodiversity from 15 species down to practically 1! Without sea stars eating them back, fast-growing California mussels carpeted every square inch of rock and smothered everyone else.',
+      'Surprise: removing the predator CRASHED diversity from 15 species down to ~1–2! Without sea stars eating California mussels, mussels carpeted 95% of the rock and crowded everyone else off.',
     investigateWidget: {
       type: 'bio-trial-experiment',
       visualKind: 'trophic-cascade-svg',
-      experimentTitle: 'Rocky Intertidal Species Richness: Intact Control vs. Pisaster Sea Star Removal (n = 5 quadrats)',
+      experimentTitle: 'Rocky Shore Species Richness: Intact Control vs. Sea Star Removal (n = 5 plots)',
       dataKind: 'simulated-model',
-      dataSourceNote: 'Simulated quadrat replicates calibrated directly to Paine (1966) Mukkaw Bay rocky intertidal species richness results (15 species control → 1–2 species after mussel dominance).',
-      question: 'When sea stars (predators) are repeatedly removed from rocky tidepool plots for 2+ years, what happens to the total number of species living on those rocks?',
+      dataSourceNote:
+        'Simulated quadrat counts calibrated to Paine (1966) Mukkaw Bay intertidal removal results (15 species control → ~1–2 species mussel monoculture).',
+      question: 'When predatory sea stars are removed from rocky shore plots for 3 years, what happens to total coexisting species per plot?',
       predictionOptions: [
         {
-          id: 'richness-increases',
-          label: 'Species richness increases sharply because prey animals are finally safe from being eaten',
-          isSupported: false,
-          feedback: 'A classic ecological surprise! Removing predation unleashes the single strongest space competitor (Mytilus mussels), which crowds out barnacles, limpets, chitons, and algae—crashing diversity!',
-        },
-        {
           id: 'richness-crashes',
-          label: 'Species richness CRASHES from ~15 species down to ~1–2 as mussels monopolize all rock space',
+          label: 'Species richness CRASHES from ~15 species down to ~1–2 as mussels monopolize rock space',
           isSupported: true,
-          feedback: 'Supported! On untouched control rocks, ~14–16 species coexist cleanly; on sea-star-removal rocks, California mussels take over ~95% of bare space, driving nearly every other species out!',
+          feedback:
+            'Supported! Sea stars eat competitively dominant California mussels, keeping bare rock open for 14 other barnacle, limpet, chiton, and algal species!',
         },
         {
-          id: 'no-effect',
-          label: 'Species richness stays unchanged at 15 because removing one species only changes the count by 1',
-          isCorrect: undefined as never,
+          id: 'richness-rises',
+          label: 'Species richness rises above 20 because prey animals are safe from being eaten',
           isSupported: false,
-          feedback: 'Species do not act independently—removing a single keystone predator triggers cascading competitive exclusion across the entire community.',
+          feedback:
+            'Without sea star predation, fast-growing mussels crowd out weaker space competitors via competitive exclusion!',
         },
-      ].map(({ id, label, isSupported, feedback }) => ({ id, label, isSupported, feedback })),
-      metricLabel: 'Coexisting Intertidal Species per Plot',
+        {
+          id: 'drops-by-one',
+          label: 'Species richness drops only from 15 to 14 (just minus the sea star itself)',
+          isSupported: false,
+          feedback:
+            'Species are tightly coupled—losing one keystone predator triggers competitive exclusion of a dozen neighbors.',
+        },
+      ],
+      metricLabel: 'Coexisting Species per Plot',
       unit: 'species',
       treatments: [
         {
           id: 'intact-ctrl',
-          label: 'Intact Neighboring Rocks (Control · Pisaster Present)',
+          label: 'Intact Neighboring Rocks (Control)',
           isControl: true,
-          setupSummary: 'Natural ochre sea star density left undisturbed across same wave exposure and tides.',
-          replicates: [14, 16, 15, 15, 14],
+          setupSummary: 'Natural Pisaster sea star density left undisturbed.',
+          replicates: [14, 16, 15, 15, 15],
           unit: 'species',
           modelPrediction: 15,
-          interpretation: 'Rich mosaic of algae, acorn barnacles, goose barnacles, limpets, chitons, sponges, and anemones coexisting cleanly.',
+          interpretation: 'Rich 15-species mosaic of barnacles, algae, limpets, chitons, and anemones.',
         },
         {
           id: 'removal-1yr',
-          label: 'Pisaster Removed (Year 1)',
-          setupSummary: 'Sea stars pried off weekly; mussels and barnacles begin rapidly expanding into open rock.',
+          label: 'Sea Stars Removed · Year 1',
+          setupSummary: 'Sea stars removed weekly; barnacles and young mussels expand.',
           replicates: [7, 9, 8, 9, 7],
           unit: 'species',
           modelPrediction: 8,
-          interpretation: 'Species richness already cut nearly in half within 12 months as fast-growing barnacles and young mussels crowd out algae and grazers.',
+          interpretation: 'Diversity nearly halved within 12 months as algae and sponges get crowded out.',
         },
         {
           id: 'removal-3yr',
-          label: 'Pisaster Removed (Year 3+)',
-          setupSummary: 'Continuous predator exclusion; thick California mussel (Mytilus californianus) beds blanket the rock.',
-          replicates: [1, 2, 1, 2, 1],
+          label: 'Sea Stars Removed · Year 3+',
+          setupSummary: 'Thick California mussel bed blankets almost 100% of rock.',
+          replicates: [1, 2, 1, 2, 2],
           unit: 'species',
-          modelPrediction: 1.4,
-          interpretation: 'Total monoculture collapse! One dominant competitor (mussels) eliminates almost every other benthic species.',
+          modelPrediction: 1.6,
+          interpretation: 'Monoculture collapse! Competitive exclusion wipes out nearly every other species.',
         },
       ],
       revisionPrompt:
-        'Why did Paine leave untouched control rocks right beside his removal rocks—instead of just counting species BEFORE and AFTER on one rock? Think about storms, warm ocean years, or El Niño tides.',
+        'Why did Paine keep untouched control rocks right next door instead of just comparing one rock before and after? Think about winter storms!',
       analogyLimit:
-        'Calling a keystone predator the "guardian" of diversity is metaphorical; sea stars do not care about barnacles or algae—they simply prefer eating abundant California mussels, accidentally freeing up real estate for weaker competitors.',
+        'Sea stars are not benevolent "park rangers"—they simply prefer eating calorie-rich mussels, inadvertently freeing space for 14 neighbors.',
     },
-    explainTitle: 'Keystone Species and Competitive Exclusion',
+    explainTitle: 'Keystone Species Block Competitive Exclusion',
     explainPrompt:
-      'Paine coined the term "keystone species" from stone architecture: pull out the single small keystone at the top of an arch, and the entire structure collapses—even though that stone makes up only a tiny fraction of total mass.',
-    formulaEquation: 'Keystone Impact = Ecological Effect / Relative Biomass  ≫  1',
-    formulaCaption: 'A keystone species (sea stars, sea otters, beavers, wolves) exerts a disproportionately huge influence on community structure relative to its modest population biomass.',
+      'Like the central wedge stone at the top of a stone arch, a keystone species (sea stars, sea otters, beavers, wolves) holds an entire community together despite modest biomass.',
+    formulaEquation: 'Keystone Leverage = Community Impact / Proportional Biomass  ≫  1',
+    formulaCaption:
+      'Predator-mediated coexistence prevents one "bully" competitor from monopolizing a limiting resource (bare rock or sunlight).',
     workedExample: {
-      title: 'Why Sea Otters Save Underwater Kelp Forests',
-      problem: 'Along the North Pacific coast, where sea otters were hunted to local extinction, lush underwater kelp forests vanished and turned into barren rock covered solely by purple sea urchins. Trace the keystone mechanism.',
+      title: 'Sea Otters, Sea Urchins & Giant Kelp Forests',
+      problem:
+        'Along North Pacific coasts where sea otters vanished, lush underwater kelp forests collapsed into bare "urchin barrens." Trace the three-step cascade.',
       steps: [
-        { expression: 'Otters present → Urchins suppressed → Giant kelp forest thrives (hundreds of fish & crab species)', explanation: 'Sea otters hold sea urchin grazing in check.' },
-        { expression: 'Otters removed → Urchin boom → Urchins chew kelp holdfasts bare → Urchin barren', explanation: 'Just like Paine’s sea stars, removing one small-biomass predator flips the entire ecosystem state.' },
+        {
+          expression: 'Otters present → Urchins eaten → Kelp forests shelter 100+ fish/crab species',
+          explanation: 'Sea otters act as the keystone predator holding urchin grazing down.',
+        },
+        {
+          expression: 'Otters removed → Urchin boom → Kelp chewed bare → Biodiversity crash',
+          explanation: 'Restoring sea otters restores the entire kelp forest ecosystem!',
+        },
       ],
-      takeaway: 'Biodiversity conservation cannot just count total pounds of wildlife—protecting key ecological interactions keeps the whole arch standing.',
+      takeaway: 'Protecting biodiversity requires protecting keystone interactions, not just counting individuals.',
     },
-    professorNoteTitle: 'Why Experimental Ecology Transformed Conservation',
-    professorNoteFormula: 'Competitive Exclusion (Gause)  +  Predator-Mediated Coexistence (Paine)',
+    professorNoteTitle: 'How Paine Turned Ecology Into an Experimental Science',
+    professorNoteFormula: 'Paired Manipulation + Untouched Control > Passive Observation Alone',
     professorNoteBody:
-      'Before Paine’s 1966 paper, ecology relied heavily on passive field descriptions. By actively manipulating a single species in a natural tidepool alongside paired untouched controls, Paine demonstrated that predation—long assumed to simply reduce prey—can actively CREATE biodiversity by blocking competitive exclusion. Similar keystone dynamics operate in beaver-dammed wetlands, African savanna elephants, and North American wolves.',
+      'Before Paine’s 1966 Mukkaw Bay experiment, ecologists mostly sketched food webs passively and assumed predators merely shrank prey numbers. By physically prying sea stars off experimental plots alongside matched control plots, Paine proved causal leverage directly in nature—inspiring sea-otter, Yellowstone wolf, and beaver-wetland restoration worldwide.',
     professorNoteValidity:
-      'Keystone strength is context-dependent: on sheltered bays where wave action and mussel recruitment are already low, removing Pisaster has a much smaller effect than on wave-swept outer coasts.',
-    quizTitle: 'Predict Ecosystem Impact of Removing Beavers From a Forest Stream',
-    quizPrompt: 'A small family of beavers builds dams along a narrow mountain creek, converting a fast-flowing rocky channel into terraced ponds supporting frogs, dragonflies, trout, water lilies, and herons.',
+      'In quiet, muddy bays where mussel larvae rarely settle, Pisaster plays a smaller role—showing keystone status depends on physical habitat context.',
+    practiceTitle: 'Quantify Species Lost After Keystone Removal',
+    practicePrompt:
+      'On Paine’s intact control rocks, an average of 15 intertidal species coexisted stably. On neighboring rocks where Pisaster sea stars were removed, mussel takeover reduced richness to just 2 species. How many species disappeared from the mussel-dominated plots?',
+    mathInput: {
+      prompt: 'Enter the number of intertidal species lost per plot:',
+      correctAnswer: '13',
+      tolerance: 0.1,
+      unit: 'species',
+      hint: 'Subtract the remaining species count (2) from the intact control species count (15).',
+      explanation:
+        '15 species (control) − 2 species (sea-star removal) = 13 species lost (>85% collapse in local biodiversity caused by removing just 1 keystone predator!).',
+      misconceptions: [
+        {
+          value: '1',
+          feedback: 'Removing 1 predator didn’t just reduce the count by 1—mussel takeover crowded out 12 additional neighbors too (15 − 2 = 13)!',
+        },
+        {
+          value: '2',
+          feedback: '2 is how many species remained; subtract 2 from 15 to find how many disappeared (13).',
+        },
+      ],
+    },
+    quizTitle: 'Identify Why Beavers Qualify as a Keystone Species',
+    quizPrompt:
+      'A single family of beavers dams a narrow mountain stream, creating terraced ponds inhabited by frogs, trout, dragonflies, herons, and water lilies that could not live in the fast rocky creek.',
     quizQuestion: 'Why do ecologists classify beavers as a keystone species (and ecosystem engineer)?',
     quizOptions: [
       {
-        id: 'disproportionate-impact',
-        label: 'Despite representing a tiny fraction of woodland biomass, their dam-building creates wetland habitats that sustain dozens of species unable to live in the fast rocky creek alone',
+        id: 'huge-leverage',
+        label: 'Despite tiny biomass compared to the forest, their dams create wetland habitats supporting dozens of species that vanish if beavers are removed',
         isCorrect: true,
-        feedback: 'Correct. Keystone impact is defined by disproportionately large community influence relative to abundance—removing just a handful of beavers drains the ponds and collapses local aquatic diversity.',
+        feedback:
+          'Correct. Keystone species exert a disproportionately large effect on community diversity relative to their small abundance.',
       },
       {
-        id: 'largest-biomass',
-        label: 'Beavers outweigh all trees, insects, and fish in the forest combined',
+        id: 'heaviest',
+        label: 'Beavers weigh more than all the trees and soil organisms in the watershed combined',
         isCorrect: false,
-        feedback: 'Keystone species typically make up only a tiny fraction of total ecosystem biomass—plants always dominate terrestrial biomass.',
+        feedback:
+          'Trees dominate forest biomass; keystone species have high leverage per kilogram, not maximum biomass.',
       },
       {
-        id: 'eat-everything',
-        label: 'Beavers are apex carnivores that hunt hawks and wolves',
+        id: 'apex-carnivore',
+        label: 'Beavers are top carnivores that hunt wolves and hawks',
         isCorrect: false,
-        feedback: 'Beavers are strictly herbivores eating bark and aquatic plants; they act as keystone ecosystem engineers through physical habitat creation.',
+        feedback:
+          'Beavers are strict herbivores eating bark and plants; keystone roles include habitat engineers as well as predators.',
       },
       {
-        id: 'no-effect-removed',
-        label: 'Removing beavers increases wetland frog diversity because dams disappear',
+        id: 'less-frogs',
+        label: 'Removing beaver dams increases pond-breeding frog diversity',
         isCorrect: false,
-        feedback: 'Once abandoned beaver dams breach, slow-water wetland habitats vanish and pond-dependent amphibians and plants decline sharply.',
+        feedback:
+          'Draining beaver ponds eliminates still-water breeding habitat and sharply reduces amphibian diversity.',
       },
     ],
     howWeKnow: {
       dataKind: 'simulated-model',
-      dataLabel: 'Paine (1966) Controlled Intertidal Removal & Global Replications',
-      whatItEstablishes: 'Paine’s Mukkaw Bay removal trials and subsequent kelp-otter, wolf-elk, and beaver-wetland experiments confirm that losing a single high-leverage species can trigger rapid biodiversity collapse.',
-      whatRemainsUncertain: 'Forecasting which unstudied insect, fungal, or microbial species act as hidden keystones inside tropical forests before they decline remains an urgent conservation challenge.',
-      analogyLimit: 'Not every predator is a keystone species—some communities have redundant predators where another species steps in cleanly if one declines.',
+      dataLabel: 'Paine (1966) Mukkaw Bay Trials & Global Trophic Downgrading Studies',
+      whatItEstablishes:
+        'Controlled intertidal predator removals and global syntheses (Estes et al., 2011) confirm disproportionate keystone control across oceans, rivers, and forests.',
+      whatRemainsUncertain:
+        'Identifying hidden microbial and pollinator keystones before habitat loss removes them is an urgent conservation priority.',
+      analogyLimit:
+        'Not every predator is a keystone—diverse webs often have backup predators that buffer the loss of one species.',
       sources: [
         {
           citation: 'Paine, R. T. (1966). Food Web Complexity and Species Diversity.',
@@ -803,13 +1034,223 @@ export const MODULE_8_ECOLOGY_CAPSTONE: Lesson[] = [
     connections: [
       {
         targetSubjectId: 'biology',
+        targetConcept: 'Population Carrying Capacity',
+        bridgeTitle: 'What Stops Any Population From Growing Forever?',
+        explanation:
+          'Next in Lesson B8.5, quantify how limited food and space bend exponential growth into logistic S-curves.',
+        targetLessonId: 'bio-c-8-6',
+      },
+    ],
+  }),
+
+  buildBiologyLesson({
+    id: 'bio-c-8-6',
+    unitId: 'bio-u8',
+    courseCode: 'B8.5',
+    badgeLabel: 'Population Ecology',
+    title: 'Population Growth & Carrying Capacity (S-Curves)',
+    subtitle: 'Why duckweed and microbes start out doubling explosively—and how resource limits level populations into an S-curve',
+    durationMinutes: 7,
+    difficulty: 'Intermediate',
+    standardsTag: 'NGSS HS-LS2-1 · Exponential vs. Logistic Growth',
+    centralQuestion:
+      'In Lesson B7.4 one bacterium doubled toward billions in hours—so why isn’t Earth knee-deep in bacteria, duckweed, or robins?',
+    interactionSummary:
+      'Predict Paramecium population plateau levels across standard vs. doubled-nutrient microcosms and inspect Georgii Gause’s classic S-curve data.',
+    observableOutcome:
+      'Distinguish J-shaped exponential growth from S-shaped logistic growth and calculate growth rates using dN/dt = rN(1 − N/K).',
+    prerequisiteIds: ['bio-c-8-3', 'bio-c-8-4'],
+    prerequisites: ['Exponential doubling (B7.4) and resource competition (B8.4)'],
+    learningObjectives: [
+      'Explain why populations grow nearly exponentially when N is tiny compared to available food and space',
+      'Define carrying capacity (K) and identify density-dependent limits (food, space, waste, disease)',
+      'Calculate logistic population growth rate dN/dt = rN(1 − N/K) as N approaches K',
+    ],
+    investigateTitle: 'Test How Food Supply Sets Carrying Capacity (Gause’s Microcosms)',
+    investigatePrompt:
+      'In 1934 ecologist Georgii Gause seeded tiny freshwater *Paramecium caudatum* into culture tubes given a fixed daily ration of bacteria food vs. a DOUBLED daily ration. Predict how {{term:carrying-capacity|carrying capacity}} K responds!',
+    investigateCallout:
+      'Carrying capacity K is not a fixed trait of a species—it is a property of the ENVIRONMENT! Double the daily food supply in an identical tube, and K roughly doubles too.',
+    investigateWidget: {
+      type: 'bio-trial-experiment',
+      visualKind: 'trophic-cascade-svg',
+      experimentTitle: 'Paramecium caudatum Microcosm Density Across Time & Nutrient Supply (n = 5 tubes)',
+      dataKind: 'simulated-model',
+      dataSourceNote:
+        'Simulated microcosm replicates calibrated to Gause (1934) The Struggle for Existence logistic S-curve trials (cells per mL).',
+      question: 'Starting from 5 cells/mL, what happens by Day 12 in standard-food tubes vs. doubled-food tubes?',
+      predictionOptions: [
+        {
+          id: 'scurve-scales-k',
+          label: 'Standard tubes level off near K ≈ 200 cells/mL as births match deaths, whereas doubled-food tubes climb to a higher plateau near K ≈ 400 cells/mL',
+          isSupported: true,
+          feedback:
+            'Supported! Early growth looks exponential while food is abundant, then crowding slows division until density stabilizes around resource-determined K!',
+        },
+        {
+          id: 'grow-forever',
+          label: 'Both groups keep doubling exponentially past 10,000 cells/mL forever',
+          isSupported: false,
+          feedback:
+            'Finite daily food and dissolved oxygen strictly cap how many cells can divide and survive per milliliter.',
+        },
+        {
+          id: 'same-200',
+          label: 'Both groups stop at exactly 200 cells/mL because Paramecium count neighbors and refuse to pass 200',
+          isSupported: false,
+          feedback:
+            'Carrying capacity K shifts directly when limiting resources (daily food supply) are doubled!',
+        },
+      ],
+      metricLabel: 'Population Density',
+      unit: 'cells/mL',
+      treatments: [
+        {
+          id: 'day2-early',
+          label: 'Standard Food · Day 2 (Early Boom)',
+          setupSummary: 'Low crowding (N ≪ K); abundant food per cell.',
+          replicates: [26, 31, 28, 30, 25],
+          unit: 'cells/mL',
+          modelPrediction: 28,
+          interpretation: 'Rapid near-exponential doubling while (1 − N/K) ≈ 1.',
+        },
+        {
+          id: 'day12-ctrl',
+          label: 'Standard Food · Day 12 Plateau (Control)',
+          isControl: true,
+          setupSummary: '1× daily bacterial food ration; crowding balances division and mortality.',
+          replicates: [194, 206, 198, 204, 198],
+          unit: 'cells/mL',
+          modelPrediction: 200,
+          interpretation: 'S-curve levels smoothly at carrying capacity K ≈ 200 cells/mL (dN/dt ≈ 0).',
+        },
+        {
+          id: 'day12-2x',
+          label: 'Doubled Food (2× Ration) · Day 12 Plateau',
+          setupSummary: '2× daily food ration in same-size aerated tubes.',
+          replicates: [388, 410, 396, 405, 401],
+          unit: 'cells/mL',
+          modelPrediction: 400,
+          interpretation: 'Raising the limiting resource raises K proportionally to ~400 cells/mL!',
+        },
+      ],
+      revisionPrompt:
+        'At what population size between N = 0 and N = K (say K = 200) are the MOST new individuals added per day—tiny N = 5, halfway N = 100, or packed N = 200?',
+      analogyLimit:
+        'Wild populations rarely park smoothly on a flat line at K—weather swings and predator lags often make real populations oscillate around K.',
+    },
+    explainTitle: 'The Logistic Equation: Putting a Brake on Doubling',
+    explainPrompt:
+      'Pierre-François Verhulst multiplied exponential growth (`rN`) by an "unused-space fraction" `(1 − N/K)`. When `N` is tiny, `(1 − N/K) ≈ 1` (fast boom); when `N = K`, `(1 − K/K) = 0` (zero net growth!).',
+    formulaEquation: 'dN / dt = r · N · (1 − N / K)   (Logistic S-Curve Growth)',
+    formulaCaption:
+      'Peak net additions per day occur right at the inflection point N = K / 2, where a sizable breeding base meets half-open resources!',
+    workedExample: {
+      title: 'Checking Growth at Low, Halfway, and Full Carrying Capacity',
+      problem:
+        'With intrinsic growth rate r = 0.5/day and carrying capacity K = 100 duckweed fronds, compare dN/dt at N = 50 vs. N = 100.',
+      steps: [
+        {
+          expression: 'At halfway (N = 50): dN/dt = 0.5 × 50 × (1 − 50/100) = 12.5 fronds/day',
+          explanation: 'Half the pond surface is still open, yielding maximum daily new fronds.',
+        },
+        {
+          expression: 'At capacity (N = 100): dN/dt = 0.5 × 100 × (1 − 100/100) = 0 fronds/day',
+          explanation: 'New frond births exactly equal shaded frond deaths—population holds steady at K!',
+        },
+      ],
+      takeaway: 'Density-dependent competition acts as an ecological negative feedback loop stabilizing population size.',
+    },
+    professorNoteTitle: 'Why Sustainable Fisheries Harvest Near K / 2',
+    professorNoteFormula: 'Maximum Recruitment Peak  dN/dt_max = r K / 4   at   N = K / 2',
+    professorNoteBody:
+      'Notice the quadratic shape of `rN(1 − N/K)`: a tiny remnant population (`N ≪ K`) grows fast per capita (`r`) yet adds very few total babies because `N` is tiny; an unharvested crowded population (`N ≈ K`) also adds near-zero net newcomers because resources are full. Conservation biologists therefore guard wild fish and wildlife stocks safely above `K / 2` so natural replacement stays strong without triggering population collapse.',
+    professorNoteValidity:
+      'Density-INDEPENDENT shocks (sudden freezes, wildfires, floods) knock populations down regardless of N/K.',
+    practiceTitle: 'Calculate Logistic Growth Rate at Half Carrying Capacity',
+    practicePrompt:
+      'A pond population of duckweed has intrinsic growth rate r = 0.4 per day and pond carrying capacity K = 200 fronds. When the pond is half full at N = 100 fronds, how many new fronds per day (dN/dt = r · N · (1 − N/K)) are added?',
+    mathInput: {
+      prompt: 'Enter the net growth rate dN/dt at N = 100 (in fronds/day):',
+      correctAnswer: '20',
+      tolerance: 0.1,
+      unit: 'fronds/day',
+      hint: 'First compute (1 − 100/200) = 0.5. Then multiply 0.4 × 100 × 0.5!',
+      explanation:
+        'dN/dt = 0.4 × 100 × (1 − 100/200) = 40 × 0.5 = 20 new fronds per day (half the unrestricted exponential rate of 40 fronds/day!).',
+      misconceptions: [
+        {
+          value: '40',
+          feedback: '40 fronds/day is unrestricted exponential growth (r × N = 0.4 × 100); multiply by the crowding brake (1 − 100/200) = 0.5!',
+        },
+        {
+          value: '0',
+          feedback: 'dN/dt hits 0 only when N reaches full K = 200; at N = 100 half the pond is still open (20 fronds/day).',
+        },
+      ],
+    },
+    quizTitle: 'Distinguish Density-Dependent From Density-Independent Limits',
+    quizPrompt:
+      'Compare two events in a woodland robin population: (1) crowded nesting territories increase competition for earthworms and spread feather mites faster; (2) a sudden unseasonable April blizzard chills nests across empty and crowded woods alike.',
+    quizQuestion: 'How do ecologists classify Factor 1 vs. Factor 2?',
+    quizOptions: [
+      {
+        id: 'dd-vs-di',
+        label: 'Food competition and parasite spread are density-dependent (regulate N toward K), whereas the freak blizzard is density-independent (strikes regardless of crowding)',
+        isCorrect: true,
+        feedback:
+          'Correct. Only density-dependent factors strengthen as N rises and relax as N falls—creating the stabilizing negative feedback that sets K.',
+      },
+      {
+        id: 'both-di',
+        label: 'Both competition and blizzards are density-independent because birds cannot control weather or worms',
+        isCorrect: false,
+        feedback:
+          'Per-bird worm availability drops directly as more robins crowd onto the same lawn—making food competition strongly density-dependent.',
+      },
+      {
+        id: 'blizzard-dd',
+        label: 'Blizzards only snow on crowded forests and skip sparse forests',
+        isCorrect: false,
+        feedback:
+          'Weather fronts sweep across habitats regardless of local bird population density.',
+      },
+      {
+        id: 'k-infinite',
+        label: 'Parasites and food shortages increase carrying capacity K to infinity',
+        isCorrect: false,
+        feedback:
+          'Resource scarcity and disease limit population growth rather than expanding K.',
+      },
+    ],
+    howWeKnow: {
+      dataKind: 'simulated-model',
+      dataLabel: 'Gause (1934) Paramecium Microcosms & Long-Term Wildlife Censuses',
+      whatItEstablishes:
+        'Controlled protozoan, yeast, and duckweed microcosms plus multi-decade island sheep and harbor-seal censuses confirm density-dependent logistic slowing.',
+      whatRemainsUncertain:
+        'Predicting time-lagged boom-and-bust cycles (like snowshoe hares and lynx) under shifting winter snow cover remains active population modeling work.',
+      analogyLimit:
+        'Carrying capacity K is not a concrete wall—overshooting K can degrade browse plants and temporarily lower future K (as seen in island reindeer herds).',
+      sources: [
+        {
+          citation: 'Gause, G. F. (1934). The Struggle for Existence.',
+          institutionOrJournal: 'Williams & Wilkins / Biodiversity Heritage Library',
+          url: 'https://www.biodiversitylibrary.org/bibliography/4489',
+        },
+      ],
+    },
+    connections: [
+      {
+        targetSubjectId: 'biology',
         targetConcept: '3-Scale Field Notebook Capstone',
-        bridgeTitle: 'Put Every Scale Together in the Course Capstone',
-        explanation: 'You are ready for Lesson B8.5: pick one familiar organism and connect its cells, whole body, and ecosystem into your own field notebook.',
+        bridgeTitle: 'Synthesize All Eight Units in the Course Capstone',
+        explanation:
+          'You are ready for Lesson B8.6: unite cells, whole-organism physiology, evolution, and ecology inside your own Field Notebook!',
         targetLessonId: 'bio-c-8-5',
       },
     ],
   }),
 
-  CAPSTONE_LESSON_B8_5,
+  CAPSTONE_LESSON_B8_6,
 ];

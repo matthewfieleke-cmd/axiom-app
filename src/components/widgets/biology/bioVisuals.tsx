@@ -467,14 +467,14 @@ export const BioVisualFrame: React.FC<BioVisualFrameProps> = ({
   const photo = BIO_PHOTO_MAP[kind];
 
   return (
-    <div className="rounded-xl border border-[#DDD5C5] dark:border-[#243A52] bg-[#FCFBF7] dark:bg-[#0F1B29] overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-[#DDD5C5] dark:border-[#243A52] bg-[#F6F2E9] dark:bg-[#132030]">
-        <span className="text-[11px] font-mono uppercase tracking-wider text-[#10253A] dark:text-slate-200 font-semibold">
+    <div className="min-w-0 w-full rounded-xl border border-[#DDD5C5] dark:border-[#243A52] bg-[#FCFBF7] dark:bg-[#0F1B29] overflow-hidden">
+      <div className="flex min-w-0 items-center justify-between gap-2 px-3 py-1.5 border-b border-[#DDD5C5] dark:border-[#243A52] bg-[#F6F2E9] dark:bg-[#132030]">
+        <span className="min-w-0 flex-1 text-[11px] font-medium text-[#10253A] dark:text-slate-200 truncate">
           {photo ? photo.visualNote : 'Scientific Diagram'}
           {scaleLabel ? ` · ${scaleLabel}` : ''}
         </span>
         {dataKind && (
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF] font-semibold">
+          <span className="text-[10px] font-mono text-[#0F766E] dark:text-[#2DD4BF] font-semibold whitespace-nowrap shrink-0">
             {formatDataKindLabel(dataKind)}
           </span>
         )}
@@ -484,10 +484,8 @@ export const BioVisualFrame: React.FC<BioVisualFrameProps> = ({
         <div
           className={`relative mx-auto w-full ${
             photo
-              ? photo.aspectClass === 'aspect-[4/3]'
-                ? 'max-w-[540px] aspect-[4/3]'
-                : 'max-w-[740px] aspect-[16/9]'
-              : 'aspect-[16/8]'
+              ? 'aspect-[16/8] max-h-36 sm:max-h-48'
+              : 'aspect-[16/7] max-h-36 sm:max-h-48'
           } bg-slate-900 overflow-hidden`}
         >
           {photo && !imgFailed ? (
@@ -499,9 +497,9 @@ export const BioVisualFrame: React.FC<BioVisualFrameProps> = ({
               className="w-full h-full object-cover select-none"
             />
           ) : photo && imgFailed ? (
-            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#10253A] text-slate-200">
-              <p className="text-sm font-serif font-semibold">Biological specimen visual unavailable</p>
-              <p className="text-xs text-slate-300 mt-1 max-w-md">{photo.alt}</p>
+            <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-[#10253A] text-slate-200">
+              <p className="text-xs font-serif font-semibold">Biological specimen visual unavailable</p>
+              <p className="text-[11px] text-slate-300 mt-0.5 max-w-md line-clamp-2">{photo.alt}</p>
             </div>
           ) : (
             <BioSvgDiagram kind={kind} />
@@ -518,9 +516,9 @@ export const BioVisualFrame: React.FC<BioVisualFrameProps> = ({
                 aria-label={`Inspect ${pt.label}`}
                 data-testid={`bio-hotspot-${pt.id}`}
                 style={{ left: `${pt.xPct}%`, top: `${pt.yPct}%` }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full font-mono text-xs font-bold flex items-center justify-center transition-transform cursor-pointer shadow-md border-2 ${
+                className={`absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full font-mono text-[11px] font-bold flex items-center justify-center transition-transform cursor-pointer shadow-md border-2 ${
                   isActive
-                    ? 'bg-[#C47A14] text-white border-white scale-110 ring-4 ring-[#C47A14]/35'
+                    ? 'bg-[#C47A14] text-white border-white scale-110 ring-2 ring-[#C47A14]/40'
                     : isVisited
                       ? 'bg-[#0F766E] text-white border-white hover:scale-105'
                       : 'bg-[#10253A]/90 text-[#FCFBF7] border-amber-300 hover:scale-110'
@@ -534,7 +532,7 @@ export const BioVisualFrame: React.FC<BioVisualFrameProps> = ({
       </div>
 
       {caption && (
-        <div className="px-3.5 py-2 text-xs text-[#42586E] dark:text-[#A5B8CB] border-t border-[#DDD5C5] dark:border-[#243A52]">
+        <div className="px-3 py-1.5 text-[11px] leading-snug text-[#42586E] dark:text-[#A5B8CB] border-t border-[#DDD5C5] dark:border-[#243A52] line-clamp-2">
           {caption}
         </div>
       )}
