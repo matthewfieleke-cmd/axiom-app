@@ -563,12 +563,13 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
       },
     },
     whyItWorks: {
-      title: 'Percent Changes Multiply by (1 ± r)',
+      title: 'Why Percent Changes Multiply',
       prompt:
-        'Increasing a quantity `P` by `r%` keeps `100%` of `P` and adds `r%` of `P`, which factors cleanly into **`P × (1 + r/100)`**. Decreasing by `r%` multiplies by **`(1 − r/100)`**. When you raise a price by `20%` (`× 1.20`) and then cut that new price by `20%` (`× 0.80`), the chained multiplier is `1.20 × 0.80 = 0.96`—a net **4% loss** because the 20% discount was taken off a larger number!',
+        'Every percent change multiplies the **current** amount rather than adding a fixed dollar figure. Raising $100 by 20% (**× 1.20**) gives $100 plus a $20 gain (**$120**). Cutting that new price by 20% (**× 0.80**) takes 20% off the original $100 (−$20, canceling the gain) **and** 20% off the $20 gain itself (−$4), leaving **$96**.',
       formulaReveal: {
-        equation: 'New = Old × (1 ± r/100)     and     (1 + r)(1 − r) = 1 − r² < 1',
-        caption: 'An equal percent gain and percent loss always multiply to 1 − r², leaving a net decrease of r².',
+        equation: 'New = Start × (1 ± r)',
+        caption:
+          'Write the percent as a decimal r (20% = 0.20): use + to grow and − to drop. Chaining both gives (1 + r)(1 − r) = 1 − r + r − r² = 1 − r²: the +r and −r cancel, leaving an extra −r² cut taken from the gain (0.20 × 0.20 = 0.04, leaving 0.96).',
       },
       workedExample: {
         title: 'Reversing a Discount to Recover Original Price',
@@ -587,8 +588,8 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
       },
       goDeeper: {
         title: 'Algebraic Symmetry Breakdown: Difference of Squares',
-        formula: '(1 + r)(1 − r) = 1 − r²',
-        body: 'Notice how algebra explains every equal up-and-down percent pair at once! For r = 0.10 (±10%), 1 − 0.10² = 0.99 (−1%). For r = 0.50 (±50%), 1 − 0.50² = 0.75 (−25%). To undo a 50% drop (× 0.5 = 1/2), you need a +100% gain (× 2)!',
+        formula: '(1 + r)(1 − r) = 1 − r + r − r² = 1 − r²',
+        body: 'Expanding the two multipliers distributes (1 − r) across both 1 and +r: 1·(1 − r) + r·(1 − r) = 1 − r + r − r² = 1 − r². The middle terms −r and +r cancel, leaving only the extra cut −r² (fraction r taken off the gain r). For ±10% (r = 0.10), 1 − 0.10² = 0.99 (−1%). For ±50% (r = 0.50), 1 − 0.50² = 0.75 (−25%), so undoing a 50% drop (× 0.5) requires a +100% gain (× 2)!',
         dimensionalOrEngineeringNote:
           'Finance terminology: To avoid confusion between relative percent change and absolute shifts in rates, economists call a change from 4% to 6% "+200 basis points (+2 percentage points)" vs. a "+50% relative increase."',
       },

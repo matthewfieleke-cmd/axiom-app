@@ -142,7 +142,7 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
       },
     ],
     storyResolution:
-      'Multiplying 1.20 × 0.80 = 0.96 explains the missing $4 right away: a 20% discount on the bigger $120 price takes away $24 instead of $20, leaving $96—because percent changes combine by multiplying, not adding.',
+      'The missing $4 comes directly from what the 20% discount cuts: it takes 20% off the original $100 (−$20, canceling the markup) and 20% off the $20 markup itself (−$4), leaving $96—which is why equal up-and-down percents always leave less than 100%.',
   },
   'math-m1-6': {
     storyTitle: 'Rewinding a Draining Tank on Film',

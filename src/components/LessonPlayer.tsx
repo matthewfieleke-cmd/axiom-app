@@ -1177,19 +1177,22 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                       data-testid="formula-reveal-plate"
                       className="rounded-2xl bg-[#F4ECE0] px-5 py-4 text-center"
                     >
-                      <div className="font-mono text-xs font-semibold text-[#225D58]">
-                        Core Relationship
-                      </div>
-                      <div className="mt-2 overflow-x-auto font-mono text-[18px] font-semibold text-[#16364E] sm:text-xl">
+                      {activeSlide.label !== 'Core Relationship' && (
+                        <div className="mb-2 font-mono text-xs font-semibold text-[#225D58]">
+                          Core Relationship
+                        </div>
+                      )}
+                      <div className="overflow-x-auto font-mono text-[19px] font-semibold text-[#16364E] sm:text-xl">
                         <MathText text={currentStep.formulaReveal.equation} />
                       </div>
-                      <p className="mx-auto mt-2 max-w-[54ch] text-[14.5px] leading-relaxed text-[#334E63] sm:text-[15px]">
+                      <p className="mx-auto mt-2.5 max-w-[54ch] text-[14.5px] leading-relaxed text-[#334E63] sm:text-[15px]">
                         <RichText text={currentStep.formulaReveal.caption} />
                       </p>
                     </div>
                   )}
 
                   {!currentStep.widget &&
+                    !currentStep.formulaReveal &&
                     !currentStep.insightCallout &&
                     !currentStep.bigHistoryBadge &&
                     activeStepGuide && (
