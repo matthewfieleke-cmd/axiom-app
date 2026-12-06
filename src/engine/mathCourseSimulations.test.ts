@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  analyzeFractionMultiplyGrid,
   analyzeFractionSubdivision,
   analyzeMatrix2x2,
   analyzeQuadraticVertexForm,
@@ -44,6 +45,23 @@ describe('mathCourseSimulations — pure deterministic math labs (M1–M8)', () 
     assert.equal(sixths.secondParts, 2);
     assert.equal(sixths.totalParts, 5);
     assert.deepEqual(sixths.exactSum, { num: 5, den: 6 });
+  });
+
+  it('computes M1.3 fraction multiplication area grid (2/3 of 3/4 = 6/12 = 1/2) cleanly', () => {
+    const grid = analyzeFractionMultiplyGrid(2, 3, 3, 4);
+    assert.equal(grid.totalCells, 12);
+    assert.equal(grid.colShadedCells, 9);
+    assert.equal(grid.overlapCells, 6);
+    assert.deepEqual(grid.simplified, { num: 1, den: 2 });
+    assert.equal(grid.isAlreadySimplified, false);
+    assert.equal(grid.percentOfWhole, 50);
+    assert.equal(grid.smallerThanStart, true);
+
+    const quarter = analyzeFractionMultiplyGrid(1, 2, 1, 2);
+    assert.equal(quarter.totalCells, 4);
+    assert.equal(quarter.overlapCells, 1);
+    assert.deepEqual(quarter.simplified, { num: 1, den: 4 });
+    assert.equal(quarter.isAlreadySimplified, true);
   });
 
   it('maximizes fixed-perimeter rectangle area at a square (M3.2)', () => {

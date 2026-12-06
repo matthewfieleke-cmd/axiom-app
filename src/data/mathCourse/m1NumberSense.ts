@@ -282,7 +282,7 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
     buildDiscover: {
       title: 'Take a Fraction of a Fraction on a Unit Grid',
       prompt:
-        'Explore `2/3` of `3/4` on the fraction workbench. Shade `3/4` of the bar first, then take `2/3` of that shaded region to see how many total sub-rectangles fill the whole unit.',
+        'Step through the `1 × 1` unit square below—or adjust either fraction—to see why taking `2/3` of `3/4` leaves `6` doubly-shaded cells out of `12` (`1/2`).',
       widget: {
         type: 'math-fraction-strip',
         mode: 'multiply',
@@ -291,7 +291,7 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
         secondNum: 3,
         secondDen: 4,
         initialSubdivision: 12,
-        promptHint: 'Notice 3 columns × 4 rows = 12 equal cells in the whole, with 2 × 3 = 6 doubly shaded cells!',
+        promptHint: 'Notice 4 columns × 3 rows = 12 equal cells in the whole, with 2 × 3 = 6 doubly shaded cells!',
       },
     },
     whyItWorks: {

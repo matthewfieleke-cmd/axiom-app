@@ -80,6 +80,55 @@ export function analyzeFractionSubdivision(
   };
 }
 
+/** 2D unit-square area model for multiplying two fractions: (rowNum/rowDen) of (colNum/colDen) */
+export interface FractionMultiplyGridState {
+  rowNum: number;
+  rowDen: number;
+  colNum: number;
+  colDen: number;
+  totalCells: number;
+  colShadedCells: number;
+  overlapCells: number;
+  simplified: { num: number; den: number };
+  isAlreadySimplified: boolean;
+  decimalProduct: number;
+  percentOfWhole: number;
+  smallerThanStart: boolean;
+}
+
+export function analyzeFractionMultiplyGrid(
+  rowNumInput: number,
+  rowDenInput: number,
+  colNumInput: number,
+  colDenInput: number
+): FractionMultiplyGridState {
+  const rowDen = Math.max(2, Math.min(6, Math.round(rowDenInput)));
+  const colDen = Math.max(2, Math.min(6, Math.round(colDenInput)));
+  const rowNum = Math.max(1, Math.min(rowDen, Math.round(rowNumInput)));
+  const colNum = Math.max(1, Math.min(colDen, Math.round(colNumInput)));
+
+  const totalCells = rowDen * colDen;
+  const colShadedCells = colNum * rowDen;
+  const overlapCells = rowNum * colNum;
+  const simplified = simplifyFraction(overlapCells, totalCells);
+  const decimalProduct = overlapCells / totalCells;
+
+  return {
+    rowNum,
+    rowDen,
+    colNum,
+    colDen,
+    totalCells,
+    colShadedCells,
+    overlapCells,
+    simplified,
+    isAlreadySimplified: simplified.num === overlapCells && simplified.den === totalCells,
+    decimalProduct,
+    percentOfWhole: Math.round(decimalProduct * 1000) / 10,
+    smallerThanStart: rowNum < rowDen,
+  };
+}
+
 /** Fixed-perimeter rectangle optimizer (shows area peaks at a square) */
 export interface FixedPerimeterState {
   perimeter: number;
