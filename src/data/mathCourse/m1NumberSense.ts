@@ -400,31 +400,31 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
     unitId: 'math-m1',
     title: 'Ratios, Unit Rates & Proportional Scaling',
     centralQuestion:
-      'How do you tell whether a recipe, map, or chemical mixture is being scaled proportionally rather than shifted by addition?',
+      'How do you tell whether a paint mix, recipe, or map scale is changing proportionally rather than shifting by addition?',
     observableOutcome:
       'Distinguish multiplicative scaling from additive differences, compute unit rates, and solve proportional equations cleanly.',
     interactionSummary:
-      'Stretch and shrink linked ratio tapes together to see how every proportional pair preserves the unit rate y/x = k.',
+      'Scale linked paint bars together by the same multiplier to see how every proportional batch keeps the exact same ratio and unit rate.',
     prerequisiteIds: ['math-m1-3'],
     prerequisites: ['Fraction multiplication & division'],
     durationMinutes: 6,
     difficulty: 'Foundational',
     standardsTag: 'Proportional Reasoning · Unit Rates & Constant of Proportionality',
     buildDiscover: {
-      title: 'Scale Both Tapes Together Without Breaking Flavor',
+      title: 'Scale Both Paint Bars Without Changing the Shade',
       prompt:
-        'Adjust the scale multiplier on the {{term:ratio|ratio}} tape below (`3 parts pigment : 2 parts binder`). Watch how both quantities grow by the **same multiplier**, keeping the ratio per unit completely invariant.',
+        'Slide the batch multiplier below for our `3 : 2` cobalt paint mix (`3 mL blue pigment : 2 mL white base`). Watch both {{term:ratio|ratio}} bars grow by the **same multiplier** while the pigment per 1 mL of white base stays locked at `1.5`.',
       widget: {
         type: 'math-ratio-tape',
         mode: 'ratio',
-        leftLabel: 'Pigment',
-        rightLabel: 'Binder',
+        leftLabel: 'Blue Pigment',
+        rightLabel: 'White Base',
         baseLeft: 3,
         baseRight: 2,
         initialScale: 2,
         unitLeft: 'mL',
         unitRight: 'mL',
-        promptHint: 'Check Scale ×1, ×3, and ×5: notice Pigment ÷ Binder always stays 1.5!',
+        promptHint: 'Try Scale ×1, ×3, and ×5: Blue Pigment ÷ White Base always stays 1.5, so the cobalt color never shifts!',
       },
     },
     whyItWorks: {
@@ -432,8 +432,8 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
       prompt:
         'If a `4 cm × 6 cm` photo has `2 cm` **added** to each side (`6 cm × 8 cm`), the image visibly distorts because `6/4 = 1.5` changed to `8/6 ≈ 1.33`. True {{term:proportion|proportional}} scaling multiplies both quantities by the same factor `s`, keeping their **unit rate** `k = y / x` constant everywhere.',
       formulaReveal: {
-        equation: 'y / x = k     ⇔     y = k · x',
-        caption: 'Two quantities are proportional if and only if one is a constant multiple k (the unit rate) of the other.',
+        equation: 'y = k · x   (where k = y / x)',
+        caption: 'In a proportional relationship, both amounts scale by the same multiplier, so the unit rate k stays constant and 0 in always gives 0 out.',
       },
       workedExample: {
         title: 'Unit-Rate Method: Solar Charging',
@@ -485,34 +485,34 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
     applyIt: {
       title: 'Spotting True Proportionality vs. Fixed Offsets',
       prompt:
-        'Test which real-world relationship satisfies `y = kx` (doubling the input always doubles the output).',
+        'A relationship is proportional only when **0 in gives 0 out** and **doubling the first amount always doubles the second** (keeping the unit rate constant).',
       quiz: {
-        prompt: 'Which scenario describes a strictly proportional relationship between x and y?',
+        prompt: 'In which situation does doubling the first amount ALWAYS double the second amount?',
         allowRetry: true,
         options: [
           {
             id: 'a',
-            label: 'Copper wire mass y (grams) vs. wire length x (meters) for uniform wire.',
+            label: 'The weight of uniform copper wire when you cut twice as many meters.',
             isCorrect: true,
-            feedback: 'Correct! Zero meters weighs 0 g, and doubling length doubles mass with constant linear density k (g/m).',
+            feedback: 'Spot on! Zero meters weighs 0 g, and every meter adds the exact same weight—so doubling the length always doubles the mass, keeping grams per meter constant.',
           },
           {
             id: 'b',
-            label: 'Delivery total y ($) vs. item count x when every order has a flat $6 shipping fee.',
+            label: 'An online order’s total cost when every order adds a flat $6 shipping fee.',
             isCorrect: false,
-            feedback: 'The $6 flat fee means y = px + 6; at x = 0 you don’t get y/x constant when comparing 1 item vs. 2 items.',
+            feedback: 'That flat $6 fee breaks proportionality! If each item is $10, 1 item costs $16, but 2 items cost $26—not double $16 ($32)—and 0 items still starts at $6.',
           },
           {
             id: 'c',
-            label: 'Area y (cm²) of a square tile vs. its side length x (cm).',
+            label: 'A square patio’s area when you double the length of each side.',
             isCorrect: false,
-            feedback: 'Doubling a square’s side multiplies its area by 4 (y = x²), so y/x grows with x instead of staying constant.',
+            feedback: 'Try numbers! A 2 m × 2 m patio has area 4 m², but doubling each side to 4 m × 4 m jumps the area to 16 m²—four times larger, not double!',
           },
           {
             id: 'd',
-            label: 'Your sister’s age y vs. your age x if she was born 3 years before you.',
+            label: 'Your older sister’s age compared to yours if she is 3 years older.',
             isCorrect: false,
-            feedback: 'Ages preserve a constant additive gap (y = x + 3), not a constant ratio (at 1 and 4 she is 4× older; at 30 and 33 only 1.1×).',
+            feedback: 'Ages grow by adding the same years, not multiplying! When you are 3 she is 6 (double), but when your age doubles to 6 she is 9—not 12!',
           },
         ],
       },
@@ -556,7 +556,7 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
         rightLabel: 'Adjusted Value',
         baseLeft: 100,
         baseRight: 120,
-        initialScale: 1,
+        initialScale: 20,
         unitLeft: '$',
         unitRight: '$',
         promptHint: 'If $100 grows +20% to $120, notice that 20% of the NEW $120 base is $24—not $20!',

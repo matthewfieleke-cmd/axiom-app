@@ -89,13 +89,13 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
       'Each liter holds two half-liter cups, so 6 liters hold 6 × 2 = 12 cups—making “invert and multiply” visual common sense rather than a blind rule.',
   },
   'math-m1-4': {
-    storyTitle: 'When Adding Two Cups of Water Ruins the Paint',
+    storyTitle: 'When Adding Two Extra Scoops Ruins the Paint Color',
     storyHook:
-      'A muralist mixes a signature cobalt shade using 2 parts blue pigment to 3 parts white base. Her helper wants a larger batch and adds 2 extra scoops to both cans—making 4 blue and 5 white—then wonders why the wall dries noticeably darker than yesterday’s coat.',
+      'A muralist mixes her signature cobalt paint using 3 parts blue pigment to 2 parts white base. Wanting a bigger batch, her helper adds 2 extra scoops to each can—making 5 blue and 4 white—and wonders why the wall dries noticeably paler than yesterday’s coat.',
     contextWhyItMatters:
-      'Chemical concentrations, gear ratios, map scales, currency exchange, and machine-learning feature scaling all preserve multiplicative ratios rather than additive gaps.',
+      'Mixing paint, reading map scales, doubling recipes, comparing unit prices, and sizing bicycle gears all stay true only when both quantities multiply together—not when you add a fixed amount.',
     basicsPlainLanguage:
-      'An additive change adds the same fixed amount to two numbers, which alters their balance. A proportional relationship scales both quantities by the exact same multiplier k, keeping the unit rate y/x constant everywhere. Reducing any ratio a : b to its unit rate (a/b per 1 unit) gives a universal yardstick for comparing deals, speeds, and mixtures.',
+      'Adding the same fixed amount to both ingredients shifts their balance and changes the result. Scaling proportionally multiplies both quantities by the exact same factor (like ×2, ×3, or ×4), keeping the ratio—and the exact shade—identical at any batch size. Dividing one quantity by the other gives the unit rate (how much of the first goes with every 1 unit of the second), letting you compare batches, speeds, or deals at a glance.',
     foundationalPrinciples: [
       {
         title: 'Proportions Scale by Multiplication',
@@ -114,7 +114,7 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
       },
     ],
     storyResolution:
-      'Scaling 2 : 3 by ×2 requires 4 blue and 6 white—not 4 and 5—keeping the 2/3 blue-to-white unit rate identical across the entire mural.',
+      'Scaling 3 : 2 by ×2 takes 6 blue and 4 white—not 5 and 4—keeping the 1.5-to-1 blue-to-white ratio and exact cobalt shade identical across the entire mural.',
   },
   'math-m1-5': {
     storyTitle: 'The Storefront “20% Markup, Then 20% Off” Illusion',
@@ -126,23 +126,23 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
       '“Percent” literally means “per hundred,” turning every percentage change into a clean decimal multiplier: +20% multiplies by 1.20, while −20% multiplies by 0.80. Because the second percentage acts on the new, larger $120 base rather than the original $100 base, 20% of $120 removes $24—leaving $100 × 1.20 × 0.80 = $96.',
     foundationalPrinciples: [
       {
-        title: 'Percentages Always Reference a Base',
+        title: 'A Percent Depends on Its Starting Amount',
         explanation:
-          'Twenty percent has no fixed dollar size on its own—its value depends completely on which starting whole you take 20/100 of.',
+          '20% is never a fixed dollar amount on its own: 20% of $100 is $20, while 20% of $120 is $24. Always ask, “Percent of what?”',
       },
       {
-        title: 'Convert Shifts to Decimal Multipliers',
+        title: 'Turn Percent Changes Into Multipliers',
         explanation:
-          'Increasing by p% multiplies by (1 + p/100) and decreasing by p% multiplies by (1 − p/100), chaining multiple changes cleanly.',
+          'Going up 20% keeps 100% and adds 20% (120%, so multiply by 1.20). Going down 20% leaves 80% (multiply by 0.80). Apply two changes in a row by multiplying them together.',
       },
       {
-        title: 'Up-and-Down Swings Shrink by p²',
+        title: 'Up Then Down by the Same Percent Ends Lower',
         explanation:
-          'Multiplying (1 + r)(1 − r) = 1 − r² always lands strictly below 1, explaining why a 50% crash needs a +100% gain to recover.',
+          'After a $100 helmet rises 20% to $120, the 20% discount cuts from the bigger $120 price (−$24 instead of −$20), leaving $96. In multiplier form, 1.20 × 0.80 = 0.96—always less than 1.',
       },
     ],
     storyResolution:
-      'Chaining multipliers 1.20 × 0.80 = 0.96 immediately exposes the 4% net drop—proving percentages compose by multiplication, never naive addition.',
+      'Multiplying 1.20 × 0.80 = 0.96 explains the missing $4 right away: a 20% discount on the bigger $120 price takes away $24 instead of $20, leaving $96—because percent changes combine by multiplying, not adding.',
   },
   'math-m1-6': {
     storyTitle: 'Rewinding a Draining Tank on Film',

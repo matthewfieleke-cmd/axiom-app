@@ -14,7 +14,7 @@ export const MATH_CS_CE_EXPLORE_GOALS: Record<string, string> = {
   'math-m1-3-s1':
     'See why taking a fraction of a fraction shrinks the result—shade 3/4 first, then find what 2/3 of that shaded strip equals.',
   'math-m1-4-s1':
-    'Discover how scaling both tape bars by the same multiplier keeps a 3 : 2 recipe tasting identical at any batch size.',
+    'Discover how multiplying both paint bars by the same scale factor keeps a 3 : 2 cobalt mix—and its exact shade—identical at any batch size.',
   'math-m1-5-s1':
     'Test why raising a price by a percentage and lowering it by the same percentage does not bring you back to where you started.',
   'math-m1-6-s1':

@@ -157,7 +157,7 @@ function humanizeOutcomeForReader(outcome: string): string {
 function ensureTerminalPunctuation(text: string): string {
   const trimmed = text.trim();
   if (!trimmed) return '';
-  if (/[.!?…]$/.test(trimmed)) return trimmed;
+  if (/[.!?…]["”’')\]]*$/.test(trimmed)) return trimmed;
   return `${trimmed}.`;
 }
 
