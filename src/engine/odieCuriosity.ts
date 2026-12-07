@@ -44,6 +44,30 @@ export interface PerchOriginSnapshot {
 }
 
 /**
+ * Live 60fps telemetry from spinning 3D monolith cards so Odie actively watches,
+ * tilts his head in rhythm, hops curiously, startles on momentum clashes, and
+ * celebrates high-speed overdrive spins right from his top-right ring perch.
+ */
+export interface OdieSpinObservation {
+  active: boolean;
+  /** Normalized horizontal screen coordinate of the active spinning card [0..1]. */
+  cardNx: number;
+  /** Normalized vertical screen coordinate of the active spinning card [0..1]. */
+  cardNy: number;
+  /** Current angular speed (rad/s) of the observed card. */
+  angularSpeed: number;
+  /** Cumulative spin phase (radians) driving rhythmic head-cocking & bobbing. */
+  spinPhaseRad: number;
+  /** Normalized high-speed overdrive intensity [0..1]. */
+  overdrive: number;
+  /** Monotonic event counters: */
+  grabNonce: number;
+  clashNonce: number;
+  overdriveNonce: number;
+  settleNonce: number;
+}
+
+/**
  * Exact normalized geometry of the tilted calligraphic sage-green O-ring
  * matching Odyssey's app icon (in [0..1] badge coordinates).
  */
@@ -178,6 +202,13 @@ export interface CuriosityBehaviorState {
   shrugDurationMs: number;
   shrugAmp: number;
   nextShrugMs: number;
+
+  // Live 3D card-spin observation tracking
+  lastSpinGrabNonce: number;
+  lastSpinClashNonce: number;
+  lastSpinOverdriveNonce: number;
+  lastSpinSettleNonce: number;
+  sustainedSpinElapsedMs: number;
 }
 
 export interface SampledPerchRigPose {
@@ -375,6 +406,12 @@ export function createCuriosityState(
     shrugDurationMs: 0,
     shrugAmp: 0,
     nextShrugMs: randRange(4500, 10500, rng),
+
+    lastSpinGrabNonce: 0,
+    lastSpinClashNonce: 0,
+    lastSpinOverdriveNonce: 0,
+    lastSpinSettleNonce: 0,
+    sustainedSpinElapsedMs: 0,
   };
 }
 
@@ -583,15 +620,135 @@ function dispatchNaturalAutonomousAction(
 export function stepCuriosityState(
   state: CuriosityBehaviorState,
   dtMs: number,
-  options: { quiet?: boolean; reducedMotion?: boolean; rng?: () => number } = {}
+  options: {
+    quiet?: boolean;
+    reducedMotion?: boolean;
+    rng?: () => number;
+    spinObservation?: OdieSpinObservation | null;
+  } = {}
 ): SampledPerchRigPose {
   const quiet = Boolean(options.quiet);
   const reducedMotion = Boolean(options.reducedMotion);
   const rng = options.rng ?? Math.random;
+  const obs = options.spinObservation ?? null;
   const safeDt = Math.max(0, Math.min(dtMs, 100));
 
   if (!reducedMotion) {
     state.breathTimeSec += safeDt / 1000;
+
+    // 0. Live reactions to 3D monolith card grabs, spins, momentum clashes & overdrive!
+    if (obs) {
+      // A. Overdrive celebration (highest excitement: buoyant hover-resettle or exuberant flutter!)
+      if (obs.overdriveNonce > state.lastSpinOverdriveNonce) {
+        state.lastSpinOverdriveNonce = obs.overdriveNonce;
+        // Interrupt minor turns/flutters so Odie celebrates the big spin immediately!
+        if (!state.action || state.action.kind !== 'hoverResettle') {
+          state.action = null;
+          if (rng() < 0.68) {
+            triggerHoverResettle(state, false, rng, { facing: -1 });
+          } else {
+            triggerWingFlutter(state, false, rng);
+            if (state.action) {
+              (state.action as ActivePerchAction).intensity = 1.16;
+            }
+          }
+        }
+      }
+
+      // B. Heavy momentum-clash reaction (startled double-blink + feather ruffle + attentive hop!)
+      if (obs.clashNonce > state.lastSpinClashNonce) {
+        state.lastSpinClashNonce = obs.clashNonce;
+        state.isBlinking = true;
+        state.blinkElapsedMs = 0;
+        state.blinkDurationMs = 110;
+        state.pendingDoubleBlink = true;
+
+        state.shrugElapsedMs = 0;
+        state.shrugDurationMs = 430;
+        state.shrugAmp = 0.28;
+
+        state.headFromYaw = state.headYaw;
+        state.headFromPitch = state.headPitch;
+        state.headFromRoll = state.headRoll;
+        state.headTargetYaw = -0.34;
+        state.headTargetPitch = 0.16;
+        state.headTargetRoll = (rng() < 0.5 ? -1 : 1) * 0.30;
+        state.headMoveElapsedMs = 0;
+        state.headMoveDurationMs = 95;
+
+        if (!state.action && rng() < 0.55) {
+          triggerRingHop(state, false, rng, { facing: -1 });
+        }
+      }
+
+      // C. Card grab attention (turn toward the room constellation & cock head!)
+      if (obs.grabNonce > state.lastSpinGrabNonce) {
+        state.lastSpinGrabNonce = obs.grabNonce;
+        if (!state.action && state.facing > 0) {
+          // Turn leftward so Odie looks straight out into the 3D room cards!
+          triggerPerchTurn(state, false, rng);
+        } else {
+          triggerCuriousPerk(state, rng);
+        }
+      }
+
+      // D. Satisfied nod when a spun card settles cleanly upright
+      if (obs.settleNonce > state.lastSpinSettleNonce) {
+        state.lastSpinSettleNonce = obs.settleNonce;
+        state.headFromYaw = state.headYaw;
+        state.headFromPitch = state.headPitch;
+        state.headFromRoll = state.headRoll;
+        state.headTargetYaw = -0.16;
+        state.headTargetPitch = 0.18;
+        state.headTargetRoll = 0.08;
+        state.headMoveElapsedMs = 0;
+        state.headMoveDurationMs = 140;
+        state.shrugElapsedMs = 0;
+        state.shrugDurationMs = 280;
+        state.shrugAmp = 0.14;
+      }
+
+      // E. Continuous live gaze tracking & spirited sustained-spin engagement
+      if (obs.active) {
+        const speedNorm = clamp01(obs.angularSpeed / 14);
+        const phaseSin = Math.sin(obs.spinPhaseRad);
+        const phaseCos = Math.cos(obs.spinPhaseRad);
+
+        // Odie sits top-right; look down & across toward the active spinning card
+        const cardBiasYaw = (obs.cardNx - 0.72) * 0.52;
+        const cardBiasPitch = state.spot === 'upper' ? 0.12 + obs.cardNy * 0.16 : -0.08 + obs.cardNy * 0.12;
+        const bobAmp = 0.05 + speedNorm * 0.11;
+
+        const desiredYaw = Math.max(-0.62, Math.min(0.48, cardBiasYaw + phaseCos * bobAmp));
+        const desiredPitch = Math.max(-0.28, Math.min(0.32, cardBiasPitch + phaseSin * bobAmp * 0.75));
+        const desiredRoll = Math.max(-0.34, Math.min(0.34, phaseSin * (0.14 + speedNorm * 0.18)));
+
+        const trackBlend = 1 - Math.exp(-(8.5 + speedNorm * 7.5) * (safeDt / 1000));
+        state.headYaw = lerp(state.headYaw, desiredYaw, trackBlend);
+        state.headPitch = lerp(state.headPitch, desiredPitch, trackBlend);
+        state.headRoll = lerp(state.headRoll, desiredRoll, trackBlend);
+        state.headMoveElapsedMs = state.headMoveDurationMs;
+        state.nextHeadGlanceMs = 900;
+
+        if (obs.angularSpeed > 3.8) {
+          state.sustainedSpinElapsedMs += safeDt;
+          if (!state.action && state.sustainedSpinElapsedMs >= 1350) {
+            state.sustainedSpinElapsedMs = 0;
+            if (obs.overdrive > 0.3 && rng() < 0.55) {
+              triggerHoverResettle(state, false, rng, { facing: -1 });
+            } else if (rng() < 0.52) {
+              triggerRingHop(state, false, rng, { facing: -1 });
+            } else {
+              triggerWingFlutter(state, false, rng);
+            }
+          }
+        } else {
+          state.sustainedSpinElapsedMs = Math.max(0, state.sustainedSpinElapsedMs - safeDt * 0.5);
+        }
+      } else {
+        state.sustainedSpinElapsedMs = 0;
+      }
+    }
 
     // 1. Natural perched action director (flutter, turn, arc hop, brief hover-resettle)
     if (state.action) {

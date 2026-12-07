@@ -6,6 +6,7 @@ import {
   stepCuriosityState,
   triggerCuriousPerk,
   type CuriosityBehaviorState,
+  type OdieSpinObservation,
 } from '../engine/odieCuriosity';
 import {
   getPerchedFootOffsetY,
@@ -25,6 +26,8 @@ interface OdysseyMascotProps {
   quiet?: boolean;
   /** 'light' warm parchment squircle (Home/Lessons) or 'dark' spatial glass ring (3D rooms). */
   tone?: 'light' | 'dark';
+  /** Optional 60fps ref streaming live 3D card-spin telemetry for Odie's gaze & celebratory actions. */
+  spinObservationRef?: React.RefObject<OdieSpinObservation | null>;
 }
 
 /**
@@ -45,6 +48,7 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
   perkNonce = 0,
   quiet = false,
   tone = 'light',
+  spinObservationRef,
 }) => {
   const isDark = tone === 'dark';
   const svgUid = useId().replace(/:/g, '');
@@ -126,6 +130,7 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
       const sampled = stepCuriosityState(curiosityRef.current, dtMs, {
         quiet,
         reducedMotion,
+        spinObservation: spinObservationRef?.current ?? null,
       });
 
       host.dataset.perchSpot = sampled.spot;

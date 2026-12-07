@@ -148,6 +148,17 @@ export const SUBJECT_ROOM_THEMES: Record<SubjectId, SubjectRoomTheme> = {
   },
 };
 
+export interface GoldenRibbonSpinPulse {
+  /** Originating card index [0 .. cards.length - 1]. */
+  cardIndex: number;
+  /** Room `timeSec` when emitted. */
+  emittedAtSec: number;
+  /** Normalized pulse strength [0..1]. */
+  intensity: number;
+  /** Spin direction sign (+1 or -1) biasing wave travel along the spline. */
+  direction: 1 | -1;
+}
+
 export interface RoomRenderOptions {
   timeSec: number;
   activeCardIndex: number;
@@ -163,6 +174,10 @@ export interface RoomRenderOptions {
   worldImage?: HTMLImageElement | null;
   /** True when the painted 3D world panorama is rendered in a GPU-composited <img> layer behind the canvas. */
   externalWorldLayer?: boolean;
+  /** Per-card normalized spin kinetic energy [0..1] illuminating ribbon anchor beads. */
+  cardSpinEnergies?: ReadonlyArray<number>;
+  /** Traveling luminous energy waves injected into the golden 3D ribbon by spinning cards. */
+  ribbonSpinPulses?: ReadonlyArray<GoldenRibbonSpinPulse>;
 }
 
 interface RoomMote {
@@ -453,7 +468,89 @@ function renderGoldenJourneyRibbon(
     ctx.fill();
   }
 
-  // Pass 5: Subtle glowing anchor beads behind each floating card
+  // Pass 4B: Spin-injected luminous energy waves rippling outward along the golden journey path!
+  const pulses = options.ribbonSpinPulses;
+  if (pulses && pulses.length > 0 && !options.reducedMotion && projected.length > 2) {
+    const cardDenom = Math.max(1, layout.cards.length - 1);
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let pIdx = 0; pIdx < pulses.length; pIdx++) {
+      const pulse = pulses[pIdx];
+      const age = options.timeSec - pulse.emittedAtSec;
+      const lifeDur = 1.85;
+      if (age < 0 || age > lifeDur || pulse.intensity <= 0.02) continue;
+
+      const lifeT = age / lifeDur;
+      const fade = Math.sin(Math.min(1, lifeT * 4.5) * Math.PI * 0.5) * Math.pow(1 - lifeT, 1.35);
+      const alpha = clamp(fade * pulse.intensity, 0, 1);
+      if (alpha <= 0.015) continue;
+
+      const uOrigin = clamp(pulse.cardIndex / cardDenom, 0, 1);
+      const crests = [
+        { u: uOrigin + pulse.direction * age * 0.44, weight: 1.0 },
+        { u: uOrigin - pulse.direction * age * 0.30, weight: 0.68 },
+      ];
+
+      for (const crest of crests) {
+        if (crest.u < -0.06 || crest.u > 1.06) continue;
+        const clampedU = clamp(crest.u, 0, 1);
+        const centerIdxF = clampedU * (projected.length - 1);
+        const halfSpan = Math.max(2, Math.round(projected.length * 0.085));
+        const startI = Math.max(0, Math.floor(centerIdxF) - halfSpan);
+        const endI = Math.min(projected.length - 1, Math.ceil(centerIdxF) + halfSpan);
+
+        // Glowing golden-ivory spline wave segment
+        ctx.beginPath();
+        let started = false;
+        for (let s = startI; s <= endI; s++) {
+          const pt = projected[s];
+          if (!pt?.visible) {
+            started = false;
+            continue;
+          }
+          if (!started) {
+            ctx.moveTo(pt.sx, pt.sy);
+            started = true;
+          } else {
+            ctx.lineTo(pt.sx, pt.sy);
+          }
+        }
+        const segAlpha = alpha * crest.weight;
+        ctx.strokeStyle = `rgba(255, 246, 208, ${(segAlpha * 0.62).toFixed(3)})`;
+        ctx.lineWidth = 7.5;
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 253, 244, ${(segAlpha * 0.88).toFixed(3)})`;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Warm traveling wave-crest corona
+        const cIdx = Math.floor(centerIdxF);
+        const cFrac = centerIdxF - cIdx;
+        const pA = projected[cIdx];
+        const pB = projected[Math.min(projected.length - 1, cIdx + 1)];
+        if (pA?.visible && pB?.visible) {
+          const wx = pA.sx + (pB.sx - pA.sx) * cFrac;
+          const wy = pA.sy + (pB.sy - pA.sy) * cFrac;
+          const wScale = pA.scale + (pB.scale - pA.scale) * cFrac;
+          const wRad = clamp(24 * wScale * (0.75 + pulse.intensity * 0.55), 8, 34);
+          const wGrad = ctx.createRadialGradient(wx, wy, 0, wx, wy, wRad);
+          wGrad.addColorStop(0, `rgba(255, 252, 236, ${(segAlpha * 0.92).toFixed(3)})`);
+          wGrad.addColorStop(0.38, `rgba(243, 201, 121, ${(segAlpha * 0.56).toFixed(3)})`);
+          wGrad.addColorStop(0.74, `rgba(45, 212, 191, ${(segAlpha * 0.24).toFixed(3)})`);
+          wGrad.addColorStop(1, 'rgba(243, 201, 121, 0)');
+          ctx.fillStyle = wGrad;
+          ctx.beginPath();
+          ctx.arc(wx, wy, wRad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  // Pass 5: Subtle glowing anchor beads behind each floating card (amplified by live card spin energy!)
+  const spinEnergies = options.cardSpinEnergies;
   for (let i = 0; i < layout.cards.length; i++) {
     const card = layout.cards[i];
     const rCard = Math.hypot(card.x, card.z);
@@ -467,11 +564,17 @@ function renderGoldenJourneyRibbon(
 
     const isCompleted = options.completedIndices?.has(i) ?? false;
     const isActive = i === options.activeCardIndex;
-    const r = clamp((isActive ? 6.5 : 4.2) * p.scale, 2.2, 8);
+    const spinBoost = clamp(spinEnergies?.[i] ?? 0, 0, 1);
+    const r = clamp((isActive ? 6.5 : 4.2) * p.scale * (1 + spinBoost * 0.65), 2.2, 13);
 
-    const haloR = r * 2.5;
+    const haloR = r * (2.5 + spinBoost * 1.6);
     const beadGrad = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, haloR);
-    if (isActive) {
+    if (spinBoost > 0.08) {
+      beadGrad.addColorStop(0, `rgba(255, 253, 240, ${(0.88 + spinBoost * 0.12).toFixed(3)})`);
+      beadGrad.addColorStop(0.38, `rgba(243, 201, 121, ${(0.58 + spinBoost * 0.34).toFixed(3)})`);
+      beadGrad.addColorStop(0.72, `rgba(45, 212, 191, ${(0.24 + spinBoost * 0.36).toFixed(3)})`);
+      beadGrad.addColorStop(1, 'rgba(45, 212, 191, 0)');
+    } else if (isActive) {
       beadGrad.addColorStop(0, 'rgba(255, 245, 224, 0.92)');
       beadGrad.addColorStop(0.45, 'rgba(240, 113, 67, 0.58)');
       beadGrad.addColorStop(1, 'rgba(240, 113, 67, 0)');

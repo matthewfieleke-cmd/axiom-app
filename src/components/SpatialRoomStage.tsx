@@ -37,7 +37,24 @@ import {
   SUBJECT_ROOM_THEMES,
   computeWorldReveal,
   renderSpatialRoomCanvas,
+  type GoldenRibbonSpinPulse,
 } from '../engine/subjectRoomThemes';
+import {
+  applyCardPointerDrag,
+  beginCardGrab,
+  createCardSpinBodyState,
+  dampCardTowardUpright,
+  endCardGrab,
+  getAngularSpeed,
+  getFrontNormalZ,
+  multiplyQuat,
+  quatFromGalleryCantDeg,
+  quatToCssMatrix3d,
+  stepCardSpinPhysics,
+  type CardSpinBodyState,
+} from '../engine/spatialCardSpinPhysics';
+import { SpatialCardTactileController } from '../engine/spatialCardHaptics';
+import type { OdieSpinObservation } from '../engine/odieCuriosity';
 import { FlightSoundToggle, OdysseyMascot } from './OdysseyBrand';
 import { AmbientPhenomenonGlyph } from './AmbientPhenomenonGlyph';
 import { getSpatialWorldImageUrl } from './spatialWorldAssets';
@@ -125,6 +142,33 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
   const portalDissolveRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const cardGrabAmountRef = useRef<number[]>([]);
+  const spinBodiesRef = useRef<CardSpinBodyState[]>([]);
+  const cardProjectedBoundsRef = useRef<
+    Array<{ cx: number; cy: number; scale: number; visible: boolean }>
+  >([]);
+  const cardSpinEnergiesRef = useRef<number[]>([]);
+  const lastCardPulseSecRef = useRef<number[]>([]);
+  const ribbonPulsesRef = useRef<GoldenRibbonSpinPulse[]>([]);
+  const tactileRef = useRef<SpatialCardTactileController | null>(null);
+  if (!tactileRef.current) {
+    tactileRef.current = new SpatialCardTactileController();
+  }
+  const soundMutedRef = useRef<boolean>(soundMuted);
+  soundMutedRef.current = soundMuted;
+
+  const odieSpinObsRef = useRef<OdieSpinObservation>({
+    active: false,
+    cardNx: 0.5,
+    cardNy: 0.5,
+    angularSpeed: 0,
+    spinPhaseRad: 0,
+    overdrive: 0,
+    grabNonce: 0,
+    clashNonce: 0,
+    overdriveNonce: 0,
+    settleNonce: 0,
+  });
+
   const worldLayerRef = useRef<HTMLDivElement | null>(null);
   const worldBgRef = useRef<HTMLImageElement | null>(null);
   const panMoreHintRef = useRef<HTMLButtonElement | null>(null);
@@ -214,7 +258,7 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
     }
   }, [viewport, layout, activeIndex]);
 
-  // Re-initialize camera smoothly when navigating into a different room/subtopic
+  // Re-initialize camera & spin bodies smoothly when navigating into a different room/subtopic
   const roomKey = `${subjectId}:${variant}:${roomTitle}:${items.length}`;
   const prevRoomKeyRef = useRef(roomKey);
   useEffect(() => {
@@ -227,6 +271,13 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         true,
         warpActive
       );
+      spinBodiesRef.current = items.map(() => createCardSpinBodyState());
+      ribbonPulsesRef.current = [];
+      lastCardPulseSecRef.current = items.map(() => -10);
+      odieSpinObsRef.current.active = false;
+      odieSpinObsRef.current.angularSpeed = 0;
+      odieSpinObsRef.current.overdrive = 0;
+      tactileRef.current?.silenceAll();
       setActiveIndex(clamp(initialFocusIndex, 0, Math.max(0, items.length - 1)));
       hasUserNavigatedRef.current = false;
       setIsOverview(false);
@@ -235,11 +286,26 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         portalDissolveRef.current.style.opacity = '0';
       }
     }
-  }, [roomKey, initialFocusIndex, items.length]);
+  }, [roomKey, initialFocusIndex, items]);
+
+  useEffect(() => {
+    if (soundMuted) {
+      tactileRef.current?.silenceAll();
+    }
+  }, [soundMuted]);
+
+  useEffect(() => {
+    const tactile = tactileRef.current;
+    return () => {
+      tactile?.silenceAll();
+    };
+  }, []);
 
   const interactionRef = useRef({
     pointers: new Map<number, { x: number; y: number }>(),
     primaryPointerId: null as number | null,
+    gestureMode: 'none' as 'none' | 'card-spin' | 'room-pan' | 'pinch',
+    spinCardIdx: -1,
     startX: 0,
     startY: 0,
     lastX: 0,
@@ -310,18 +376,33 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         return;
       }
 
-      const rect = buttonEl?.getBoundingClientRect();
-      const cardRect: RectBox | undefined = rect
-        ? {
+      // Use the card's exact unrotated projected bounds so even if tapped while slightly tilted,
+      // BirdFlightOverlay's card-to-vortex morph aligns cleanly to the true card frame!
+      const projBound = cardProjectedBoundsRef.current[cardIdx];
+      let cardRect: RectBox | undefined;
+      if (projBound && projBound.visible) {
+        const wScaled = cardWidth * projBound.scale;
+        const hScaled = cardHeight * projBound.scale;
+        cardRect = {
+          left: projBound.cx - wScaled * 0.5,
+          top: projBound.cy - hScaled * 0.5,
+          width: wScaled,
+          height: hScaled,
+        };
+      } else {
+        const rect = buttonEl?.getBoundingClientRect();
+        if (rect) {
+          cardRect = {
             left: rect.left,
             top: rect.top,
             width: rect.width,
             height: rect.height,
-          }
-        : undefined;
+          };
+        }
+      }
       onSelectItemRef.current(item, cardRect);
     },
-    [useCardDiveOnSelect]
+    [useCardDiveOnSelect, cardWidth, cardHeight]
   );
 
   // Keyboard navigation fallback
@@ -445,7 +526,111 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         footerRef.current.style.opacity = hudOpStr;
       }
 
-      // 1. Render lightweight transparent canvas overlay (volumetric light shafts + warp beacon + 3D motes + golden ribbon)
+      // 1A. Step 3D hydrostatic kugel-sphere physics for every card before drawing golden ribbon pulses!
+      const dtSec = clamp(dtMs, 0, 64) / 1000;
+      const nowPerfMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const spinBodies = spinBodiesRef.current;
+      while (spinBodies.length < currItems.length) {
+        spinBodies.push(createCardSpinBodyState());
+      }
+      const spinEnergies = cardSpinEnergiesRef.current;
+      while (spinEnergies.length < currItems.length) spinEnergies.push(0);
+      const lastCardPulseSec = lastCardPulseSecRef.current;
+      while (lastCardPulseSec.length < currItems.length) lastCardPulseSec.push(-10);
+      const projBounds = cardProjectedBoundsRef.current;
+      while (projBounds.length < currItems.length) {
+        projBounds.push({ cx: 0, cy: 0, scale: 1, visible: false });
+      }
+
+      const pushRibbonPulse = (
+        cardIndex: number,
+        intensity: number,
+        direction: 1 | -1
+      ) => {
+        const arr = ribbonPulsesRef.current;
+        arr.push({
+          cardIndex,
+          emittedAtSec: cam.timeSec,
+          intensity: clamp(intensity, 0, 1),
+          direction,
+        });
+        if (arr.length > 8) {
+          arr.splice(0, arr.length - 8);
+        }
+      };
+
+      let maxSpinSpeed = 0;
+      let maxSlipIntensity = 0;
+      let mostActiveSpinIdx = -1;
+      let mostActiveScore = 0;
+
+      for (let i = 0; i < currItems.length; i++) {
+        const body = spinBodies[i];
+        stepCardSpinPhysics(body, dtSec, { reducedMotion });
+
+        const speed = getAngularSpeed(body);
+        spinEnergies[i] = body.spinEnergy;
+        if (speed > maxSpinSpeed) maxSpinSpeed = speed;
+        if (body.slipIntensity > maxSlipIntensity) maxSlipIntensity = body.slipIntensity;
+
+        const activityScore = speed + (body.isGrabbed ? 2.5 : 0);
+        if (activityScore > mostActiveScore && (speed > 0.25 || body.isGrabbed)) {
+          mostActiveScore = activityScore;
+          mostActiveSpinIdx = i;
+        }
+
+        if (body.isGrabbed && body.slipIntensity >= 0.22) {
+          tactileRef.current?.onMomentumSlipFrame(body.slipIntensity, nowPerfMs);
+        }
+
+        if (body.crossedZeroOnClash) {
+          tactileRef.current?.onMomentumTurnaround(soundMutedRef.current);
+          odieSpinObsRef.current.clashNonce += 1;
+          const dir: 1 | -1 = body.omega.y >= 0 ? 1 : -1;
+          pushRibbonPulse(i, 0.86, dir);
+          lastCardPulseSec[i] = cam.timeSec;
+        }
+
+        if (body.enteredOverdrive) {
+          tactileRef.current?.onEnterOverdrive(soundMutedRef.current);
+          odieSpinObsRef.current.overdriveNonce += 1;
+          const dir: 1 | -1 = body.omega.y >= 0 ? 1 : -1;
+          pushRibbonPulse(i, 1.0, dir);
+          lastCardPulseSec[i] = cam.timeSec;
+        } else if (speed > 4.2 && cam.timeSec - lastCardPulseSec[i] > 0.32) {
+          const dir: 1 | -1 =
+            Math.abs(body.omega.y) >= Math.abs(body.omega.x)
+              ? body.omega.y >= 0
+                ? 1
+                : -1
+              : body.omega.x >= 0
+                ? 1
+                : -1;
+          pushRibbonPulse(i, clamp(speed / 13.5, 0.28, 0.92), dir);
+          lastCardPulseSec[i] = cam.timeSec;
+        }
+
+        if (body.settledDetent) {
+          tactileRef.current?.onSettleDetent(soundMutedRef.current);
+          odieSpinObsRef.current.settleNonce += 1;
+        }
+      }
+
+      // Prune finished golden ribbon pulses
+      if (ribbonPulsesRef.current.length > 0) {
+        ribbonPulsesRef.current = ribbonPulsesRef.current.filter(
+          (p) => cam.timeSec - p.emittedAtSec <= 1.9
+        );
+      }
+
+      // Modulate continuous hydrostatic water-glide & stone-shear audio
+      tactileRef.current?.syncContinuousHydrostaticAudio(
+        maxSpinSpeed,
+        maxSlipIntensity,
+        soundMutedRef.current
+      );
+
+      // 1B. Render lightweight transparent canvas overlay (volumetric light shafts + warp beacon + 3D motes + golden ribbon + spin pulses)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       renderSpatialRoomCanvas(ctx, vw, vh, subjectId, basis, lay, {
         timeSec: cam.timeSec,
@@ -456,6 +641,8 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         isWarping: warpApplies,
         worldReveal,
         externalWorldLayer: true,
+        cardSpinEnergies: spinEnergies,
+        ribbonSpinPulses: ribbonPulsesRef.current,
       });
 
       // Quiet rightward pan cue for 9–11 card rooms (auto-fades once user pans right or zooms out)
@@ -473,8 +660,7 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         }
       }
 
-      // 2. Synchronize every thick sculptural 3D glass card in exact perspective & depth lockstep
-      const dtSec = clamp(dtMs, 0, 64) / 1000;
+      // 2. Synchronize every volumetric 3D monolith card in exact perspective & depth lockstep
       const activeLaunchId = launchingItemIdRef.current;
       launchDimAmountRef.current = damp(
         launchDimAmountRef.current,
@@ -490,12 +676,13 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
       for (let i = 0; i < currItems.length; i++) {
         const btn = cardRefs.current[i];
         const placement = lay.cards[i];
-        if (!btn || !placement) continue;
+        const spinBody = spinBodies[i];
+        if (!btn || !placement || !spinBody) continue;
 
         const isLaunchTarget = activeLaunchId !== null && currItems[i].id === activeLaunchId;
         const isLaunchSibling = activeLaunchId !== null && currItems[i].id !== activeLaunchId;
 
-        const isGrabbed = inter.grabbedCardIdx === i;
+        const isGrabbed = inter.grabbedCardIdx === i || spinBody.isGrabbed;
         const targetGrab = isGrabbed ? 1 : 0;
         grabAmounts[i] = damp(grabAmounts[i], targetGrab, 15, dtSec);
         const grabAmt = grabAmounts[i];
@@ -504,17 +691,18 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
           ? 0
           : Math.sin(cam.timeSec * 1.15 + placement.floatPhase) * 4.2;
 
-        // Magnetic touch pull-forward (+34px along camera sightline); launching card lifts subtly forward while siblings recede
+        // Pure sightline clearance lift (mathematically preserves exact proj.sx & proj.sy — ZERO X/Y translation!)
         const launchZPull = isLaunchTarget ? launchDimAmt * 26 : isLaunchSibling ? -launchDimAmt * 42 : 0;
-        const pullDist = grabAmt * 34 + launchZPull;
+        const pullDist = grabAmt * 22 + spinBody.grabLift * 14 + spinBody.spinEnergy * 10 + launchZPull;
+        const baseCardY = placement.y + floatY;
         const dirX = basis.eye.x - placement.x;
-        const dirY = basis.eye.y - placement.y;
+        const dirY = basis.eye.y - baseCardY;
         const dirZ = basis.eye.z - placement.z;
         const dirLen = Math.hypot(dirX, dirY, dirZ) || 1;
 
         const worldPos = {
           x: placement.x + (dirX / dirLen) * pullDist,
-          y: placement.y + floatY + (dirY / dirLen) * pullDist,
+          y: baseCardY + (dirY / dirLen) * pullDist,
           z: placement.z + (dirZ / dirLen) * pullDist,
         };
 
@@ -527,6 +715,7 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
           proj.sy > vh + cardHeight * 1.35;
 
         if (offScreen) {
+          projBounds[i].visible = false;
           btn.style.opacity = '0';
           btn.style.pointerEvents = 'none';
           continue;
@@ -536,7 +725,12 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         const minScale = warpApplies ? 0.06 : 0.34;
         const scale = clamp(proj.scale, minScale, isDiveTarget ? 2.85 : 1.42);
 
-        // Compute inward gallery cant relative to viewer look direction (exposing sculpted 3D side walls!)
+        projBounds[i].cx = proj.sx;
+        projBounds[i].cy = proj.sy;
+        projBounds[i].scale = scale;
+        projBounds[i].visible = true;
+
+        // Compute resting inward gallery cant relative to viewer look direction
         let rotYDeg = ((placement.rotY + basis.yaw) * 180) / Math.PI;
         rotYDeg = clamp(rotYDeg, -48, 48);
         let rotXDeg = ((placement.rotX - basis.pitch) * 180) / Math.PI;
@@ -547,13 +741,21 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
           const flatten = clamp(cam.diveProgress * 1.65, 0, 1);
           rotYDeg *= 1 - flatten;
           rotXDeg *= 1 - flatten;
+          dampCardTowardUpright(spinBody, dtSec, 20);
         } else if (isLaunchTarget) {
           rotYDeg *= 1 - launchDimAmt * 0.55;
           rotXDeg *= 1 - launchDimAmt * 0.55;
-        } else if (grabAmt > 0.01) {
-          rotYDeg += inter.grabTiltY * 12 * grabAmt;
-          rotXDeg += inter.grabTiltX * 10 * grabAmt;
+          dampCardTowardUpright(spinBody, dtSec, 18);
+        } else if (grabAmt > 0.01 && !spinBody.isGrabbed && getAngularSpeed(spinBody) < 0.2) {
+          // Subtle hover sheen tilt for desktop mouse-hover without touch drag
+          rotYDeg += inter.grabTiltY * 8 * grabAmt;
+          rotXDeg += inter.grabTiltX * 6 * grabAmt;
         }
+
+        const qCant = quatFromGalleryCantDeg(rotXDeg, rotYDeg, rollDeg);
+        const qTotal = multiplyQuat(spinBody.q, qCant);
+        const cardSpeed = getAngularSpeed(spinBody);
+        const isSpinActive = cardSpeed > 0.24 || spinBody.isGrabbed;
 
         // Smoothly blend room settling effects across the final 20% of warp arrival (zero 1-frame boolean snap!)
         const settleMix = warpApplies
@@ -562,31 +764,52 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
             ? clamp((cam.emergeProgress - 0.65) / 0.35, 0, 1)
             : 1;
 
-        // Keep ALL distant cards luminous & crisp during dark-vortex approach and inside the room
         const angleDist = Math.abs(placement.arcAngle - cam.arcAngle);
-        const restingOpacity = cam.isOverview
-          ? clamp(1.06 - angleDist * 0.14, 0.78, 1)
-          : clamp(1.14 - angleDist * 0.28, 0.66, 1);
-        let opacity = lerp(1, restingOpacity, settleMix);
+        const peripheralDim = cam.isOverview
+          ? clamp(angleDist * 0.14 - 0.06, 0, 0.22)
+          : clamp(angleDist * 0.28 - 0.14, 0, 0.32);
 
+        // Keep button opacity strictly 1 during normal 3D room viewing so W3C `transform-style: preserve-3d`
+        // NEVER flattens! Only fade button opacity when exiting during dive/launch transitions.
+        let btnOpacity = 1;
         if (cam.mode === 'diving' && !isDiveTarget) {
-          opacity *= clamp(1 - cam.diveProgress * 2.2, 0, 1);
+          btnOpacity = clamp(1 - cam.diveProgress * 2.2, 0, 1);
         } else if (isLaunchSibling) {
-          opacity *= 1 - launchDimAmt * 0.84;
-        } else if (isLaunchTarget || isGrabbed) {
-          opacity = 1;
+          btnOpacity = 1 - launchDimAmt * 0.84;
         }
 
         const tx = proj.sx - cardWidth * 0.5;
         const ty = proj.sy - cardHeight * 0.5;
-        btn.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotateZ(${rollDeg.toFixed(2)}deg) scale(${scale.toFixed(4)}) rotateY(${rotYDeg.toFixed(2)}deg) rotateX(${rotXDeg.toFixed(2)}deg)`;
-        const opStr = opacity.toFixed(3);
+        btn.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, ${scale.toFixed(4)}) ${quatToCssMatrix3d(qTotal)}`;
+        const opStr = btnOpacity === 1 ? '1' : btnOpacity.toFixed(3);
         if (btn.style.opacity !== opStr) {
           btn.style.opacity = opStr;
         }
 
-        // Atmospheric room-depth seating: smoothly fades in across settleMix
-        const targetVeil = clamp((placement.depthTier + 1) * 0.075, 0, 0.15);
+        // Dynamic velocity-coupled specular sheen & overdrive halo CSS variables (quantized to prevent idle DOM churn)
+        const sheenDegInt = Math.round(spinBody.sheenAngleDeg);
+        const sheenStr = `${sheenDegInt}deg`;
+        if (btn.dataset.sheen !== sheenStr) {
+          btn.dataset.sheen = sheenStr;
+          btn.style.setProperty('--spin-sheen-deg', sheenStr);
+        }
+
+        const spinEnergyQuant = (Math.round(spinBody.spinEnergy * 50) / 50).toFixed(2);
+        if (btn.dataset.spinE !== spinEnergyQuant) {
+          btn.dataset.spinE = spinEnergyQuant;
+          btn.style.setProperty('--spin-energy', spinEnergyQuant);
+        }
+
+        const overdriveQuant = (Math.round(spinBody.overdrive * 50) / 50).toFixed(2);
+        if (btn.dataset.odAlpha !== overdriveQuant) {
+          btn.dataset.odAlpha = overdriveQuant;
+          btn.style.setProperty('--overdrive-alpha', overdriveQuant);
+        }
+
+        // Atmospheric room-depth + peripheral seating (clears cleanly when grabbed or spinning)
+        const activeClear = isGrabbed || isSpinActive || isLaunchTarget ? 0 : 1 - spinBody.spinEnergy * 0.85;
+        const targetVeil =
+          clamp((placement.depthTier + 1) * 0.075 + peripheralDim * 0.72, 0, 0.34) * activeClear;
         const depthVeilNum = Math.round(targetVeil * settleMix * 100) / 100;
         const veilStr = depthVeilNum.toFixed(2);
         if (btn.dataset.depthVeil !== veilStr) {
@@ -599,22 +822,26 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
           btn.dataset.warping = warpFlag;
         }
 
+        const frontZ = getFrontNormalZ(qTotal);
+        const faceFlatness = clamp((Math.abs(frontZ) - 0.22) / 0.65, 0, 1);
         const parallaxX =
           Math.round(
             clamp(
-              ((-rotYDeg / 32) * 5.6 + inter.gazeX * 4.2 + inter.grabTiltY * 4.5 * grabAmt) *
-                settleMix,
-              -9.5,
-              9.5
+              ((-rotYDeg / 32) * 5.2 + inter.gazeX * 3.8 + spinBody.omega.y * 0.34) *
+                settleMix *
+                faceFlatness,
+              -7.5,
+              7.5
             ) * 2
           ) / 2;
         const parallaxY =
           Math.round(
             clamp(
-              ((rotXDeg / 18) * 4.4 + inter.gazeY * 3.4 - inter.grabTiltX * 4.0 * grabAmt) *
-                settleMix,
-              -8,
-              8
+              ((rotXDeg / 18) * 4.0 + inter.gazeY * 3.0 - spinBody.omega.x * 0.34) *
+                settleMix *
+                faceFlatness,
+              -6.5,
+              6.5
             ) * 2
           ) / 2;
         const pxStr = `${parallaxX}px`;
@@ -633,15 +860,15 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
             ? 4200
             : isDiveTarget
               ? 4000
-              : isGrabbed
-                ? 3500
+              : isSpinActive || isGrabbed
+                ? 3600 + Math.round(spinBody.spinEnergy * 200)
                 : Math.max(10, Math.round(3200 - proj.cz))
         );
         if (btn.style.zIndex !== nextZ) {
           btn.style.zIndex = nextZ;
         }
         btn.style.pointerEvents =
-          warpApplies || cam.mode === 'diving' || activeLaunchId !== null || opacity < 0.25
+          warpApplies || cam.mode === 'diving' || activeLaunchId !== null || btnOpacity < 0.25
             ? 'none'
             : 'auto';
 
@@ -652,10 +879,39 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         if (btn.dataset.grabbed !== (isGrabbed ? 'true' : 'false')) {
           btn.dataset.grabbed = isGrabbed ? 'true' : 'false';
         }
+        const spinFlag = isSpinActive ? 'true' : 'false';
+        if (btn.dataset.spinActive !== spinFlag) {
+          btn.dataset.spinActive = spinFlag;
+        }
+        const odFlag = spinBody.overdrive > 0.28 ? 'true' : 'false';
+        if (btn.dataset.overdrive !== odFlag) {
+          btn.dataset.overdrive = odFlag;
+        }
+        const rearFlag = getFrontNormalZ(qTotal) < 0 ? 'true' : 'false';
+        if (btn.dataset.rearVisible !== rearFlag) {
+          btn.dataset.rearVisible = rearFlag;
+        }
         const launchState = isLaunchTarget ? 'target' : isLaunchSibling ? 'dimmed' : 'none';
         if (btn.dataset.launchState !== launchState) {
           btn.dataset.launchState = launchState;
         }
+      }
+
+      // Stream live 60fps spin telemetry to Odie on the top-right sage ring perch!
+      const odieObs = odieSpinObsRef.current;
+      if (mostActiveSpinIdx >= 0 && spinBodies[mostActiveSpinIdx]) {
+        const activeSpinBody = spinBodies[mostActiveSpinIdx];
+        const bound = projBounds[mostActiveSpinIdx];
+        odieObs.active = true;
+        odieObs.cardNx = bound?.visible ? clamp(bound.cx / vw, 0, 1) : 0.5;
+        odieObs.cardNy = bound?.visible ? clamp(bound.cy / vh, 0, 1) : 0.5;
+        odieObs.angularSpeed = getAngularSpeed(activeSpinBody);
+        odieObs.spinPhaseRad = activeSpinBody.cumulativeSpinRad;
+        odieObs.overdrive = activeSpinBody.overdrive;
+      } else {
+        odieObs.active = false;
+        odieObs.angularSpeed = 0;
+        odieObs.overdrive = 0;
       }
 
       // 3. Drive warm-parchment portal dissolve overlay during Lesson card dive
@@ -711,7 +967,7 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
     };
   }, [subjectId, cardWidth, cardHeight]);
 
-  // ── Unified Touch / Pointer Gestures (Free 2D Thumb Pan, 2-Finger Pinch Zoom, Tactile Tilt) ──
+  // ── Unified Touch / Pointer Gestures: Card Hit = 3D Kugel Monolith Spin, Backdrop = 2D Room Pan, 2 Fingers = Pinch ──
   const handleArenaPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const cam = cameraRef.current;
     if (
@@ -729,6 +985,8 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
 
     const cardEl = (e.target as HTMLElement).closest<HTMLElement>('[data-card-index]');
     if (inter.pointers.size === 1) {
+      const stageEl = stageRef.current;
+      const stageRect = stageEl?.getBoundingClientRect();
       inter.primaryPointerId = e.pointerId;
       inter.startX = e.clientX;
       inter.startY = e.clientY;
@@ -736,23 +994,87 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
       inter.lastY = e.clientY;
       inter.lastMoveTs = performance.now();
       inter.hasDragged = false;
-      cam.arcVelocity = 0;
-      cam.pitchVelocity = 0;
 
+      let hitCardIdx = -1;
       if (cardEl) {
-        const idx = Number.parseInt(cardEl.dataset.cardIndex ?? '-1', 10);
-        if (Number.isFinite(idx) && idx >= 0) {
-          inter.grabbedCardIdx = idx;
-          const r = cardEl.getBoundingClientRect();
-          const nx = r.width > 0 ? ((e.clientX - r.left) / r.width) * 2 - 1 : 0;
-          const ny = r.height > 0 ? ((e.clientY - r.top) / r.height) * 2 - 1 : 0;
-          inter.grabTiltY = clamp(nx, -1, 1);
-          inter.grabTiltX = clamp(-ny, -1, 1);
-          cardEl.style.setProperty('--grab-sheen-x', `${Math.round((nx * 0.5 + 0.5) * 100)}%`);
-          cardEl.style.setProperty('--grab-sheen-y', `${Math.round((ny * 0.5 + 0.5) * 100)}%`);
+        const parsed = Number.parseInt(cardEl.dataset.cardIndex ?? '-1', 10);
+        if (Number.isFinite(parsed) && parsed >= 0) {
+          hitCardIdx = parsed;
         }
       }
+
+      // If a card is spinning or tilted edge-on (narrowing its 3D DOM polygon), keep its full
+      // unrotated constellation socket grabbable so rapid multi-flick pumping & braking never miss!
+      if (hitCardIdx < 0 && stageRect) {
+        const lx = e.clientX - stageRect.left;
+        const ly = e.clientY - stageRect.top;
+        let bestDist = Infinity;
+        for (let i = 0; i < cardProjectedBoundsRef.current.length; i++) {
+          const b = cardProjectedBoundsRef.current[i];
+          const sb = spinBodiesRef.current[i];
+          if (!b?.visible || !sb) continue;
+          const isTiltedOrSpinning =
+            getAngularSpeed(sb) > 0.2 || Math.abs(getFrontNormalZ(sb.q)) < 0.94;
+          if (!isTiltedOrSpinning) continue;
+          const halfW = cardWidth * b.scale * 0.54;
+          const halfH = cardHeight * b.scale * 0.54;
+          if (Math.abs(lx - b.cx) <= halfW && Math.abs(ly - b.cy) <= halfH) {
+            const d = Math.hypot(lx - b.cx, ly - b.cy);
+            if (d < bestDist) {
+              bestDist = d;
+              hitCardIdx = i;
+            }
+          }
+        }
+      }
+
+      if (hitCardIdx >= 0) {
+        const idx = hitCardIdx;
+        inter.gestureMode = 'card-spin';
+        inter.spinCardIdx = idx;
+        inter.grabbedCardIdx = idx;
+
+        while (spinBodiesRef.current.length <= idx) {
+          spinBodiesRef.current.push(createCardSpinBodyState());
+        }
+        const spinBody = spinBodiesRef.current[idx];
+        const { caughtFastSpin, initialSpeed } = beginCardGrab(spinBody);
+
+        tactileRef.current?.unlock(soundMutedRef.current);
+        tactileRef.current?.onCardGrab(caughtFastSpin, initialSpeed, soundMutedRef.current);
+        odieSpinObsRef.current.grabNonce += 1;
+
+        // Capture pointer on stage so rapid off-edge spin flicks stay seamlessly connected!
+        try {
+          stageEl?.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore synthetic test pointers lacking capture
+        }
+
+        const bound = cardProjectedBoundsRef.current[idx];
+        if (bound && bound.visible && stageRect) {
+          const localX = e.clientX - stageRect.left - bound.cx;
+          const localY = e.clientY - stageRect.top - bound.cy;
+          const halfW = Math.max(24, cardWidth * bound.scale * 0.5);
+          const halfH = Math.max(20, cardHeight * bound.scale * 0.5);
+          inter.grabTiltY = clamp(localX / halfW, -1, 1);
+          inter.grabTiltX = clamp(-localY / halfH, -1, 1);
+        }
+        return;
+      }
+
+      // Touched empty cosmic space between cards -> pan the 3D room camera
+      inter.gestureMode = 'room-pan';
+      inter.spinCardIdx = -1;
+      inter.grabbedCardIdx = -1;
+      cam.arcVelocity = 0;
+      cam.pitchVelocity = 0;
     } else if (inter.pointers.size === 2) {
+      if (inter.spinCardIdx >= 0 && spinBodiesRef.current[inter.spinCardIdx]) {
+        endCardGrab(spinBodiesRef.current[inter.spinCardIdx]);
+      }
+      inter.gestureMode = 'pinch';
+      inter.spinCardIdx = -1;
       inter.grabbedCardIdx = -1;
       inter.hasDragged = true;
       cam.isDragging = true;
@@ -788,24 +1110,78 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
 
     inter.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    if (inter.pointers.size === 2) {
+    if (inter.pointers.size === 2 || inter.gestureMode === 'pinch') {
       const pts = Array.from(inter.pointers.values());
-      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      if (inter.pinchStartDist > 12) {
-        const deltaPx = dist - inter.pinchStartDist;
-        cam.targetDollyZ = clamp(
-          inter.pinchStartDolly + deltaPx * 2.2,
-          MIN_DOLLY_Z,
-          MAX_DOLLY_Z
-        );
+      if (pts.length >= 2) {
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        if (inter.pinchStartDist > 12) {
+          const deltaPx = dist - inter.pinchStartDist;
+          cam.targetDollyZ = clamp(
+            inter.pinchStartDolly + deltaPx * 2.2,
+            MIN_DOLLY_Z,
+            MAX_DOLLY_Z
+          );
+        }
       }
       return;
     }
 
     if (e.pointerId !== inter.primaryPointerId) return;
 
+    const now = performance.now();
+    const dtSec = clamp((now - inter.lastMoveTs) / 1000, 0.004, 0.064);
+    const dx = e.clientX - inter.lastX;
+    const dy = e.clientY - inter.lastY;
     const totalDist = Math.hypot(e.clientX - inter.startX, e.clientY - inter.startY);
-    if (!inter.hasDragged && totalDist > 10) {
+
+    if (inter.gestureMode === 'card-spin' && inter.spinCardIdx >= 0) {
+      if (totalDist > 7) {
+        inter.hasDragged = true;
+        if (cam.mode === 'emerging') {
+          cam.mode = 'exploring';
+        }
+      }
+
+      const spinBody = spinBodiesRef.current[inter.spinCardIdx];
+      if (spinBody && (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05)) {
+        const stageRect = stageRef.current?.getBoundingClientRect();
+        const bound = cardProjectedBoundsRef.current[inter.spinCardIdx];
+        const effScale = bound?.visible ? bound.scale : 1;
+        const scaledW = Math.max(64, cardWidth * effScale);
+        const scaledH = Math.max(52, cardHeight * effScale);
+
+        let localNx = 0;
+        let localNy = 0;
+        if (bound?.visible && stageRect) {
+          localNx = clamp((e.clientX - stageRect.left - bound.cx) / (scaledW * 0.5), -1.2, 1.2);
+          localNy = clamp((e.clientY - stageRect.top - bound.cy) / (scaledH * 0.5), -1.2, 1.2);
+        }
+
+        const reducedMotion =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        applyCardPointerDrag(spinBody, {
+          dxPx: dx,
+          dyPx: dy,
+          dtSec,
+          localNx,
+          localNy,
+          cardWidthPx: scaledW,
+          cardHeightPx: scaledH,
+          reducedMotion,
+        });
+      }
+
+      inter.lastX = e.clientX;
+      inter.lastY = e.clientY;
+      inter.lastMoveTs = now;
+      return;
+    }
+
+    // Empty-space drag pans the 3D room camera cleanly
+    if (!inter.hasDragged && totalDist > 8) {
       inter.hasDragged = true;
       inter.grabbedCardIdx = -1;
       hasUserNavigatedRef.current = true;
@@ -815,11 +1191,7 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
       }
     }
 
-    if (inter.hasDragged) {
-      const dx = e.clientX - inter.lastX;
-      const dy = e.clientY - inter.lastY;
-      const now = performance.now();
-      const dtSec = Math.max(0.008, (now - inter.lastMoveTs) / 1000);
+    if (inter.hasDragged && inter.gestureMode === 'room-pan') {
       const vw = Math.max(320, viewport.w);
       const vh = Math.max(480, viewport.h);
 
@@ -834,17 +1206,6 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
       inter.lastX = e.clientX;
       inter.lastY = e.clientY;
       inter.lastMoveTs = now;
-    } else if (inter.grabbedCardIdx >= 0) {
-      const cardEl = cardRefs.current[inter.grabbedCardIdx];
-      if (cardEl) {
-        const r = cardEl.getBoundingClientRect();
-        const nx = r.width > 0 ? ((e.clientX - r.left) / r.width) * 2 - 1 : 0;
-        const ny = r.height > 0 ? ((e.clientY - r.top) / r.height) * 2 - 1 : 0;
-        inter.grabTiltY = clamp(nx, -1, 1);
-        inter.grabTiltX = clamp(-ny, -1, 1);
-        cardEl.style.setProperty('--grab-sheen-x', `${Math.round((nx * 0.5 + 0.5) * 100)}%`);
-        cardEl.style.setProperty('--grab-sheen-y', `${Math.round((ny * 0.5 + 0.5) * 100)}%`);
-      }
     }
   };
 
@@ -853,11 +1214,30 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
     const inter = interactionRef.current;
     inter.pointers.delete(e.pointerId);
 
-    if (inter.pointers.size === 0) {
-      if (inter.hasDragged) {
-        inter.suppressClickUntil = performance.now() + 260;
+    try {
+      if (stageRef.current?.hasPointerCapture(e.pointerId)) {
+        stageRef.current.releasePointerCapture(e.pointerId);
       }
+    } catch {
+      // Ignore
+    }
+
+    if (inter.pointers.size === 0) {
+      let caughtSpinOnTap = false;
+      if (inter.spinCardIdx >= 0 && spinBodiesRef.current[inter.spinCardIdx]) {
+        const body = spinBodiesRef.current[inter.spinCardIdx];
+        caughtSpinOnTap = body.wasFastAtGrab;
+        endCardGrab(body);
+      }
+
+      // Suppress navigation click if user dragged OR tapped a fast-spinning card to catch/brake it!
+      if (inter.hasDragged || caughtSpinOnTap) {
+        inter.suppressClickUntil = performance.now() + 280;
+      }
+
       inter.primaryPointerId = null;
+      inter.gestureMode = 'none';
+      inter.spinCardIdx = -1;
       inter.hasDragged = false;
       inter.grabbedCardIdx = -1;
       if (cam) cam.isDragging = false;
@@ -1022,6 +1402,14 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
                 ? 'text-[11.5px] leading-[1.20]'
                 : 'text-[12.5px] leading-[1.22]';
 
+          const cardStatus = item.isCompleted
+            ? 'done'
+            : item.isInProgress
+              ? 'active'
+              : item.isUpNext
+                ? 'up-next'
+                : 'standard';
+
           return (
             <button
               key={item.id}
@@ -1032,22 +1420,39 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
               data-testid={item.testId}
               data-spatial-card="true"
               data-card-index={idx}
+              data-card-status={cardStatus}
               data-focused={isFocused ? 'true' : 'false'}
               data-grabbed="false"
+              data-spin-active="false"
+              data-overdrive="false"
+              data-rear-visible="false"
               data-warping="false"
               data-up-next={item.isUpNext && !item.isCompleted ? 'true' : 'false'}
               onMouseEnter={() => {
-                interactionRef.current.grabbedCardIdx = idx;
+                if (interactionRef.current.gestureMode === 'none') {
+                  interactionRef.current.grabbedCardIdx = idx;
+                }
               }}
               onMouseLeave={() => {
-                if (interactionRef.current.grabbedCardIdx === idx) {
+                if (
+                  interactionRef.current.gestureMode === 'none' &&
+                  interactionRef.current.grabbedCardIdx === idx
+                ) {
                   interactionRef.current.grabbedCardIdx = -1;
                 }
               }}
-              onFocus={() => {
+              onFocus={(e) => {
+                const inter = interactionRef.current;
+                if (inter.pointers.size > 0 || inter.gestureMode !== 'none') return;
+                if (
+                  typeof e.currentTarget.matches === 'function' &&
+                  !e.currentTarget.matches(':focus-visible')
+                ) {
+                  return;
+                }
                 const cam = cameraRef.current;
                 if (cam && !cam.isDragging && cam.mode === 'exploring') {
-                  focusSpatialCard(cam, layoutRef.current, idx, false);
+                  focusSpatialCard(cam, layoutRef.current, idx, !cam.isOverview);
                 }
               }}
               onClick={(e) => handleCardClick(e, item, idx)}
@@ -1056,19 +1461,83 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
                 height: `${cardHeight}px`,
                 left: 0,
                 top: 0,
-                willChange: 'transform, opacity',
+                willChange: 'transform',
                 ['--card-accent' as string]: theme.accentHex,
                 ['--card-secondary' as string]: theme.secondaryHex,
               }}
               className="odyssey-spatial-card-btn group absolute rounded-2xl text-left outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
             >
-              {/* Z = -10px: Deep extruded brushed-metal rear slab wall + grounded room shadow */}
-              <span aria-hidden="true" className="odyssey-spatial-slab-deep" />
+              {/* Prismatic High-Speed Overdrive Halo (blooms when pumped to multi-revolution speed) */}
+              <span aria-hidden="true" className="odyssey-monolith-overdrive-halo" />
 
-              {/* Z = -5px: Mid-extrusion beveled dark-spruce & chamfered glass rim step */}
-              <span aria-hidden="true" className="odyssey-spatial-slab-back" />
+              {/* 7 Strictly Parallel 2px-Pitch Laminated Volumetric Slices (-6px..+6px): Gold=Done, Coral=Up next, Teal=Active */}
+              <span
+                aria-hidden="true"
+                className="odyssey-monolith-slice odyssey-monolith-slice-outer odyssey-monolith-slice-z-n6"
+              />
+              <span
+                aria-hidden="true"
+                className="odyssey-monolith-slice odyssey-monolith-slice-outer odyssey-monolith-slice-z-n4 odyssey-monolith-spin-detail"
+              />
+              <span
+                aria-hidden="true"
+                className="odyssey-monolith-slice odyssey-monolith-slice-core odyssey-monolith-slice-z-n2 odyssey-monolith-spin-detail"
+              />
+              <span
+                aria-hidden="true"
+                className="odyssey-monolith-slice odyssey-monolith-slice-core odyssey-monolith-slice-z-0"
+              />
+              <span
+                aria-hidden="true"
+                className="odyssey-monolith-slice odyssey-monolith-slice-core odyssey-monolith-slice-z-p2 odyssey-monolith-spin-detail"
+              />
+              <span
+                aria-hidden="true"
+                className="odyssey-monolith-slice odyssey-monolith-slice-outer odyssey-monolith-slice-z-p4 odyssey-monolith-spin-detail"
+              />
+              <span
+                aria-hidden="true"
+                className="odyssey-monolith-slice odyssey-monolith-slice-outer odyssey-monolith-slice-z-p6 odyssey-monolith-spin-detail"
+              />
 
-              {/* Z = 0px: Translucent Smoked Spatial Glass Face (100% Unclipped Title-First) */}
+              {/* Z = -8px (rotated 180°): Non-Mirrored Engraved Odyssey Rear Monument Face */}
+              <div
+                aria-hidden="true"
+                className="odyssey-monolith-rear flex flex-col justify-between px-2.5 py-2"
+              >
+                <span className="pointer-events-none absolute top-1.5 left-1.5 h-2 w-2 rounded-tl-[3px] border-t-[1.5px] border-l-[1.5px] border-[#F3C979]/55" />
+                <span className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 rounded-tr-[3px] border-t-[1.5px] border-r-[1.5px] border-[#F3C979]/55" />
+                <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-2 w-2 rounded-bl-[3px] border-b-[1.5px] border-l-[1.5px] border-[#2DD4BF]/50" />
+                <span className="pointer-events-none absolute right-1.5 bottom-1.5 h-2 w-2 rounded-br-[3px] border-r-[1.5px] border-b-[1.5px] border-[#2DD4BF]/50" />
+
+                <div className="flex items-center justify-between gap-1 text-[9.5px] font-mono tabular-nums text-[#94A3B8]">
+                  <span className="truncate text-[#2DD4BF]/90">{item.indexLabel}</span>
+                  <span
+                    className={
+                      item.isCompleted
+                        ? 'font-sans font-semibold text-[#F3C979]'
+                        : item.isUpNext
+                          ? 'font-sans font-semibold text-[#F07143]'
+                          : 'font-sans font-medium text-[#94A3B8]'
+                    }
+                  >
+                    {item.isCompleted ? 'Done' : item.isUpNext ? 'Up next' : 'Odyssey'}
+                  </span>
+                </div>
+
+                <div className="my-0.5 flex flex-1 flex-col items-center justify-center gap-1 text-center">
+                  <div className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#F3C979]/38 bg-[#040B16]/75">
+                    <AmbientPhenomenonGlyph spec={item.preview} className="h-3.5 w-3.5" />
+                  </div>
+                  <p className="line-clamp-3 text-[9px] leading-[1.22] text-[#CBD5E1]/92">
+                    {item.summary}
+                  </p>
+                </div>
+
+                <div className="h-[1.5px] w-full rounded-full bg-gradient-to-r from-transparent via-[#F3C979]/45 to-transparent" />
+              </div>
+
+              {/* Z = +8px: Translucent Smoked Spatial Glass Front Face (100% Unclipped Title-First) */}
               <div
                 className={`odyssey-spatial-glass flex h-full w-full flex-col justify-between rounded-2xl px-2.5 py-2 ${
                   isLaunching ? 'ring-2 ring-[#F3C979]/90' : ''
@@ -1236,6 +1705,7 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
               perched={!perchEmpty}
               isActivePerch
               tone="dark"
+              spinObservationRef={odieSpinObsRef}
             />
           </button>
         </div>
