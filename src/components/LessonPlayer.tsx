@@ -1182,7 +1182,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                           Core Relationship
                         </div>
                       )}
-                      <div className="overflow-x-auto font-mono text-[19px] font-semibold text-[#16364E] sm:text-xl">
+                      <div className="overflow-x-auto whitespace-pre-line font-mono text-[19px] font-semibold leading-snug text-[#16364E] sm:text-xl">
                         <MathText text={currentStep.formulaReveal.equation} />
                       </div>
                       <p className="mx-auto mt-2.5 max-w-[54ch] text-[14.5px] leading-relaxed text-[#334E63] sm:text-[15px]">
@@ -1586,7 +1586,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     <div className="font-mono text-xs font-semibold text-[#225D58]">
                       Core Relationship
                     </div>
-                    <div className="mt-1.5 overflow-x-auto font-mono text-[15.5px] font-bold leading-relaxed text-[#16364E] sm:text-lg">
+                    <div className="mt-1.5 overflow-x-auto whitespace-pre-line font-mono text-[15.5px] font-bold leading-relaxed text-[#16364E] sm:text-lg">
                       <MathText text={briefing.summary.coreFormulation.equation} />
                     </div>
                     <p className="mt-1 text-[13.5px] leading-relaxed text-[#334E63] sm:text-[14.5px]">

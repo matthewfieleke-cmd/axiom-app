@@ -696,7 +696,7 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
       prompt:
         'Subtracting a number is identical to adding its opposite: `a − (−b) = a + b` (removing a $5 debt makes you $5 richer!). And why does `(−3) × (−4) = +12`? Two independent ways make it unmistakable: **(1) Direction**: multiplying by `−1` flips an arrow `180°` across zero, so flipping *twice* points right (`+`) again; **(2) Pattern & Distributive Law**: `−3 × (4 + (−4)) = −3 × 0 = 0`, and since `(−3)(4) = −12`, the second term `(−3)(−4)` **must** be `+12` so `−12 + 12 = 0`!',
       formulaReveal: {
-        equation: 'a − b = a + (−b)     and     (−a) × (−b) = +ab',
+        equation: 'a − b = a + (−b)\n(−a) × (−b) = +ab',
         caption: 'Reversing direction twice restores positive orientation and preserves the distributive law.',
       },
       workedExample: {
@@ -740,9 +740,9 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
             feedback: 'Subtracting 2 × (−5) means subtracting −10, which adds +10: 9 − (−10) = 9 + 10.',
           },
         ],
-        hint: '(−3)² = +9, and −2 × (−5) = +10.',
-        fallbackFeedback: 'Evaluate (−3)² = 9 first, then subtract (−10).',
-        successFeedback: 'Exact! (−3)² = +9 and −2(−5) = +10, giving 9 + 10 = 19.',
+        hint: 'First find (−3)² = 9 and 2 × (−5) = −10, then subtract: 9 − (−10).',
+        fallbackFeedback: 'Evaluate (−3)² = 9 and 2 × (−5) = −10 first, then compute 9 − (−10).',
+        successFeedback: 'Exact! (−3)² = 9 and 2 × (−5) = −10, so 9 − (−10) = 9 + 10 = 19.',
       },
     },
     applyIt: {
@@ -755,7 +755,7 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
         options: [
           {
             id: 'a',
-            label: '85 °C, because 18 − (−67) = 18 + 67 Crosses 18 degrees to 0 plus 67 degrees below 0.',
+            label: '85 °C, because 18 − (−67) = 18 + 67 crosses 18 degrees to 0 plus 67 degrees below 0.',
             isCorrect: true,
             feedback: 'Spot on! Crossing zero adds both distances to 0: 18 + 67 = 85 °C.',
           },

@@ -149,7 +149,7 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
     storyHook:
       'Suppose water drains out of a reservoir at −3 liters per minute, and you film the gauge for 4 minutes. Playing the video forward shows a 12-liter loss—but what happens when you run that footage backward in time (−4 minutes)? On screen, the water level climbs steadily upward by +12 liters!',
     contextWhyItMatters:
-      'Signed numbers let physics, finance, and algebra represent opposite directions—charge, elevation, velocity, and debt—under one unified set of rules without special cases.',
+      'Without negative numbers, you would need separate formulas every time direction flips—moving backward, going below sea level, or owing money. Signed numbers let one single rule handle gains and losses, opposite velocities, and positive or negative charge automatically.',
     basicsPlainLanguage:
       'Think of positive numbers as arrows pointing right from 0 and negative numbers as arrows pointing left. Multiplying by −1 flips any arrow 180° across zero to its exact opposite. Flipping once lands on the negative side, so flipping a negative arrow a second time—(−1) × (−1)—rotates 180° + 180° = 360° right back to +1, keeping the distributive law unbroken.',
     foundationalPrinciples: [

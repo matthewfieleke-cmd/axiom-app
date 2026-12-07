@@ -320,12 +320,14 @@ export const MathText: React.FC<{ text: string }> = ({ text }) => {
         </React.Fragment>
       );
     }
+    const codeBody = match[1];
+    const noWrapClass = codeBody.length <= 34 ? ' whitespace-nowrap' : '';
     nodes.push(
       <code
         key={`mc-${i++}`}
-        className="rounded bg-[#E9E0CF]/85 px-1 py-0.5 font-mono text-[0.94em] font-semibold text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]"
+        className={`rounded bg-[#E9E0CF]/85 px-1 py-0.5 font-mono text-[0.94em] font-semibold text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]${noWrapClass}`}
       >
-        {renderInlineCodeContent(match[1], `mcc-${i}`)}
+        {renderInlineCodeContent(codeBody, `mcc-${i}`)}
       </code>
     );
     lastIndex = match.index + match[0].length;
@@ -373,12 +375,14 @@ function renderInlineCodeOnly(text: string, keyPrefix: string): React.ReactNode[
       );
     }
     const token = match[0];
+    const codeBody = token.slice(1, -1);
+    const noWrapClass = codeBody.length <= 34 ? ' whitespace-nowrap' : '';
     nodes.push(
       <code
         key={`${keyPrefix}-bc-${i++}`}
-        className="rounded bg-[#EFE9DC] px-1.5 py-0.5 font-mono text-[0.88em] font-semibold text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]"
+        className={`rounded bg-[#EFE9DC] px-1.5 py-0.5 font-mono text-[0.88em] font-semibold text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]${noWrapClass}`}
       >
-        {renderInlineCodeContent(token.slice(1, -1), `${keyPrefix}-bcc-${i}`)}
+        {renderInlineCodeContent(codeBody, `${keyPrefix}-bcc-${i}`)}
       </code>
     );
     lastIndex = match.index + token.length;
@@ -423,12 +427,14 @@ function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[
         </strong>
       );
     } else if (token.startsWith('`') && token.endsWith('`')) {
+      const codeBody = token.slice(1, -1);
+      const noWrapClass = codeBody.length <= 34 ? ' whitespace-nowrap' : '';
       nodes.push(
         <code
           key={`${keyPrefix}-c-${i++}`}
-          className="rounded bg-[#EFE9DC] px-1.5 py-0.5 font-mono text-[0.88em] font-medium text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]"
+          className={`rounded bg-[#EFE9DC] px-1.5 py-0.5 font-mono text-[0.88em] font-medium text-[#10253A] dark:bg-[#182C42] dark:text-[#F3EFE6]${noWrapClass}`}
         >
-          {renderInlineCodeContent(token.slice(1, -1), `${keyPrefix}-cc-${i}`)}
+          {renderInlineCodeContent(codeBody, `${keyPrefix}-cc-${i}`)}
         </code>
       );
     } else if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
