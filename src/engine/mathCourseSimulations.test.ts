@@ -7,11 +7,13 @@ import {
   analyzeQuadraticVertexForm,
   computeBayesPosterior,
   computeDataSummary,
+  computeFactorRectangleGridSpec,
   computeFixedPerimeterRectangle,
   computePythagorean,
   computeRiemannSum,
   computeUnitCircleState,
   computeVector2DMetrics,
+  formatPrimeFactorization,
   gcd,
   getFactorPairs,
   isPrimeNumber,
@@ -98,14 +100,40 @@ describe('mathCourseSimulations — pure deterministic math labs (M1–M8)', () 
     assert.ok(1000 - humans.positionMm < 0.1);
   });
 
-  it('computes factor pairs, primes, and Pythagorean triples', () => {
+  it('computes factor pairs, primes, prime factorizations, single-row prime grid specs, and Pythagorean triples', () => {
     assert.deepEqual(getFactorPairs(12), [
       [1, 12],
       [2, 6],
       [3, 4],
     ]);
+    assert.deepEqual(getFactorPairs(18), [
+      [1, 18],
+      [2, 9],
+      [3, 6],
+    ]);
+    assert.deepEqual(getFactorPairs(19), [[1, 19]]);
+    assert.deepEqual(getFactorPairs(31), [[1, 31]]);
+
     assert.equal(isPrimeNumber(29), true);
+    assert.equal(isPrimeNumber(31), true);
+    assert.equal(isPrimeNumber(18), false);
     assert.equal(isPrimeNumber(1), false);
+
+    assert.equal(formatPrimeFactorization(18), '2 × 3²');
+    assert.equal(formatPrimeFactorization(24), '2³ × 3');
+    assert.equal(formatPrimeFactorization(19), '19');
+
+    // Prime numbers 19 and 31 must stay strictly 1 row × p cols (never clamped to 18 cols)
+    const spec19 = computeFactorRectangleGridSpec(1, 19);
+    assert.equal(spec19.rows, 1);
+    assert.equal(spec19.cols, 19);
+    assert.equal(spec19.tileCount, 19);
+
+    const spec31 = computeFactorRectangleGridSpec(1, 31);
+    assert.equal(spec31.rows, 1);
+    assert.equal(spec31.cols, 31);
+    assert.equal(spec31.tileCount, 31);
+
     const tri = computePythagorean(3, 4);
     assert.equal(tri.c, 5);
     assert.equal(tri.a2 + tri.b2, tri.c2);

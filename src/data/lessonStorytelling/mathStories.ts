@@ -177,10 +177,15 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
     storyHook:
       'An astrophysicist writes Earth’s mass next to the mass of a single hydrogen atom. Written out normally, one number trails twenty-four zeros while the other hides behind twenty-six decimal zeros—one misplaced zero ruins the entire orbital calculation.',
     contextWhyItMatters:
-      'Exponent laws, scientific notation, and prime factorizations form the compact language of astronomy, chemistry, cryptography, and order-of-magnitude estimation.',
+      'Prime factorizations, exponent laws, and scientific notation form the compact language of number sense, astronomy, chemistry, cryptography, and order-of-magnitude estimation.',
     basicsPlainLanguage:
-      'Exponents count repeated multiplication: aᵐ · aⁿ strings m copies and n copies together into aᵐ⁺ⁿ, which automatically forces a⁰ = 1 and a⁻ⁿ = 1/aⁿ when you step backward by division. Scientific notation packs giant or microscopic scales into a × 10ⁿ, while prime numbers act as the indivisible “atomic elements” that multiply uniquely into every whole number.',
+      'Picture arranging square tiles into neat, equal rows with none left over. A composite number like 18 folds into three different rectangles (1 × 18, 2 × 9, and 3 × 6), whereas a prime number like 19 refuses every multi-row grid and only fits in one single row (1 × 19)—making primes the unbreakable building blocks that multiply into every whole number (like 18 = 2 × 3²). Exponents count repeated multiplication of those factors (aᵐ · aⁿ = aᵐ⁺ⁿ), stepping backward by division forces a⁰ = 1 and a⁻ⁿ = 1/aⁿ, and powers of ten (a × 10ⁿ) pack giant or microscopic scales onto a single line.',
     foundationalPrinciples: [
+      {
+        title: 'Prime & Composite Factor Rectangles',
+        explanation:
+          'Composite numbers arrange into multiple complete rows × columns rectangles, while prime numbers only form a single 1 × n row and uniquely build every integer above 1.',
+      },
       {
         title: 'Exponent Laws Count Multiplicative Factors',
         explanation:
@@ -190,11 +195,6 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
         title: 'Scientific Scale Separates Precision and Size',
         explanation:
           'Writing a × 10ⁿ keeps significant digits in 1 ≤ a < 10 while the integer exponent n tracks orders of magnitude cleanly.',
-      },
-      {
-        title: 'Primes Build Every Integer Uniquely',
-        explanation:
-          'Every integer above 1 factors into one unmistakable fingerprint of primes—the bedrock of fractions, number theory, and digital security.',
       },
     ],
     storyResolution:

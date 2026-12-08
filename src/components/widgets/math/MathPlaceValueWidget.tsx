@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import type { MathPlaceValueConfig } from '../../../types/curriculum';
-import { getFactorPairs, isPrimeNumber } from '../../../engine/mathCourseSimulations';
+import {
+  computeFactorRectangleGridSpec,
+  formatPrimeFactorization,
+  getFactorPairs,
+  isPrimeNumber,
+} from '../../../engine/mathCourseSimulations';
 
 interface MathPlaceValueWidgetProps {
   config: MathPlaceValueConfig;
@@ -13,53 +18,135 @@ export const MathPlaceValueWidget: React.FC<MathPlaceValueWidgetProps> = ({
   accentColor,
 }) => {
   const [num, setNum] = useState(config.initialNumber);
+  const [selectedFactorShape, setSelectedFactorShape] = useState<{
+    forNum: number;
+    index: number;
+  }>(() => ({
+    forNum: config.initialNumber,
+    index: Math.max(0, getFactorPairs(config.initialNumber).length - 1),
+  }));
   const [groupParens, setGroupParens] = useState<'standard' | 'left-to-right'>('standard');
 
   if (config.mode === 'factors') {
     const pairs = getFactorPairs(num);
     const prime = isPrimeNumber(num);
-    const [rows, cols] = pairs[pairs.length - 1] ?? [1, num];
+    const activePairIndex =
+      selectedFactorShape.forNum === num && selectedFactorShape.index < pairs.length
+        ? selectedFactorShape.index
+        : Math.max(0, pairs.length - 1);
+    const [rows, cols] = pairs[activePairIndex] ?? [1, num];
+    const gridSpec = computeFactorRectangleGridSpec(rows, cols);
+    const primeBreakdown = formatPrimeFactorization(num);
+
     return (
       <div
         className="rounded-2xl border border-[#E6E4DD] bg-white p-4 sm:p-5 dark:border-[#28303D] dark:bg-[#161B22]"
         data-testid="math-place-value-widget"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <div>
             <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
               Interactive Factor Rectangle Builder
             </div>
-            <div className="mt-0.5 font-display text-lg font-bold text-zinc-900 dark:text-zinc-50">
+            <div className="mt-0.5 font-display text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-50">
               n = {num} · {pairs.length} rectangle {pairs.length === 1 ? 'shape' : 'shapes'}
             </div>
           </div>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+          <div
+            data-testid="factor-classification-label"
+            className={`font-mono text-xs font-semibold tabular-nums ${
               prime
-                ? 'bg-violet-100 text-violet-900 dark:bg-violet-950/60 dark:text-violet-300'
-                : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300'
+                ? 'text-[#5B21B6] dark:text-[#C4B5FD]'
+                : 'text-[#1E564F] dark:text-[#5EEAD4]'
             }`}
           >
-            {num === 1 ? 'Unit (neither)' : prime ? 'PRIME NUMBER' : 'COMPOSITE'}
-          </span>
+            {num === 1
+              ? 'Unit (neither)'
+              : prime
+                ? 'Prime number · 1 row only'
+                : `Composite · ${num} = ${primeBreakdown}`}
+          </div>
         </div>
 
-        {/* Visual tile rectangle of most compact factor pair */}
-        <div className="mt-4 flex flex-col items-center rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] p-4 dark:border-[#242B37] dark:bg-[#0E1117]">
-          <div
-            className="grid gap-1"
-            style={{ gridTemplateColumns: `repeat(${Math.min(cols, 18)}, minmax(0, 1fr))` }}
-          >
-            {Array.from({ length: Math.min(num, 64) }, (_, idx) => (
-              <div
-                key={idx}
-                className="h-4 w-4 rounded-[4px]"
-                style={{ backgroundColor: accentColor, opacity: 0.85 }}
-              />
-            ))}
+        {/* Visual tile rectangle of the selected factor pair (always exact rows × cols, never wrapping a single row!) */}
+        <div className="mt-3.5 flex flex-col items-center rounded-xl border border-[#ECEAE4] bg-[#FAF9F6] px-3 py-4 sm:px-4 dark:border-[#242B37] dark:bg-[#0E1117]">
+          <div className="flex min-h-[76px] w-full items-center justify-center">
+            <div
+              data-testid="factor-rectangle-grid"
+              data-rows={gridSpec.rows}
+              data-cols={gridSpec.cols}
+              className="grid w-full"
+              style={{
+                maxWidth: `${gridSpec.maxGridWidthPx}px`,
+                gridTemplateColumns: `repeat(${gridSpec.cols}, minmax(0, 1fr))`,
+                gap: `${gridSpec.gapPx}px`,
+              }}
+            >
+              {Array.from({ length: gridSpec.tileCount }, (_, idx) => (
+                <div
+                  key={idx}
+                  data-testid="factor-tile"
+                  className="aspect-square w-full"
+                  style={{
+                    backgroundColor: accentColor,
+                    opacity: 0.88,
+                    borderRadius: `${gridSpec.radiusPx}px`,
+                  }}
+                />
+              ))}
+            </div>
           </div>
-          <div className="mt-3 font-mono text-xs text-zinc-600 dark:text-zinc-400">
-            Factor pairs: {pairs.map(([a, b]) => `${a}×${b}`).join(' · ')} ({rows} rows × {cols} cols shown)
+
+          <div
+            data-testid="factor-active-dimensions"
+            className="mt-3 text-center font-mono text-xs font-semibold tabular-nums text-zinc-700 dark:text-zinc-300"
+          >
+            Showing {rows} {rows === 1 ? 'row' : 'rows'} × {cols}{' '}
+            {cols === 1 ? 'column' : 'columns'} = {num} tiles
+          </div>
+          <p className="mt-1 text-center text-xs leading-snug text-zinc-500 dark:text-zinc-400">
+            {prime
+              ? `${num} cannot divide evenly into 2 or more equal rows without leftover tiles—so only one single 1 × ${num} row works.`
+              : `${num} divides evenly into ${rows} equal ${rows === 1 ? 'row' : 'rows'} of ${cols} with zero tiles left over.`}
+          </p>
+
+          {/* Interactive tappable factor-pair rectangle selector */}
+          <div className="mt-3 w-full border-t border-[#E6E2D8] pt-3 dark:border-[#242B37]">
+            <div className="mb-2 text-center font-mono text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+              {pairs.length > 1
+                ? 'Tap a factor pair to view each rectangle:'
+                : 'Only 1 factor pair exists:'}
+            </div>
+            <div
+              role="group"
+              aria-label={`Rectangle shapes for ${num}`}
+              className="flex flex-wrap items-center justify-center gap-2"
+            >
+              {pairs.map(([r, c], pIdx) => {
+                const isSelected = pIdx === activePairIndex;
+                return (
+                  <button
+                    key={`${r}x${c}`}
+                    type="button"
+                    aria-pressed={isSelected}
+                    data-testid={`factor-pair-btn-${r}x${c}`}
+                    onClick={() => setSelectedFactorShape({ forNum: num, index: pIdx })}
+                    style={
+                      isSelected
+                        ? { backgroundColor: accentColor, borderColor: accentColor }
+                        : undefined
+                    }
+                    className={`inline-flex min-h-[38px] items-center justify-center rounded-xl border px-3.5 py-1.5 font-mono text-xs font-semibold tabular-nums transition-colors whitespace-nowrap shrink-0 ${
+                      isSelected
+                        ? 'text-white shadow-xs'
+                        : 'border-[#D5CFC2] bg-white text-zinc-800 hover:border-zinc-400 dark:border-[#323B4B] dark:bg-[#161B22] dark:text-zinc-200'
+                    }`}
+                  >
+                    {r} × {c}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -68,7 +155,7 @@ export const MathPlaceValueWidget: React.FC<MathPlaceValueWidgetProps> = ({
             type="button"
             aria-label="Decrease number"
             onClick={() => setNum((v) => Math.max(2, v - 1))}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] dark:border-[#323B4B] dark:bg-[#0E1117]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] dark:border-[#323B4B] dark:bg-[#0E1117]"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -86,7 +173,7 @@ export const MathPlaceValueWidget: React.FC<MathPlaceValueWidgetProps> = ({
             type="button"
             aria-label="Increase number"
             onClick={() => setNum((v) => Math.min(36, v + 1))}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] dark:border-[#323B4B] dark:bg-[#0E1117]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D8D6CE] bg-[#FAF9F6] dark:border-[#323B4B] dark:bg-[#0E1117]"
           >
             <Plus className="h-4 w-4" />
           </button>

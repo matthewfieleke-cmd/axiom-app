@@ -808,14 +808,15 @@ export const M1_NUMBER_SENSE_LESSONS: Lesson[] = [
     difficulty: 'Foundational',
     standardsTag: 'Number Sense · Exponent Laws, Scientific Notation & Primes',
     buildDiscover: {
-      title: 'Test Prime Factor Rectangles & Multiplicative Chains',
+      title: 'Prime vs. Composite: The Tile Rectangle Test',
       prompt:
-        'Test numbers on the factor workbench below. Composite numbers like `12` or `24` form multiple rectangular grids, while **prime numbers** (`2, 3, 5, 7, 11, 13…`) allow only a single `1 × p` strip—making them the indivisible multiplicative atoms of arithmetic.',
+        'Imagine arranging `n` square tiles into neat, equal rows with none left over. Every complete rectangle reveals a **factor pair** (`rows × columns = n`). A **composite number** like `18` folds into three different rectangles (`1×18`, `2×9`, and `3×6`), whereas a **prime number** like `19` cannot split into equal rows of `2`, `3`, or more—it only fits in **one single row** (`1×19`). Because primes (`2, 3, 5, 7, 11, 13…`) cannot be broken into smaller whole-number factors, they multiply together to build every larger whole number.',
       widget: {
         type: 'math-place-value',
         mode: 'factors',
-        initialNumber: 24,
-        promptHint: 'Compare 24 (many factor pairs: 2³ × 3) against 17 or 19 (only 1 × p)!',
+        initialNumber: 18,
+        promptHint:
+          'Tap 1 × 18, 2 × 9, or 3 × 6 to view each rectangle for 18, then tap + to see 19 stay in one single row!',
       },
     },
     whyItWorks: {

@@ -289,6 +289,112 @@ export function isPrimeNumber(n: number): boolean {
   return true;
 }
 
+const SUPERSCRIPT_DIGITS: Record<string, string> = {
+  '0': '⁰',
+  '1': '¹',
+  '2': '²',
+  '3': '³',
+  '4': '⁴',
+  '5': '⁵',
+  '6': '⁶',
+  '7': '⁷',
+  '8': '⁸',
+  '9': '⁹',
+};
+
+function toSuperscriptInt(exp: number): string {
+  return String(exp)
+    .split('')
+    .map((ch) => SUPERSCRIPT_DIGITS[ch] ?? ch)
+    .join('');
+}
+
+export function getPrimeFactorization(n: number): { prime: number; exponent: number }[] {
+  let rem = Math.max(1, Math.min(10_000, Math.round(n)));
+  if (rem < 2) return [];
+  const factors: { prime: number; exponent: number }[] = [];
+  for (let p = 2; p * p <= rem; p++) {
+    if (rem % p === 0) {
+      let exponent = 0;
+      while (rem % p === 0) {
+        rem = Math.floor(rem / p);
+        exponent++;
+      }
+      factors.push({ prime: p, exponent });
+    }
+  }
+  if (rem > 1) {
+    factors.push({ prime: rem, exponent: 1 });
+  }
+  return factors;
+}
+
+export function formatPrimeFactorization(n: number): string {
+  const factors = getPrimeFactorization(n);
+  if (factors.length === 0) return '1';
+  return factors
+    .map(({ prime, exponent }) =>
+      exponent > 1 ? `${prime}${toSuperscriptInt(exponent)}` : `${prime}`
+    )
+    .join(' × ');
+}
+
+export interface FactorRectangleGridSpec {
+  rows: number;
+  cols: number;
+  tileCount: number;
+  maxGridWidthPx: number;
+  gapPx: number;
+  radiusPx: number;
+}
+
+/**
+ * Computes exact non-wrapping CSS grid geometry for any `rows × cols` factor rectangle
+ * so single-row prime strips (e.g. `1 × 19`, `1 × 31`) and wide factor pairs (`1 × 18`, `1 × 36`)
+ * always remain in their exact `rows × cols` shape without ever wrapping onto extra lines.
+ */
+export function computeFactorRectangleGridSpec(
+  rows: number,
+  cols: number
+): FactorRectangleGridSpec {
+  const safeRows = Math.max(1, Math.round(rows));
+  const safeCols = Math.max(1, Math.round(cols));
+  const tileCount = safeRows * safeCols;
+
+  let pitchPx = 24;
+  let gapPx = 4;
+  let radiusPx = 4;
+
+  if (safeCols >= 25) {
+    pitchPx = 13;
+    gapPx = 1.5;
+    radiusPx = 2;
+  } else if (safeCols >= 19) {
+    pitchPx = 15.5;
+    gapPx = 2;
+    radiusPx = 2.5;
+  } else if (safeCols >= 13) {
+    pitchPx = 17.5;
+    gapPx = 2.5;
+    radiusPx = 3;
+  } else if (safeCols >= 9) {
+    pitchPx = 21;
+    gapPx = 3.5;
+    radiusPx = 3.5;
+  }
+
+  const maxGridWidthPx = Math.round(safeCols * pitchPx - gapPx);
+
+  return {
+    rows: safeRows,
+    cols: safeCols,
+    tileCount,
+    maxGridWidthPx,
+    gapPx,
+    radiusPx,
+  };
+}
+
 /** Pythagorean right triangle computation */
 export function computePythagorean(a: number, b: number) {
   const a2 = Number((a * a).toFixed(2));

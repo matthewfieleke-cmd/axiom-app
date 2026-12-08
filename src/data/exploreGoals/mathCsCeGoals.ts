@@ -20,7 +20,7 @@ export const MATH_CS_CE_EXPLORE_GOALS: Record<string, string> = {
   'math-m1-6-s1':
     'Discover how positive and negative jumps across zero combine direction and distance on a single number line.',
   'math-m1-7-s1':
-    'Test which numbers can fold into rectangular grids and which prime numbers refuse every rectangle except 1 by themselves.',
+    'Arrange n tiles into equal rows with zero leftovers to see why composite numbers form multiple rectangles while prime numbers only fit in one single row.',
   'math-m2-1-s1':
     'Identify how the starting value b and constant step growth m completely determine every number in a linear pattern.',
   'math-m2-2-s1':
