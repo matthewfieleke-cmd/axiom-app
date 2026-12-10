@@ -28,6 +28,7 @@ import { getSpatialWarpState } from './engine/spatialWarpBridge';
 import { routeToHash, useHashRoute, type AppRoute } from './hooks/useHashRoute';
 import { useTheme } from './hooks/useTheme';
 import { HomeView } from './components/HomeView';
+import { InterdisciplinaryWebView } from './components/InterdisciplinaryWebView';
 import { SubtopicGridView } from './components/SubtopicGridView';
 import { SubtopicLessonsView } from './components/SubtopicLessonsView';
 import { LessonPlayer } from './components/LessonPlayer';
@@ -148,6 +149,8 @@ export default function App() {
     } else if (route.view === 'subject') {
       const subject = getSubjectById(route.subjectId);
       document.title = subject ? `${subject.name} — Odyssey` : 'Odyssey';
+    } else if (route.view === 'connections') {
+      document.title = 'Interdisciplinary Connections — Odyssey';
     } else {
       document.title = 'Odyssey';
     }
@@ -426,9 +429,11 @@ export default function App() {
     (lessonId: string, cardRect?: RectBox) => {
       const activeFlight = flightStateRef.current;
       if (activeFlight) {
-        const canLaunchFromSettledLessonsRoom =
-          activeFlight.pendingRoute.view === 'subtopic' && !getSpatialWarpState().active;
-        if (!canLaunchFromSettledLessonsRoom) return;
+        const canLaunchFromSettledRoom =
+          (activeFlight.pendingRoute.view === 'subtopic' ||
+            activeFlight.pendingRoute.view === 'connections') &&
+          !getSpatialWarpState().active;
+        if (!canLaunchFromSettledRoom) return;
       }
 
       const prefersReduced =
@@ -547,6 +552,13 @@ export default function App() {
           navigateWithSwoop({ view: 'subject', subjectId: subject.id })
         }
         onGoHome={handleGoHome}
+        onOpenConnections={() =>
+          navigateDirect({
+            view: 'connections',
+            subjectId: subject.id,
+            subtopicId: subtopic.id,
+          })
+        }
         onOpenLesson={handleOpenLesson}
         perchEmpty={perchEmpty}
         launchingLessonId={flightState?.launchingLessonId ?? null}
@@ -563,6 +575,9 @@ export default function App() {
         progress={progress}
         onBack={handleGoHome}
         onGoHome={handleGoHome}
+        onOpenConnections={() =>
+          navigateDirect({ view: 'connections', subjectId: subject.id })
+        }
         onOpenSubtopic={(subtopicId, cardRect) =>
           handleOpenSubtopic(subject.id, subtopicId, cardRect)
         }
@@ -572,11 +587,28 @@ export default function App() {
         onToggleSound={handleToggleSound}
       />
     );
+  } else if (route.view === 'connections') {
+    screen = (
+      <InterdisciplinaryWebView
+        progress={progress}
+        initialSubjectId={route.subjectId ?? null}
+        initialSubtopicId={route.subtopicId ?? null}
+        onSwitchToStandard={() => navigateDirect({ view: 'home' })}
+        onOpenLesson={handleOpenLesson}
+        onOpenSubtopic={(subjectId, subtopicId) =>
+          navigateDirect({ view: 'subtopic', subjectId, subtopicId })
+        }
+        perchEmpty={perchEmpty}
+        soundMuted={soundMuted}
+        onToggleSound={handleToggleSound}
+      />
+    );
   } else {
     screen = (
       <HomeView
         progress={progress}
         onOpenSubject={handleOpenSubject}
+        onOpenConnections={() => navigateDirect({ view: 'connections' })}
         onScoutFlight={handleScoutHome}
         perchEmpty={perchEmpty}
         launchingSubjectId={flightState?.launchingSubjectId ?? null}
@@ -587,6 +619,7 @@ export default function App() {
   }
 
   const isNocturnalStage =
+    route.view === 'connections' ||
     route.view === 'subject' ||
     route.view === 'subtopic' ||
     Boolean(flightState?.request.destIsSpatialRoom);

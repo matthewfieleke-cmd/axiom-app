@@ -12,6 +12,7 @@ interface SubtopicLessonsViewProps {
   progress: UserProgress;
   onBackToSubject: () => void;
   onGoHome: () => void;
+  onOpenConnections?: () => void;
   onOpenLesson: (lessonId: string, cardRect?: RectBox) => void;
   perchEmpty?: boolean;
   launchingLessonId?: string | null;
@@ -32,6 +33,7 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
   progress,
   onBackToSubject,
   onGoHome,
+  onOpenConnections,
   onOpenLesson,
   perchEmpty = false,
   launchingLessonId = null,
@@ -112,6 +114,7 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
       backLabel={subject.shortName}
       onBack={onBackToSubject}
       onGoHome={onGoHome}
+      onOpenConnections={onOpenConnections}
       items={spatialItems}
       initialFocusIndex={nextLessonIdx}
       completedCount={completedCount}

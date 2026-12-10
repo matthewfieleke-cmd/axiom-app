@@ -171,3 +171,65 @@ test('buildLessonSlides produces 1 storytelling+plain-words opener, interactive 
 
   assert.equal(getSubjectAllLessons('ee').length, 48);
 });
+
+test('every numeric keypad and standalone quiz check slide across all lessons keeps its full problem setup visible', () => {
+  for (const lesson of ALL_LESSONS) {
+    const subject = SUBJECTS.find((s) => s.id === lesson.subjectId)!;
+    const briefing = buildLessonBriefing(lesson, subject);
+    const slides = buildLessonSlides(lesson, briefing);
+
+    for (const s of slides) {
+      assert.notEqual(
+        s.kind,
+        'step-context',
+        `${lesson.id}: step-context slide should not split problem data away from a check slide`
+      );
+      if (s.kind === 'step-check') {
+        const step = lesson.steps[s.stepIndex];
+        const standalone =
+          !step.widget &&
+          !step.workedExample &&
+          !step.formulaReveal &&
+          !step.insightCallout &&
+          !step.bigHistoryBadge;
+        if (step.mathInput || standalone) {
+          assert.equal(
+            s.showStepPrompt,
+            true,
+            `${lesson.id}/${step.id}: check slide must keep step.prompt visible so given values never vanish`
+          );
+        }
+      }
+    }
+  }
+});
+
+test('Interdisciplinary Connections hash routes parse and serialize cleanly', () => {
+  assert.deepEqual(parseHashRoute('#/connections'), { view: 'connections' });
+  assert.equal(routeToHash({ view: 'connections' }), '#/connections');
+
+  assert.deepEqual(parseHashRoute('#/connections/physics'), {
+    view: 'connections',
+    subjectId: 'physics',
+  });
+  assert.equal(
+    routeToHash({ view: 'connections', subjectId: 'physics' }),
+    '#/connections/physics'
+  );
+
+  assert.deepEqual(parseHashRoute('#/connections/physics/phys-m7'), {
+    view: 'connections',
+    subjectId: 'physics',
+    subtopicId: 'phys-m7',
+  });
+  assert.equal(
+    routeToHash({
+      view: 'connections',
+      subjectId: 'physics',
+      subtopicId: 'phys-m7',
+    }),
+    '#/connections/physics/phys-m7'
+  );
+});
+
+

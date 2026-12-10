@@ -1340,9 +1340,18 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 </div>
 
                 {activeSlide.showStepPrompt ? (
-                  <p className="text-[15.5px] leading-[1.62] text-[#334E63] sm:text-base">
+                  <div
+                    data-testid="step-check-problem-context"
+                    className={`rounded-xl bg-[#F4ECE0] px-3.5 py-2.5 text-[#16364E] ${
+                      currentStep.prompt.length > 320
+                        ? 'text-[13px] leading-[1.46] sm:text-[14.5px]'
+                        : currentStep.prompt.length > 210
+                          ? 'text-[13.5px] leading-[1.5] sm:text-[15px]'
+                          : 'text-[14.5px] leading-[1.56] sm:text-[15.5px]'
+                    }`}
+                  >
                     <RichText text={currentStep.prompt} />
-                  </p>
+                  </div>
                 ) : (
                   activeStepGuide && (
                     <div className="rounded-xl bg-[#F4ECE0] px-3.5 py-2.5 text-[14px] leading-[1.54] text-[#334E63] sm:text-[14.5px]">

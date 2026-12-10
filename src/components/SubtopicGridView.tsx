@@ -15,6 +15,7 @@ interface SubtopicGridViewProps {
   progress: UserProgress;
   onBack: () => void;
   onGoHome: () => void;
+  onOpenConnections?: () => void;
   onOpenSubtopic: (subtopicId: string, cardRect?: RectBox) => void;
   perchEmpty?: boolean;
   launchingSubtopicId?: string | null;
@@ -33,6 +34,7 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
   progress,
   onBack,
   onGoHome,
+  onOpenConnections,
   onOpenSubtopic,
   perchEmpty = false,
   launchingSubtopicId = null,
@@ -119,6 +121,7 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
       backLabel="Subjects"
       onBack={onBack}
       onGoHome={onGoHome}
+      onOpenConnections={onOpenConnections}
       items={spatialItems}
       initialFocusIndex={activeSubtopicIndex}
       completedCount={completedTotal}

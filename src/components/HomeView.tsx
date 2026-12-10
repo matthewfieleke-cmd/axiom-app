@@ -16,6 +16,7 @@ import { SubjectIllustration } from './SubjectIllustration';
 interface HomeViewProps {
   progress: UserProgress;
   onOpenSubject: (subjectId: SubjectId, cardRect?: RectBox) => void;
+  onOpenConnections: () => void;
   onScoutFlight?: () => void;
   perchEmpty?: boolean;
   launchingSubjectId?: SubjectId | null;
@@ -31,6 +32,7 @@ interface HomeViewProps {
 export const HomeView: React.FC<HomeViewProps> = ({
   progress,
   onOpenSubject,
+  onOpenConnections,
   onScoutFlight,
   perchEmpty = false,
   launchingSubjectId = null,
@@ -91,11 +93,41 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <main
         id="main-content"
         aria-label="Subjects"
-        className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-3 py-3 sm:px-6 sm:py-4 pb-safe"
+        className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-3 pt-2 pb-2.5 sm:px-6 sm:pt-3 sm:pb-4 pb-safe"
       >
+        {/* Slim Workspace Mode Switch: Standard vs. Interdisciplinary Connections */}
+        <div className="mb-2 flex shrink-0 items-center justify-between gap-3 sm:mb-2.5">
+          <div
+            role="group"
+            aria-label="Organization Mode"
+            className="mx-auto flex items-center gap-1 rounded-xl border border-[#D4C6B0] bg-[#EAE0CE]/80 p-1 sm:mx-0"
+          >
+            <button
+              type="button"
+              data-testid="mode-switch-standard"
+              aria-current="page"
+              className="min-h-[32px] shrink-0 rounded-lg bg-[#FBF7F0] px-3 py-1 text-xs font-semibold whitespace-nowrap text-[#16364E] shadow-xs sm:px-3.5"
+            >
+              Standard
+            </button>
+            <button
+              type="button"
+              data-testid="mode-switch-connections"
+              onClick={onOpenConnections}
+              className="min-h-[32px] shrink-0 rounded-lg px-3 py-1 text-xs font-semibold whitespace-nowrap text-[#355064] transition-colors hover:bg-[#FBF7F0]/70 hover:text-[#16364E] sm:px-3.5"
+            >
+              Interdisciplinary Connections
+            </button>
+          </div>
+
+          <p className="hidden font-mono text-xs whitespace-nowrap text-[#546B7B] tabular-nums sm:block">
+            8 disciplines · 60 topics · 424 labs
+          </p>
+        </div>
+
         <SpatialCanopy
           data-testid="subject-grid"
-          className="grid h-full min-h-0 grid-cols-2 grid-rows-4 gap-2.5 sm:gap-3.5 lg:gap-4"
+          className="grid min-h-0 flex-1 grid-cols-2 grid-rows-4 gap-2 sm:gap-3 lg:gap-3.5"
         >
           {SUBJECTS.map((subject, idx) => {
             const subtopics = getSubjectSubtopics(subject.id);

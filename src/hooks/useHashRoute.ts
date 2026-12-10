@@ -4,6 +4,7 @@ import { isValidSubjectId } from '../engine/progress';
 
 export type AppRoute =
   | { view: 'home' }
+  | { view: 'connections'; subjectId?: SubjectId; subtopicId?: string }
   | { view: 'subject'; subjectId: SubjectId }
   | { view: 'subtopic'; subjectId: SubjectId; subtopicId: string }
   | { view: 'lesson'; lessonId: string };
@@ -13,6 +14,19 @@ export function parseHashRoute(hash: string): AppRoute {
   if (!cleaned) return { view: 'home' };
 
   const parts = cleaned.split('/').filter(Boolean);
+  if (parts[0] === 'connections') {
+    if (parts[1] && isValidSubjectId(parts[1])) {
+      if (parts[2]) {
+        return {
+          view: 'connections',
+          subjectId: parts[1],
+          subtopicId: decodeURIComponent(parts[2]),
+        };
+      }
+      return { view: 'connections', subjectId: parts[1] };
+    }
+    return { view: 'connections' };
+  }
   if (parts[0] === 'subject' && parts[1] && isValidSubjectId(parts[1])) {
     if (parts[2]) {
       return {
@@ -33,6 +47,14 @@ export function routeToHash(route: AppRoute): string {
   switch (route.view) {
     case 'home':
       return '#/';
+    case 'connections':
+      if (route.subjectId && route.subtopicId) {
+        return `#/connections/${route.subjectId}/${encodeURIComponent(route.subtopicId)}`;
+      }
+      if (route.subjectId) {
+        return `#/connections/${route.subjectId}`;
+      }
+      return '#/connections';
     case 'subject':
       return `#/subject/${route.subjectId}`;
     case 'subtopic':

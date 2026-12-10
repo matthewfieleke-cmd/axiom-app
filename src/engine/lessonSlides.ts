@@ -232,20 +232,6 @@ export function buildLessonSlides(
     }
 
     if (hasCheck) {
-      const needsContextSlide =
-        !hasWidget && !hasWorked && !hasExtras && step.prompt.trim().length > 240;
-
-      if (needsContextSlide) {
-        slides.push({
-          kind: 'step-context',
-          phase: 'step',
-          id: `${step.id}__context`,
-          stepIndex: i,
-          stepId: step.id,
-          label: step.phase,
-        });
-      }
-
       slides.push({
         kind: 'step-check',
         phase: 'step',
@@ -253,7 +239,8 @@ export function buildLessonSlides(
         stepIndex: i,
         stepId: step.id,
         label: 'Check',
-        showStepPrompt: !hasWidget && !hasWorked && !hasExtras && !needsContextSlide,
+        showStepPrompt:
+          (!hasWidget && !hasWorked && !hasExtras) || Boolean(step.mathInput),
       });
     }
 

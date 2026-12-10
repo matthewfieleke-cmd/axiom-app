@@ -8,6 +8,7 @@ import {
   Compass,
   Maximize2,
   Minimize2,
+  Network,
 } from 'lucide-react';
 import type { SubjectId } from '../types/curriculum';
 import type { RectBox } from '../engine/birdFlightMath';
@@ -87,6 +88,7 @@ interface SpatialRoomStageProps {
   backLabel: string;
   onBack: () => void;
   onGoHome: () => void;
+  onOpenConnections?: () => void;
   items: SpatialRoomItem[];
   initialFocusIndex: number;
   completedCount: number;
@@ -124,6 +126,7 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
   backLabel,
   onBack,
   onGoHome,
+  onOpenConnections,
   items,
   initialFocusIndex,
   completedCount,
@@ -1761,6 +1764,18 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         </div>
 
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 pt-1.5 overflow-visible">
+          {onOpenConnections && (
+            <button
+              type="button"
+              data-testid="spatial-open-connections"
+              onClick={onOpenConnections}
+              aria-label="View in Interdisciplinary Connections"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border border-white/14 bg-[#081322]/82 px-2.5 text-xs font-semibold whitespace-nowrap text-[#F3C979] shadow-[0_8px_20px_rgba(0,0,0,0.45)] transition-colors hover:border-[#F3C979]/60 hover:bg-[#0D1E34] active:scale-95"
+            >
+              <Network className="h-4 w-4 shrink-0 text-[#2DD4BF]" aria-hidden="true" />
+              <span className="hidden sm:inline">Connections</span>
+            </button>
+          )}
           <FlightSoundToggle
             muted={soundMuted}
             onToggle={onToggleSound}

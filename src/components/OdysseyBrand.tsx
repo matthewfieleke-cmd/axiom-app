@@ -133,11 +133,16 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
         spinObservation: spinObservationRef?.current ?? null,
       });
 
-      host.dataset.perchSpot = sampled.spot;
-      host.dataset.perchNx = sampled.anchorNx.toFixed(4);
-      host.dataset.perchNy = sampled.anchorNy.toFixed(4);
-      host.dataset.perchFacing = sampled.facing > 0 ? '1' : '-1';
-      host.dataset.odieState = sampled.visualState;
+      const nextSpot = sampled.spot;
+      const nextNx = sampled.anchorNx.toFixed(3);
+      const nextNy = sampled.anchorNy.toFixed(3);
+      const nextFacing = sampled.facing > 0 ? '1' : '-1';
+      const nextState = sampled.visualState;
+      if (host.dataset.perchSpot !== nextSpot) host.dataset.perchSpot = nextSpot;
+      if (host.dataset.perchNx !== nextNx) host.dataset.perchNx = nextNx;
+      if (host.dataset.perchNy !== nextNy) host.dataset.perchNy = nextNy;
+      if (host.dataset.perchFacing !== nextFacing) host.dataset.perchFacing = nextFacing;
+      if (host.dataset.odieState !== nextState) host.dataset.odieState = nextState;
 
       // Center of the badge sits at the center of the 3.0x overflow canvas
       const pad = (cssCanvasSize - badgeSize) * 0.5;
@@ -190,21 +195,29 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
       return;
     }
 
+    let timerId = 0;
+    const frameGapMs = quiet ? 80 : 32;
     const tick = (now: number) => {
       if (disposed) return;
       if (document.hidden) {
         lastTs = now;
-        rafId = window.requestAnimationFrame(tick);
+        timerId = window.setTimeout(() => {
+          if (!disposed) rafId = window.requestAnimationFrame(tick);
+        }, 200);
         return;
       }
-      const dtMs = lastTs ? Math.min(64, Math.max(4, now - lastTs)) : 16;
+      const dtMs = lastTs ? Math.min(96, Math.max(4, now - lastTs)) : 16;
       lastTs = now;
       drawFrame(dtMs);
-      rafId = window.requestAnimationFrame(tick);
+      timerId = window.setTimeout(() => {
+        if (!disposed) rafId = window.requestAnimationFrame(tick);
+      }, frameGapMs);
     };
 
     drawFrame(0);
-    rafId = window.requestAnimationFrame(tick);
+    timerId = window.setTimeout(() => {
+      if (!disposed) rafId = window.requestAnimationFrame(tick);
+    }, frameGapMs);
 
     const onVisibility = () => {
       if (!document.hidden) lastTs = 0;
@@ -213,6 +226,7 @@ export const OdysseyMascot: React.FC<OdysseyMascotProps> = ({
 
     return () => {
       disposed = true;
+      window.clearTimeout(timerId);
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibility);
     };
@@ -378,6 +392,9 @@ interface OdysseyWordmarkProps {
   onMascotHover?: () => void;
   /** Accessible label when Odie's badge is interactive. */
   mascotAriaLabel?: string;
+  /** Calmer cadence for nocturnal 3D views so background canvases stay light. */
+  quietMascot?: boolean;
+  tone?: 'light' | 'dark';
 }
 
 export const OdysseyWordmark: React.FC<OdysseyWordmarkProps> = ({
@@ -389,6 +406,8 @@ export const OdysseyWordmark: React.FC<OdysseyWordmarkProps> = ({
   onMascotClick,
   onMascotHover,
   mascotAriaLabel = 'Fly Odie across Home',
+  quietMascot = false,
+  tone = 'light',
 }) => {
   const mascotNode = (
     <OdysseyMascot
@@ -397,11 +416,13 @@ export const OdysseyWordmark: React.FC<OdysseyWordmarkProps> = ({
       perched={mascotPerched}
       isActivePerch={isActivePerch}
       perkNonce={mascotPerkNonce}
+      quiet={quietMascot}
+      tone={tone}
     />
   );
 
   return (
-    <span className={`inline-flex items-center gap-2.5 overflow-visible ${className}`}>
+    <span className={`inline-flex items-center gap-2 overflow-visible whitespace-nowrap ${className}`}>
       {onMascotClick ? (
         <button
           type="button"
@@ -416,7 +437,11 @@ export const OdysseyWordmark: React.FC<OdysseyWordmarkProps> = ({
       ) : (
         mascotNode
       )}
-      <span className="font-display font-bold leading-none tracking-[-0.025em] text-[#16364E]">
+      <span
+        className={`font-display font-bold leading-none tracking-[-0.025em] ${
+          tone === 'dark' ? 'text-[#F8F4EC]' : 'text-[#16364E]'
+        }`}
+      >
         Odyssey
       </span>
     </span>
