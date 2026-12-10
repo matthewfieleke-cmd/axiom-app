@@ -5,6 +5,7 @@ import { M3_GEOMETRY_SPATIAL_LESSONS } from './m3GeometrySpatial';
 import { M4_FUNCTIONS_QUADRATICS_LESSONS } from './m4FunctionsQuadratics';
 import { M5_EXPONENTIALS_LOGS_LESSONS } from './m5ExponentialsLogs';
 import { M6_TRIG_VECTORS_LESSONS } from './m6TrigVectors';
+import { MC_BIRTH_OF_CALCULUS_LESSONS } from './m7BirthOfCalculus';
 import { M7_CALCULUS_LESSONS } from './m7Calculus';
 import { M8_PROB_STATS_MATRICES_LESSONS } from './m8ProbStatsMatrices';
 
@@ -86,8 +87,19 @@ export const MATH_COURSE_MODULES: MathCourseModuleMeta[] = [
     lessons: M6_TRIG_VECTORS_LESSONS,
   },
   {
-    id: 'math-m7',
+    id: 'math-mc',
     number: 7,
+    shortLabel: 'The Birth of Calculus',
+    title: 'The Birth of Calculus: Zeno to Newton & Leibniz',
+    summary:
+      'Zeno’s halving room & Achilles limit, the Frozen Arrow 0/0 crisis, Newton’s 1666 plague-year fluxions & Apple-to-Moon 1/r² orbit, Leibniz’s dy/dx & Royal Society feud, and Archimedes’ polygons vs. the Slope–Area Machine.',
+    keyMilestone:
+      'Experience the 2,100-year scientific detective story that forced humanity to invent limits, derivatives, differential notation, and the Fundamental Theorem.',
+    lessons: MC_BIRTH_OF_CALCULUS_LESSONS,
+  },
+  {
+    id: 'math-m7',
+    number: 8,
     shortLabel: 'Calculus: Rates & Area',
     title: 'Calculus: Limits, Derivatives & Integrals',
     summary:
@@ -98,7 +110,7 @@ export const MATH_COURSE_MODULES: MathCourseModuleMeta[] = [
   },
   {
     id: 'math-m8',
-    number: 8,
+    number: 9,
     shortLabel: 'Prob, Stats & Matrices',
     title: 'Probability, Statistics & Linear Algebra Foundations',
     summary:

@@ -256,7 +256,7 @@ test('Physics Curriculum DAG integrity: 53 lessons across 7 modules, acyclic pre
   assert.equal(PHYSICS_COURSE_MODULES.length, 7);
   assert.equal(PHYSICS_COURSE_LESSONS.length, 53);
   assert.equal(CORE_DISCOVERY_LESSONS.length, 16);
-  assert.equal(ALL_LESSONS.length, 411);
+  assert.equal(ALL_LESSONS.length, 416);
 
   for (const mod of PHYSICS_COURSE_MODULES) {
     const expectedCount = mod.id === 'phys-m7' ? 5 : 8;

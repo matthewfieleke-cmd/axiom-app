@@ -29,6 +29,8 @@ import { MathFunctionExplorerWidget } from './math/MathFunctionExplorerWidget';
 import { MathTrigUnitCircleWidget } from './math/MathTrigUnitCircleWidget';
 import { MathCalculusLabWidget } from './math/MathCalculusLabWidget';
 import { MathMatrixVectorLabWidget } from './math/MathMatrixVectorLabWidget';
+import { MathZenoNewtonLabWidget } from './math/MathZenoNewtonLabWidget';
+import { MathLeibnizFtcLabWidget } from './math/MathLeibnizFtcLabWidget';
 import { CsRobotGridWidget } from './cs/CsRobotGridWidget';
 import { CsCodeStepperWidget } from './cs/CsCodeStepperWidget';
 import { CsBinaryLogicWidget } from './cs/CsBinaryLogicWidget';
@@ -148,6 +150,10 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <MathCalculusLabWidget config={config} accentColor={accentColor} />;
     case 'math-matrix-vector-lab':
       return <MathMatrixVectorLabWidget config={config} accentColor={accentColor} />;
+    case 'math-zeno-newton-lab':
+      return <MathZenoNewtonLabWidget config={config} />;
+    case 'math-leibniz-ftc-lab':
+      return <MathLeibnizFtcLabWidget config={config} />;
     case 'cs-robot-grid':
       return <CsRobotGridWidget config={config} accentColor={accentColor} />;
     case 'cs-code-stepper':

@@ -95,6 +95,10 @@ function mapWidgetTypeToArchetype(
     case 'math-data-lab':
     case 'math-spinner-lab':
       return { archetype: 'data-probability', tag: 'P(A) · σ' };
+    case 'math-zeno-newton-lab':
+      return { archetype: 'curve-tangent', tag: 'lim · ẏ = 2t' };
+    case 'math-leibniz-ftc-lab':
+      return { archetype: 'curve-tangent', tag: 'dy/dx · ∫f dx' };
 
     // Computer Science
     case 'algorithm-trace':

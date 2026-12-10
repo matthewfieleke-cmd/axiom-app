@@ -946,6 +946,16 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         rafId = window.requestAnimationFrame(tick);
         return;
       }
+      if (
+        reducedMotion &&
+        cameraRef.current?.mode === 'exploring' &&
+        !cameraRef.current.isDragging &&
+        lastTs &&
+        now - lastTs < 280
+      ) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
       const dtMs = lastTs ? Math.min(64, Math.max(4, now - lastTs)) : 16;
       lastTs = now;
       renderFrame(dtMs);

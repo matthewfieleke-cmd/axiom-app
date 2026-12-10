@@ -133,6 +133,26 @@ export const MATH_CS_CE_EXPLORE_GOALS: Record<string, string> = {
     'Transform the 2D grid with a matrix A to discover how its columns move the basis vectors and its determinant scales every area.',
   'math-m8-8-s1':
     'Explore how a differential equation links a quantity’s current size directly to its own growth or decay rate at every instant.',
+  'math-mc-1-s1':
+    'Halve the remaining room distance step by step and compare shrinking time slices against fixed pauses to feel why infinite steps converge to a 2-second limit.',
+  'math-mc-1-s1b':
+    'Compare Zeno’s slowing catch-up camera against a continuous stadium clock to see Achilles overtake the Tortoise cleanly at t = 10.0 seconds.',
+  'math-mc-2-s1':
+    'Toggle Zeno’s frozen Δt = 0 frame against shrinking nonzero shutter windows to watch Δx/Δt escape 0/0 and lock onto exact instantaneous speed.',
+  'math-mc-2-s1b':
+    'Magnify the arrow’s curved trajectory from 1× to 100× until quadratic curvature flattens onto one unmistakable straight tangent slope.',
+  'math-mc-3-s1':
+    'Flow time t along Galileo’s y = t² ramp while shrinking Newton’s fleeting moment o → 0 to watch instantaneous fluxion speed ẏ = 2t emerge.',
+  'math-mc-3-s1b':
+    'Test 1/r, 1/r², and 1/r³ gravity laws from Woolsthorpe’s 4.90 m apple drop to the Moon’s 1.36 mm bend to see why only 1/r² closes Kepler ellipses.',
+  'math-mc-4-s1':
+    'Shrink dx on Leibniz’s characteristic triangle while comparing dy/dx and ∫ y dx against Newton’s dot notation.',
+  'math-mc-4-s1b':
+    'Step through the 1666–1712 priority feud and adjust linked brass gears to see intermediate du units cancel cleanly in (dy/du)·(du/dx).',
+  'math-mc-5-s1':
+    'Pack Archimedes’ recursive triangles inside a parabolic arch, then flip the two-line Newton–Leibniz antiderivative switch to hit 32/3 instantly.',
+  'math-mc-5-s1b':
+    'Sweep the golden boundary wall across three curve families to verify that the area curve’s tangent slope A′(x) always matches curve height f(x).',
 
   // ── COMPUTER SCIENCE (57 interactive steps) ─────────────────────────────────
   'cs-c-1-1-s1':

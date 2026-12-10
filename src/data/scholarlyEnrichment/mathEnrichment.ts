@@ -489,4 +489,47 @@ export const MATH_SCHOLARLY_ENRICHMENT: ScholarlyRegistry = {
     validityNote:
       'Model humility (George Box’s maxim): "All models are approximations, yet crystal-clear mathematical models reveal precisely where approximations hold and where new physics begins."',
   },
+
+  // ===================== MC: THE BIRTH OF CALCULUS (ZENO TO NEWTON & LEIBNIZ) =====================
+  'math-mc-1': {
+    seminarTitle: 'Cauchy–Weierstrass Partial-Sum Convergence & Zeno’s Supertask Resolution',
+    formalEquation: 'S_N = ∑_{k=1}^N a·r^{k−1} = a(1 − r^N)/(1 − r)   ⇒   |S_N − a/(1 − r)| = |a|·|r|^N / |1 − r| < ε',
+    seminarInsight:
+      'Notice how modern real analysis resolves Zeno without ever claiming an observer counts "to step infinity" one tick at a time: an infinite series ∑ t_k is DEFINED as the unique number L such that for every tolerance ε > 0, all partial sums S_N beyond cutoff N_0 sit within ε of L! Because |r| = 1/2 < 1 decays exponentially, 2 − S_N = 2^{1−N} drops below 10^{−9} seconds by step N = 31!',
+    validityNote:
+      'Shrinking terms t_k → 0 are NECESSARY for convergence, never SUFFICIENT on their own: contrast Zeno’s geometric halvings ∑ (1/2)^k = 1 against Oresme’s harmonic series ∑ (1/k) = +∞!',
+  },
+  'math-mc-2': {
+    seminarTitle: 'Bishop Berkeley’s "Ghosts of Departed Quantities" & Rigorous ε–δ Limits',
+    formalEquation: 'lim_{h→0} [x(t_0 + h) − x(t_0)] / h = v   ⇔   ∀ε > 0  ∃δ > 0 :  0 < |h| < δ  ⇒  |Δx/h − v| < ε',
+    seminarInsight:
+      'In 1734, philosopher George Berkeley mocked early calculus practitioners for dividing by Δt (treating Δt ≠ 0) and then setting Δt = 0, calling vanishing increments "the ghosts of departed quantities"! Augustin-Louis Cauchy and Karl Weierstrass answered both Zeno and Berkeley permanently with the 0 < |h| < δ inequality: strict 0 < |h| guarantees h is NEVER zero during division, while |Δx/h − v| < ε pins down the exact instantaneous speed!',
+    validityNote:
+      'Differentiability requires smooth local linearity: a sharp V-corner like |t − 2| has left slope −1 and right slope +1 that never agree as h → 0, even though position is continuous!',
+  },
+  'math-mc-3': {
+    seminarTitle: 'Bertrand’s Theorem & Why Inverse-Square Gravity Uniquely Closes All Bound Orbits',
+    formalEquation: 'Radial Orbit ODE (u = 1/r):   d²u / dθ² + u = GM / h²     ⇒     r(θ) = (h²/GM) / (1 + e cos θ)',
+    seminarInsight:
+      'Why did we see 1/r and 1/r³ orbits precess or destabilize in the Woolsthorpe Moon Lab while 1/r² traced clean closed Kepler ellipses? In 1873 Joseph Bertrand proved a stunning theorem of mechanics: among ALL central power-law forces F(r) ∝ −r^n, ONLY two laws in the entire universe make every bound non-circular orbit close seamlessly onto itself—Hooke’s spring law (F ∝ −r) and Newton’s inverse-square gravity (F ∝ −1/r²)!',
+    validityNote:
+      'Tiny relativistic twist: Mercury’s perihelion actually precesses by an extra 43 arcseconds per century beyond Newtonian planet tugs—explained in 1915 by Einstein’s General Relativity!',
+  },
+  'math-mc-4': {
+    seminarTitle: 'Differential 1-Forms, Chain-Rule Jacobians & Reverse-Mode Autodiff',
+    formalEquation: 'Exterior Differential:   df = (∂f/∂x) dx + (∂f/∂y) dy     |     Jacobian Chain:   D(g ∘ f)(x) = Dg(f(x)) · Df(x)',
+    seminarInsight:
+      'In multivariable calculus and modern machine learning, Leibniz’s Chain Rule dy/dx = (dy/du)(du/dx) blossoms into matrix multiplication of Jacobian derivatives! When a deep neural network chains 100 layers x → u₁ → u₂ → … → L, backpropagation evaluates Leibniz’s product from output L backward to weights x—training billion-parameter language and vision models via 1676 Paris notation!',
+    validityNote:
+      'Partial derivative warning: Unlike single-variable (dy/du)(du/dx) = dy/dx, partial derivatives obey the cyclic triple product (∂x/∂y)_z (∂y/∂z)_x (∂z/∂x)_y = −1 (with a minus sign!), so never cancel ∂ symbols blindly!',
+  },
+  'math-mc-5': {
+    seminarTitle: 'Mean Value Theorem Proof of FTC & Stokes’ Grand Higher-Dimensional Unification',
+    formalEquation: 'Generalized Stokes’ Theorem:     ∫_Ω dω  =  ∫_{∂Ω} ω     (1D Special Case:  ∫_a^b F′(x) dx = F(b) − F(a))',
+    seminarInsight:
+      'Look at ∫_a^b F′(x) dx = F(b) − F(a) from 30,000 feet: integrating an interior derivative F′ across the whole interval [a, b] depends ONLY on F at the two boundary endpoints {a, b}! In university vector calculus, Green’s Theorem, Gauss’s Divergence Theorem, and Stokes’ Theorem all generalize this exact miracle to 2D surfaces, 3D volumes, and curved spacetime manifolds: ∫_Ω dω = ∫_{∂Ω} ω!',
+    validityNote:
+      'Continuity requirement for FTC: F(b) − F(a) holds across [a, b] only when f is continuous (or properly Riemann-integrable without singular blow-ups like 1/x² crossing x = 0 inside [−1, 1])!',
+  },
 };
+

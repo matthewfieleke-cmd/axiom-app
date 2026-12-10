@@ -107,7 +107,9 @@ export type WidgetType =
   | 'bio-evolution-lab'
   | 'bio-field-notebook-capstone'
   | 'physics-galileo-lab'
-  | 'physics-kepler-lab';
+  | 'physics-kepler-lab'
+  | 'math-zeno-newton-lab'
+  | 'math-leibniz-ftc-lab';
 
 export interface CoordinateGraphConfig {
   type: 'coordinate-graph';
@@ -907,7 +909,40 @@ export type WidgetConfig =
   | BioSpecimenLabConfig
   | BioTrialExperimentConfig
   | BioEvolutionLabConfig
-  | BioFieldNotebookCapstoneConfig;
+  | BioFieldNotebookCapstoneConfig
+  | MathZenoNewtonLabConfig
+  | MathLeibnizFtcLabConfig;
+
+export interface MathZenoNewtonLabConfig {
+  type: 'math-zeno-newton-lab';
+  mode:
+    | 'zeno-room-halving'
+    | 'zeno-achilles-race'
+    | 'zeno-strobe-arrow'
+    | 'zeno-curve-zoom'
+    | 'newton-fluxion-ramp'
+    | 'newton-apple-moon';
+  initialSteps?: number;
+  initialTimeSec?: number;
+  initialDeltaT?: number;
+  initialZoom?: 1 | 5 | 25 | 100;
+  initialGravityPower?: 1 | 2 | 3;
+  promptHint?: string;
+}
+
+export interface MathLeibnizFtcLabConfig {
+  type: 'math-leibniz-ftc-lab';
+  mode:
+    | 'leibniz-triangle-sum'
+    | 'leibniz-feud-gears'
+    | 'archimedes-polygon-forge'
+    | 'ftc-slope-area-machine';
+  initialX?: number;
+  initialDx?: number;
+  initialLayers?: number;
+  initialCurve?: 'galileo-ramp' | 'parabola' | 'wave';
+  promptHint?: string;
+}
 
 export type EvidenceDataKind =
   | 'direct-measurement'

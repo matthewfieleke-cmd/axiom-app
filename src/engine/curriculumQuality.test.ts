@@ -8,14 +8,14 @@ function stripCodeBlocks(text: string): string {
   return text.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]+`/g, ' ');
 }
 
-test('Odyssey contains all 411 lessons with unique IDs and complete scholarly coverage', () => {
-  assert.equal(ALL_LESSONS.length, 411);
+test('Odyssey contains all 416 lessons with unique IDs and complete scholarly coverage', () => {
+  assert.equal(ALL_LESSONS.length, 416);
   const ids = new Set(ALL_LESSONS.map((l) => l.id));
-  assert.equal(ids.size, 411);
+  assert.equal(ids.size, 416);
   assert.ok(Object.keys(ALL_SCHOLARLY_ENRICHMENTS).length >= 50);
 });
 
-test('Every one of the 411 lessons has a Deeper Seminar Note, validity note, worked example, and formula reveal', () => {
+test('Every one of the 416 lessons has a Deeper Seminar Note, validity note, worked example, and formula reveal', () => {
   const missingProfNote: string[] = [];
   const shortProfBody: string[] = [];
   const missingValidity: string[] = [];

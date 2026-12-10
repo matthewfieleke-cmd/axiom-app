@@ -31,8 +31,8 @@ test('Merged scientific glossary contains >= 185 accurate definitions with zero 
   );
 });
 
-test('Every single one of the 411 individual lessons has bespoke storytelling, clear plain-language basics, 1-slide opener, and 1-slide Takeaway', () => {
-  assert.equal(ALL_LESSONS.length, 411);
+test('Every single one of the 416 individual lessons has bespoke storytelling, clear plain-language basics, 1-slide opener, and 1-slide Takeaway', () => {
+  assert.equal(ALL_LESSONS.length, 416);
   const allLessonIds = new Set(ALL_LESSONS.map((l) => l.id));
   const failures: string[] = [];
 
@@ -118,11 +118,11 @@ test('Every single one of the 411 individual lessons has bespoke storytelling, c
     }
   }
 
-  assert.deepEqual(failures, [], `411-lesson storytelling & slide failures:\n${failures.slice(0, 20).join('\n')}`);
+  assert.deepEqual(failures, [], `416-lesson storytelling & slide failures:\n${failures.slice(0, 20).join('\n')}`);
 });
 
-test('Every one of the 411 lessons builds complete Introduction data, domain-pure Key Terms, and Summary with zero broken links', () => {
-  assert.equal(ALL_LESSONS.length, 411);
+test('Every one of the 416 lessons builds complete Introduction data, domain-pure Key Terms, and Summary with zero broken links', () => {
+  assert.equal(ALL_LESSONS.length, 416);
   const allLessonIds = new Set(ALL_LESSONS.map((l) => l.id));
   const failures: string[] = [];
 

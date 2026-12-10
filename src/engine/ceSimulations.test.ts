@@ -289,11 +289,11 @@ test('University CE Architecture Engines: 3-var K-Map, Critical Path Timing, 5-S
   assert.equal(amdahl.ceilingSpeedup, 5);
 });
 
-test('CE1–CE8 Curriculum DAG integrity: 56 complete lessons across 8 symmetric 7-lesson modules, merged standalone labs, acyclic prerequisites, and 411 total lessons', () => {
+test('CE1–CE8 Curriculum DAG integrity: 56 complete lessons across 8 symmetric 7-lesson modules, merged standalone labs, acyclic prerequisites, and 416 total lessons', () => {
   assert.equal(CE_COURSE_MODULES.length, 8);
   assert.equal(CE_COURSE_LESSONS.length, 56);
   assert.equal(CORE_DISCOVERY_LESSONS.length, 16);
-  assert.equal(ALL_LESSONS.length, 411);
+  assert.equal(ALL_LESSONS.length, 416);
 
   for (const mod of CE_COURSE_MODULES) {
     assert.equal(

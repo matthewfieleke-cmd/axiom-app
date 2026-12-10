@@ -1712,4 +1712,149 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
     storyResolution:
       'From Babylonia’s placeholder zero to spacecraft descent equations, you now command the complete conceptual toolkit of first-year university mathematics!',
   },
+
+  // =========================================================================
+  // MC: The Birth of Calculus — Zeno to Newton & Leibniz (5 lessons)
+  // =========================================================================
+  'math-mc-1': {
+    storyTitle: 'Zeno’s Colonnade & Why Halving a Room Forever Still Takes Only Two Seconds',
+    storyHook:
+      'Around 450 BCE in sun-baked Elea, Zeno asked a deceptively simple question: if crossing half a room takes 1 second, crossing half of what remains takes ½ second, and crossing half of what remains takes ¼ second without end, how can anyone ever reach the far wall—or overtake a crawling tortoise—in finite time?',
+    contextWhyItMatters:
+      'Working through Zeno’s room-crossing birthed one of humanity’s deepest insights: an infinite process can approach a crisp finite limit rather than going on forever.',
+    basicsPlainLanguage:
+      'Ancient thinkers equated “infinitely many steps” with “infinite elapsed time.” Yet when you walk at steady speed, each halved distance slice also takes **half as much time**: 1 + ½ + ¼ + ⅛ + … seconds! After N halvings, elapsed time is **2 − (½)ᴺ⁻¹**, pressing ever tighter against a solid ceiling—the **limit 2.000 seconds**! In Achilles vs. the Tortoise, Zeno’s narration secretly slows the clock down by 5× on each catch-up stage so his story never looks past t = 10.0 seconds.',
+    foundationalPrinciples: [
+      {
+        title: 'Infinitely Many Pieces Need Not Take Infinite Time',
+        explanation:
+          'When each remaining distance step and time interval shrink together by constant ratio r with |r| < 1, their running sum stays permanently bounded.',
+      },
+      {
+        title: 'A Limit Is a Finite Ceiling, Not Endless Wandering',
+        explanation:
+          'Partial sums Sₙ = 2 − (½)ᴺ⁻¹ leave a gap (½)ᴺ⁻¹ that shrinks smaller than any tiny threshold, locking onto the exact limit 2 seconds.',
+      },
+      {
+        title: 'Zeno’s Catch-Up Camera Freezes Before Overtake Time',
+        explanation:
+          'Tracking only the moments Achilles reaches the Tortoise’s previous spots restricts time to t < 10.0 s; a continuous clock glides right past 10 s.',
+      },
+    ],
+    storyResolution:
+      'Realizing that 1 + ½ + ¼ + ⅛ + … lands on a finite limit of 2 seconds—rather than running on forever—planted the seed for every limit and infinite series in calculus.',
+  },
+  'math-mc-2': {
+    storyTitle: 'Zeno’s Frozen Bronze Arrow & the Two-Millennium Fear of Zero Over Zero',
+    storyHook:
+      'Zeno’s sharpest riddle froze Greek physics in its tracks for two thousand years: look at a flying bronze arrow at one single instant (Δt = 0). In zero elapsed time it travels zero inches (Δx = 0) and occupies a space equal to itself—just like a motionless arrow on a table! How can an arrow have a speed inside an instant where nothing moves?',
+    contextWhyItMatters:
+      'Answering Zeno’s Arrow required inventing differential calculus—defining instantaneous velocity not as meaningless 0/0, but as the limit of Δx/Δt over shrinking windows.',
+    basicsPlainLanguage:
+      'At one isolated Δt = 0 snapshot, Δx/Δt collapses into undefined **0/0**, which is why Euclidean geometry banished motion and clung to static shapes! Calculus breaks Zeno’s spell by opening a tiny **nonzero** shutter window Δt > 0 around t₀: zooming 100× into a smooth curve x(t) flattens its quadratic bend (Δt)² ten-thousand-fold until the path behaves like a straight Descartes ramp whose slope Δx/Δt locks onto one exact instantaneous speed as Δt → 0!',
+    foundationalPrinciples: [
+      {
+        title: 'One Isolated Snapshot Cannot Distinguish Speed From Rest',
+        explanation:
+          'Inside a single frozen Δt = 0 frame, zero divided by zero is algebraically indeterminate—motion lives in how position relates across nearby instants.',
+      },
+      {
+        title: 'Nonzero Shutter Windows Cancel the Zero Factor Cleanly',
+        explanation:
+          'Keeping Δt ≠ 0 lets Δt divide out of [x(t₀ + Δt) − x(t₀)] / Δt before passing to the limit Δt → 0, avoiding 0/0 entirely.',
+      },
+      {
+        title: 'Magnification Turns Smooth Curves Locally Straight',
+        explanation:
+          'Shrinking Δt by 100× crushes curved (Δt)² terms by 10,000×, revealing one unmistakable local tangent steepness right at t₀.',
+      },
+    ],
+    storyResolution:
+      'Zeno mattered because he exposed why static arithmetic fails at Δt = 0—forcing thinkers from Descartes to Newton and Leibniz to invent the derivative limit!',
+  },
+  'math-mc-3': {
+    storyTitle: 'Woolsthorpe 1666: How Plague-Year Isolation Connected an Orchard Apple to the Moon',
+    storyHook:
+      'When bubonic plague closed Cambridge University in 1665, 23-year-old Isaac Newton retreated to his family farm at Woolsthorpe. Watching an apple fall in the orchard while the Moon hung 60 Earth-radii overhead, he wondered: could the Moon be falling toward Earth every single second under the exact same gravity—and why did proving it require a brand-new mathematics of motion?',
+    contextWhyItMatters:
+      'Newton invented calculus (“flowing fluents and fluxions”) to unite Galileo’s earthly falling bodies with Kepler’s elliptical planetary orbits under one universal 1/r² clockwork law.',
+    basicsPlainLanguage:
+      'Instead of Zeno’s frozen points, Newton imagined curves traced by continuously **flowing quantities (fluents, y)** moving at instantaneous **speeds (fluxions, ẏ)** over an evanescent moment *o* → 0—turning Galileo’s ramp distance y = t² into speed ẏ = 2t! Testing gravity from Earth’s surface (1 R_E, where an apple drops 4.90 m in 1 s) out to the Moon (60 R_E), diluting by **60² = 3,600** predicts a lunar 1-second drop of **1.36 millimeters**—bending straight inertia into closed **Kepler ellipses**!',
+    foundationalPrinciples: [
+      {
+        title: 'Fluents and Fluxions Track Continuous Motion Directly',
+        explanation:
+          'Expanding [(t + o)² − t²] / o = 2t + o and letting moment o vanish turns any power curve y = tⁿ into instantaneous rate ẏ = n·tⁿ⁻¹.',
+      },
+      {
+        title: 'Orbiting Is Continuous Falling Around a Curved Earth',
+        explanation:
+          'Every second the Moon coasts forward tangentially while falling 1.36 mm toward Earth, matching the 4.90 m orchard drop diluted by 60² = 3,600.',
+      },
+      {
+        title: 'Inverse-Square 1/r² Uniquely Closes Kepler Ellipses',
+        explanation:
+          'Along an eccentric orbit, distance, pull, and angle shift every millisecond; calculus proves 1/r² force alone locks planets into non-precessing Kepler ellipses.',
+      },
+    ],
+    storyResolution:
+      'Coaxed into print by Edmond Halley in the 1687 Principia, Newton’s plague-year calculus united heaven and Earth into one predictable Clockwork Universe.',
+  },
+  'math-mc-4': {
+    storyTitle: 'Candlelight in Paris & Fury in London: Leibniz’s dy/dx, ∫, and the Royal Society War',
+    storyHook:
+      'Because secretive Newton locked his 1666 fluxion papers in a drawer for decades, German diplomat Gottfried Wilhelm Leibniz independently discovered calculus in Paris in November 1675—inventing the iconic dy/dx and elongated-S integral ∫ symbols we still write today! Why did their clash erupt into science’s bitterest feud, and why did Leibniz’s symbols win the world?',
+    contextWhyItMatters:
+      'Well-chosen mathematical notation acts as cognitive leverage: naming both differentials in dy/dx and ∫ y dx makes the Chain Rule, unit checking, and integration transparent.',
+    basicsPlainLanguage:
+      'Studying Blaise Pascal’s tiny **characteristic right triangle** on a curve (tiny run **dx**, tiny rise **dy**) and thin vertical area ribbons (**y · dx**), Leibniz crafted symbols that visually explain themselves: **dy/dx** for tangent slope and **∫ y dx** (an elongated *S* for Latin *Summa*) for accumulated ribbon sum! When quantities link like gears x → u → y, writing **dy/dx = (dy/du) · (du/dx)** lets intermediate **du** and physical units cancel like fractions—even after Newton secretly authored the 1712 Royal Society report condemning Leibniz!',
+    foundationalPrinciples: [
+      {
+        title: 'The Characteristic Triangle Encodes Local Slope as dy/dx',
+        explanation:
+          'Naming infinitesimal rise dy over run dx preserves the visible rise-over-run fraction structure all the way to the tangent limit.',
+      },
+      {
+        title: 'Elongated S (∫ y dx) Records Height Times Thin Width',
+        explanation:
+          'Writing dx explicitly inside ∫ f(x) dx reminds you every integral sums thin geometric strips of height f(x) and width dx—essential during u-substitution.',
+      },
+      {
+        title: 'Explicit Differentials Make Linked Rates Self-Canceling',
+        explanation:
+          'In dy/dx = (dy/du)·(du/dx), intermediate gear rates multiply cleanly while British boycott of dy/dx stalled English mathematics for a century.',
+      },
+    ],
+    storyResolution:
+      'History honors both co-inventors—Newton’s physical insight and first discovery alongside Leibniz’s independent invention and immortal dy/dx and ∫ language.',
+  },
+  'math-mc-5': {
+    storyTitle: 'From Archimedes’ Exhausting Triangles to the Two-Line Thunderclap That United Calculus',
+    storyHook:
+      'Around 250 BCE in Syracuse, Archimedes spent 24 virtuosic geometric propositions stuffing infinitely many triangles (1, 3, 7, 15, 31…) inside one parabolic arch just to prove its area equals 32/3. For 1,900 years, nobody dreamed **curved areas** had anything to do with **tangent slopes**—until one golden leading-edge ribbon revealed they are secret inverses!',
+    contextWhyItMatters:
+      'The Fundamental Theorem of Calculus unites differential and integral calculus into one inverse engine, turning centuries-hard area puzzles into two lines of antiderivative algebra.',
+    basicsPlainLanguage:
+      'Sweep a vertical golden wall x rightward across any curve f(t) and watch accumulated area **A(x) = ∫₀ˣ f(t) dt** grow. Nudging that wall forward by tiny step **dx** adds one thin vertical ribbon of height f(x) and width dx, so added area is **dA = f(x) · dx**! Divide both sides by dx and witness the miracle: **A′(x) = dA/dx = f(x)**—**the tangent slope of the area curve IS the height of the original curve**! Therefore, finding area reduces to reversing differentiation: **∫ₐᵇ f(x) dx = F(b) − F(a)** wherever F′ = f!',
+    foundationalPrinciples: [
+      {
+        title: 'The Leading-Edge Ribbon Proves dA/dx Equals Height f(x)',
+        explanation:
+          'Every time the right boundary moves by dx, accumulated area grows at an instantaneous rate equal to the boundary ribbon’s current height f(x).',
+      },
+      {
+        title: 'Differentiation and Integration Undo Each Other Cleanly',
+        explanation:
+          'Taking derivatives turns total accumulation into instantaneous rate; integrating turns instantaneous rate right back into total net change.',
+      },
+      {
+        title: 'Antiderivatives Replace Infinite Polygon Exhaustion',
+        explanation:
+          'Instead of summing infinitely many triangles curve by curve like Archimedes, reversing one derivative rule evaluates F(b) − F(a) in seconds.',
+      },
+    ],
+    storyResolution:
+      'From Zeno’s 2-second room limit and Frozen Arrow to Newton’s falling Moon and Leibniz’s golden ribbon dA = f(x) dx, the 2,100-year birth of calculus is now yours!',
+  },
 };
+

@@ -80,6 +80,19 @@ export const SUBJECTS: SubjectMeta[] = [
         lessonCount: 5,
         estimatedHours: 3,
       },
+      {
+        id: 'math-mc',
+        number: 6,
+        title: 'The Birth of Calculus: Zeno to Newton & Leibniz',
+        summary: 'Experience the 2,100-year detective story from Zeno’s halving room and frozen arrow to Newton’s 1666 plague year, Leibniz’s dy/dx notation feud, and the Fundamental Theorem.',
+        prerequisites: ['Coordinate Slope', 'Geometric Series'],
+        learningObjectives: [
+          'Resolve Zeno’s room-crossing, Achilles, and Frozen Arrow paradoxes using finite limits and shrinking time windows.',
+          'Connect Newton’s fluxions and 1/r² Apple-to-Moon drop with Leibniz’s dy/dx & ∫ notation and the Slope–Area Machine.',
+        ],
+        lessonCount: 5,
+        estimatedHours: 2.5,
+      },
     ],
   },
   {

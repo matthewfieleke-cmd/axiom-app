@@ -16,15 +16,15 @@ import {
 } from './lessonSlides';
 import { parseHashRoute, routeToHash } from '../hooks/useHashRoute';
 
-test('All 8 subjects have 6–8 subtopics, Math, CS, CE, EE, Physics, Chemistry & Biology cap every subtopic at 5–8 lessons, and all 411 lessons are covered without duplicates', () => {
+test('All 8 subjects have 6–9 subtopics, Math, CS, CE, EE, Physics, Chemistry & Biology cap every subtopic at 5–8 lessons, and all 416 lessons are covered without duplicates', () => {
   assert.equal(SUBJECTS.length, 8);
   const seenLessonIds = new Set<string>();
 
   for (const subject of SUBJECTS) {
     const subtopics = getSubjectSubtopics(subject.id);
     assert.ok(
-      subtopics.length >= 6 && subtopics.length <= 8,
-      `Subject ${subject.id} must have 6–8 subtopics, got ${subtopics.length}`
+      subtopics.length >= 6 && subtopics.length <= 9,
+      `Subject ${subject.id} must have 6–9 subtopics, got ${subtopics.length}`
     );
 
     for (const sub of subtopics) {
@@ -58,7 +58,7 @@ test('All 8 subjects have 6–8 subtopics, Math, CS, CE, EE, Physics, Chemistry 
   }
 
   const mathAll = getSubjectAllLessons('math');
-  assert.equal(mathAll.length, 60);
+  assert.equal(mathAll.length, 65);
   assert.equal(mathAll[0].id, 'math-c-1-1');
   assert.equal(mathAll[mathAll.length - 1].id, 'math-m8-8');
 
