@@ -1,10 +1,10 @@
 /**
- * Omni-Directional 3D Cosmic Universe Layout, 6-DOF Free-Flight Camera Kinematics,
- * Continuous 3-Scale LOD Blooming (Galaxy Clusters -> Galaxies -> Lesson Star Cards),
- * Off-Screen 360° Edge Beacons, and First-Person Odie Wing Rig Math.
+ * Omni-Directional 3D Cosmic Universe Layout, Concave Full-Universe Panorama Framing,
+ * Reversible Zoom-In / Fly-Out Perspective Trajectory, Curved 3D Spatial Room Card Arcs,
+ * Soft 3D Flight Reticle Target Solver, and First-Person Odie Wing Rig Math.
  *
  * Pure TypeScript module (zero DOM / WebGL / binary image imports) so every spatial
- * invariant, smooth LOD transition, autopilot spline, and 6-DOF flight step is
+ * invariant, smooth LOD transition, reversible depth scrub, and 6-DOF flight step is
  * deterministically unit-tested via `node:test`.
  */
 
@@ -20,6 +20,7 @@ import { clamp, damp, lerp, type Vec3 } from './spatialRoomMath';
 import type { Lesson, SubjectId } from '../types/curriculum';
 
 export type CosmicScaleTier = 'supercluster' | 'cluster' | 'galaxy';
+export type GalaxyMorphologyKind = 'grand-spiral' | 'barred-spiral' | 'flocculent-disc';
 
 export interface CosmicClusterNode {
   subjectId: SubjectId;
@@ -45,12 +46,25 @@ export interface CosmicGalaxyNode {
   accentHex: string;
   secondaryHex: string;
   position: Vec3;
-  /** Tilted 3D disc normal for swirling galaxy nursery orientation. */
+  /** Varied 3D physical disc normal for JWST face-on, inclined, and edge-on spiral orientation. */
   discNormal: Vec3;
+  /** Upright camera approach vector so the Curved 3D Spatial Room card arc always stands upright. */
+  approachNormal: Vec3;
+  /** Horizontal right tangent for the Curved 3D Spatial Room card arc inside this galaxy. */
+  galleryRight: Vec3;
+  /** Vertical up tangent for the Curved 3D Spatial Room card arc inside this galaxy. */
+  galleryUp: Vec3;
+  /** Astronomical morphology preset for JWST golden-core + dark-dust-lane rendering. */
+  morphology: GalaxyMorphologyKind;
+  /** Disc tilt angle [0..1] (0 = face-on spiral, 1 = dramatic edge-on dust-lane disc). */
+  inclination01: number;
   radius: number;
   starIds: string[];
+  /** Ordered 3D positions along the Curved Spatial Room Arc for the warm golden sequence path. */
+  goldenSequencePoints: Vec3[];
   crossBridgeCount: number;
   connectedSubjectIds: SubjectId[];
+  connectedGalaxyIds: string[];
 }
 
 export interface CosmicStarNode {
@@ -65,6 +79,8 @@ export interface CosmicStarNode {
   secondaryHex: string;
   position: Vec3;
   localOffset: Vec3;
+  /** Yaw angle (radians) along the galaxy's curved 3D Spatial Room gallery arc. */
+  arcAngleRad: number;
   /** Cross-disciplinary bridge IDs directly touching this lesson (or its home galaxy). */
   bridgeIds: string[];
   /** Primary cross-disciplinary bridge engraved on the rear monument face & highlighted first. */
@@ -87,6 +103,7 @@ export interface GossamerStreamSpec {
   strandCount: number;
   pulseSpeedHz: number;
   featuredBridgeId: string;
+  sharedPrincipleTitle: string;
   bridgeIds: string[];
 }
 
@@ -102,20 +119,26 @@ export interface CosmicUniverseLayout {
   galaxyStreams: GossamerStreamSpec[];
 }
 
-// ── Deterministic 360° 3D Organic Coordinates for the 8 Galaxy Clusters ─────
-// Surrounds the origin in all directions (ahead, left, right, above, below, behind)
-// at varied depths (940..1460 units) so flying feels like soaring inside a real
-// boundless 3D universe rather than a flat carousel ring.
+// ── Concave 3D Cosmic Bowl Coordinates for the 8 Discipline Galaxy Clusters ──
+// Combines 100% initial-viewport visibility (all 8 clusters & 60 galaxies visible on arrival)
+// with a deep 1,400-unit 3D Z-depth span (-860 .. +545) and 1,735-unit X-span (-860 .. +875)
+// so flying forward immediately immerses Odie inside a true 360-degree 3D universe!
 const CLUSTER_3D_COORDS: Record<SubjectId, Vec3> = {
-  physics: { x: -340, y: 115, z: -980 },
-  math: { x: 370, y: 230, z: -940 },
-  ee: { x: -860, y: -120, z: -420 },
-  chemistry: { x: 840, y: -95, z: -470 },
-  cs: { x: 760, y: 390, z: 340 },
-  ce: { x: -740, y: 340, z: 410 },
-  biology: { x: 320, y: -440, z: 690 },
-  bighistory: { x: -360, y: -390, z: 820 },
+  physics: { x: -375, y: 415, z: -850 },
+  math: { x: 385, y: 425, z: -815 },
+  ee: { x: -865, y: 115, z: -330 },
+  chemistry: { x: 875, y: 105, z: -300 },
+  ce: { x: -750, y: -135, z: 145 },
+  cs: { x: 765, y: -125, z: 165 },
+  bighistory: { x: -330, y: -318, z: 515 },
+  biology: { x: 340, y: -308, z: 525 },
 };
+
+const MORPHOLOGY_CYCLE: GalaxyMorphologyKind[] = [
+  'grand-spiral',
+  'barred-spiral',
+  'flocculent-disc',
+];
 
 function deterministicHash01(seedStr: string): number {
   let h = 2166136261;
@@ -171,46 +194,101 @@ export function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /**
- * Builds an orthonormal tangential basis `(tangentU, tangentV, outward)` around any
- * 3D cluster or galaxy center so child galaxies and lesson stars spread naturally in
- * 3D space without collapsing onto a flat 2D plane.
+ * Builds an upright-friendly 3D basis facing roughly toward the overview vantage while
+ * preserving authentic 3D spatial spread around each cluster.
  */
-function buildLocalOrthonormalBasis(seed: string, outwardHint: Vec3): {
+function buildClusterSpreadBasis(seed: string, clusterPos: Vec3): {
   u: Vec3;
   v: Vec3;
   n: Vec3;
 } {
-  const h1 = deterministicHash01(`${seed}:nx`) * 2 - 1;
-  const h2 = deterministicHash01(`${seed}:ny`) * 2 - 1;
-  const h3 = deterministicHash01(`${seed}:nz`) * 2 - 1;
-  const tilted = vec3Normalize({
-    x: outwardHint.x * 0.72 + h1 * 0.48,
-    y: outwardHint.y * 0.72 + h2 * 0.48,
-    z: outwardHint.z * 0.72 + h3 * 0.48,
+  const overviewEye: Vec3 = { x: 0, y: 75, z: 1760 };
+  const toEye = vec3Normalize(vec3Sub(overviewEye, clusterPos));
+  const h1 = (deterministicHash01(`${seed}:cx`) - 0.5) * 0.34;
+  const h2 = (deterministicHash01(`${seed}:cy`) - 0.5) * 0.28;
+  const n = vec3Normalize({
+    x: toEye.x + h1,
+    y: toEye.y * 0.65 + h2,
+    z: toEye.z,
   });
-  const refUp = Math.abs(tilted.y) > 0.88 ? { x: 1, y: 0, z: 0 } : { x: 0, y: 1, z: 0 };
-  const u = vec3Normalize(vec3Cross(refUp, tilted));
-  const v = vec3Normalize(vec3Cross(tilted, u));
-  return { u, v, n: tilted };
+  const worldUp: Vec3 = { x: 0, y: 1, z: 0 };
+  const u = vec3Normalize(vec3Cross(worldUp, n));
+  const v = vec3Normalize(vec3Cross(n, u));
+  return { u, v, n };
+}
+
+/**
+ * Computes a varied 3D physical galaxy disc normal so the 60 subtopic galaxies exhibit
+ * authentic JWST tilts: face-on grand-design spirals, 45° inclined spirals, and dramatic
+ * edge-on dust-lane discs.
+ */
+function buildVariedGalaxyDiscNormal(
+  seed: string,
+  approachNormal: Vec3,
+  galaxyIndex: number
+): { discNormal: Vec3; inclination01: number } {
+  const worldUp: Vec3 = { x: 0, y: 1, z: 0 };
+  const right = vec3Normalize(vec3Cross(worldUp, approachNormal));
+  const up = vec3Normalize(vec3Cross(approachNormal, right));
+
+  // Cycle across face-on (0.14..0.32), inclined (0.45..0.66), and edge-on (0.74..0.86) tilts
+  const bucket = galaxyIndex % 5;
+  const jitter = deterministicHash01(`${seed}:inc`);
+  let tiltRad: number;
+  if (bucket === 0 || bucket === 3) {
+    tiltRad = (0.16 + jitter * 0.22) * (Math.PI * 0.5); // face-on / gently tilted
+  } else if (bucket === 1 || bucket === 4) {
+    tiltRad = (0.46 + jitter * 0.20) * (Math.PI * 0.5); // classic 45°-58° Andromeda tilt
+  } else {
+    tiltRad = (0.74 + jitter * 0.13) * (Math.PI * 0.5); // dramatic edge-on dust-lane galaxy
+  }
+
+  const rollAngle = deterministicHash01(`${seed}:roll`) * Math.PI * 2;
+  const tiltAxis = vec3Normalize({
+    x: right.x * Math.cos(rollAngle) + up.x * Math.sin(rollAngle),
+    y: right.y * Math.cos(rollAngle) + up.y * Math.sin(rollAngle),
+    z: right.z * Math.cos(rollAngle) + up.z * Math.sin(rollAngle),
+  });
+
+  const cosT = Math.cos(tiltRad);
+  const sinT = Math.sin(tiltRad);
+  const discNormal = vec3Normalize({
+    x: approachNormal.x * cosT + tiltAxis.x * sinT,
+    y: approachNormal.y * cosT + tiltAxis.y * sinT,
+    z: approachNormal.z * cosT + tiltAxis.z * sinT,
+  });
+
+  const inclination01 = clamp(1 - Math.abs(vec3Dot(discNormal, approachNormal)), 0, 1);
+  return { discNormal, inclination01 };
 }
 
 let cachedUniverseLayout: CosmicUniverseLayout | null = null;
 
 /**
- * Deterministically constructs the 3-tier 360° 3D Cosmic Universe:
- *   • 8 Discipline Galaxy Clusters
- *   • 60 Subtopic Galaxies
- *   • 424 Lesson Stars
- *   • Multi-scale organic gossamer light streams
+ * Deterministically constructs the 3-tier 3D Cosmic Universe:
+ *   • 8 Discipline Galaxy Clusters (framed in a concave full-universe 3D bowl)
+ *   • 60 JWST-Tilted Subtopic Galaxies
+ *   • 424 Lesson Stars arranged in Curved 3D Spatial Room Arcs inside each galaxy
+ *   • Two-color braided gossamer bridges with shared-principle titles
  */
 export function getCosmicUniverseLayout(): CosmicUniverseLayout {
   if (cachedUniverseLayout) return cachedUniverseLayout;
 
   const graph = getInterdisciplinaryGraph();
 
-  // Map lessonId -> cross-disciplinary bridge IDs
   const directBridgesByLesson = new Map<string, ConceptBridgeEdge[]>();
   const bridgesByGalaxy = new Map<string, ConceptBridgeEdge[]>();
+  const cousinGalaxiesMap = new Map<string, Set<string>>();
+
+  const registerCousinPair = (gA: string, gB: string) => {
+    if (gA === gB) return;
+    let setA = cousinGalaxiesMap.get(gA);
+    if (!setA) {
+      setA = new Set<string>();
+      cousinGalaxiesMap.set(gA, setA);
+    }
+    setA.add(gB);
+  };
 
   for (const br of graph.bridges) {
     const sList = directBridgesByLesson.get(br.sourceLessonId) ?? [];
@@ -230,6 +308,9 @@ export function getCosmicUniverseLayout(): CosmicUniverseLayout {
       gtList.push(br);
       bridgesByGalaxy.set(br.targetSubtopicId, gtList);
     }
+
+    registerCousinPair(br.sourceSubtopicId, br.targetSubtopicId);
+    registerCousinPair(br.targetSubtopicId, br.sourceSubtopicId);
   }
 
   const clusters: CosmicClusterNode[] = [];
@@ -239,12 +320,14 @@ export function getCosmicUniverseLayout(): CosmicUniverseLayout {
   const stars: CosmicStarNode[] = [];
   const starById: Record<string, CosmicStarNode> = {};
 
+  const overviewAnchor: Vec3 = { x: 0, y: 70, z: 1760 };
+  let globalGalaxyIdx = 0;
+
   for (const baseCluster of graph.clusters) {
     const subjectId = baseCluster.subjectId;
     const theme = SUBJECT_ROOM_THEMES[subjectId];
     const clusterPos = CLUSTER_3D_COORDS[subjectId];
-    const outwardFromOrigin = vec3Normalize(clusterPos);
-    const clusterBasis = buildLocalOrthonormalBasis(`cluster:${subjectId}`, outwardFromOrigin);
+    const clusterBasis = buildClusterSpreadBasis(`cluster:${subjectId}`, clusterPos);
 
     const subIds = baseCluster.subtopicIds;
     const subCount = Math.max(1, subIds.length);
@@ -256,7 +339,7 @@ export function getCosmicUniverseLayout(): CosmicUniverseLayout {
       accentHex: theme.accentHex,
       secondaryHex: theme.secondaryHex,
       position: clusterPos,
-      radius: 340,
+      radius: 280,
       galaxyIds: [...subIds],
       lessonCount: baseCluster.lessonCount,
       crossBridgeCount: baseCluster.crossBridgeCount,
@@ -264,99 +347,106 @@ export function getCosmicUniverseLayout(): CosmicUniverseLayout {
     clusters.push(clusterNode);
     clusterById[subjectId] = clusterNode;
 
-    // Place 6–9 Subtopic Galaxies in a 3D spiral cloud around the cluster center
+    // Place 6–9 Subtopic Galaxies in an organic 3D constellation halo around the cluster core
     subIds.forEach((subId, gIdx) => {
       const baseSub = graph.subtopicById[subId];
       if (!baseSub) return;
 
-      const goldenAngle = 2.39996323;
+      const myGlobalIdx = globalGalaxyIdx++;
       const frac = subCount <= 1 ? 0.5 : gIdx / (subCount - 1);
-      const theta = gIdx * goldenAngle + deterministicHash01(subId) * 0.65;
-      const radial = 185 + frac * 145;
-      const elev = (frac - 0.5) * 210 + (deterministicHash01(`${subId}:y`) - 0.5) * 58;
+      // Even angular spread + slight golden-ratio organic offset so zero galaxies stack on top of each other!
+      const baseAngle = (gIdx / subCount) * Math.PI * 2 + deterministicHash01(subId) * 0.36;
+      const radial = 148 + (gIdx % 3) * 34 + frac * 42;
+      const depthWave = (frac - 0.5) * 155 + (deterministicHash01(`${subId}:z`) - 0.5) * 48;
 
       const galOffset: Vec3 = {
         x:
-          clusterBasis.u.x * Math.cos(theta) * radial +
-          clusterBasis.v.x * Math.sin(theta) * radial +
-          clusterBasis.n.x * elev,
+          clusterBasis.u.x * Math.cos(baseAngle) * radial +
+          clusterBasis.v.x * Math.sin(baseAngle) * (radial * 0.82) +
+          clusterBasis.n.x * depthWave,
         y:
-          clusterBasis.u.y * Math.cos(theta) * radial +
-          clusterBasis.v.y * Math.sin(theta) * radial +
-          clusterBasis.n.y * elev,
+          clusterBasis.u.y * Math.cos(baseAngle) * radial +
+          clusterBasis.v.y * Math.sin(baseAngle) * (radial * 0.82) +
+          clusterBasis.n.y * depthWave,
         z:
-          clusterBasis.u.z * Math.cos(theta) * radial +
-          clusterBasis.v.z * Math.sin(theta) * radial +
-          clusterBasis.n.z * elev,
+          clusterBasis.u.z * Math.cos(baseAngle) * radial +
+          clusterBasis.v.z * Math.sin(baseAngle) * (radial * 0.82) +
+          clusterBasis.n.z * depthWave,
       };
       const galaxyPos = vec3Add(clusterPos, galOffset);
-      const galaxyOutward = vec3Normalize(vec3Sub(galaxyPos, clusterPos));
-      const galaxyBasis = buildLocalOrthonormalBasis(`galaxy:${subId}`, galaxyOutward);
+
+      // Upright camera approach frame so flying in from the cluster/universe and reversing back out
+      // keeps the Curved 3D Spatial Room card arc upright and natural!
+      const toOverview = vec3Normalize(vec3Sub(overviewAnchor, galaxyPos));
+      const fromCluster = vec3Normalize(vec3Sub(galaxyPos, clusterPos));
+      const approachNormal = vec3Normalize({
+        x: toOverview.x * 0.72 + fromCluster.x * 0.28,
+        y: clamp(toOverview.y * 0.5 + fromCluster.y * 0.18, -0.36, 0.36),
+        z: toOverview.z * 0.72 + fromCluster.z * 0.28,
+      });
+      const worldUp: Vec3 = { x: 0, y: 1, z: 0 };
+      const galleryRight = vec3Normalize(vec3Cross(worldUp, approachNormal));
+      const galleryUp = vec3Normalize(vec3Cross(approachNormal, galleryRight));
+
+      const { discNormal, inclination01 } = buildVariedGalaxyDiscNormal(
+        `disc:${subId}`,
+        approachNormal,
+        myGlobalIdx
+      );
 
       const lessonIds = baseSub.lessonIds;
       const starCount = lessonIds.length;
+      const goldenSequencePoints: Vec3[] = [];
 
-      const galaxyNode: CosmicGalaxyNode = {
-        id: subId,
-        subjectId,
-        number: baseSub.number,
-        shortLabel: baseSub.shortLabel,
-        cleanTitle: baseSub.cleanTitle,
-        summary: baseSub.summary,
-        accentHex: theme.accentHex,
-        secondaryHex: theme.secondaryHex,
-        position: galaxyPos,
-        discNormal: galaxyBasis.n,
-        radius: 122,
-        starIds: [...lessonIds],
-        crossBridgeCount: baseSub.crossBridgeCount,
-        connectedSubjectIds: [...baseSub.connectedSubjectIds],
-      };
-      galaxies.push(galaxyNode);
-      galaxyById[subId] = galaxyNode;
+      // Arrange Lesson Stars along Odyssey's signature Curved 3D Spatial Room Arc
+      // centered around the galaxy's interior vantage perch so cards wrap around Odie cleanly!
+      const arcStandOff = 208;
+      const arcVantageOrigin = vec3Add(galaxyPos, vec3Scale(approachNormal, arcStandOff));
+      const totalArcSweepRad = clamp(0.32 * Math.max(1, starCount - 1), 0.72, 1.84);
+      const galleryRadius = 208;
 
-      // Arrange the 5–10 Lesson Stars inside this Subtopic Galaxy in a well-spaced 3D
-      // curved constellation nursery so when the camera glides to the galaxy's viewing
-      // perch, all star cards spread cleanly across 3D depth & elevation without overlap!
       const galaxyBridges = bridgesByGalaxy.get(subId) ?? [];
       lessonIds.forEach((lessonId, sIdx) => {
         const lesson = getLessonById(lessonId);
         if (!lesson) return;
 
         const centered = starCount <= 1 ? 0 : sIdx / (starCount - 1) - 0.5;
-        const row = sIdx % 2 === 0 ? 1 : -1;
-        const spanAngle = centered * 1.62; // ~93° curved 3D constellation arc
-        const arcRadius = 96 + (sIdx % 3) * 16;
-        const lateral = Math.sin(spanAngle) * arcRadius;
-        const depthCurve = (1 - Math.cos(spanAngle)) * -52 + (sIdx % 3 - 1) * 18;
-        const vertical =
-          row * (26 + Math.abs(centered) * 18) +
-          (deterministicHash01(`${lessonId}:v`) - 0.5) * 12;
+        const arcAngleRad = centered * totalArcSweepRad;
 
-        const localOffset: Vec3 = {
+        // Concave Spatial Room gallery arc centered around `arcVantageOrigin`:
+        // At arcAngleRad = 0 (center hero card), the card sits right near `galaxyPos`.
+        // Flank cards curve gracefully forward around the viewer in 3D space with a gentle cathedral arch!
+        const lateral = Math.sin(arcAngleRad) * galleryRadius;
+        const forwardFromVantage = Math.cos(arcAngleRad) * galleryRadius;
+        const cathedralArchY = (1 - Math.abs(centered) * 1.35) * 14;
+
+        const starPos: Vec3 = {
           x:
-            galaxyBasis.u.x * lateral +
-            galaxyBasis.v.x * vertical +
-            galaxyBasis.n.x * depthCurve,
+            arcVantageOrigin.x +
+            galleryRight.x * lateral +
+            galleryUp.x * cathedralArchY -
+            approachNormal.x * forwardFromVantage,
           y:
-            galaxyBasis.u.y * lateral +
-            galaxyBasis.v.y * vertical +
-            galaxyBasis.n.y * depthCurve,
+            arcVantageOrigin.y +
+            galleryRight.y * lateral +
+            galleryUp.y * cathedralArchY -
+            approachNormal.y * forwardFromVantage,
           z:
-            galaxyBasis.u.z * lateral +
-            galaxyBasis.v.z * vertical +
-            galaxyBasis.n.z * depthCurve,
+            arcVantageOrigin.z +
+            galleryRight.z * lateral +
+            galleryUp.z * cathedralArchY -
+            approachNormal.z * forwardFromVantage,
         };
-        const starPos = vec3Add(galaxyPos, localOffset);
+        const localOffset = vec3Sub(starPos, galaxyPos);
+        goldenSequencePoints.push(starPos);
 
         const direct = directBridgesByLesson.get(lessonId) ?? [];
         const sortedDirect = [...direct].sort(
-          (a, b) => Number(Boolean(b.isCuratedHighlight)) - Number(Boolean(a.isCuratedHighlight))
+          (a, b) =>
+            Number(Boolean(b.isCuratedHighlight)) - Number(Boolean(a.isCuratedHighlight))
         );
         const fallbackBridge =
-          galaxyBridges.length > 0
-            ? galaxyBridges[sIdx % galaxyBridges.length]
-            : null;
+          galaxyBridges.length > 0 ? galaxyBridges[sIdx % galaxyBridges.length] : null;
         const effectiveBridges =
           sortedDirect.length > 0
             ? sortedDirect
@@ -376,29 +466,56 @@ export function getCosmicUniverseLayout(): CosmicUniverseLayout {
           secondaryHex: theme.secondaryHex,
           position: starPos,
           localOffset,
+          arcAngleRad,
           bridgeIds: effectiveBridges.map((b) => b.id),
           primaryBridgeId: effectiveBridges[0]?.id ?? null,
         };
         stars.push(starNode);
         starById[lessonId] = starNode;
       });
+
+      const galaxyNode: CosmicGalaxyNode = {
+        id: subId,
+        subjectId,
+        number: baseSub.number,
+        shortLabel: baseSub.shortLabel,
+        cleanTitle: baseSub.cleanTitle,
+        summary: baseSub.summary,
+        accentHex: theme.accentHex,
+        secondaryHex: theme.secondaryHex,
+        position: galaxyPos,
+        discNormal,
+        approachNormal,
+        galleryRight,
+        galleryUp,
+        morphology: MORPHOLOGY_CYCLE[myGlobalIdx % MORPHOLOGY_CYCLE.length],
+        inclination01,
+        radius: 118,
+        starIds: [...lessonIds],
+        goldenSequencePoints,
+        crossBridgeCount: baseSub.crossBridgeCount,
+        connectedSubjectIds: [...baseSub.connectedSubjectIds],
+        connectedGalaxyIds: Array.from(cousinGalaxiesMap.get(subId) ?? []),
+      };
+      galaxies.push(galaxyNode);
+      galaxyById[subId] = galaxyNode;
     });
   }
 
-  // Build bowed 3D Great Gossamer Streams between Discipline Galaxy Clusters
+  // Build bowed 3D Two-Color Braided Gossamer Streams between Discipline Galaxy Clusters
   const clusterStreams: GossamerStreamSpec[] = graph.disciplineBundles.map((bundle, idx) => {
     const cA = clusterById[bundle.subjectA];
     const cB = clusterById[bundle.subjectB];
     const mid = vec3Scale(vec3Add(cA.position, cB.position), 0.5);
     const chord = vec3Sub(cB.position, cA.position);
     const chordLen = vec3Length(chord) || 1;
-    // Bow gently away from exact origin so flying near the center is surrounded by sweeping cosmic arches
     const archDir = vec3Normalize({
-      x: mid.x + (idx % 2 === 0 ? 140 : -140),
-      y: mid.y + (idx % 3 - 1) * 160,
-      z: mid.z + 90,
+      x: mid.x * 0.35 + (idx % 2 === 0 ? 115 : -115),
+      y: mid.y * 0.25 + ((idx % 3) - 1) * 145,
+      z: 120,
     });
-    const ctrlPos = vec3Add(mid, vec3Scale(archDir, clamp(chordLen * 0.16, 110, 290)));
+    const ctrlPos = vec3Add(mid, vec3Scale(archDir, clamp(chordLen * 0.14, 95, 240)));
+    const featuredBridge = graph.bridgeById[bundle.featuredBridgeId];
 
     return {
       id: bundle.id,
@@ -410,15 +527,16 @@ export function getCosmicUniverseLayout(): CosmicUniverseLayout {
       subjectB: bundle.subjectB,
       colorA: cA.accentHex,
       colorB: cB.accentHex,
-      ribbonHalfWidth: 16 + bundle.strength * 22,
-      strandCount: bundle.strandCount,
+      ribbonHalfWidth: 15 + bundle.strength * 20,
+      strandCount: clamp(bundle.strandCount, 2, 4),
       pulseSpeedHz: bundle.pulseFrequencyHz,
       featuredBridgeId: bundle.featuredBridgeId,
+      sharedPrincipleTitle: featuredBridge?.bridgeTitle ?? 'Shared Structural Principle',
       bridgeIds: bundle.bridgeIds,
     };
   });
 
-  // Build mid-scale Branching Nebula Ribbons between connected Subtopic Galaxies
+  // Build mid-scale Two-Color Braided Gossamer Ribbons between connected Subtopic Galaxies
   const galaxyStreams: GossamerStreamSpec[] = graph.subtopicBundles
     .map((sb, idx): GossamerStreamSpec | null => {
       const gA = galaxyById[sb.subtopicA];
@@ -428,12 +546,14 @@ export function getCosmicUniverseLayout(): CosmicUniverseLayout {
       const chordLen = vec3Distance(gA.position, gB.position) || 1;
       const bowVec = vec3Normalize(
         vec3Add(gA.discNormal, {
-          x: (idx % 2 === 0 ? 0.35 : -0.35),
-          y: 0.42,
-          z: -0.25,
+          x: idx % 2 === 0 ? 0.32 : -0.32,
+          y: 0.44,
+          z: 0.22,
         })
       );
-      const ctrlPos = vec3Add(mid, vec3Scale(bowVec, clamp(chordLen * 0.14, 55, 195)));
+      const ctrlPos = vec3Add(mid, vec3Scale(bowVec, clamp(chordLen * 0.13, 48, 185)));
+      const featuredBridge = graph.bridgeById[sb.featuredBridgeId];
+
       return {
         id: sb.id,
         tier: 'galaxy',
@@ -446,10 +566,11 @@ export function getCosmicUniverseLayout(): CosmicUniverseLayout {
         galaxyB: gB.id,
         colorA: gA.accentHex,
         colorB: gB.accentHex,
-        ribbonHalfWidth: 6.5 + Math.min(4, sb.bridgeIds.length) * 1.8,
+        ribbonHalfWidth: 6.2 + Math.min(4, sb.bridgeIds.length) * 1.8,
         strandCount: clamp(1 + sb.bridgeIds.length, 2, 4),
-        pulseSpeedHz: 0.28 + (idx % 5) * 0.05,
+        pulseSpeedHz: 0.3 + (idx % 5) * 0.05,
         featuredBridgeId: sb.featuredBridgeId,
+        sharedPrincipleTitle: featuredBridge?.bridgeTitle ?? 'Shared Principle',
         bridgeIds: sb.bridgeIds,
       };
     })
@@ -469,15 +590,15 @@ export function getCosmicUniverseLayout(): CosmicUniverseLayout {
   return cachedUniverseLayout;
 }
 
-// ── 6-DOF Free-Flight 3D Camera & Autopilot Spline Kinematics ────────────────
+// ── 6-DOF Free-Flight 3D Camera & Reversible Perspective Trajectory ──────────
 
-export const COSMIC_WORLD_MAX_RADIUS = 2450;
+export const COSMIC_WORLD_MAX_RADIUS = 4450;
 export const COSMIC_BASE_FOV_DEG = 56;
 export const COSMIC_MAX_PITCH_RAD = 1.26; // ±72° look up/down freedom
 
 export interface CosmicAutopilotPlan {
   active: boolean;
-  kind: 'overview' | 'cluster' | 'galaxy' | 'star' | 'strand-ride';
+  kind: 'overview' | 'cluster' | 'galaxy' | 'star' | 'strand-ride' | 'reverse-out';
   startPos: Vec3;
   ctrlPos: Vec3;
   endPos: Vec3;
@@ -528,11 +649,12 @@ export function computeLookAnglesFromEyeToTarget(
   referenceYaw = 0
 ): { yaw: number; pitch: number } {
   const dir = vec3Normalize(vec3Sub(target, eye));
-  // Forward vector in Three.js YXZ Euler(pitch, yaw, roll) is:
-  // fx = -sin(yaw)*cos(pitch), fy = sin(pitch), fz = -cos(yaw)*cos(pitch)
-  const pitch = clamp(Math.asin(clamp(dir.y, -1, 1)), -COSMIC_MAX_PITCH_RAD, COSMIC_MAX_PITCH_RAD);
+  const pitch = clamp(
+    Math.asin(clamp(dir.y, -1, 1)),
+    -COSMIC_MAX_PITCH_RAD,
+    COSMIC_MAX_PITCH_RAD
+  );
   let rawYaw = Math.atan2(-dir.x, -dir.z);
-  // Unwrap relative to referenceYaw so camera never spins 350° the long way around!
   while (rawYaw - referenceYaw > Math.PI) rawYaw -= Math.PI * 2;
   while (rawYaw - referenceYaw < -Math.PI) rawYaw += Math.PI * 2;
   return { yaw: rawYaw, pitch };
@@ -542,7 +664,9 @@ export function computeLookAnglesFromEyeToTarget(
  * Returns the camera's unit forward, right, and up basis vectors matching Three.js
  * `Euler(pitch, yaw, bankRoll, 'YXZ')`.
  */
-export function getCosmicCameraBasis(cam: Pick<CosmicFlightCameraState, 'yaw' | 'pitch' | 'bankRoll'>): {
+export function getCosmicCameraBasis(
+  cam: Pick<CosmicFlightCameraState, 'yaw' | 'pitch' | 'bankRoll'>
+): {
   forward: Vec3;
   right: Vec3;
   up: Vec3;
@@ -580,21 +704,37 @@ export function getCosmicCameraBasis(cam: Pick<CosmicFlightCameraState, 'yaw' | 
 }
 
 /**
- * Computes an ideal camera vantage perch facing a galaxy's curved 3D star constellation
- * so all 5–10 blooming 3D monolith cards appear right in front of the learner without clipping.
+ * Computes the Grand Full-Universe Overview camera pose so 100% of all 8 discipline
+ * clusters and all 60 subtopic galaxies fit inside the initial viewport on both
+ * wide desktop monitors (16:9) and narrow portrait phones (9:16).
  */
-export function computeGalaxyVantagePose(
-  galaxy: CosmicGalaxyNode,
+export function computeSuperclusterOverviewPose(
   referenceYaw = 0,
-  isCompactViewport = false
-): { pos: Vec3; lookAt: Vec3; yaw: number; pitch: number } {
-  const standOff = isCompactViewport ? 255 : 212;
-  const pos = vec3Add(
-    galaxy.position,
-    vec3Add(vec3Scale(galaxy.discNormal, standOff), { x: 0, y: 12, z: 0 })
-  );
-  const angles = computeLookAnglesFromEyeToTarget(pos, galaxy.position, referenceYaw);
-  return { pos, lookAt: galaxy.position, ...angles };
+  viewportAspect = 1.6
+): {
+  pos: Vec3;
+  lookAt: Vec3;
+  yaw: number;
+  pitch: number;
+} {
+  const safeAspect = clamp(viewportAspect || 1.6, 0.4, 3.2);
+  // Adapt camera pullback smoothly when aspect ratio narrows (< 1.35) so lateral clusters
+  // (EE, Chemistry, CE, CS) and their outer galaxies never clip off-screen on portrait mobile!
+  const portraitExtraZ =
+    safeAspect < 1.35
+      ? clamp((1.35 / safeAspect - 1) * 1180, 0, 2260)
+      : 0;
+  // On narrow portrait screens (< 0.85), shift camera & gaze slightly right (+105) so the 8 clusters
+  // center cleanly in the open canvas to the left of the right-edge One-Thumb Depth Scrubber!
+  const portraitPanX = safeAspect < 0.85 ? 105 : 0;
+  const pos: Vec3 = {
+    x: portraitPanX,
+    y: 42 + portraitExtraZ * 0.02,
+    z: 1890 + portraitExtraZ,
+  };
+  const lookAt: Vec3 = { x: portraitPanX, y: -56, z: -210 };
+  const angles = computeLookAnglesFromEyeToTarget(pos, lookAt, referenceYaw);
+  return { pos, lookAt, ...angles };
 }
 
 export function computeClusterVantagePose(
@@ -602,41 +742,147 @@ export function computeClusterVantagePose(
   referenceYaw = 0,
   isCompactViewport = false
 ): { pos: Vec3; lookAt: Vec3; yaw: number; pitch: number } {
-  // Approach along the vector from origin toward the cluster, stopping ~600 units before it
-  const fromOrigin = vec3Normalize(cluster.position);
-  const standOff = isCompactViewport ? 690 : 570;
+  const overviewEye: Vec3 = { x: 0, y: 65, z: 1690 };
+  const approachDir = vec3Normalize(vec3Sub(overviewEye, cluster.position));
+  const standOff = isCompactViewport ? 790 : 590;
   const pos = vec3Add(
-    vec3Sub(cluster.position, vec3Scale(fromOrigin, standOff)),
-    { x: 0, y: 48, z: 0 }
+    cluster.position,
+    vec3Add(vec3Scale(approachDir, standOff), { x: 0, y: 26, z: 0 })
   );
   const angles = computeLookAnglesFromEyeToTarget(pos, cluster.position, referenceYaw);
   return { pos, lookAt: cluster.position, ...angles };
 }
 
+/**
+ * Computes the upright camera vantage perch facing a galaxy's Curved 3D Spatial Room Card Arc.
+ */
+export function computeGalaxyVantagePose(
+  galaxy: CosmicGalaxyNode,
+  referenceYaw = 0,
+  isCompactViewport = false
+): { pos: Vec3; lookAt: Vec3; yaw: number; pitch: number } {
+  const standOff = isCompactViewport ? 252 : 214;
+  const pos = vec3Add(galaxy.position, vec3Scale(galaxy.approachNormal, standOff));
+  const lookAt = vec3Add(
+    galaxy.position,
+    vec3Scale(galaxy.galleryRight, isCompactViewport ? 6 : 12)
+  );
+  const angles = computeLookAnglesFromEyeToTarget(pos, lookAt, referenceYaw);
+  return { pos, lookAt, ...angles };
+}
+
+/**
+ * Computes the camera pose focused on a specific card slot along a galaxy's Curved 3D Spatial Room Arc,
+ * turning gently from the gallery center toward that card while keeping neighbor cards in peripheral view.
+ */
 export function computeStarVantagePose(
   star: CosmicStarNode,
   galaxy: CosmicGalaxyNode,
   referenceYaw = 0,
   isCompactViewport = false
 ): { pos: Vec3; lookAt: Vec3; yaw: number; pitch: number } {
-  const standOff = isCompactViewport ? 186 : 154;
-  const pos = vec3Add(star.position, vec3Scale(galaxy.discNormal, standOff));
+  const standOff = isCompactViewport ? 236 : 198;
+  // Subtle lateral shift toward the card slot + direct gaze onto the card center
+  const basePos = vec3Add(galaxy.position, vec3Scale(galaxy.approachNormal, standOff));
+  const pos = vec3Add(basePos, vec3Scale(star.localOffset, 0.22));
   const angles = computeLookAnglesFromEyeToTarget(pos, star.position, referenceYaw);
   return { pos, lookAt: star.position, ...angles };
 }
 
-export function computeSuperclusterOverviewPose(referenceYaw = 0): {
-  pos: Vec3;
-  lookAt: Vec3;
-  yaw: number;
-  pitch: number;
-} {
-  // Spawn slightly elevated and pulled back so Physics, Math, EE, and Chemistry sweep
-  // across the initial panoramic vista while CS, CE, Biology, and Big History surround 360°!
-  const pos: Vec3 = { x: 0, y: 92, z: 610 };
-  const lookAt: Vec3 = { x: 8, y: 46, z: -860 };
+/**
+ * Evaluates a continuous, strictly reversible 3D camera pose across the three cosmic scales:
+ *   • depth01 = 0.0 -> Grand Universe Overview (all 8 clusters & 60 galaxies)
+ *   • depth01 = 0.5 -> Cluster Space (focused discipline's subtopic galaxies)
+ *   • depth01 = 1.0 -> Inside Galaxy (Curved 3D Spatial Room lesson card arc)
+ *
+ * Dragging the One-Thumb Depth Scrubber forward (0 -> 1) or backward (1 -> 0) traverses
+ * the exact inverse perspective smoothly so Odie flies straight out of the galaxy he flew into!
+ */
+export function computeReversiblePerspectivePoseAtDepth(
+  layout: CosmicUniverseLayout,
+  depth01: number,
+  targetSubjectId: SubjectId,
+  targetGalaxyId: string,
+  referenceYaw = 0,
+  viewportAspect = 1.6,
+  isCompactViewport = false
+): { pos: Vec3; lookAt: Vec3; yaw: number; pitch: number; tier: CosmicScaleTier } {
+  const u = clamp(depth01, 0, 1);
+  const cluster = layout.clusterById[targetSubjectId] ?? layout.clusters[0];
+  const galaxy =
+    layout.galaxyById[targetGalaxyId] ??
+    layout.galaxyById[cluster.galaxyIds[0]] ??
+    layout.galaxies[0];
+
+  const p0 = computeSuperclusterOverviewPose(referenceYaw, viewportAspect);
+  const p1 = computeClusterVantagePose(cluster, referenceYaw, isCompactViewport);
+  const p2 = computeGalaxyVantagePose(galaxy, referenceYaw, isCompactViewport);
+
+  let pos: Vec3;
+  let lookAt: Vec3;
+  if (u <= 0.5) {
+    const t = smoothstep(0, 1, u * 2);
+    pos = {
+      x: lerp(p0.pos.x, p1.pos.x, t),
+      y: lerp(p0.pos.y, p1.pos.y, t),
+      z: lerp(p0.pos.z, p1.pos.z, t),
+    };
+    lookAt = {
+      x: lerp(p0.lookAt.x, p1.lookAt.x, t),
+      y: lerp(p0.lookAt.y, p1.lookAt.y, t),
+      z: lerp(p0.lookAt.z, p1.lookAt.z, t),
+    };
+  } else {
+    const t = smoothstep(0, 1, (u - 0.5) * 2);
+    pos = {
+      x: lerp(p1.pos.x, p2.pos.x, t),
+      y: lerp(p1.pos.y, p2.pos.y, t),
+      z: lerp(p1.pos.z, p2.pos.z, t),
+    };
+    lookAt = {
+      x: lerp(p1.lookAt.x, p2.lookAt.x, t),
+      y: lerp(p1.lookAt.y, p2.lookAt.y, t),
+      z: lerp(p1.lookAt.z, p2.lookAt.z, t),
+    };
+  }
+
   const angles = computeLookAnglesFromEyeToTarget(pos, lookAt, referenceYaw);
-  return { pos, lookAt, ...angles };
+  const tier: CosmicScaleTier =
+    u >= 0.78 ? 'galaxy' : u >= 0.28 ? 'cluster' : 'supercluster';
+  return { pos, lookAt, ...angles, tier };
+}
+
+/**
+ * Computes normalized depth progress [0..1] for the One-Thumb Depth Scrubber & 3-Scale Compass
+ * from the camera's current 3D distance to the nearest galaxy & overview perch.
+ */
+export function computeCosmicDepthProgress(
+  layout: CosmicUniverseLayout,
+  cam: CosmicFlightCameraState,
+  viewportAspect = 1.6
+): number {
+  const overview = computeSuperclusterOverviewPose(0, viewportAspect);
+  const ctx = evaluateCosmicContext(layout, cam);
+  const maxOverviewDist = Math.max(
+    900,
+    vec3Distance(overview.pos, ctx.nearestCluster.position)
+  );
+
+  if (ctx.nearestGalaxyDist <= 610) {
+    // Map [610 .. 220] -> [0.5 .. 1.0]
+    const tGal = 1 - clamp((ctx.nearestGalaxyDist - 220) / (610 - 220), 0, 1);
+    return Number((0.5 + tGal * 0.5).toFixed(4));
+  }
+
+  // Map [maxOverviewDist .. 610] -> [0.0 .. 0.5]
+  const tClust =
+    1 -
+    clamp(
+      (ctx.nearestClusterDist - 610) / Math.max(200, maxOverviewDist - 610),
+      0,
+      1
+    );
+  return Number((tClust * 0.5).toFixed(4));
 }
 
 export function createCosmicFlightCamera(
@@ -645,10 +891,13 @@ export function createCosmicFlightCamera(
     initialSubjectId?: SubjectId | null;
     initialSubtopicId?: string | null;
     isCompactViewport?: boolean;
+    viewportAspect?: number;
   }
 ): CosmicFlightCameraState {
   const compact = Boolean(options?.isCompactViewport);
-  let initial = computeSuperclusterOverviewPose(0);
+  const aspect =
+    options?.viewportAspect ?? (compact ? 390 / 844 : 1440 / 900);
+  let initial = computeSuperclusterOverviewPose(0, aspect);
 
   if (options?.initialSubtopicId && layout.galaxyById[options.initialSubtopicId]) {
     initial = computeGalaxyVantagePose(
@@ -710,9 +959,9 @@ export function applyCosmicLookDrag(
 }
 
 /**
- * Applies scroll-wheel or two-finger pinch depth thrust along the camera's live 3D gaze vector,
- * scaling speed smoothly with proximity to the nearest galaxy so deep-space travel is brisk
- * and star-card inspection is butter-smooth.
+ * Applies scroll-wheel or responsive exponential pinch depth thrust along the camera's live
+ * 3D gaze vector. Positive thrust flies deeper forward; negative thrust reverses straight back
+ * along `-forward` without flipping camera orientation so perspective reverses cleanly!
  */
 export function applyCosmicDepthThrust(
   cam: CosmicFlightCameraState,
@@ -721,11 +970,11 @@ export function applyCosmicDepthThrust(
 ): void {
   cancelAutopilotOnManualInput(cam);
   const { forward } = getCosmicCameraBasis(cam);
-  const proximityScale = clamp(nearestGalaxyDist / 420, 0.28, 2.15);
+  const proximityScale = clamp(nearestGalaxyDist / 380, 0.34, 2.65);
   const impulse = thrustUnits * proximityScale;
-  cam.velocity.x = clamp(cam.velocity.x + forward.x * impulse, -1350, 1350);
-  cam.velocity.y = clamp(cam.velocity.y + forward.y * impulse, -1350, 1350);
-  cam.velocity.z = clamp(cam.velocity.z + forward.z * impulse, -1350, 1350);
+  cam.velocity.x = clamp(cam.velocity.x + forward.x * impulse, -2200, 2200);
+  cam.velocity.y = clamp(cam.velocity.y + forward.y * impulse, -2200, 2200);
+  cam.velocity.z = clamp(cam.velocity.z + forward.z * impulse, -2200, 2200);
 }
 
 export function engageCosmicAutopilot(
@@ -765,10 +1014,14 @@ export function engageCosmicAutopilot(
 
   const dist = vec3Distance(cam.pos, destination.endPos);
   const mid = vec3Scale(vec3Add(cam.pos, destination.endPos), 0.5);
-  const defaultCtrl = vec3Add(mid, { x: 0, y: clamp(dist * 0.09, 16, 120), z: 0 });
+  // For reverse-out pullbacks, fly straight back along the reverse perspective axis (zero vertical loop)
+  const defaultCtrl =
+    destination.kind === 'reverse-out'
+      ? mid
+      : vec3Add(mid, { x: 0, y: clamp(dist * 0.06, 12, 95), z: 0 });
   const durationSec =
     destination.durationSec ??
-    clamp(0.85 + dist / 1450, 0.9, destination.kind === 'strand-ride' ? 1.95 : 1.65);
+    clamp(0.58 + dist / 2500, 0.65, destination.kind === 'strand-ride' ? 1.35 : 1.05);
 
   cam.velocity = { x: 0, y: 0, z: 0 };
   cam.yawVel = 0;
@@ -795,7 +1048,7 @@ export function engageCosmicAutopilot(
 
 /**
  * Engages a curved 3D flight along a gossamer light strand straight from the current
- * position into the destination cousin galaxy's vantage perch!
+ * position into the destination cousin galaxy's Curved 3D Spatial Room Card Arc!
  */
 export function engageStrandRideAutopilot(
   cam: CosmicFlightCameraState,
@@ -815,18 +1068,16 @@ export function engageStrandRideAutopilot(
   const destGalaxy = layout.galaxyById[destGalaxyId];
   if (!destGalaxy) return null;
 
-  const destStar = layout.starById[destStarId];
-  const pose = destStar
-    ? computeStarVantagePose(destStar, destGalaxy, cam.yaw, isCompactViewport)
-    : computeGalaxyVantagePose(destGalaxy, cam.yaw, isCompactViewport);
+  // Land cleanly at the galaxy's full Curved 3D Spatial Room Card Arc vantage so all sibling
+  // cards of the cousin galaxy surround Odie on arrival!
+  const pose = computeGalaxyVantagePose(destGalaxy, cam.yaw, isCompactViewport);
 
-  // Bow the flight spline gracefully along the cross-disciplinary gossamer arch
   const mid = vec3Scale(vec3Add(cam.pos, pose.pos), 0.5);
   const dist = vec3Distance(cam.pos, pose.pos);
   const archCtrl: Vec3 = {
-    x: mid.x * 1.12,
-    y: mid.y + clamp(dist * 0.16, 48, 210),
-    z: mid.z * 1.08,
+    x: mid.x * 1.08,
+    y: mid.y + clamp(dist * 0.14, 42, 190),
+    z: mid.z + clamp(dist * 0.06, 20, 120),
   };
 
   engageCosmicAutopilot(
@@ -836,10 +1087,10 @@ export function engageStrandRideAutopilot(
       endPos: pose.pos,
       lookTargetEnd: pose.lookAt,
       ctrlPos: archCtrl,
-      durationSec: clamp(1.25 + dist / 1550, 1.25, 2.05),
+      durationSec: clamp(1.18 + dist / 1700, 1.18, 1.95),
       targetSubjectId: destGalaxy.subjectId,
       targetGalaxyId: destGalaxy.id,
-      targetStarId: destStar?.id ?? null,
+      targetStarId: destStarId,
       bridgeId: bridge.id,
     },
     reducedMotion
@@ -892,7 +1143,6 @@ export function stepCosmicFlightCamera(
     cam.velocity = vec3Scale(vec3Sub(nextPos, prevPos), 1 / dt);
     cam.pos = nextPos;
 
-    // Look smoothly along the flight tangent early in strand rides, blending onto the final target
     if (plan.kind === 'strand-ride' && rawT < 0.72) {
       const lookAheadT = clamp(eased + 0.14, 0, 1);
       const aheadPt = evalQuadraticBezier3D(
@@ -925,7 +1175,6 @@ export function stepCosmicFlightCamera(
       cam.autopilot = null;
     }
   } else {
-    // 1. Keyboard WASD / Arrow 6-DOF flight thrust
     const keys = options?.keys;
     if (keys) {
       const fwdAxis = (keys.forward ? 1 : 0) - (keys.backward ? 1 : 0);
@@ -934,8 +1183,8 @@ export function stepCosmicFlightCamera(
 
       if (fwdAxis !== 0 || strafeAxis !== 0 || vertAxis !== 0) {
         const { forward, right, up } = getCosmicCameraBasis(cam);
-        const prox = clamp((options?.nearestGalaxyDist ?? 500) / 400, 0.42, 1.9);
-        const accel = (keys.boost ? 2100 : 1250) * prox;
+        const prox = clamp((options?.nearestGalaxyDist ?? 500) / 400, 0.42, 2.2);
+        const accel = (keys.boost ? 2300 : 1380) * prox;
         const wish = vec3Normalize({
           x: forward.x * fwdAxis + right.x * strafeAxis + up.x * vertAxis,
           y: forward.y * fwdAxis + right.y * strafeAxis + up.y * vertAxis,
@@ -947,7 +1196,6 @@ export function stepCosmicFlightCamera(
       }
     }
 
-    // 2. Angular inertia & smooth damped look
     if (!options?.isPointerDragging) {
       cam.targetYaw += cam.yawVel * dt;
       cam.targetPitch = clamp(
@@ -962,16 +1210,14 @@ export function stepCosmicFlightCamera(
     cam.yaw = damp(cam.yaw, cam.targetYaw, 11.5, dt);
     cam.pitch = damp(cam.pitch, cam.targetPitch, 11.5, dt);
 
-    // 3. Linear translation & silky space-drag damping
     cam.pos.x += cam.velocity.x * dt;
     cam.pos.y += cam.velocity.y * dt;
     cam.pos.z += cam.velocity.z * dt;
 
-    cam.velocity.x = damp(cam.velocity.x, 0, 4.8, dt);
-    cam.velocity.y = damp(cam.velocity.y, 0, 4.8, dt);
-    cam.velocity.z = damp(cam.velocity.z, 0, 4.8, dt);
+    cam.velocity.x = damp(cam.velocity.x, 0, 4.6, dt);
+    cam.velocity.y = damp(cam.velocity.y, 0, 4.6, dt);
+    cam.velocity.z = damp(cam.velocity.z, 0, 4.6, dt);
 
-    // 4. Soft spherical cosmos containment so learners never drift into empty infinity
     const r = vec3Length(cam.pos);
     if (r > COSMIC_WORLD_MAX_RADIUS) {
       const pullScale = COSMIC_WORLD_MAX_RADIUS / r;
@@ -984,16 +1230,14 @@ export function stepCosmicFlightCamera(
   const speed = vec3Distance(cam.pos, prevPos) / dt;
   const turnRate = (cam.yaw - prevYaw) / dt;
 
-  // Gentle Arctic tern bank roll coupled to yaw turn rate & lateral flight
   const targetBank = options?.reducedMotion
     ? 0
     : clamp(-turnRate * 0.14, -0.24, 0.24);
   cam.bankRoll = damp(cam.bankRoll, targetBank, 6.5, dt);
 
-  // Subtle FOV expansion during fast cosmic flight for visceral depth sensation
   const targetFov = options?.reducedMotion
     ? COSMIC_BASE_FOV_DEG
-    : COSMIC_BASE_FOV_DEG + clamp(speed / 240, 0, 6.5);
+    : COSMIC_BASE_FOV_DEG + clamp(speed / 260, 0, 6.5);
   cam.fovDeg = damp(cam.fovDeg, targetFov, 5.5, dt);
 
   const isMoving =
@@ -1005,7 +1249,7 @@ export function stepCosmicFlightCamera(
   return { speed, turnRate, isMoving };
 }
 
-// ── Continuous 3-Scale Spatial LOD & Active 3D Monolith Card Pool ────────────
+// ── Continuous 3-Scale Spatial LOD, Reticle Heading & Gossamer Flare Solver ──
 
 export interface CosmicContextSnapshot {
   tier: CosmicScaleTier;
@@ -1037,7 +1281,7 @@ export function evaluateCosmicContext(
     const d = vec3Length(toC);
     const dir = d > 1e-3 ? vec3Scale(toC, 1 / d) : forward;
     const facing = vec3Dot(forward, dir);
-    const facingPenalty = (1 - facing) * 340;
+    const facingPenalty = (1 - facing) * 420;
     const score = d + facingPenalty;
     if (score < bestClusterScore) {
       bestClusterScore = score;
@@ -1057,7 +1301,7 @@ export function evaluateCosmicContext(
     const d = vec3Length(toG);
     const dir = d > 1e-3 ? vec3Scale(toG, 1 / d) : forward;
     const facing = vec3Dot(forward, dir);
-    const facingPenalty = (1 - facing) * 165;
+    const facingPenalty = (1 - facing) * 210;
     const score = d + facingPenalty;
     if (score < bestGalaxyScore) {
       bestGalaxyScore = score;
@@ -1069,8 +1313,7 @@ export function evaluateCosmicContext(
 
   let nearestStar = layout.stars[0];
   let nearestStarDist = Infinity;
-  const candidateStars = nearestGalaxy.starIds;
-  for (const sid of candidateStars) {
+  for (const sid of nearestGalaxy.starIds) {
     const s = layout.starById[sid];
     if (!s) continue;
     const d = vec3Distance(cam.pos, s.position);
@@ -1081,9 +1324,9 @@ export function evaluateCosmicContext(
   }
 
   const inGalaxyRange =
-    nearestGalaxyDist <= 335 && (nearestGalaxyFacing > 0.18 || nearestGalaxyDist < 185);
+    nearestGalaxyDist <= 345 && (nearestGalaxyFacing > 0.16 || nearestGalaxyDist < 225);
   const inClusterRange =
-    nearestClusterDist <= 780 && (nearestClusterFacing > 0.22 || nearestClusterDist < 340);
+    nearestClusterDist <= 920 && (nearestClusterFacing > 0.2 || nearestClusterDist < 420);
 
   const tier: CosmicScaleTier = inGalaxyRange
     ? 'galaxy'
@@ -1102,27 +1345,147 @@ export function evaluateCosmicContext(
   };
 }
 
+export interface FlightReticleHeadingSnapshot {
+  targetCluster: CosmicClusterNode;
+  targetGalaxy: CosmicGalaxyNode;
+  alignment01: number;
+  sheathActiveGalaxyId: string | null;
+  flaringCousinGalaxyIds: string[];
+  highlightedBridgeIds: string[];
+}
+
+/**
+ * Resolves what destination Odie is flying or aiming toward (via pointer hover, focused selection,
+ * or center-screen soft 3D flight reticle gaze cone) and determines which galaxy's cosmic-web
+ * gossamer sheath should surge outward and which connected cousin galaxies should flare!
+ */
+export function resolveFlightReticleHeading(
+  layout: CosmicUniverseLayout,
+  cam: CosmicFlightCameraState,
+  options?: {
+    hoveredGalaxyId?: string | null;
+    hoveredSubjectId?: SubjectId | null;
+    focusedGalaxyId?: string | null;
+    focusedSubjectId?: SubjectId | null;
+    allowReticleAutoSheath?: boolean;
+  }
+): FlightReticleHeadingSnapshot {
+  const { forward } = getCosmicCameraBasis(cam);
+
+  // 1. Explicit hover or focused galaxy takes immediate precedence for gossamer sheath surge
+  let bestGalaxy: CosmicGalaxyNode | null = null;
+  let bestAlignment = 0;
+
+  if (options?.hoveredGalaxyId && layout.galaxyById[options.hoveredGalaxyId]) {
+    bestGalaxy = layout.galaxyById[options.hoveredGalaxyId];
+    bestAlignment = 1;
+  } else {
+    // Find galaxy best aligned with Odie's forward flight vector
+    let bestConeScore = -Infinity;
+    for (const g of layout.galaxies) {
+      if (options?.hoveredSubjectId && g.subjectId !== options.hoveredSubjectId) {
+        continue;
+      }
+      const rel = vec3Sub(g.position, cam.pos);
+      const dist = vec3Length(rel);
+      if (dist < 1e-3) continue;
+      const dir = vec3Scale(rel, 1 / dist);
+      const dot = vec3Dot(forward, dir);
+      // Score strongly favors galaxies inside the center 24° reticle cone, gently breaking ties by proximity
+      const coneScore = dot - dist * 0.000045;
+      if (coneScore > bestConeScore) {
+        bestConeScore = coneScore;
+        bestGalaxy = g;
+        bestAlignment = clamp((dot - 0.88) / 0.11, 0, 1);
+      }
+    }
+  }
+
+  if (!bestGalaxy) {
+    bestGalaxy = layout.galaxies[0];
+  }
+
+  const targetCluster = layout.clusterById[bestGalaxy.subjectId] ?? layout.clusters[0];
+
+  // Ignite cosmic-web gossamer sheath on explicit galaxy hover, active galaxy focus, or
+  // strong flight-reticle lock while flying / exploring inside a cluster (keeping the initial
+  // resting full-universe overview calm and balanced until the user highlights or flies!).
+  const sheathActiveGalaxyId =
+    options?.hoveredGalaxyId ??
+    options?.focusedGalaxyId ??
+    (options?.allowReticleAutoSheath && bestAlignment > 0.52 ? bestGalaxy.id : null);
+
+  const flaringCousinGalaxyIds: string[] = [];
+  const highlightedBridgeIds: string[] = [];
+
+  if (sheathActiveGalaxyId && layout.galaxyById[sheathActiveGalaxyId]) {
+    const activeGal = layout.galaxyById[sheathActiveGalaxyId];
+    flaringCousinGalaxyIds.push(...activeGal.connectedGalaxyIds);
+    for (const br of layout.graph.bridges) {
+      if (
+        br.sourceSubtopicId === sheathActiveGalaxyId ||
+        br.targetSubtopicId === sheathActiveGalaxyId
+      ) {
+        highlightedBridgeIds.push(br.id);
+      }
+    }
+  } else if (options?.hoveredSubjectId || options?.focusedSubjectId) {
+    const subj = options.hoveredSubjectId ?? options.focusedSubjectId!;
+    for (const br of layout.graph.bridges) {
+      if (br.sourceSubjectId === subj || br.targetSubjectId === subj) {
+        highlightedBridgeIds.push(br.id);
+        const cousinGal =
+          br.sourceSubjectId === subj ? br.targetSubtopicId : br.sourceSubtopicId;
+        if (!flaringCousinGalaxyIds.includes(cousinGal)) {
+          flaringCousinGalaxyIds.push(cousinGal);
+        }
+      }
+    }
+  }
+
+  return {
+    targetCluster,
+    targetGalaxy: bestGalaxy,
+    alignment01: Number(bestAlignment.toFixed(4)),
+    sheathActiveGalaxyId,
+    flaringCousinGalaxyIds,
+    highlightedBridgeIds,
+  };
+}
+
 /**
  * Smooth continuous bloom alpha [0..1] for how fully a star has morphed from a
  * sparkling WebGL star jewel into a full 3D Glass-Stone Monolith Card.
  */
 export function computeStarMonolithBloom(distToCamera: number): number {
-  // 0 beyond 395 units -> smoothly blooms to 1 by 250 units; fades softly only if < 36 units (clipping guard)
-  const farBloom = 1 - smoothstep(250, 395, distToCamera);
+  const farBloom = 1 - smoothstep(276, 435, distToCamera);
   const nearGuard = smoothstep(26, 52, distToCamera);
   return Number((farBloom * nearGuard).toFixed(4));
 }
 
 export function computeClusterAnchorAlpha(distToCamera: number): number {
-  // Visible across deep space, parting smoothly as you fly inside the cluster (< 420 units)
-  return Number((smoothstep(240, 440, distToCamera) * (1 - smoothstep(2250, 3100, distToCamera))).toFixed(4));
+  // Crisp and readable at the Grand Universe Overview (even on portrait mobile pullback),
+  // parting smoothly when flying inside the cluster (< 420 units).
+  return Number(
+    (
+      smoothstep(240, 440, distToCamera) *
+      (1 - smoothstep(4800, 6200, distToCamera))
+    ).toFixed(4)
+  );
 }
 
-export function computeGalaxyAnchorAlpha(distToCamera: number): number {
-  // Emerges as you approach a cluster (< 1280 units), yields gracefully (< 235 units) once its 3D Star Cards bloom
-  const emerge = 1 - smoothstep(820, 1320, distToCamera);
+export function computeGalaxyAnchorAlpha(
+  distToCamera: number,
+  isHighlightedOrFlaring = false
+): number {
+  // Subtle readable galaxy names at the Grand Universe Overview (~0.68), brightening to 1.0
+  // as you fly into a cluster or highlight/flare a galaxy, and yielding (< 240 units) to 3D cards!
+  const overviewSubtle = isHighlightedOrFlaring
+    ? 1.0
+    : 0.66 + 0.34 * (1 - smoothstep(950, 2100, distToCamera));
+  const farBound = 1 - smoothstep(4900, 6300, distToCamera);
   const yieldToCards = smoothstep(155, 255, distToCamera);
-  return Number((emerge * yieldToCards).toFixed(4));
+  return Number((overviewSubtle * farBound * yieldToCards).toFixed(4));
 }
 
 export interface Projected3DScreenPoint {
@@ -1139,7 +1502,7 @@ export interface Projected3DScreenPoint {
 /**
  * Exact right-handed perspective projection matching Three.js `PerspectiveCamera(fovDeg, w/h)`
  * with `Euler(pitch, yaw, bankRoll, 'YXZ')` so 3D Monolith DOM cards lock sub-pixel
- * onto their WebGL star cores and outgoing gossamer tendrils!
+ * onto their WebGL star cores, golden sequential ribbon, and outgoing gossamer tendrils!
  */
 export function projectCosmicPointToScreen(
   worldPos: Vec3,
@@ -1152,7 +1515,7 @@ export function projectCosmicPointToScreen(
 
   const camX = vec3Dot(rel, right);
   const camY = vec3Dot(rel, up);
-  const depthZ = vec3Dot(rel, forward); // positive in front of camera
+  const depthZ = vec3Dot(rel, forward);
 
   const fovRad = (cam.fovDeg * Math.PI) / 180;
   const focalPx = (viewportH * 0.5) / Math.tan(fovRad * 0.5);
@@ -1202,8 +1565,7 @@ export interface OffscreenClusterBeacon {
 
 /**
  * Computes soft screen-perimeter glow beacons for any of the 8 Discipline Galaxy Clusters
- * currently outside the camera's field of view (including behind, above, or below you),
- * giving effortless 360° spatial awareness with zero HUD clutter.
+ * currently outside the camera's field of view when zoomed in.
  */
 export function computeOffscreenClusterBeacons(
   layout: CosmicUniverseLayout,
@@ -1239,7 +1601,7 @@ export function computeOffscreenClusterBeacons(
     const rel = vec3Sub(cluster.position, cam.pos);
     const dist = vec3Length(rel);
     const vx = vec3Dot(rel, right);
-    const vy = -vec3Dot(rel, up); // screen +Y is down
+    const vy = -vec3Dot(rel, up);
 
     let dirX = vx;
     let dirY = vy;
@@ -1252,7 +1614,6 @@ export function computeOffscreenClusterBeacons(
       dirY /= len2D;
     }
 
-    // Intersect ray from safe-viewport center along (dirX, dirY) with inset safe rectangle
     const tx = Math.abs(dirX) > 1e-4 ? halfW / Math.abs(dirX) : Infinity;
     const ty = Math.abs(dirY) > 1e-4 ? halfH / Math.abs(dirY) : Infinity;
     const t = Math.min(tx, ty);
@@ -1260,7 +1621,7 @@ export function computeOffscreenClusterBeacons(
     const edgeX = clamp(cx + dirX * t, minX, maxX);
     const edgeY = clamp(cy + dirY * t, minY, maxY);
     const angleRad = Math.atan2(dirY, dirX);
-    const intensity = clamp(1.15 - dist / 2800, 0.36, 0.95);
+    const intensity = clamp(1.15 - dist / 3400, 0.36, 0.95);
 
     beacons.push({
       subjectId: cluster.subjectId,
@@ -1303,8 +1664,8 @@ export function createOdieCosmicWingState(): OdieCosmicWingState {
  * Advances Odie's first-person peripheral Arctic tern wingtips:
  *   • Spreads gracefully into lower peripheral view when soaring through space or riding a strand
  *   • Banks asymmetrically into 3D turns & gives gentle propulsive wingbeats on boost/launch
- *   • Smoothly tucks downward out of sight (`alpha -> 0`) when settled near 3D cards so card
- *     manipulation has 100% unobstructed viewport clarity.
+ *   • Smoothly tucks downward out of sight (`alpha -> 0`) when settled inside a galaxy's
+ *     Curved 3D Spatial Room Card Arc so Odie hands over cleanly to his card-side perch!
  */
 export function stepOdieCosmicWings(
   wings: OdieCosmicWingState,
@@ -1330,14 +1691,16 @@ export function stepOdieCosmicWings(
   }
 
   const motionEnergy = clamp(
-    flight.speed / 165 + Math.abs(flight.turnRate) * 0.42 + (flight.isAutopilot ? 0.55 : 0),
+    flight.speed / 165 +
+      Math.abs(flight.turnRate) * 0.42 +
+      (flight.isAutopilot ? 0.58 : 0),
     0,
     1
   );
-  const shouldShow = !flight.isInspectingCard && motionEnergy > 0.09;
+  const shouldShow = !flight.isInspectingCard && motionEnergy > 0.08;
 
   const targetAlpha = shouldShow
-    ? clamp(0.32 + motionEnergy * 0.62, 0, flight.isStrandRide ? 0.96 : 0.88)
+    ? clamp(0.34 + motionEnergy * 0.62, 0, flight.isStrandRide ? 0.96 : 0.88)
     : 0;
   const targetTuck = shouldShow ? clamp(1 - motionEnergy * 0.95, 0.04, 0.72) : 1;
 
@@ -1352,8 +1715,11 @@ export function stepOdieCosmicWings(
   wings.bankRad = damp(wings.bankRad, desiredBank, 8.2, dt);
 
   const beatFreqHz = flight.isStrandRide ? 2.15 : 1.15 + motionEnergy * 0.95;
-  wings.flapPhaseRad = (wings.flapPhaseRad + dt * beatFreqHz * Math.PI * 2) % (Math.PI * 2);
-  const beatAmp = shouldShow ? 0.18 + motionEnergy * (flight.isStrandRide ? 0.68 : 0.44) : 0;
+  wings.flapPhaseRad =
+    (wings.flapPhaseRad + dt * beatFreqHz * Math.PI * 2) % (Math.PI * 2);
+  const beatAmp = shouldShow
+    ? 0.18 + motionEnergy * (flight.isStrandRide ? 0.68 : 0.44)
+    : 0;
   const rawFlap = Math.sin(wings.flapPhaseRad) * beatAmp;
   wings.flapOffset = damp(wings.flapOffset, rawFlap, 10, dt);
 

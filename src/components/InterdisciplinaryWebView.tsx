@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Check,
   ChevronDown,
@@ -17,11 +18,14 @@ import type { RectBox } from '../engine/birdFlightMath';
 import {
   applyCosmicDepthThrust,
   applyCosmicLookDrag,
+  cancelAutopilotOnManualInput,
   computeClusterAnchorAlpha,
   computeClusterVantagePose,
+  computeCosmicDepthProgress,
   computeGalaxyAnchorAlpha,
   computeGalaxyVantagePose,
   computeOffscreenClusterBeacons,
+  computeReversiblePerspectivePoseAtDepth,
   computeStarMonolithBloom,
   computeStarVantagePose,
   computeSuperclusterOverviewPose,
@@ -33,6 +37,7 @@ import {
   getCosmicCameraBasis,
   getCosmicUniverseLayout,
   projectCosmicPointToScreen,
+  resolveFlightReticleHeading,
   stepCosmicFlightCamera,
   stepOdieCosmicWings,
   vec3Add,
@@ -57,6 +62,7 @@ import {
   type ConceptBridgeEdge,
   type ScreenLabelBox,
 } from '../engine/interdisciplinaryGraph';
+import type { OdieSpinObservation } from '../engine/odieCuriosity';
 import { OdieCosmicWingCanvasController } from '../engine/odieCosmicWingRenderer';
 import { resolveLessonPhenomenonPreview } from '../engine/phenomenonPreviews';
 import { SpatialCardTactileController } from '../engine/spatialCardHaptics';
@@ -73,7 +79,11 @@ import {
 } from '../engine/spatialCardSpinPhysics';
 import { clamp, damp, lerp, type Vec3 } from '../engine/spatialRoomMath';
 import type { SubjectId, UserProgress } from '../types/curriculum';
-import { FlightSoundToggle, OdysseyWordmark } from './OdysseyBrand';
+import {
+  FlightSoundToggle,
+  OdysseyMascot,
+  OdysseyWordmark,
+} from './OdysseyBrand';
 import { PhenomenonPreviewCard } from './PhenomenonPreviewCard';
 import { renderScientificText } from './Term';
 
@@ -101,6 +111,18 @@ interface CardGestureState {
   wasFastAtGrab: boolean;
 }
 
+interface FloatingBridgeCalloutItem {
+  id: string;
+  bridge: ConceptBridgeEdge;
+  fromPos: Vec3;
+  ctrlPos: Vec3;
+  toPos: Vec3;
+  label: string;
+  pairLabel: string;
+  colorA: string;
+  colorB: string;
+}
+
 export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> = ({
   progress,
   initialSubjectId = null,
@@ -124,6 +146,17 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     h: typeof window !== 'undefined' ? window.innerHeight : 900,
   }));
   const isCompactMobile = viewport.w < 720;
+  const viewportAspect = viewport.w / Math.max(1, viewport.h);
+
+  // Representative first galaxy of each cluster for ultra-clean portrait mobile overview filtering
+  const primaryClusterGalaxySet = useMemo(() => {
+    const s = new Set<string>();
+    for (const c of layout.clusters) {
+      if (c.galaxyIds[0]) s.add(c.galaxyIds[0]);
+      if (c.galaxyIds[3]) s.add(c.galaxyIds[3]);
+    }
+    return s;
+  }, [layout.clusters]);
 
   // Low-frequency semantic UI state (updated ONLY when discrete focus or cosmic tier changes)
   const [cosmicTier, setCosmicTier] = useState<CosmicScaleTier>(() =>
@@ -144,24 +177,28 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     }
     return null;
   });
+  const [reticleGalaxyId, setReticleGalaxyId] = useState<string>(() =>
+    initialSubtopicId && layout.galaxyById[initialSubtopicId]
+      ? initialSubtopicId
+      : layout.galaxies[0]?.id ?? ''
+  );
+  const [sheathGalaxyIdState, setSheathGalaxyIdState] = useState<string | null>(
+    initialSubtopicId
+  );
   const [selectedBridgeId, setSelectedBridgeId] = useState<string | null>(null);
   const [bridgeCycleIdx, setBridgeCycleIdx] = useState<number>(0);
   const [pulledCousinStarId, setPulledCousinStarId] = useState<string | null>(null);
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [mobileDockExpanded, setMobileDockExpanded] = useState<boolean>(false);
+  const [hasExploredYet, setHasExploredYet] = useState<boolean>(false);
+  const [isCameraInFlight, setIsCameraInFlight] = useState<boolean>(false);
 
-  // Mounted pool of nearby blooming 3D monolith star cards + nearby subtopic galaxy anchors
+  // Mounted pool of nearby blooming 3D monolith star cards
   const [mountedStarIds, setMountedStarIds] = useState<string[]>(() => {
     if (initialSubtopicId && layout.galaxyById[initialSubtopicId]) {
       return [...layout.galaxyById[initialSubtopicId].starIds];
     }
     return [];
-  });
-  const [mountedGalaxyIds, setMountedGalaxyIds] = useState<string[]>(() => {
-    if (initialSubjectId && layout.clusterById[initialSubjectId]) {
-      return [...layout.clusterById[initialSubjectId].galaxyIds];
-    }
-    return layout.galaxies.slice(0, 18).map((g) => g.id);
   });
 
   // DOM & Engine Refs (zero React re-renders inside the 60fps animation loop)
@@ -175,7 +212,25 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
   const galaxyBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const starCardBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const waypointBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const bridgeCalloutBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const beaconBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const reticleOverlayRef = useRef<HTMLDivElement | null>(null);
+  const depthThumbKnobRef = useRef<HTMLSpanElement | null>(null);
+  const depthFillBarRef = useRef<HTMLSpanElement | null>(null);
+  const depthTrackRef = useRef<HTMLDivElement | null>(null);
+
+  const odieSpinObsRef = useRef<OdieSpinObservation | null>({
+    active: false,
+    cardNx: 0.5,
+    cardNy: 0.5,
+    angularSpeed: 0,
+    spinPhaseRad: 0,
+    overdrive: 0,
+    grabNonce: 0,
+    clashNonce: 0,
+    overdriveNonce: 0,
+    settleNonce: 0,
+  });
 
   const cameraRef = useRef(
     createCosmicFlightCamera(layout, {
@@ -183,6 +238,10 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       initialSubtopicId,
       isCompactViewport:
         typeof window !== 'undefined' ? window.innerWidth < 720 : false,
+      viewportAspect:
+        typeof window !== 'undefined'
+          ? window.innerWidth / Math.max(1, window.innerHeight)
+          : 1440 / 900,
     })
   );
   const wingsRef = useRef(createOdieCosmicWingState());
@@ -194,6 +253,20 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
   if (!odieWingRendererRef.current) {
     odieWingRendererRef.current = new OdieCosmicWingCanvasController();
   }
+
+  const depthScrubRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    anchorSubjectId: SubjectId;
+    anchorGalaxyId: string;
+    currentDepth01: number;
+  }>({
+    active: false,
+    pointerId: null,
+    anchorSubjectId: initialSubjectId ?? layout.clusters[0].subjectId,
+    anchorGalaxyId: initialSubtopicId ?? layout.galaxies[0].id,
+    currentDepth01: initialSubtopicId ? 1 : initialSubjectId ? 0.5 : 0,
+  });
 
   const pulledCousinAnimRef = useRef<{
     starId: string | null;
@@ -242,7 +315,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
   const cardGestureRef = useRef<CardGestureState | null>(null);
   const suppressCardClickUntilRef = useRef<number>(0);
 
-  // Sync viewport dimensions on resize
+  // Sync viewport dimensions on resize & re-frame full-universe overview if currently resting at overview
   useEffect(() => {
     const syncSize = () => {
       const el = stageRef.current;
@@ -251,12 +324,35 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       if (w > 0 && h > 0) {
         setViewport((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
         webglStageRef.current?.resize(w, h);
+
+        const cam = cameraRef.current;
+        const ls = liveStateRef.current;
+        if (
+          ls.cosmicTier === 'supercluster' &&
+          !ls.focusedSubjectId &&
+          !ls.focusedGalaxyId &&
+          !cam.autopilot
+        ) {
+          const overview = computeSuperclusterOverviewPose(0, w / h);
+          cam.pos = { ...overview.pos };
+          cam.yaw = overview.yaw;
+          cam.pitch = overview.pitch;
+          cam.targetYaw = overview.yaw;
+          cam.targetPitch = overview.pitch;
+        }
       }
     };
     syncSize();
     window.addEventListener('resize', syncSize);
     return () => window.removeEventListener('resize', syncSize);
   }, []);
+
+  // Auto-fade the quiet first-visit navigation whisper after 9 seconds or upon first flight action
+  useEffect(() => {
+    if (hasExploredYet) return;
+    const timer = window.setTimeout(() => setHasExploredYet(true), 9000);
+    return () => window.clearTimeout(timer);
+  }, [hasExploredYet]);
 
   // Respond to deep-linked initialSubjectId / initialSubtopicId prop updates
   const didMountDeepLinkRef = useRef(false);
@@ -293,8 +389,20 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         lookTargetEnd: pose.lookAt,
         targetSubjectId: cl.subjectId,
       });
+    } else {
+      const overview = computeSuperclusterOverviewPose(cam.yaw, viewportAspect);
+      setFocusedSubjectId(null);
+      setFocusedGalaxyId(null);
+      setFocusedStarId(null);
+      setPulledCousinStarId(null);
+      setCosmicTier('supercluster');
+      engageCosmicAutopilot(cam, {
+        kind: 'overview',
+        endPos: overview.pos,
+        lookTargetEnd: overview.lookAt,
+      });
     }
-  }, [initialSubjectId, initialSubtopicId, isCompactMobile, layout]);
+  }, [initialSubjectId, initialSubtopicId, isCompactMobile, viewportAspect, layout]);
 
   // Contextual cross-disciplinary bridges for the explorer's current star / galaxy / cluster neighborhood
   const contextualBridges = useMemo((): ConceptBridgeEdge[] => {
@@ -313,6 +421,14 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       );
       if (list.length > 0) return list;
     }
+    if (sheathGalaxyIdState && layout.galaxyById[sheathGalaxyIdState]) {
+      const list = graph.bridges.filter(
+        (b) =>
+          b.sourceSubtopicId === sheathGalaxyIdState ||
+          b.targetSubtopicId === sheathGalaxyIdState
+      );
+      if (list.length > 0) return list;
+    }
     if (focusedSubjectId) {
       const list = graph.bridges.filter(
         (b) =>
@@ -323,7 +439,15 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     }
     const curated = graph.bridges.filter((b) => b.isCuratedHighlight);
     return curated.length > 0 ? curated : graph.bridges;
-  }, [focusedStarId, focusedGalaxyId, focusedSubjectId, graph, layout.starById]);
+  }, [
+    focusedStarId,
+    focusedGalaxyId,
+    sheathGalaxyIdState,
+    focusedSubjectId,
+    graph,
+    layout.starById,
+    layout.galaxyById,
+  ]);
 
   const activeBridge: ConceptBridgeEdge | null = useMemo(() => {
     if (selectedBridgeId && graph.bridgeById[selectedBridgeId]) {
@@ -339,23 +463,24 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
   // Identify the "local" star and the beckoning "cousin" star for the active bridge
   const activeBridgeEndpoints = useMemo(() => {
     if (!activeBridge) return null;
+    const refGalaxyId = focusedGalaxyId ?? sheathGalaxyIdState;
     const sourceIsLocal =
       (focusedStarId && activeBridge.sourceLessonId === focusedStarId) ||
       (!focusedStarId &&
-        focusedGalaxyId &&
-        activeBridge.sourceSubtopicId === focusedGalaxyId) ||
+        refGalaxyId &&
+        activeBridge.sourceSubtopicId === refGalaxyId) ||
       (!focusedStarId &&
-        !focusedGalaxyId &&
+        !refGalaxyId &&
         focusedSubjectId &&
         activeBridge.sourceSubjectId === focusedSubjectId);
 
     const targetIsLocal =
       (focusedStarId && activeBridge.targetLessonId === focusedStarId) ||
       (!focusedStarId &&
-        focusedGalaxyId &&
-        activeBridge.targetSubtopicId === focusedGalaxyId) ||
+        refGalaxyId &&
+        activeBridge.targetSubtopicId === refGalaxyId) ||
       (!focusedStarId &&
-        !focusedGalaxyId &&
+        !refGalaxyId &&
         focusedSubjectId &&
         activeBridge.targetSubjectId === focusedSubjectId);
 
@@ -398,15 +523,100 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     activeBridge,
     focusedStarId,
     focusedGalaxyId,
+    sheathGalaxyIdState,
     focusedSubjectId,
     layout.galaxyById,
     layout.starById,
   ]);
 
+  // Floating Shared-Principle Labels anchored along Two-Color Braided Gossamer Bridges (Q13)
+  const floatingBridgeCallouts = useMemo((): FloatingBridgeCalloutItem[] => {
+    if (cosmicTier === 'galaxy') return [];
+
+    const hasActiveSpotlight = Boolean(
+      (sheathGalaxyIdState && layout.galaxyById[sheathGalaxyIdState]) ||
+        focusedSubjectId
+    );
+    // Keep narrow 390px mobile overview uncluttered at rest (bottom dock shows the principle);
+    // bloom floating bridge labels on mobile when highlighting a galaxy or inside a cluster.
+    if (isCompactMobile && !hasActiveSpotlight && cosmicTier === 'supercluster') {
+      return [];
+    }
+
+    const maxCount = isCompactMobile ? 2 : hasActiveSpotlight ? 3 : 2;
+
+    if (sheathGalaxyIdState && layout.galaxyById[sheathGalaxyIdState]) {
+      const matchingStreams = layout.galaxyStreams.filter(
+        (st) =>
+          st.galaxyA === sheathGalaxyIdState || st.galaxyB === sheathGalaxyIdState
+      );
+      if (matchingStreams.length > 0) {
+        return matchingStreams.slice(0, maxCount).flatMap((st) => {
+          const br = graph.bridgeById[st.featuredBridgeId];
+          if (!br) return [];
+          const subA = getSubjectById(st.subjectA)?.shortName ?? st.subjectA;
+          const subB = getSubjectById(st.subjectB)?.shortName ?? st.subjectB;
+          return [
+            {
+              id: `callout-${st.id}`,
+              bridge: br,
+              fromPos: st.fromPos,
+              ctrlPos: st.ctrlPos,
+              toPos: st.toPos,
+              label: st.sharedPrincipleTitle,
+              pairLabel: `${subA} ⇄ ${subB}`,
+              colorA: st.colorA,
+              colorB: st.colorB,
+            },
+          ];
+        });
+      }
+    }
+
+    const baseStreams = focusedSubjectId
+      ? layout.clusterStreams.filter(
+          (st) => st.subjectA === focusedSubjectId || st.subjectB === focusedSubjectId
+        )
+      : [
+          layout.clusterStreams[0],
+          layout.clusterStreams[3] ?? layout.clusterStreams[1],
+          layout.clusterStreams[5] ?? layout.clusterStreams[2],
+        ].filter(Boolean);
+
+    return baseStreams.slice(0, maxCount).flatMap((st) => {
+      const br = graph.bridgeById[st.featuredBridgeId];
+      if (!br) return [];
+      const subA = getSubjectById(st.subjectA)?.shortName ?? st.subjectA;
+      const subB = getSubjectById(st.subjectB)?.shortName ?? st.subjectB;
+      return [
+        {
+          id: `callout-${st.id}`,
+          bridge: br,
+          fromPos: st.fromPos,
+          ctrlPos: st.ctrlPos,
+          toPos: st.toPos,
+          label: st.sharedPrincipleTitle,
+          pairLabel: `${subA} ⇄ ${subB}`,
+          colorA: st.colorA,
+          colorB: st.colorB,
+        },
+      ];
+    });
+  }, [
+    cosmicTier,
+    isCompactMobile,
+    sheathGalaxyIdState,
+    focusedSubjectId,
+    layout.galaxyById,
+    layout.galaxyStreams,
+    layout.clusterStreams,
+    graph.bridgeById,
+  ]);
+
   // Beckoning Cousin Waypoints radiating along outgoing gossamer tendrils when inside a galaxy
   const beckoningWaypoints = useMemo(() => {
     if (cosmicTier !== 'galaxy' || pulledCousinStarId) return [];
-    return contextualBridges.slice(0, 4).map((br) => {
+    return contextualBridges.slice(0, isCompactMobile ? 2 : 4).map((br) => {
       const fromSource =
         (focusedStarId && br.sourceLessonId === focusedStarId) ||
         (!focusedStarId && br.sourceSubtopicId === focusedGalaxyId);
@@ -426,6 +636,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     });
   }, [
     cosmicTier,
+    isCompactMobile,
     pulledCousinStarId,
     contextualBridges,
     focusedStarId,
@@ -433,13 +644,25 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     layout.starById,
   ]);
 
-  // Ensure pulled cousin card is always included in the mounted 3D monolith card pool
+  // Ensure all cards of the active galaxy's Curved 3D Spatial Room Arc + pulled cousin card are mounted
   const effectiveMountedStarIds = useMemo(() => {
     const set = new Set(mountedStarIds);
+    if (focusedGalaxyId && layout.galaxyById[focusedGalaxyId]) {
+      for (const sid of layout.galaxyById[focusedGalaxyId].starIds) {
+        set.add(sid);
+      }
+    }
     if (focusedStarId && cosmicTier === 'galaxy') set.add(focusedStarId);
     if (pulledCousinStarId) set.add(pulledCousinStarId);
     return Array.from(set);
-  }, [mountedStarIds, focusedStarId, cosmicTier, pulledCousinStarId]);
+  }, [
+    mountedStarIds,
+    focusedGalaxyId,
+    layout.galaxyById,
+    focusedStarId,
+    cosmicTier,
+    pulledCousinStarId,
+  ]);
 
   const reducedMotion = useMemo(
     () =>
@@ -449,7 +672,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     []
   );
 
-  // ── Navigation & Flight Actions ──────────────────────────────────────────
+  // ── Navigation, Reversible Fly-Out & One-Thumb Depth Scrubber Actions ─────
 
   const triggerGlideSound = useCallback(
     (durationSec = 1.45) => {
@@ -462,26 +685,60 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
   );
 
   const handlePullBackOverview = useCallback(() => {
+    setHasExploredYet(true);
     const cam = cameraRef.current;
     if (pulledCousinStarId) {
       setPulledCousinStarId(null);
       pulledCousinAnimRef.current.starId = null;
       pulledCousinAnimRef.current.targetSlotPos = null;
       pulledCousinAnimRef.current.currentWorldPos = null;
+    }
+
+    const pose = computeSuperclusterOverviewPose(cam.yaw, viewportAspect);
+    setFocusedSubjectId(null);
+    setFocusedGalaxyId(null);
+    setFocusedStarId(null);
+    setSelectedBridgeId(null);
+    setCosmicTier('supercluster');
+    triggerGlideSound(1.3);
+    engageCosmicAutopilot(
+      cam,
+      {
+        kind: 'reverse-out',
+        endPos: pose.pos,
+        lookTargetEnd: pose.lookAt,
+      },
+      reducedMotion
+    );
+  }, [pulledCousinStarId, viewportAspect, reducedMotion, triggerGlideSound]);
+
+  /**
+   * Step-by-step reversible perspective Fly-Out (Q10):
+   *   • Comparing cousin card -> Releases cousin card back to galaxy arc
+   *   • Inside Galaxy (3D Card Arc) -> Reverses perspective straight out of the galaxy
+   *     into its parent Discipline Cluster so Odie sees neighboring galaxies around him!
+   *   • Inside Cluster -> Reverses perspective straight back out to the Grand Universe Overview!
+   */
+  const handleFlyOutStep = useCallback(() => {
+    setHasExploredYet(true);
+    const cam = cameraRef.current;
+
+    if (pulledCousinStarId) {
+      setPulledCousinStarId(null);
+      pulledCousinAnimRef.current.starId = null;
+      pulledCousinAnimRef.current.targetSlotPos = null;
+      pulledCousinAnimRef.current.currentWorldPos = null;
       if (focusedGalaxyId && layout.galaxyById[focusedGalaxyId]) {
-        const pose = computeGalaxyVantagePose(
-          layout.galaxyById[focusedGalaxyId],
-          cam.yaw,
-          isCompactMobile
-        );
+        const gal = layout.galaxyById[focusedGalaxyId];
+        const pose = computeGalaxyVantagePose(gal, cam.yaw, isCompactMobile);
         engageCosmicAutopilot(
           cam,
           {
             kind: 'galaxy',
             endPos: pose.pos,
             lookTargetEnd: pose.lookAt,
-            targetSubjectId: layout.galaxyById[focusedGalaxyId].subjectId,
-            targetGalaxyId: focusedGalaxyId,
+            targetSubjectId: gal.subjectId,
+            targetGalaxyId: gal.id,
           },
           reducedMotion
         );
@@ -489,33 +746,50 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       return;
     }
 
-    const pose = computeSuperclusterOverviewPose(cam.yaw);
-    setFocusedSubjectId(null);
-    setFocusedGalaxyId(null);
-    setFocusedStarId(null);
-    setSelectedBridgeId(null);
-    setCosmicTier('supercluster');
-    triggerGlideSound(1.35);
-    engageCosmicAutopilot(
-      cam,
-      {
-        kind: 'overview',
-        endPos: pose.pos,
-        lookTargetEnd: pose.lookAt,
-      },
-      reducedMotion
-    );
+    if (cosmicTier === 'galaxy' || focusedGalaxyId) {
+      const parentSubj =
+        (focusedGalaxyId && layout.galaxyById[focusedGalaxyId]?.subjectId) ||
+        focusedSubjectId ||
+        evaluateCosmicContext(layout, cam).nearestCluster.subjectId;
+      const cluster = layout.clusterById[parentSubj];
+      if (cluster) {
+        const pose = computeClusterVantagePose(cluster, cam.yaw, isCompactMobile);
+        setFocusedSubjectId(cluster.subjectId);
+        setFocusedGalaxyId(null);
+        setFocusedStarId(null);
+        setSelectedBridgeId(null);
+        setCosmicTier('cluster');
+        triggerGlideSound(1.25);
+        engageCosmicAutopilot(
+          cam,
+          {
+            kind: 'reverse-out',
+            endPos: pose.pos,
+            lookTargetEnd: pose.lookAt,
+            targetSubjectId: cluster.subjectId,
+          },
+          reducedMotion
+        );
+        return;
+      }
+    }
+
+    handlePullBackOverview();
   }, [
     pulledCousinStarId,
+    cosmicTier,
     focusedGalaxyId,
-    layout.galaxyById,
+    focusedSubjectId,
+    layout,
     isCompactMobile,
     reducedMotion,
     triggerGlideSound,
+    handlePullBackOverview,
   ]);
 
   const handleFlyToCluster = useCallback(
     (subjectId: SubjectId) => {
+      setHasExploredYet(true);
       const cluster = layout.clusterById[subjectId];
       if (!cluster) return;
       const cam = cameraRef.current;
@@ -528,10 +802,11 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       setSelectedBridgeId(null);
       setBridgeCycleIdx(0);
       setCosmicTier('cluster');
-      setMountedGalaxyIds((prev) =>
-        Array.from(new Set([...cluster.galaxyIds, ...prev])).slice(0, 22)
-      );
-      triggerGlideSound(1.4);
+      depthScrubRef.current.anchorSubjectId = subjectId;
+      if (cluster.galaxyIds[0]) {
+        depthScrubRef.current.anchorGalaxyId = cluster.galaxyIds[0];
+      }
+      triggerGlideSound(1.35);
       engageCosmicAutopilot(
         cam,
         {
@@ -548,6 +823,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
 
   const handleFlyToGalaxy = useCallback(
     (galaxyId: string, preferredStarId?: string | null) => {
+      setHasExploredYet(true);
       const galaxy = layout.galaxyById[galaxyId];
       if (!galaxy) return;
       const cam = cameraRef.current;
@@ -561,6 +837,8 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       setBridgeCycleIdx(0);
       setCosmicTier('galaxy');
       setMountedStarIds([...galaxy.starIds]);
+      depthScrubRef.current.anchorSubjectId = galaxy.subjectId;
+      depthScrubRef.current.anchorGalaxyId = galaxy.id;
       triggerGlideSound(1.35);
       engageCosmicAutopilot(
         cam,
@@ -580,6 +858,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
 
   const handleFocusStarCard = useCallback(
     (star: CosmicStarNode) => {
+      setHasExploredYet(true);
       const galaxy = layout.galaxyById[star.galaxyId];
       setPulledCousinStarId(null);
       pulledCousinAnimRef.current.starId = null;
@@ -596,29 +875,49 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
 
       if (galaxy) {
         const cam = cameraRef.current;
-        const d = vec3Distance(cam.pos, star.position);
-        if (d > 240 || d < 85) {
-          const pose = computeStarVantagePose(star, galaxy, cam.yaw, isCompactMobile);
-          engageCosmicAutopilot(
-            cam,
-            {
-              kind: 'star',
-              endPos: pose.pos,
-              lookTargetEnd: pose.lookAt,
-              durationSec: 0.88,
-              targetSubjectId: star.subjectId,
-              targetGalaxyId: galaxy.id,
-              targetStarId: star.id,
-            },
-            reducedMotion
-          );
-        }
+        const pose = computeStarVantagePose(star, galaxy, cam.yaw, isCompactMobile);
+        engageCosmicAutopilot(
+          cam,
+          {
+            kind: 'star',
+            endPos: pose.pos,
+            lookTargetEnd: pose.lookAt,
+            durationSec: 0.72,
+            targetSubjectId: star.subjectId,
+            targetGalaxyId: galaxy.id,
+            targetStarId: star.id,
+          },
+          reducedMotion
+        );
       }
     },
     [layout.galaxyById, soundMuted, isCompactMobile, reducedMotion]
   );
 
+  /**
+   * Steps along the warm golden sequential lesson path inside the current galaxy's
+   * Curved 3D Spatial Room Card Arc (`delta = -1` or `+1`).
+   */
+  const handleStepGoldenSequenceCard = useCallback(
+    (delta: number) => {
+      if (!focusedGalaxyId || !layout.galaxyById[focusedGalaxyId]) return;
+      const gal = layout.galaxyById[focusedGalaxyId];
+      if (gal.starIds.length === 0) return;
+      const curIdx = focusedStarId ? gal.starIds.indexOf(focusedStarId) : 0;
+      const safeCur = curIdx >= 0 ? curIdx : 0;
+      const nextIdx =
+        ((safeCur + delta) % gal.starIds.length + gal.starIds.length) %
+        gal.starIds.length;
+      const nextStar = layout.starById[gal.starIds[nextIdx]];
+      if (nextStar) {
+        handleFocusStarCard(nextStar);
+      }
+    },
+    [focusedGalaxyId, focusedStarId, layout.galaxyById, layout.starById, handleFocusStarCard]
+  );
+
   const handleToggleCompareCousin = useCallback(() => {
+    setHasExploredYet(true);
     if (pulledCousinStarId) {
       setPulledCousinStarId(null);
       pulledCousinAnimRef.current.starId = null;
@@ -636,7 +935,6 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     if (!homeGal) return;
 
     const cam = cameraRef.current;
-    // Frame both 3D monoliths symmetrically side-by-side right in front of the home star's 3D perch!
     const standPose = computeStarVantagePose(homeStar, homeGal, cam.yaw, isCompactMobile);
     const tempBasis = getCosmicCameraBasis({
       yaw: standPose.yaw,
@@ -652,7 +950,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     const pairStandOff = isCompactMobile ? 252 : 204;
     const pairCamPos = vec3Add(
       pairMidpoint,
-      vec3Scale(homeGal.discNormal, pairStandOff)
+      vec3Scale(homeGal.approachNormal, pairStandOff)
     );
 
     setFocusedSubjectId(homeStar.subjectId);
@@ -697,6 +995,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
 
   const handleRideGossamerStrand = useCallback(
     (bridgeOverride?: ConceptBridgeEdge) => {
+      setHasExploredYet(true);
       const br = bridgeOverride ?? activeBridge;
       if (!br) return;
       const cam = cameraRef.current;
@@ -719,6 +1018,8 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         setSelectedBridgeId(br.id);
         setCosmicTier('galaxy');
         setMountedStarIds([...result.destinationGalaxy.starIds]);
+        depthScrubRef.current.anchorSubjectId = result.destinationGalaxy.subjectId;
+        depthScrubRef.current.anchorGalaxyId = result.destinationGalaxy.id;
         triggerGlideSound(1.65);
       }
     },
@@ -756,18 +1057,149 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     [contextualBridges, activeBridge, bridgeCycleIdx, pulledCousinStarId]
   );
 
+  // ── Ergonomic Right-Thumb Flight Depth Scrubber Handlers (Q11) ────────────
+
+  const resolveActiveDepthAnchor = useCallback((): {
+    subjectId: SubjectId;
+    galaxyId: string;
+  } => {
+    if (focusedGalaxyId && layout.galaxyById[focusedGalaxyId]) {
+      const g = layout.galaxyById[focusedGalaxyId];
+      return { subjectId: g.subjectId, galaxyId: g.id };
+    }
+    if (reticleGalaxyId && layout.galaxyById[reticleGalaxyId]) {
+      const g = layout.galaxyById[reticleGalaxyId];
+      return { subjectId: g.subjectId, galaxyId: g.id };
+    }
+    if (focusedSubjectId && layout.clusterById[focusedSubjectId]) {
+      const c = layout.clusterById[focusedSubjectId];
+      return {
+        subjectId: c.subjectId,
+        galaxyId: c.galaxyIds[0] ?? layout.galaxies[0].id,
+      };
+    }
+    const snap = resolveFlightReticleHeading(layout, cameraRef.current);
+    return {
+      subjectId: snap.targetCluster.subjectId,
+      galaxyId: snap.targetGalaxy.id,
+    };
+  }, [
+    focusedGalaxyId,
+    reticleGalaxyId,
+    focusedSubjectId,
+    layout,
+  ]);
+
+  const applyDepthScrubFromClientY = useCallback(
+    (clientY: number) => {
+      const trackEl = depthTrackRef.current;
+      if (!trackEl) return;
+      const rect = trackEl.getBoundingClientRect();
+      if (rect.height <= 4) return;
+      // Top of rail = Universe (0.0), middle = Cluster (0.5), bottom = Galaxy Cards (1.0)
+      const depth01 = clamp((clientY - rect.top) / rect.height, 0, 1);
+      const scrub = depthScrubRef.current;
+      scrub.currentDepth01 = depth01;
+
+      const cam = cameraRef.current;
+      cancelAutopilotOnManualInput(cam);
+      const pose = computeReversiblePerspectivePoseAtDepth(
+        layout,
+        depth01,
+        scrub.anchorSubjectId,
+        scrub.anchorGalaxyId,
+        cam.yaw,
+        viewportAspect,
+        isCompactMobile
+      );
+      cam.pos = { ...pose.pos };
+      cam.yaw = pose.yaw;
+      cam.pitch = pose.pitch;
+      cam.targetYaw = pose.yaw;
+      cam.targetPitch = pose.pitch;
+      cam.velocity = { x: 0, y: 0, z: 0 };
+
+      if (pose.tier !== cosmicTier) {
+        setCosmicTier(pose.tier);
+      }
+      if (pose.tier === 'galaxy') {
+        const g = layout.galaxyById[scrub.anchorGalaxyId];
+        if (g) {
+          setFocusedSubjectId(g.subjectId);
+          setFocusedGalaxyId(g.id);
+          setFocusedStarId((prev) =>
+            prev && g.starIds.includes(prev) ? prev : (g.starIds[0] ?? null)
+          );
+          setMountedStarIds([...g.starIds]);
+        }
+      } else if (pose.tier === 'cluster') {
+        setFocusedSubjectId(scrub.anchorSubjectId);
+        setFocusedGalaxyId(null);
+        setFocusedStarId(null);
+      } else {
+        setFocusedSubjectId(null);
+        setFocusedGalaxyId(null);
+        setFocusedStarId(null);
+      }
+    },
+    [layout, viewportAspect, isCompactMobile, cosmicTier]
+  );
+
+  const handleDepthTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    setHasExploredYet(true);
+    const anchor = resolveActiveDepthAnchor();
+    depthScrubRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      anchorSubjectId: anchor.subjectId,
+      anchorGalaxyId: anchor.galaxyId,
+      currentDepth01: depthScrubRef.current.currentDepth01,
+    };
+    if (pulledCousinStarId) {
+      setPulledCousinStarId(null);
+      pulledCousinAnimRef.current.starId = null;
+    }
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic test pointers
+    }
+    applyDepthScrubFromClientY(e.clientY);
+  };
+
+  const handleDepthTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (
+      !depthScrubRef.current.active ||
+      depthScrubRef.current.pointerId !== e.pointerId
+    ) {
+      return;
+    }
+    e.stopPropagation();
+    applyDepthScrubFromClientY(e.clientY);
+  };
+
+  const handleDepthTrackPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (depthScrubRef.current.pointerId !== e.pointerId) return;
+    e.stopPropagation();
+    depthScrubRef.current.active = false;
+    depthScrubRef.current.pointerId = null;
+  };
+
   // ── Window Keyboard Flight Controls (WASD + Arrows + Space/E/Q + H + Escape) ─
   const latestUiActionsRef = useRef({
-    handlePullBackOverview,
+    handleFlyOutStep,
     handleCycleBridge,
+    handleStepGoldenSequenceCard,
     pulledCousinStarId,
     cosmicTier,
     focusedSubjectId,
     focusedGalaxyId,
   });
   latestUiActionsRef.current = {
-    handlePullBackOverview,
+    handleFlyOutStep,
     handleCycleBridge,
+    handleStepGoldenSequenceCard,
     pulledCousinStarId,
     cosmicTier,
     focusedSubjectId,
@@ -822,7 +1254,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     const onKeyDown = (e: KeyboardEvent) => {
       if (isTypingElement(e.target)) return;
       if (e.code === 'Space' && e.target instanceof HTMLButtonElement) {
-        return; // Allow Spacebar activation when a button is keyboard-focused
+        return;
       }
       if (e.key === 'h' || e.key === 'H') {
         setDockCollapsed((prev) => !prev);
@@ -836,7 +1268,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
           act.focusedSubjectId ||
           act.focusedGalaxyId
         ) {
-          act.handlePullBackOverview();
+          act.handleFlyOutStep();
         }
         return;
       }
@@ -849,6 +1281,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         return;
       }
       if (setKey(e.code, e.key, true)) {
+        setHasExploredYet(true);
         if (e.code === 'Space' || e.key.startsWith('Arrow')) {
           e.preventDefault();
         }
@@ -893,8 +1326,9 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     activeBridge,
     pulledCousinStarId,
     beckoningWaypoints,
+    floatingBridgeCallouts,
     effectiveMountedStarIds,
-    mountedGalaxyIds,
+    primaryClusterGalaxySet,
     isCompactMobile,
     dockCollapsed,
     soundMuted,
@@ -907,8 +1341,9 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     activeBridge,
     pulledCousinStarId,
     beckoningWaypoints,
+    floatingBridgeCallouts,
     effectiveMountedStarIds,
-    mountedGalaxyIds,
+    primaryClusterGalaxySet,
     isCompactMobile,
     dockCollapsed,
     soundMuted,
@@ -977,7 +1412,10 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     let elapsedSec = 0;
     let poolSyncAccumSec = 0.2;
     let lastStarPoolKey = '';
-    let lastGalaxyPoolKey = '';
+    let lastReticleGalId = '';
+    let lastSheathGalId: string | null = null;
+    let lastInFlightBool = false;
+    let cumulativeSpinPhase = 0;
     let disposed = false;
 
     const tick = (nowMs: number) => {
@@ -1011,16 +1449,25 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       // 1. Evaluate continuous 3D cosmic proximity context
       const ctxSnap = evaluateCosmicContext(layout, cam);
 
-      // 2. Step 6-DOF Free-Flight Camera & Autopilot Spline
-      const flightMetrics = stepCosmicFlightCamera(cam, dtSec, {
-        keys: keysRef.current,
-        isPointerDragging: skyDragRef.current.isDragging,
-        nearestGalaxyDist: ctxSnap.nearestGalaxyDist,
-        reducedMotion,
-      });
+      // 2. Step 6-DOF Free-Flight Camera & Autopilot Spline (unless actively thumb-scrubbing depth)
+      const flightMetrics = depthScrubRef.current.active
+        ? { speed: 0, turnRate: 0, isMoving: true }
+        : stepCosmicFlightCamera(cam, dtSec, {
+            keys: keysRef.current,
+            isPointerDragging: skyDragRef.current.isDragging,
+            nearestGalaxyDist: ctxSnap.nearestGalaxyDist,
+            reducedMotion,
+          });
+
+      const inFlightNow =
+        Boolean(cam.autopilot?.active) || flightMetrics.speed > 26;
+      if (inFlightNow !== lastInFlightBool) {
+        lastInFlightBool = inFlightNow;
+        setIsCameraInFlight(inFlightNow);
+      }
 
       // Synchronize discrete cosmic scale tier & serendipitous neighborhood focus on smooth arrival
-      if (!cam.autopilot) {
+      if (!cam.autopilot && !depthScrubRef.current.active) {
         if (ctxSnap.tier !== ls.cosmicTier && !ls.pulledCousinStarId) {
           setCosmicTier(ctxSnap.tier);
           if (ctxSnap.tier === 'galaxy') {
@@ -1053,11 +1500,42 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         }
       }
 
-      // Periodically refresh mounted DOM pools (~6 Hz) when flying freely through space
+      // 2B. Resolve Soft 3D Flight Reticle Target & Cosmic-Web Gossamer Sheath / Cousin Flares (Q6 & Q8)
+      const reticleSnap = resolveFlightReticleHeading(layout, cam, {
+        hoveredGalaxyId: hoverRef.current.galaxyId,
+        hoveredSubjectId: hoverRef.current.subjectId,
+        focusedGalaxyId: ls.focusedGalaxyId,
+        focusedSubjectId: ls.focusedSubjectId,
+        allowReticleAutoSheath: inFlightNow || ctxSnap.tier !== 'supercluster',
+      });
+
+      if (reticleSnap.targetGalaxy.id !== lastReticleGalId) {
+        lastReticleGalId = reticleSnap.targetGalaxy.id;
+        setReticleGalaxyId(reticleSnap.targetGalaxy.id);
+      }
+      if (reticleSnap.sheathActiveGalaxyId !== lastSheathGalId) {
+        lastSheathGalId = reticleSnap.sheathActiveGalaxyId;
+        setSheathGalaxyIdState(reticleSnap.sheathActiveGalaxyId);
+      }
+
+      // Update One-Thumb Flight Depth Scrubber indicator smoothly at 60fps via DOM ref
+      const liveDepth01 = depthScrubRef.current.active
+        ? depthScrubRef.current.currentDepth01
+        : computeCosmicDepthProgress(layout, cam, vw / vh);
+      if (!depthScrubRef.current.active) {
+        depthScrubRef.current.currentDepth01 = liveDepth01;
+      }
+      if (depthThumbKnobRef.current) {
+        depthThumbKnobRef.current.style.top = `${(liveDepth01 * 100).toFixed(1)}%`;
+      }
+      if (depthFillBarRef.current) {
+        depthFillBarRef.current.style.height = `${(liveDepth01 * 100).toFixed(1)}%`;
+      }
+
+      // Periodically refresh mounted nearby star pool (~6 Hz) when flying freely through space
       if (poolSyncAccumSec >= 0.16) {
         poolSyncAccumSec = 0;
 
-        // Nearest blooming stars (< 425 units)
         const nearbyStars: Array<{ id: string; d: number }> = [];
         for (let i = 0; i < layout.stars.length; i++) {
           const s = layout.stars[i];
@@ -1070,28 +1548,11 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
           }
         }
         nearbyStars.sort((a, b) => a.d - b.d);
-        const topStarIds = nearbyStars.slice(0, 10).map((x) => x.id);
+        const topStarIds = nearbyStars.slice(0, 12).map((x) => x.id);
         const starKey = topStarIds.slice().sort().join(',');
         if (starKey !== lastStarPoolKey) {
           lastStarPoolKey = starKey;
           setMountedStarIds(topStarIds);
-        }
-
-        // Nearest subtopic galaxy anchors (< 1360 units)
-        const nearbyGals: Array<{ id: string; d: number }> = [];
-        for (let i = 0; i < layout.galaxies.length; i++) {
-          const g = layout.galaxies[i];
-          const d = vec3Distance(cam.pos, g.position);
-          if (d < 1360 || g.subjectId === ls.focusedSubjectId) {
-            nearbyGals.push({ id: g.id, d });
-          }
-        }
-        nearbyGals.sort((a, b) => a.d - b.d);
-        const topGalIds = nearbyGals.slice(0, 18).map((x) => x.id);
-        const galKey = topGalIds.slice().sort().join(',');
-        if (galKey !== lastGalaxyPoolKey) {
-          lastGalaxyPoolKey = galKey;
-          setMountedGalaxyIds(topGalIds);
         }
       }
 
@@ -1117,7 +1578,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         }
       }
 
-      // 4. Sync Highlights & Render Three.js WebGL 360° Cosmic Universe
+      // 4. Sync Highlights (including Silky Cosmic-Web Sheath & Flaring Cousin Galaxies) & Render Three.js
       webglStage.syncHighlights({
         focusedSubjectId: ls.focusedSubjectId,
         focusedGalaxyId: ls.focusedGalaxyId,
@@ -1125,15 +1586,20 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         hoveredSubjectId: hoverRef.current.subjectId,
         hoveredGalaxyId: hoverRef.current.galaxyId,
         hoveredStreamId: hoverRef.current.streamId,
+        sheathGalaxyId: reticleSnap.sheathActiveGalaxyId,
+        flaringCousinGalaxyIds: reticleSnap.flaringCousinGalaxyIds,
         activeBridgeId: ls.activeBridge?.id ?? null,
         pulledCousinStarId: ls.pulledCousinStarId,
         pulledCousinWorldPos: livePulledWorldPos,
       });
       webglStage.renderFrame(cam, elapsedSec, reducedMotion);
 
-      // 5. Step & Project Active 3D Volumetric Monolith Star Cards (Kugel Spin + Continuous 3D Bloom)
+      // 5. Step & Project Active 3D Volumetric Monolith Star Cards along the Curved 3D Spatial Room Arc
       let maxSpinSpeed = 0;
       let maxSlip = 0;
+      let fastestSpinNx = 0.5;
+      let fastestSpinNy = 0.5;
+      let fastestOverdrive = 0;
       const isComparingPair = Boolean(ls.pulledCousinStarId);
 
       for (const starId of ls.effectiveMountedStarIds) {
@@ -1149,17 +1615,19 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
 
         stepCardSpinPhysics(spinBody, physicsDtSec, { reducedMotion });
         const angSpeed = getAngularSpeed(spinBody);
-        if (angSpeed > maxSpinSpeed) maxSpinSpeed = angSpeed;
         if (spinBody.slipIntensity > maxSlip) maxSlip = spinBody.slipIntensity;
 
         if (spinBody.crossedZeroOnClash) {
           tactileRef.current?.onMomentumTurnaround(ls.soundMuted);
+          if (odieSpinObsRef.current) odieSpinObsRef.current.clashNonce += 1;
         }
         if (spinBody.enteredOverdrive) {
           tactileRef.current?.onEnterOverdrive(ls.soundMuted);
+          if (odieSpinObsRef.current) odieSpinObsRef.current.overdriveNonce += 1;
         }
         if (spinBody.settledDetent) {
           tactileRef.current?.onSettleDetent(ls.soundMuted);
+          if (odieSpinObsRef.current) odieSpinObsRef.current.settleNonce += 1;
         }
         if (spinBody.isGrabbed && spinBody.slipIntensity > 0.22) {
           tactileRef.current?.onMomentumSlipFrame(spinBody.slipIntensity, nowMs);
@@ -1171,21 +1639,25 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         const bloom = isPulledCard ? 1 : computeStarMonolithBloom(dist);
         const proj = projectCosmicPointToScreen(worldPos, cam, vw, vh);
 
+        if (angSpeed > maxSpinSpeed) {
+          maxSpinSpeed = angSpeed;
+          fastestSpinNx = clamp(proj.sx / Math.max(1, vw), 0, 1);
+          fastestSpinNy = clamp(proj.sy / Math.max(1, vh), 0, 1);
+          fastestOverdrive = spinBody.overdrive;
+        }
+
         if (bloom <= 0.025 || !proj.inFront || !proj.inViewport) {
           writeOverlayStyle(cardBtn, '', '0', 'none', '1');
           continue;
         }
 
-        // Scale smoothly with true 3D perspective + bloom morph curve
         const baseScale = ls.isCompactMobile
-          ? clamp(proj.perspectiveScale * 0.24, 0.42, 1.04)
-          : clamp(proj.perspectiveScale * 0.25, 0.44, 1.12);
+          ? clamp(proj.perspectiveScale * 0.21, 0.38, 0.94)
+          : clamp(proj.perspectiveScale * 0.23, 0.42, 1.06);
         const morphScale = baseScale * (0.26 + 0.74 * bloom);
         const liftScale = 1 + spinBody.grabLift * 0.045;
         const finalScale = morphScale * liftScale;
 
-        // Preserve opacity: 1 whenever bloom >= 0.85 (and not background-dimmed during pair compare)
-        // so Chromium/WebKit keeps full unflattened 16px preserve-3d extrusion!
         const isPairForeground =
           !isComparingPair ||
           starId === ls.focusedStarId ||
@@ -1223,7 +1695,6 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
           zIdx
         );
 
-        // Sync tactile 3D slice & engraved rear tablet attributes only when changed
         const spinActive = angSpeed > 0.14 || Math.abs(1 - Math.abs(spinBody.q.w)) > 0.002;
         const rearVisible = getFrontNormalZ(spinBody.q) < 0.08;
         const overdriveOn = spinBody.overdrive > 0.06;
@@ -1248,140 +1719,94 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         }
       }
 
+      // Stream live 3D card-spin telemetry to Perched Odie inside the galaxy!
+      cumulativeSpinPhase += maxSpinSpeed * physicsDtSec;
+      if (odieSpinObsRef.current) {
+        odieSpinObsRef.current.active = maxSpinSpeed > 0.25;
+        odieSpinObsRef.current.cardNx = fastestSpinNx;
+        odieSpinObsRef.current.cardNy = fastestSpinNy;
+        odieSpinObsRef.current.angularSpeed = maxSpinSpeed;
+        odieSpinObsRef.current.spinPhaseRad = cumulativeSpinPhase;
+        odieSpinObsRef.current.overdrive = fastestOverdrive;
+      }
+
       tactileRef.current?.syncContinuousHydrostaticAudio(
         maxSpinSpeed,
         maxSlip,
         ls.soundMuted
       );
 
-      // 6. Project Semantic Cluster, Galaxy, & Beckoning Cousin Waypoint Anchors
-      const safeTop = ls.isCompactMobile ? 56 : 68;
+      // 6. Project Semantic Cluster Titles, All 60 Subtle Galaxy Names, Reticle & Bridge Labels
+      const safeTop = ls.isCompactMobile ? 54 : 66;
       const safeBottom =
         vh -
         (ls.dockCollapsed
-          ? 56
+          ? 52
           : ls.isCompactMobile
-            ? 96
-            : 168);
-      const safeMarginX = ls.isCompactMobile ? 16 : 28;
+            ? 88
+            : 156);
+      const safeLeft = ls.isCompactMobile ? 14 : 24;
+      // Leave right margin clear of the One-Thumb Flight Depth Scrubber rail!
+      const safeRight = vw - (ls.isCompactMobile ? 56 : 76);
 
-      // 6A. 8 Galaxy Cluster Anchors
+      // 6A. 8 Galaxy Cluster Titles
       const clusterBoxes: Array<ScreenLabelBox & { sc: number; op: string; zi: string }> = [];
-      const suppressDistantLabelsForCards = ctxSnap.nearestGalaxyDist < 260;
+      const suppressDistantLabelsForCards =
+        ls.cosmicTier === 'galaxy' || ctxSnap.nearestGalaxyDist < 340;
 
       for (const cluster of layout.clusters) {
         const btn = clusterBtnRefs.current[cluster.subjectId];
         if (!btn) continue;
+        if (suppressDistantLabelsForCards) {
+          writeOverlayStyle(btn, '', '0', 'none', '1');
+          continue;
+        }
         const dist = vec3Distance(cam.pos, cluster.position);
-        let alpha = computeClusterAnchorAlpha(dist);
-        if (suppressDistantLabelsForCards) alpha *= 0.22;
+        const alpha = computeClusterAnchorAlpha(dist);
 
         const p = projectCosmicPointToScreen(cluster.position, cam, vw, vh);
         if (
           alpha < 0.06 ||
           !p.inFront ||
-          p.sx < 20 ||
-          p.sx > vw - 20 ||
-          p.sy < safeTop - 16 ||
-          p.sy > safeBottom + 16
+          p.sx < 14 ||
+          p.sx > vw - 14 ||
+          p.sy < safeTop - 18 ||
+          p.sy > safeBottom + 18
         ) {
           writeOverlayStyle(btn, '', '0', 'none', '1');
           continue;
         }
 
-        const sc = clamp(p.perspectiveScale * 0.85, 0.8, 1.08);
+        const sc = clamp(p.perspectiveScale * 0.85, 0.78, 1.06);
         clusterBoxes.push({
           id: cluster.subjectId,
-          x: p.sx,
-          y: p.sy,
-          halfW: (ls.isCompactMobile ? 58 : 88) * sc,
-          halfH: 22 * sc,
+          x: clamp(p.sx, safeLeft + 44, safeRight - 44),
+          // Position slightly above the cluster core so surrounding subtopic galaxy discs breathe cleanly
+          y: clamp(p.sy - 20 * sc, safeTop + 14, Math.max(safeTop + 40, safeBottom - 14)),
+          halfW: (ls.isCompactMobile ? 52 : 86) * sc,
+          halfH: 20 * sc,
           sc,
           op: alpha.toFixed(2),
-          zi: String(Math.max(15, Math.round(90 - dist / 45))),
+          zi: String(Math.max(40, Math.round(98 - dist / 45))),
         });
       }
 
       const relaxedClusters = resolveScreenLabelCollisions(
         clusterBoxes,
         {
-          minX: safeMarginX,
-          maxX: vw - safeMarginX,
+          minX: safeLeft,
+          maxX: Math.max(safeLeft + 100, safeRight),
           minY: safeTop,
           maxY: Math.max(safeTop + 60, safeBottom),
         },
         2
       );
+      const placedClusterMap = new Map<string, ScreenLabelBox>();
       for (let i = 0; i < relaxedClusters.length; i++) {
         const box = relaxedClusters[i];
+        placedClusterMap.set(box.id, box);
         const meta = clusterBoxes[i];
         const btn = clusterBtnRefs.current[box.id];
-        if (!btn || !meta) continue;
-        const tf = `translate3d(${box.x.toFixed(1)}px, ${box.y.toFixed(
-          1
-        )}px, 0) translate(-50%, -50%) scale(${meta.sc.toFixed(2)})`;
-        writeOverlayStyle(
-          btn,
-          tf,
-          meta.op,
-          Number(meta.op) > 0.28 ? 'auto' : 'none',
-          meta.zi
-        );
-      }
-
-      // 6B. Nearby Subtopic Galaxy Anchors
-      const galaxyBoxes: Array<ScreenLabelBox & { sc: number; op: string; zi: string }> = [];
-      for (const galId of ls.mountedGalaxyIds) {
-        const btn = galaxyBtnRefs.current[galId];
-        const gal = layout.galaxyById[galId];
-        if (!btn || !gal) continue;
-
-        const dist = vec3Distance(cam.pos, gal.position);
-        let alpha = computeGalaxyAnchorAlpha(dist);
-        if (suppressDistantLabelsForCards && gal.id !== ls.focusedGalaxyId) {
-          alpha *= 0.15;
-        }
-
-        const p = projectCosmicPointToScreen(gal.position, cam, vw, vh);
-        if (
-          alpha < 0.08 ||
-          !p.inFront ||
-          p.sx < 24 ||
-          p.sx > vw - 24 ||
-          p.sy < safeTop - 12 ||
-          p.sy > safeBottom + 12
-        ) {
-          writeOverlayStyle(btn, '', '0', 'none', '1');
-          continue;
-        }
-
-        const sc = clamp(p.perspectiveScale * 0.58, 0.82, 1.06);
-        galaxyBoxes.push({
-          id: gal.id,
-          x: p.sx,
-          y: p.sy,
-          halfW: (ls.isCompactMobile ? 68 : 92) * sc,
-          halfH: 19 * sc,
-          sc,
-          op: alpha.toFixed(2),
-          zi: String(Math.max(30, Math.round(115 - dist / 25))),
-        });
-      }
-
-      const relaxedGalaxies = resolveScreenLabelCollisions(
-        galaxyBoxes,
-        {
-          minX: safeMarginX,
-          maxX: vw - safeMarginX,
-          minY: safeTop,
-          maxY: Math.max(safeTop + 60, safeBottom),
-        },
-        3
-      );
-      for (let i = 0; i < relaxedGalaxies.length; i++) {
-        const box = relaxedGalaxies[i];
-        const meta = galaxyBoxes[i];
-        const btn = galaxyBtnRefs.current[box.id];
         if (!btn || !meta) continue;
         const tf = `translate3d(${box.x.toFixed(1)}px, ${box.y.toFixed(
           1
@@ -1395,7 +1820,227 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         );
       }
 
-      // 6C. Beckoning Cousin Waypoint Anchors along Outgoing Feathery Tendrils
+      // 6B. All 60 Subtle Subtopic Galaxy Names (Q7)
+      const flaringSet = new Set(reticleSnap.flaringCousinGalaxyIds);
+      const galaxyBoxes: Array<ScreenLabelBox & { sc: number; op: string; zi: string }> = [];
+
+      for (const gal of layout.galaxies) {
+        const btn = galaxyBtnRefs.current[gal.id];
+        if (!btn) continue;
+
+        if (suppressDistantLabelsForCards) {
+          writeOverlayStyle(btn, '', '0', 'none', '1');
+          continue;
+        }
+
+        const isSheathed = reticleSnap.sheathActiveGalaxyId === gal.id;
+        const isFlaring = flaringSet.has(gal.id);
+        const isHighlightedOrFlaring = isSheathed || isFlaring;
+
+        const hlAttr = isSheathed ? 'sheath' : isFlaring ? 'flare' : 'idle';
+        if (btn.dataset.gossamerState !== hlAttr) {
+          btn.dataset.gossamerState = hlAttr;
+        }
+
+        // On narrow mobile portrait (<720px) at full supercluster pullback, keep the 8 Cluster Titles
+        // and 60 glowing JWST spiral discs completely uncluttered at rest, blooming galaxy names when
+        // highlighted/flaring or as soon as you tap a cluster / slide closer (<1450 units).
+        const dist = vec3Distance(cam.pos, gal.position);
+        if (
+          ls.isCompactMobile &&
+          ctxSnap.tier === 'supercluster' &&
+          dist > 1450 &&
+          !isHighlightedOrFlaring &&
+          gal.subjectId !== ls.focusedSubjectId
+        ) {
+          writeOverlayStyle(btn, '', '0', 'none', '1');
+          continue;
+        }
+
+        const alpha = computeGalaxyAnchorAlpha(dist, isHighlightedOrFlaring);
+
+        const p = projectCosmicPointToScreen(gal.position, cam, vw, vh);
+        if (
+          alpha < 0.08 ||
+          !p.inFront ||
+          p.sx < 14 ||
+          p.sx > safeRight + 14 ||
+          p.sy < safeTop - 10 ||
+          p.sy > safeBottom + 10
+        ) {
+          writeOverlayStyle(btn, '', '0', 'none', '1');
+          continue;
+        }
+
+        const sc = clamp(
+          p.perspectiveScale * 0.56,
+          ls.isCompactMobile ? 0.76 : 0.8,
+          1.06
+        );
+        let gx = clamp(p.sx, safeLeft + 36, safeRight - 36);
+        // Offset label gently below the galaxy's golden core & dark dust lanes so the JWST spiral art shines!
+        let labelY = p.sy + (isHighlightedOrFlaring ? 19 : 15) * sc;
+
+        // Pre-clear against any nearby placed Cluster Title card so star-chart galaxy names never brush a cluster header!
+        for (const clBox of placedClusterMap.values()) {
+          if (
+            Math.abs(gx - clBox.x) < clBox.halfW + 46 &&
+            Math.abs(labelY - clBox.y) < clBox.halfH + 13
+          ) {
+            if (labelY >= clBox.y) {
+              labelY = clBox.y + clBox.halfH + 14;
+            } else {
+              labelY = clBox.y - clBox.halfH - 14;
+            }
+          }
+        }
+
+        galaxyBoxes.push({
+          id: gal.id,
+          x: gx,
+          y: labelY,
+          halfW: (ls.isCompactMobile ? 50 : 60) * sc,
+          halfH: 10.5 * sc,
+          sc,
+          op: alpha.toFixed(2),
+          zi: String(
+            isSheathed
+              ? 135
+              : isFlaring
+                ? 125
+                : Math.max(22, Math.round(88 - dist / 40))
+          ),
+        });
+      }
+
+      // Seed collision boxes with placed cluster titles so galaxy names never overlap cluster headers
+      const combinedSeeds: ScreenLabelBox[] = [
+        ...relaxedClusters.map((c) => ({
+          id: `cl-${c.id}`,
+          x: c.x,
+          y: c.y,
+          halfW: c.halfW + 8,
+          halfH: c.halfH + 5,
+        })),
+        ...galaxyBoxes,
+      ];
+
+      const relaxedCombined = resolveScreenLabelCollisions(
+        combinedSeeds,
+        {
+          minX: safeLeft,
+          maxX: Math.max(safeLeft + 100, safeRight),
+          minY: safeTop + 6,
+          maxY: Math.max(safeTop + 60, safeBottom - 6),
+        },
+        3
+      );
+      const clusterOffset = relaxedClusters.length;
+      for (let i = 0; i < galaxyBoxes.length; i++) {
+        const box = relaxedCombined[clusterOffset + i];
+        const meta = galaxyBoxes[i];
+        const btn = galaxyBtnRefs.current[meta.id];
+        if (!btn || !box) continue;
+        const tf = `translate3d(${box.x.toFixed(1)}px, ${box.y.toFixed(
+          1
+        )}px, 0) translate(-50%, -50%) scale(${meta.sc.toFixed(2)})`;
+        writeOverlayStyle(
+          btn,
+          tf,
+          meta.op,
+          Number(meta.op) > 0.25 ? 'auto' : 'none',
+          meta.zi
+        );
+      }
+
+      // 6C. Soft 3D Flight Reticle Previewing Upcoming Galaxy & Cross-Disciplinary Bridges (Q8)
+      const retEl = reticleOverlayRef.current;
+      if (retEl) {
+        const showReticle =
+          !suppressDistantLabelsForCards &&
+          !ls.pulledCousinStarId &&
+          (inFlightNow ||
+            Boolean(hoverRef.current.galaxyId) ||
+            ctxSnap.tier === 'cluster');
+        if (!showReticle) {
+          writeOverlayStyle(retEl, '', '0', 'none', '1');
+        } else {
+          const rp = projectCosmicPointToScreen(
+            reticleSnap.targetGalaxy.position,
+            cam,
+            vw,
+            vh
+          );
+          if (
+            !rp.inFront ||
+            rp.sx < safeLeft + 24 ||
+            rp.sx > safeRight - 24 ||
+            rp.sy < safeTop + 20 ||
+            rp.sy > safeBottom - 24
+          ) {
+            writeOverlayStyle(retEl, '', '0', 'none', '1');
+          } else {
+            const rAlpha = clamp(
+              hoverRef.current.galaxyId
+                ? 0.96
+                : inFlightNow
+                  ? 0.92
+                  : 0.45 + reticleSnap.alignment01 * 0.5,
+              0,
+              0.96
+            );
+            const tf = `translate3d(${rp.sx.toFixed(1)}px, ${rp.sy.toFixed(
+              1
+            )}px, 0) translate(-50%, -50%)`;
+            writeOverlayStyle(retEl, tf, rAlpha.toFixed(2), 'none', '142');
+          }
+        }
+      }
+
+      // 6D. Floating Shared-Principle Labels on Two-Color Braided Gossamer Bridges (Q13)
+      for (const item of ls.floatingBridgeCallouts) {
+        const btn = bridgeCalloutBtnRefs.current[item.id];
+        if (!btn) continue;
+        if (suppressDistantLabelsForCards) {
+          writeOverlayStyle(btn, '', '0', 'none', '1');
+          continue;
+        }
+        const midWorld = evalQuadraticBezier3D(
+          item.fromPos,
+          item.ctrlPos,
+          item.toPos,
+          0.5
+        );
+        const p = projectCosmicPointToScreen(midWorld, cam, vw, vh);
+        if (
+          !p.inFront ||
+          p.sx < safeLeft + 46 ||
+          p.sx > safeRight - 46 ||
+          p.sy < safeTop + 20 ||
+          p.sy > safeBottom - 20
+        ) {
+          writeOverlayStyle(btn, '', '0', 'none', '1');
+          continue;
+        }
+        let bx = p.sx;
+        let by = p.sy;
+        for (const clBox of placedClusterMap.values()) {
+          if (
+            Math.abs(bx - clBox.x) < clBox.halfW + 88 &&
+            Math.abs(by - clBox.y) < clBox.halfH + 19
+          ) {
+            by = by >= clBox.y ? clBox.y + clBox.halfH + 22 : clBox.y - clBox.halfH - 22;
+          }
+        }
+        bx = clamp(bx, safeLeft + 68, safeRight - 68);
+        by = clamp(by, safeTop + 22, Math.max(safeTop + 44, safeBottom - 22));
+        const tf = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(
+          1
+        )}px, 0) translate(-50%, -50%)`;
+        writeOverlayStyle(btn, tf, '0.92', 'auto', '132');
+      }
+
+      // 6E. Beckoning Cousin Waypoint Anchors along Outgoing Feathery Tendrils inside a Galaxy
       for (const wp of ls.beckoningWaypoints) {
         const btn = waypointBtnRefs.current[wp.bridge.id];
         if (!btn || !wp.localStar || !wp.cousinStar) continue;
@@ -1414,35 +2059,35 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
 
         if (
           !p.inFront ||
-          p.sx < 40 ||
-          p.sx > vw - 40 ||
-          p.sy < safeTop + 6 ||
+          p.sx < 36 ||
+          p.sx > safeRight - 20 ||
+          p.sy < safeTop + 8 ||
           p.sy > safeBottom - 8
         ) {
           writeOverlayStyle(btn, '', '0', 'none', '1');
           continue;
         }
-        const cx = clamp(p.sx, safeMarginX + 54, vw - safeMarginX - 54);
-        const cy = clamp(p.sy, safeTop + 18, Math.max(safeTop + 40, safeBottom - 18));
+        const cx = clamp(p.sx, safeLeft + 54, safeRight - 54);
+        const cy = clamp(p.sy, safeTop + 20, Math.max(safeTop + 44, safeBottom - 20));
         const tf = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(
           1
         )}px, 0) translate(-50%, -50%)`;
         writeOverlayStyle(btn, tf, '0.96', 'auto', '910');
       }
 
-      // 7. Update 360° Off-Screen Galaxy Cluster Edge Glow Beacons (strictly clear of top bar & bottom bridge dock!)
+      // 7. Update 360° Off-Screen Galaxy Cluster Edge Glow Beacons
       const beacons = computeOffscreenClusterBeacons(layout, cam, vw, vh, {
-        top: safeTop + 20,
-        bottom: Math.max(safeTop + 80, safeBottom - 22),
-        left: safeMarginX + 26,
-        right: Math.max(120, vw - safeMarginX - 26),
+        top: safeTop + 18,
+        bottom: Math.max(safeTop + 80, safeBottom - 20),
+        left: safeLeft + 26,
+        right: Math.max(120, safeRight - 22),
       });
       const activeBeaconMap = new Map(beacons.map((b) => [b.subjectId, b]));
       for (const cl of layout.clusters) {
         const bEl = beaconBtnRefs.current[cl.subjectId];
         if (!bEl) continue;
         const b = activeBeaconMap.get(cl.subjectId);
-        if (!b || ls.pulledCousinStarId) {
+        if (!b || ls.pulledCousinStarId || placedClusterMap.has(cl.subjectId)) {
           writeOverlayStyle(bEl, '', '0', 'none', '1');
           continue;
         }
@@ -1458,7 +2103,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         );
       }
 
-      // 8. Step & Render Odie's First-Person Peripheral Arctic Tern Wings
+      // 8. Step & Render Odie's First-Person Peripheral Arctic Tern Wings (handing over to Perched Odie at rest inside a galaxy!)
       const isInspectingCard =
         Boolean(ls.pulledCousinStarId) ||
         Boolean(cardGestureRef.current) ||
@@ -1491,7 +2136,8 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       webglStage.scheduleNextFrame(tick);
     };
 
-    webglStage.scheduleNextFrame(tick);
+    // Render Frame 0 synchronously on mount so WebGL cosmos & projected labels appear immediately!
+    tick(typeof performance !== 'undefined' ? performance.now() : Date.now());
 
     return () => {
       disposed = true;
@@ -1509,6 +2155,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     star: CosmicStarNode
   ) => {
     e.stopPropagation();
+    setHasExploredYet(true);
     let body = spinBodiesRef.current.get(star.id);
     if (!body) {
       body = createCardSpinBodyState();
@@ -1518,6 +2165,9 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     tactileRef.current?.unlock(soundMuted);
     const { caughtFastSpin, initialSpeed } = beginCardGrab(body);
     tactileRef.current?.onCardGrab(caughtFastSpin, initialSpeed, soundMuted);
+    if (odieSpinObsRef.current) {
+      odieSpinObsRef.current.grabNonce += 1;
+    }
 
     cardGestureRef.current = {
       starId: star.id,
@@ -1542,7 +2192,6 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     const total = Math.hypot(e.clientX - g.startX, e.clientY - g.startY);
     if (!g.isSpinDragging && total > 7) {
       g.isSpinDragging = true;
-      // Defer pointer capture strictly until drag threshold (>7px) is exceeded so normal clicks fire onClick cleanly!
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {
@@ -1623,7 +2272,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     });
   };
 
-  // Stage-level 360° Look Drag, Two-Finger Pinch Flight, Scroll-Wheel Depth Flight & Direct 3D Raycast Tap-to-Glide
+  // Stage-level 360° Look Drag, 10× Responsive Two-Finger Pinch, Scroll-Wheel Flight & Direct 3D Raycast Tap-to-Glide
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('[data-web-hud="true"], button')) return;
 
@@ -1642,13 +2291,13 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       const pts = Array.from(d.pointers.values());
       d.pinchLastDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
       d.isDragging = true;
+      setHasExploredYet(true);
     }
   };
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = skyDragRef.current;
     if (!d.pointers.has(e.pointerId)) {
-      // Hover raycast highlight on desktop mouse move over deep space
       if (
         e.pointerType === 'mouse' &&
         stageRef.current &&
@@ -1679,7 +2328,12 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       if (d.pinchLastDist > 10) {
         const pinchDelta = dist - d.pinchLastDist;
         const ctxSnap = evaluateCosmicContext(layout, cam);
-        applyCosmicDepthThrust(cam, pinchDelta * 3.8, ctxSnap.nearestGalaxyDist);
+        // 5x faster responsive exponential pinch thrust as secondary mobile gesture alongside One-Thumb Scrubber
+        applyCosmicDepthThrust(
+          cam,
+          clamp(pinchDelta * 18.5, -780, 780),
+          ctxSnap.nearestGalaxyDist
+        );
       }
       d.pinchLastDist = dist;
       return;
@@ -1692,6 +2346,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
 
     if (!d.isDragging && total > 7) {
       d.isDragging = true;
+      setHasExploredYet(true);
       try {
         stageRef.current?.setPointerCapture(e.pointerId);
       } catch {
@@ -1751,12 +2406,12 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
 
   const handleStageWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('[data-web-hud="true"]')) return;
+    setHasExploredYet(true);
     const cam = cameraRef.current;
     const ctxSnap = evaluateCosmicContext(layout, cam);
-    // Scroll up (negative deltaY) flies deeper forward along 3D gaze; scroll down pulls back
     applyCosmicDepthThrust(
       cam,
-      clamp(-e.deltaY * 1.45, -360, 360),
+      clamp(-e.deltaY * 1.65, -420, 420),
       ctxSnap.nearestGalaxyDist
     );
   };
@@ -1765,9 +2420,19 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
   const activeCluster = focusedSubjectId ? layout.clusterById[focusedSubjectId] : null;
   const activeGalaxy = focusedGalaxyId ? layout.galaxyById[focusedGalaxyId] : null;
   const activeStar = focusedStarId ? layout.starById[focusedStarId] : null;
+  const reticleGalaxy = layout.galaxyById[reticleGalaxyId] ?? layout.galaxies[0];
+  const reticleCluster = reticleGalaxy
+    ? layout.clusterById[reticleGalaxy.subjectId]
+    : null;
+
   const canPullBack =
     cosmicTier !== 'supercluster' ||
     Boolean(focusedSubjectId || focusedGalaxyId || pulledCousinStarId);
+
+  const activeStarIndexInGalaxy =
+    activeGalaxy && focusedStarId
+      ? Math.max(0, activeGalaxy.starIds.indexOf(focusedStarId))
+      : 0;
 
   const activeBridgeIdx = activeBridge
     ? Math.max(
@@ -1781,14 +2446,15 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       ref={stageRef}
       data-testid="interdisciplinary-web-view"
       data-cosmic-tier={cosmicTier}
+      data-sheath-galaxy={sheathGalaxyIdState ?? 'none'}
       onPointerDown={handleStagePointerDown}
       onPointerMove={handleStagePointerMove}
       onPointerUp={handleStagePointerUp}
       onPointerCancel={handleStagePointerUp}
       onWheel={handleStageWheel}
-      className="relative flex h-dvh w-full touch-none flex-col justify-between overflow-hidden bg-[#040915] text-[#F8F4EC] select-none"
+      className="relative flex h-dvh w-full touch-none flex-col justify-between overflow-hidden bg-[#03060F] text-[#F8F4EC] select-none"
     >
-      {/* Layer 1: Three.js WebGL 360° Cosmic Nebulae, Star Nurseries & Gossamer Light Streams */}
+      {/* Layer 1: Three.js WebGL 360° Cosmic Nebulae, Sculpted Carina Amber Pillars, JWST Galaxies & Gossamer Sheaths */}
       <div
         ref={webglMountRef}
         data-testid="cosmic-webgl-mount"
@@ -1796,12 +2462,12 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         className="pointer-events-none absolute inset-0"
       />
 
-      {/* Layer 2A: GPU-Projected Semantic 3D Cosmic Anchors (Clusters, Galaxies & Beckoning Cousin Waypoints) */}
+      {/* Layer 2A: GPU-Projected Semantic 3D Cosmic Anchors (8 Cluster Titles, 60 Subtle Galaxy Names, Reticle & Bridge Labels) */}
       <div
-        aria-label="3D Cosmic Galaxy Clusters and Star Nurseries"
+        aria-label="3D Cosmic Galaxy Clusters, Subtopic Galaxies, and Shared-Principle Gossamer Bridges"
         className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
       >
-        {/* 8 Discipline Galaxy Cluster Anchors */}
+        {/* 8 Discipline Galaxy Cluster Titles */}
         {layout.clusters.map((cluster) => {
           const prog = progressOverlay.clusterState[cluster.subjectId];
           const isSelected = focusedSubjectId === cluster.subjectId;
@@ -1827,18 +2493,18 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                 opacity: 0,
                 left: 0,
                 top: 0,
-                borderColor: isSelected ? '#F3C979' : `${cluster.accentHex}66`,
+                borderColor: isSelected ? '#F3C979' : `${cluster.accentHex}55`,
               }}
-              className={`group absolute flex min-h-[42px] flex-col items-center rounded-xl border px-3 py-1.5 text-center transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#F3C979] focus-visible:outline-none ${
+              className={`group absolute flex min-h-[38px] flex-col items-center rounded-xl border px-2.5 py-1 text-center transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#F3C979] focus-visible:outline-none sm:min-h-[42px] sm:px-3 sm:py-1.5 ${
                 isSelected
-                  ? 'bg-[#0A182D]/95 shadow-[0_10px_28px_rgba(0,0,0,0.75)]'
-                  : 'bg-[#061122]/90 hover:bg-[#0C1D36]/96'
+                  ? 'bg-[#0A182D]/95 shadow-[0_10px_28px_rgba(0,0,0,0.78)]'
+                  : 'bg-[#050E1D]/88 hover:border-[#F3C979]/75 hover:bg-[#0B1B32]/95'
               }`}
             >
-              <span className="font-display text-xs font-bold tracking-wide whitespace-nowrap text-[#F8F4EC] sm:text-[13.5px]">
+              <span className="font-display text-[11.5px] font-bold tracking-wide whitespace-nowrap text-[#FFF8EA] sm:text-[13.5px]">
                 {isCompactMobile ? cluster.shortName : cluster.name}
               </span>
-              <span className="mt-0.5 font-mono text-[10px] whitespace-nowrap text-[#B8C7D8] tabular-nums">
+              <span className="mt-0.5 font-mono text-[9.5px] whitespace-nowrap text-[#B8C7D8] tabular-nums sm:text-[10px]">
                 {prog && prog.completedCount > 0
                   ? `${prog.completedCount}/${prog.totalCount} · ${cluster.galaxyIds.length} galaxies`
                   : isCompactMobile
@@ -1849,12 +2515,11 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
           );
         })}
 
-        {/* Nearby Swirling Subtopic Galaxy Nursery Anchors */}
-        {mountedGalaxyIds.map((galId) => {
-          const gal = layout.galaxyById[galId];
-          if (!gal) return null;
+        {/* All 60 Subtle Subtopic Galaxy Names (Brightening on Gossamer Sheath Surge or Cousin Flare!) */}
+        {layout.galaxies.map((gal) => {
           const st = progressOverlay.subtopicState[gal.id];
           const isSelected = focusedGalaxyId === gal.id;
+          const isSheathed = sheathGalaxyIdState === gal.id;
           return (
             <button
               key={gal.id}
@@ -1863,6 +2528,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
               }}
               type="button"
               data-testid={`web-subtopic-${gal.id}`}
+              data-gossamer-state="idle"
               aria-label={`${gal.cleanTitle} galaxy: ${gal.starIds.length} lesson stars, ${gal.crossBridgeCount} cross-disciplinary bridges`}
               onMouseEnter={() => {
                 hoverRef.current.galaxyId = gal.id;
@@ -1874,30 +2540,93 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
               }}
               onClick={() => handleFlyToGalaxy(gal.id)}
               style={{ opacity: 0, left: 0, top: 0 }}
-              className={`absolute flex min-h-[36px] max-w-[196px] items-center gap-1.5 rounded-xl border px-2.5 py-1 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[#F3C979] focus-visible:outline-none ${
-                isSelected
-                  ? 'border-[#F3C979] bg-[#0F2038]/96 text-[#FFF8E6]'
-                  : 'border-white/18 bg-[#071325]/92 text-[#E5ECF4] hover:border-[#2DD4BF]/80 hover:text-white'
+              className={`absolute flex min-h-[20px] max-w-[138px] items-center gap-1 rounded px-1 py-0 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[#F3C979] focus-visible:outline-none data-[gossamer-state=flare]:bg-[#071528]/82 data-[gossamer-state=flare]:font-semibold data-[gossamer-state=flare]:text-[#FFF3D4] data-[gossamer-state=sheath]:border-b data-[gossamer-state=sheath]:border-[#F3C979]/80 data-[gossamer-state=sheath]:bg-[#08192F]/88 data-[gossamer-state=sheath]:font-semibold data-[gossamer-state=sheath]:text-[#FFF9E8] sm:max-w-[156px] ${
+                isSelected || isSheathed
+                  ? 'border-b border-[#F3C979]/85 bg-[#08192F]/88 font-semibold text-[#FFF9E8]'
+                  : 'bg-transparent text-[#CBD5E1]/92 hover:bg-[#08192F]/82 hover:text-[#FFF8EA]'
               }`}
             >
               {st?.state === 'completed' ? (
-                <Check className="h-3 w-3 shrink-0 text-[#F3C979]" aria-hidden="true" />
+                <Check className="h-2.5 w-2.5 shrink-0 text-[#F3C979]" aria-hidden="true" />
               ) : (
                 <span
                   style={{ color: gal.accentHex }}
-                  className="shrink-0 font-mono text-[10px] font-semibold tabular-nums"
+                  className="shrink-0 font-mono text-[8.5px] font-semibold tabular-nums [text-shadow:0_1px_4px_rgba(0,0,0,0.98),0_0_8px_rgba(0,0,0,0.95)]"
                 >
                   {String(gal.number).padStart(2, '0')}
                 </span>
               )}
-              <span className="truncate text-[11px] font-semibold whitespace-nowrap">
+              <span className="truncate text-[9.5px] font-medium whitespace-nowrap [text-shadow:0_1px_4px_rgba(0,0,0,0.98),0_0_10px_rgba(0,0,0,0.95)] sm:text-[10px]">
                 {gal.shortLabel}
               </span>
             </button>
           );
         })}
 
-        {/* Tethered Beckoning Cousin Waypoints along Outgoing Gossamer Tendrils */}
+        {/* Soft 3D Flight Reticle Previewing Upcoming Galaxy & Cross-Disciplinary Bridges (Q8) */}
+        {reticleGalaxy && (
+          <div
+            ref={reticleOverlayRef}
+            data-testid="cosmic-flight-reticle"
+            aria-hidden="true"
+            style={{ opacity: 0, left: 0, top: 0 }}
+            className="pointer-events-none absolute flex flex-col items-center"
+          >
+            <div className="relative h-12 w-12 sm:h-14 sm:w-14">
+              <span className="absolute top-0 left-0 h-2.5 w-2.5 rounded-tl-md border-t border-l border-[#F3C979]/85" />
+              <span className="absolute top-0 right-0 h-2.5 w-2.5 rounded-tr-md border-t border-r border-[#F3C979]/85" />
+              <span className="absolute bottom-0 left-0 h-2.5 w-2.5 rounded-bl-md border-b border-l border-[#F3C979]/85" />
+              <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-br-md border-r border-b border-[#F3C979]/85" />
+            </div>
+            <div className="mt-5 flex flex-col items-center rounded-lg border border-[#F3C979]/40 bg-[#050E1D]/92 px-2.5 py-1 text-center shadow-[0_8px_22px_rgba(0,0,0,0.75)]">
+              <span className="font-display text-[11px] font-semibold whitespace-nowrap text-[#FFF6E0]">
+                {reticleGalaxy.shortLabel}
+              </span>
+              <span className="font-mono text-[9.5px] whitespace-nowrap text-[#B8C7D8] tabular-nums">
+                <span style={{ color: reticleGalaxy.accentHex }}>
+                  {reticleCluster?.shortName}
+                </span>
+                {' · '}
+                {reticleGalaxy.starIds.length} cards
+                {' · '}
+                {reticleGalaxy.crossBridgeCount} bridges
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Floating Shared-Principle Labels on Two-Color Braided Gossamer Bridges (Q13) */}
+        {floatingBridgeCallouts.map((item) => (
+          <button
+            key={item.id}
+            ref={(el) => {
+              bridgeCalloutBtnRefs.current[item.id] = el;
+            }}
+            type="button"
+            data-testid={`cosmic-bridge-label-${item.bridge.id}`}
+            aria-label={`Shared principle ${item.label} (${item.pairLabel}): click to glide along this gossamer bridge`}
+            onClick={() => {
+              setSelectedBridgeId(item.bridge.id);
+              handleRideGossamerStrand(item.bridge);
+            }}
+            style={{
+              opacity: 0,
+              left: 0,
+              top: 0,
+              borderColor: `${item.colorA}55`,
+            }}
+            className="absolute flex max-w-[172px] flex-col items-center rounded-md border bg-[#040B18]/84 px-2 py-0.5 text-center shadow-[0_6px_16px_rgba(0,0,0,0.72)] transition-colors hover:border-[#F3C979] hover:bg-[#0B1B32]/95 focus-visible:ring-2 focus-visible:ring-[#F3C979] focus-visible:outline-none sm:max-w-[196px]"
+          >
+            <span className="w-full truncate text-[9.5px] font-semibold whitespace-nowrap text-[#FFF4D6] sm:text-[10px]">
+              {item.label}
+            </span>
+            <span className="font-mono text-[8.5px] whitespace-nowrap text-[#94A3B8]">
+              {item.pairLabel}
+            </span>
+          </button>
+        ))}
+
+        {/* Tethered Beckoning Cousin Waypoints along Outgoing Gossamer Tendrils inside a Galaxy */}
         {beckoningWaypoints.map((wp) => {
           if (!wp.cousinStar) return null;
           const isCurrentBridge = activeBridge?.id === wp.bridge.id;
@@ -1938,7 +2667,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         })}
       </div>
 
-      {/* Layer 2B: True 16px-Extruded 3D Glass-Stone Monolith Star Cards (Smoothly Blooming in 3D Space) */}
+      {/* Layer 2B: Curved 3D Spatial Room Arc of 16px-Extruded 3D Glass-Stone Monolith Star Cards */}
       <div
         style={{ perspective: '1080px', perspectiveOrigin: '50% 50%' }}
         className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
@@ -2001,12 +2730,14 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
               data-spin-active="false"
               data-rear-visible="false"
               data-overdrive="false"
-              aria-label={`${lesson.title} (${subj?.name ?? subjectId}): ${
+              aria-label={`${lesson.title} (${subj?.name ?? subjectId}): lesson ${
+                star.indexInGalaxy + 1
+              } of ${star.totalInGalaxy}, ${
                 star.bridgeIds.length
               } cross-disciplinary connections. ${
                 isFocused || isPulledCousin
                   ? 'Click to open lesson, or drag to spin 3D card.'
-                  : 'Click to focus connections, or drag to spin 3D card.'
+                  : 'Click to focus along the golden path, or drag to spin 3D card.'
               }`}
               onPointerDown={(e) => handleCardPointerDown(e, star)}
               onPointerMove={(e) => handleCardPointerMove(e, star)}
@@ -2022,7 +2753,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                   '--card-secondary': star.secondaryHex,
                 } as React.CSSProperties
               }
-              className="odyssey-spatial-card-btn absolute h-[174px] w-[166px] rounded-2xl text-left focus-visible:outline-none sm:h-[196px] sm:w-[208px]"
+              className="odyssey-spatial-card-btn absolute h-[170px] w-[160px] rounded-2xl text-left focus-visible:outline-none sm:h-[194px] sm:w-[204px]"
             >
               {/* High-Speed Kugel Overdrive Prismatic Halo */}
               <span aria-hidden="true" className="odyssey-monolith-overdrive-halo" />
@@ -2060,23 +2791,27 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
               {/* Z = +8px Smoked Dark Spatial Glass Front Face */}
               <span className="odyssey-spatial-glass flex h-full w-full flex-col justify-between rounded-2xl p-2.5 sm:p-3">
                 <span className="odyssey-spatial-parallax-copy flex h-full flex-col justify-between">
-                  {/* Top Unboxed Discipline & Galaxy Kicker */}
+                  {/* Top Unboxed Discipline & Golden Sequence Index Kicker */}
                   <span className="flex items-center justify-between gap-1 font-mono text-[9.5px] tracking-tight text-[#CBD5E1] tabular-nums">
                     <span className="truncate">
                       <span style={{ color: star.accentHex }} className="font-semibold">
                         {subj?.shortName ?? subj?.name}
                       </span>
                       <span aria-hidden="true"> · </span>
-                      <span>
+                      <span className="text-[#F3C979]">
                         {isPulledCousin
                           ? 'Cousin'
-                          : gal
-                            ? String(gal.number).padStart(2, '0')
-                            : `0${star.indexInGalaxy + 1}`}
+                          : `${String(star.indexInGalaxy + 1).padStart(2, '0')}/${String(
+                              star.totalInGalaxy
+                            ).padStart(2, '0')}`}
                       </span>
                     </span>
-                    <span className="shrink-0 text-[#F3C979]">
-                      {isCompleted ? 'Done' : `${star.bridgeIds.length} br`}
+                    <span className="shrink-0 text-[#CBD5E1]">
+                      {isCompleted
+                        ? 'Done'
+                        : gal
+                          ? `${star.bridgeIds.length} br`
+                          : ''}
                     </span>
                   </span>
 
@@ -2084,7 +2819,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                   <PhenomenonPreviewCard
                     spec={preview}
                     isEnergized={isFocused || isPulledCousin}
-                    className="my-1 h-[62px] w-full shrink-0 sm:h-[74px]"
+                    className="my-1 h-[60px] w-full shrink-0 sm:h-[74px]"
                   />
 
                   {/* Unclipped Fraunces Lesson Title */}
@@ -2188,132 +2923,322 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         ))}
       </div>
 
-      {/* Layer 3C: Minimal Floating Top Corner Controls (Zero Opaque Banner Wall & Zero Mobile Overlap) */}
-      <div
+      {/* Layer 3C: Ergonomic Right-Edge One-Thumb Flight Depth Scrubber & 3-Scale Compass (Q11) */}
+      <aside
         data-web-hud="true"
-        className="pointer-events-none relative z-30 flex shrink-0 items-center justify-between gap-1.5 px-2.5 pt-2 sm:gap-3 sm:px-5 sm:pt-3.5"
+        data-testid="cosmic-depth-scrubber"
+        aria-label="Flight depth control: Universe, Cluster, and Galaxy Cards"
+        className="pointer-events-auto absolute top-1/2 right-1.5 z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-2xl border border-white/14 bg-[#06101F]/92 px-1 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.78)] sm:right-3.5 sm:gap-1.5 sm:px-2 sm:py-3"
       >
-        {/* Top-Left: Odyssey Perch Wordmark + Mode Switch + Smoked-Glass Cosmic Scale Trail */}
-        <div
-          data-testid="cosmic-top-left-bar"
-          className="pointer-events-auto flex min-w-0 items-center gap-2"
+        <button
+          type="button"
+          data-testid="depth-stop-universe"
+          onClick={handlePullBackOverview}
+          aria-label="Fly out to full Universe overview"
+          className={`min-h-[28px] min-w-[44px] rounded-lg px-1 font-mono text-[8.5px] font-semibold whitespace-nowrap transition-colors sm:min-h-[30px] sm:min-w-[48px] sm:px-1.5 sm:text-[9.5px] ${
+            cosmicTier === 'supercluster'
+              ? 'bg-[#F3C979]/22 text-[#FFF3D1]'
+              : 'text-[#94A3B8] hover:text-white'
+          }`}
         >
-          <div className="flex items-center gap-1.5 rounded-xl border border-white/14 bg-[#06101F]/94 px-2 py-1 shadow-[0_10px_24px_rgba(0,0,0,0.65)] sm:gap-2 sm:px-2.5 sm:py-1.5">
-            <OdysseyWordmark
-              tone="dark"
-              quietMascot
-              className="text-[1.05rem] sm:text-[1.35rem] [&>span:last-child]:hidden sm:[&>span:last-child]:inline"
-              mascotClassName="h-7 w-7 sm:h-8 sm:w-8"
-              mascotPerched={!perchEmpty}
-              isActivePerch
-              onMascotClick={onSwitchToStandard}
-              mascotAriaLabel="Return to Standard view"
-            />
-            <div
-              role="group"
-              aria-label="Organization Mode"
-              className="flex items-center gap-0.5 border-l border-white/12 pl-1.5 sm:gap-1 sm:pl-2"
-            >
-              <button
-                type="button"
-                data-testid="mode-switch-standard"
-                onClick={onSwitchToStandard}
-                className="min-h-[28px] rounded-lg px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#CBD5E1] transition-colors hover:bg-white/8 hover:text-white sm:min-h-[30px] sm:px-2.5 sm:text-[11.5px]"
-              >
-                Standard
-              </button>
-              <button
-                type="button"
-                data-testid="mode-switch-connections"
-                aria-current="page"
-                onClick={() => {
-                  if (canPullBack) handlePullBackOverview();
-                }}
-                className="min-h-[28px] rounded-lg bg-[#225D58] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#F8F4EC] transition-colors hover:bg-[#2A6F69] sm:min-h-[30px] sm:px-2.5 sm:text-[11.5px]"
-              >
-                <span className="sm:hidden">Connections</span>
-                <span className="hidden sm:inline">Interdisciplinary Connections</span>
-              </button>
-            </div>
-          </div>
+          Universe
+        </button>
 
-          {/* Crisp Smoked-Glass Scale Trail on Desktop */}
-          <nav
-            aria-label="Cosmic scale location"
-            className="hidden items-center gap-1.5 rounded-xl border border-white/12 bg-[#06101F]/90 px-3 py-1.5 font-mono text-[11px] text-[#CBD5E1] shadow-[0_8px_20px_rgba(0,0,0,0.55)] lg:flex"
+        {/* Continuous One-Thumb Vertical Scrub Track (>= 44px width touch target) */}
+        <div
+          ref={depthTrackRef}
+          data-testid="cosmic-depth-track"
+          role="slider"
+          tabIndex={0}
+          aria-label="Slide thumb vertically to fly deeper into aimed galaxy or reverse out"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={
+            cosmicTier === 'galaxy' ? 100 : cosmicTier === 'cluster' ? 50 : 0
+          }
+          onPointerDown={handleDepthTrackPointerDown}
+          onPointerMove={handleDepthTrackPointerMove}
+          onPointerUp={handleDepthTrackPointerUp}
+          onPointerCancel={handleDepthTrackPointerUp}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              if (cosmicTier === 'supercluster') {
+                const a = resolveActiveDepthAnchor();
+                handleFlyToCluster(a.subjectId);
+              } else if (cosmicTier === 'cluster') {
+                const a = resolveActiveDepthAnchor();
+                handleFlyToGalaxy(a.galaxyId);
+              }
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              handleFlyOutStep();
+            }
+          }}
+          className="relative flex h-[100px] w-[44px] cursor-ns-resize touch-none items-center justify-center sm:h-[132px] sm:w-[46px]"
+        >
+          {/* Center Hairline Rail */}
+          <span
+            aria-hidden="true"
+            className="relative h-full w-1.5 overflow-hidden rounded-full bg-white/14"
           >
-            <button
-              type="button"
-              onClick={handlePullBackOverview}
-              className="transition-colors hover:text-[#F3C979]"
-            >
-              All Clusters
-            </button>
-            {activeCluster && (
-              <>
-                <span aria-hidden="true">·</span>
-                <button
-                  type="button"
-                  onClick={() => handleFlyToCluster(activeCluster.subjectId)}
-                  style={{ color: activeCluster.accentHex }}
-                  className="font-semibold transition-opacity hover:opacity-85"
-                >
-                  {activeCluster.shortName}
-                </button>
-              </>
-            )}
-            {activeGalaxy && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="max-w-[180px] truncate text-[#F8F4EC]">
-                  {activeGalaxy.shortLabel}
-                </span>
-              </>
-            )}
-          </nav>
-        </div>
-
-        {/* Top-Right: Topic Room Jump, Pull Back Overview & Audio Toggle */}
-        <div
-          data-testid="cosmic-top-right-bar"
-          className="pointer-events-auto flex shrink-0 items-center gap-1 sm:gap-1.5"
-        >
-          {activeGalaxy && (
-            <button
-              type="button"
-              data-testid="cosmic-open-topic-room"
-              onClick={() => onOpenSubtopic(activeGalaxy.subjectId, activeGalaxy.id)}
-              className="hidden min-h-[36px] items-center gap-1.5 rounded-xl border border-white/16 bg-[#06101F]/94 px-3 text-xs font-semibold whitespace-nowrap text-[#E2E8F0] transition-colors hover:border-[#2DD4BF]/70 hover:text-white md:inline-flex"
-            >
-              <span>Topic Room</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-          {canPullBack && (
-            <button
-              type="button"
-              data-testid="web-reset-overview"
-              onClick={handlePullBackOverview}
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-[#F3C979]/45 bg-[#06101F]/94 px-2 text-[11px] font-semibold whitespace-nowrap text-[#F3C979] shadow-[0_8px_20px_rgba(0,0,0,0.65)] transition-colors hover:border-[#F3C979] hover:bg-[#0D1E36] sm:min-h-[36px] sm:gap-1.5 sm:px-2.5 sm:text-xs"
-            >
-              <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{pulledCousinStarId ? 'Release' : 'Pull Back'}</span>
-            </button>
-          )}
-          <FlightSoundToggle
-            muted={soundMuted}
-            onToggle={onToggleSound}
-            tone="dark"
-            className="h-[34px] w-[34px] rounded-xl bg-[#06101F]/94 sm:h-9 sm:w-9"
+            <span
+              ref={depthFillBarRef}
+              style={{ height: '0%' }}
+              className="block w-full rounded-full bg-gradient-to-b from-[#2DD4BF] to-[#F3C979]"
+            />
+          </span>
+          {/* Midpoint Cluster Tick */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-1.5 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/28"
+          />
+          {/* Live Draggable Golden Thumb Handle */}
+          <span
+            ref={depthThumbKnobRef}
+            aria-hidden="true"
+            style={{ top: '0%' }}
+            className="pointer-events-none absolute left-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FFF8E6] bg-[#F3C979] shadow-[0_0_12px_rgba(243,201,121,0.85)]"
           />
         </div>
+
+        <button
+          type="button"
+          data-testid="depth-stop-cluster"
+          onClick={() => {
+            const a = resolveActiveDepthAnchor();
+            handleFlyToCluster(a.subjectId);
+          }}
+          aria-label="Fly to Discipline Cluster scale"
+          className={`min-h-[28px] min-w-[44px] rounded-lg px-1 font-mono text-[8.5px] font-semibold whitespace-nowrap transition-colors sm:min-w-[48px] sm:px-1.5 sm:text-[9.5px] ${
+            cosmicTier === 'cluster'
+              ? 'bg-[#2DD4BF]/22 text-[#E6FFFA]'
+              : 'text-[#94A3B8] hover:text-white'
+          }`}
+        >
+          Cluster
+        </button>
+
+        <button
+          type="button"
+          data-testid="depth-stop-cards"
+          onClick={() => {
+            const a = resolveActiveDepthAnchor();
+            handleFlyToGalaxy(a.galaxyId);
+          }}
+          aria-label="Fly into Galaxy 3D Card Arc"
+          className={`min-h-[28px] min-w-[44px] rounded-lg px-1 font-mono text-[8.5px] font-semibold whitespace-nowrap transition-colors sm:min-h-[30px] sm:min-w-[48px] sm:px-1.5 sm:text-[9.5px] ${
+            cosmicTier === 'galaxy'
+              ? 'bg-[#F3C979]/24 text-[#FFF4D2]'
+              : 'text-[#94A3B8] hover:text-white'
+          }`}
+        >
+          Cards
+        </button>
+      </aside>
+
+      {/* Layer 3D: Minimal Floating Top Controls + Quiet Auto-Fading First-Visit Cue */}
+      <div
+        data-web-hud="true"
+        className="pointer-events-none relative z-30 flex shrink-0 flex-col gap-1.5 px-2.5 pt-2 sm:px-5 sm:pt-3.5"
+      >
+        <div className="flex items-center justify-between gap-1.5 sm:gap-3">
+          {/* Top-Left: Odyssey Perch Wordmark + Mode Switch + Smoked-Glass Cosmic Scale Trail */}
+          <div
+            data-testid="cosmic-top-left-bar"
+            className="pointer-events-auto flex min-w-0 items-center gap-2"
+          >
+            <div className="flex items-center gap-1.5 rounded-xl border border-white/14 bg-[#06101F]/94 px-2 py-1 shadow-[0_10px_24px_rgba(0,0,0,0.65)] sm:gap-2 sm:px-2.5 sm:py-1.5">
+              <OdysseyWordmark
+                tone="dark"
+                quietMascot
+                className="text-[1.05rem] sm:text-[1.35rem] [&>span:last-child]:hidden sm:[&>span:last-child]:inline"
+                mascotClassName="h-7 w-7 sm:h-8 sm:w-8"
+                mascotPerched={!perchEmpty && cosmicTier !== 'galaxy' && !isCameraInFlight}
+                isActivePerch={cosmicTier !== 'galaxy'}
+                onMascotClick={onSwitchToStandard}
+                mascotAriaLabel="Return to Standard view"
+              />
+              <div
+                role="group"
+                aria-label="Organization Mode"
+                className="flex items-center gap-0.5 border-l border-white/12 pl-1.5 sm:gap-1 sm:pl-2"
+              >
+                <button
+                  type="button"
+                  data-testid="mode-switch-standard"
+                  onClick={onSwitchToStandard}
+                  className="min-h-[28px] rounded-lg px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#CBD5E1] transition-colors hover:bg-white/8 hover:text-white sm:min-h-[30px] sm:px-2.5 sm:text-[11.5px]"
+                >
+                  Standard
+                </button>
+                <button
+                  type="button"
+                  data-testid="mode-switch-connections"
+                  aria-current="page"
+                  onClick={() => {
+                    if (canPullBack) handlePullBackOverview();
+                  }}
+                  className="min-h-[28px] rounded-lg bg-[#225D58] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#F8F4EC] transition-colors hover:bg-[#2A6F69] sm:min-h-[30px] sm:px-2.5 sm:text-[11.5px]"
+                >
+                  <span className="sm:hidden">Connections</span>
+                  <span className="hidden sm:inline">Interdisciplinary Connections</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Crisp Smoked-Glass Scale Trail on Desktop */}
+            <nav
+              aria-label="Cosmic scale location"
+              className="hidden items-center gap-1.5 rounded-xl border border-white/12 bg-[#06101F]/90 px-3 py-1.5 font-mono text-[11px] text-[#CBD5E1] shadow-[0_8px_20px_rgba(0,0,0,0.55)] lg:flex"
+            >
+              <button
+                type="button"
+                onClick={handlePullBackOverview}
+                className="transition-colors hover:text-[#F3C979]"
+              >
+                All Clusters
+              </button>
+              {activeCluster && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => handleFlyToCluster(activeCluster.subjectId)}
+                    style={{ color: activeCluster.accentHex }}
+                    className="font-semibold transition-opacity hover:opacity-85"
+                  >
+                    {activeCluster.shortName}
+                  </button>
+                </>
+              )}
+              {activeGalaxy && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="max-w-[180px] truncate text-[#F8F4EC]">
+                    {activeGalaxy.shortLabel}
+                  </span>
+                </>
+              )}
+            </nav>
+          </div>
+
+          {/* Top-Right: Perched Odie beside Cards (inside Galaxy), Golden Sequence Stepper, Reversible Fly Out & Audio */}
+          <div
+            data-testid="cosmic-top-right-bar"
+            className="pointer-events-auto flex shrink-0 items-center gap-1 sm:gap-1.5"
+          >
+            {/* Inside a Galaxy: Odie Perched Beside the Curved 3D Card Arc + Golden Path Card Stepper (Q9 & Q15) */}
+            {cosmicTier === 'galaxy' && activeGalaxy && (
+              <div
+                data-testid="cosmic-galaxy-perched-odie"
+                className="flex items-center gap-1.5 rounded-xl border border-[#F3C979]/35 bg-[#06101F]/94 px-2 py-0.5 shadow-[0_8px_22px_rgba(0,0,0,0.68)]"
+              >
+                <OdysseyMascot
+                  tone="dark"
+                  perched={!isCameraInFlight}
+                  isActivePerch
+                  spinObservationRef={odieSpinObsRef}
+                  className="h-8 w-8 sm:h-9 sm:w-9"
+                />
+                <div className="flex items-center gap-0.5 font-mono text-[10.5px] text-[#FFF4D2] tabular-nums">
+                  <button
+                    type="button"
+                    data-testid="cosmic-prev-star-card"
+                    aria-label="Previous lesson along golden sequence path"
+                    onClick={() => handleStepGoldenSequenceCard(-1)}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#CBD5E1] hover:bg-white/8 hover:text-white"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <span className="px-0.5 whitespace-nowrap">
+                    {activeStarIndexInGalaxy + 1}/{activeGalaxy.starIds.length}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="cosmic-next-star-card"
+                    aria-label="Next lesson along golden sequence path"
+                    onClick={() => handleStepGoldenSequenceCard(1)}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[#CBD5E1] hover:bg-white/8 hover:text-white"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeGalaxy && (
+              <button
+                type="button"
+                data-testid="cosmic-open-topic-room"
+                onClick={() => onOpenSubtopic(activeGalaxy.subjectId, activeGalaxy.id)}
+                className="hidden min-h-[36px] items-center gap-1.5 rounded-xl border border-white/16 bg-[#06101F]/94 px-3 text-xs font-semibold whitespace-nowrap text-[#E2E8F0] transition-colors hover:border-[#2DD4BF]/70 hover:text-white xl:inline-flex"
+              >
+                <span>Topic Room</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+
+            {/* Step-by-Step Reversible Perspective Fly-Out Button (Q10) */}
+            {canPullBack && (
+              <button
+                type="button"
+                data-testid="cosmic-fly-out-step"
+                onClick={handleFlyOutStep}
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-[#F3C979]/55 bg-[#06101F]/94 px-2.5 text-[11px] font-semibold whitespace-nowrap text-[#FFF3D1] shadow-[0_8px_20px_rgba(0,0,0,0.65)] transition-colors hover:border-[#F3C979] hover:bg-[#0D1E36] sm:min-h-[36px] sm:gap-1.5 sm:px-3 sm:text-xs"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#F3C979]" aria-hidden="true" />
+                <span>
+                  {pulledCousinStarId
+                    ? 'Release'
+                    : cosmicTier === 'galaxy'
+                      ? 'Fly Out'
+                      : 'Universe'}
+                </span>
+              </button>
+            )}
+
+            {/* Direct 1-Tap Full Universe Overview Button when inside Galaxy */}
+            {cosmicTier === 'galaxy' && !pulledCousinStarId && (
+              <button
+                type="button"
+                data-testid="web-reset-overview"
+                onClick={handlePullBackOverview}
+                aria-label="Pull all the way back to full Universe overview"
+                className="hidden min-h-[36px] items-center gap-1.5 rounded-xl border border-white/16 bg-[#06101F]/94 px-2.5 text-xs font-semibold whitespace-nowrap text-[#CBD5E1] transition-colors hover:border-[#F3C979]/65 hover:text-white md:inline-flex"
+              >
+                <Compass className="h-3.5 w-3.5 shrink-0 text-[#F3C979]" aria-hidden="true" />
+                <span>Universe</span>
+              </button>
+            )}
+
+            <FlightSoundToggle
+              muted={soundMuted}
+              onToggle={onToggleSound}
+              tone="dark"
+              className="h-[34px] w-[34px] rounded-xl bg-[#06101F]/94 sm:h-9 sm:w-9"
+            />
+          </div>
+        </div>
+
+        {/* Quiet Auto-Fading First-Visit Flight Orientation Cue (Q12) */}
+        {!hasExploredYet && cosmicTier === 'supercluster' && (
+          <div className="pointer-events-none flex justify-center">
+            <p
+              data-testid="cosmic-onboarding-cue"
+              className="rounded-lg border border-white/10 bg-[#050D1B]/86 px-3 py-1 font-mono text-[10px] text-[#CBD5E1] shadow-[0_6px_18px_rgba(0,0,0,0.6)] sm:text-[11px]"
+            >
+              Tap any galaxy to fly in · Drag space to look 360° · Slide right rail to dive or fly out
+            </p>
+          </div>
+        )}
       </div>
 
-      {/* Layer 3D: Collapsible Bottom Smoked-Glass Cross-Disciplinary Bridge Dock */}
+      {/* Layer 3E: Collapsible Bottom Smoked-Glass Cross-Disciplinary Bridge Dock */}
       {activeBridge && activeBridgeEndpoints && (
         <div
           data-web-hud="true"
-          className="pointer-events-none relative z-30 mx-auto mt-auto w-full max-w-[850px] px-2.5 pb-2.5 sm:px-5 sm:pb-3.5"
+          className="pointer-events-none relative z-30 mx-auto mt-auto w-full max-w-[830px] px-2.5 pb-2.5 sm:px-5 sm:pb-3.5"
         >
           {dockCollapsed ? (
             <div className="flex justify-center">
@@ -2334,7 +3259,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
             /* Mobile Compact Single-Bar Bridge Dock (< 15% aggregate sticky height!) */
             <div
               data-testid="cosmic-bridge-dock"
-              className="pointer-events-auto flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-[#06101F]/95 px-3 py-2 shadow-[0_14px_32px_rgba(0,0,0,0.82)]"
+              className="pointer-events-auto mr-14 flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-[#06101F]/95 px-3 py-2 shadow-[0_14px_32px_rgba(0,0,0,0.82)]"
             >
               <button
                 type="button"
@@ -2349,14 +3274,13 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                   <span style={{ color: activeBridgeEndpoints.cousinStar?.accentHex }}>
                     {activeBridgeEndpoints.cousinSubject?.shortName}
                   </span>
-                  {' · Tap for bridge'}
                 </span>
                 <span className="font-display truncate text-xs font-semibold text-[#F8F4EC]">
                   {activeBridge.bridgeTitle}
                 </span>
               </button>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1">
                 {cosmicTier === 'galaxy' && (
                   <button
                     type="button"
@@ -2367,14 +3291,13 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                         ? 'Release cousin card'
                         : 'Compare cousin card side by side'
                     }
-                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-xl border px-2.5 text-[11px] font-semibold ${
+                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-xl border px-2 text-[11px] font-semibold ${
                       pulledCousinStarId
                         ? 'border-[#F3C979] bg-[#F3C979]/18 text-[#FFF4D2]'
                         : 'border-white/16 bg-white/6 text-[#E2E8F0]'
                     }`}
                   >
                     <Columns2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{pulledCousinStarId ? 'Release' : 'Compare'}</span>
                   </button>
                 )}
                 <button
@@ -2391,7 +3314,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                   data-testid="cosmic-toggle-dock"
                   aria-label="Expand bridge details"
                   onClick={() => setMobileDockExpanded(true)}
-                  className="inline-flex h-[34px] w-[30px] items-center justify-center rounded-lg text-[#94A3B8] hover:text-white"
+                  className="inline-flex h-[34px] w-[28px] items-center justify-center rounded-lg text-[#94A3B8] hover:text-white"
                 >
                   <ChevronUp className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -2402,7 +3325,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
             <section
               data-testid="cosmic-bridge-dock"
               aria-label="Cross-Disciplinary Conceptual Bridge"
-              className="pointer-events-auto rounded-2xl border border-white/15 bg-[#06101F]/95 px-3.5 py-3 shadow-[0_16px_38px_rgba(0,0,0,0.84)] sm:px-5 sm:py-3.5"
+              className="pointer-events-auto rounded-2xl border border-white/15 bg-[#06101F]/95 px-3.5 py-2.5 shadow-[0_16px_38px_rgba(0,0,0,0.84)] sm:px-5 sm:py-3"
             >
               {/* Top Metadata Row: Unboxed Discipline Pair + Bridge Stepper + Hide Toggle */}
               <div className="flex items-center justify-between gap-2">
@@ -2430,6 +3353,11 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                     <span className="hidden sm:inline">
                       {' · '}
                       {activeBridgeEndpoints.cousinGalaxy.shortLabel}
+                    </span>
+                  )}
+                  {cosmicTier === 'galaxy' && (
+                    <span className="hidden text-[#94A3B8] md:inline">
+                      {' · Golden path links lesson order · Gossamer branches to cousins'}
                     </span>
                   )}
                 </div>
@@ -2484,12 +3412,12 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
               </div>
 
               {/* Bridge Title, Shared Principle & Action Controls */}
-              <div className="mt-1.5 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+              <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                 <div className="min-w-0 flex-1">
-                  <h2 className="font-display text-sm font-bold tracking-[-0.01em] text-[#FFF6E0] sm:text-[16px]">
+                  <h2 className="font-display text-sm font-bold tracking-[-0.01em] text-[#FFF6E0] sm:text-[15.5px]">
                     {activeBridge.bridgeTitle}
                   </h2>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#CBD5E1] sm:text-[12.5px]">
+                  <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-[#CBD5E1] sm:text-[12.5px]">
                     {renderScientificText(
                       activeBridge.sharedPrinciple,
                       `dock-${activeBridge.id}`

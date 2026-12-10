@@ -552,13 +552,7 @@ export default function App() {
           navigateWithSwoop({ view: 'subject', subjectId: subject.id })
         }
         onGoHome={handleGoHome}
-        onOpenConnections={() =>
-          navigateDirect({
-            view: 'connections',
-            subjectId: subject.id,
-            subtopicId: subtopic.id,
-          })
-        }
+        onOpenConnections={() => navigateDirect({ view: 'connections' })}
         onOpenLesson={handleOpenLesson}
         perchEmpty={perchEmpty}
         launchingLessonId={flightState?.launchingLessonId ?? null}
@@ -575,9 +569,7 @@ export default function App() {
         progress={progress}
         onBack={handleGoHome}
         onGoHome={handleGoHome}
-        onOpenConnections={() =>
-          navigateDirect({ view: 'connections', subjectId: subject.id })
-        }
+        onOpenConnections={() => navigateDirect({ view: 'connections' })}
         onOpenSubtopic={(subtopicId, cardRect) =>
           handleOpenSubtopic(subject.id, subtopicId, cardRect)
         }

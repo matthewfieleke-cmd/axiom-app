@@ -1,15 +1,16 @@
 /**
- * Three.js WebGL 360° Cosmic Universe Stage for Odyssey's Interdisciplinary Connections Mode.
+ * Three.js WebGL 3D Cosmic Universe Stage for Odyssey's Interdisciplinary Connections Mode.
  *
- * Renders an omni-directional, organic 3D universe across three continuous cosmic scales:
- *   1. 360° Deep-Space Observatory Panorama Sky-Sphere + drifting Gossamer Nursery Veil
- *   2. Multi-Depth 3D Parallax Starfield + 8 Volumetric Galaxy Cluster Nebulae +
- *      60 Tilted Swirling Subtopic Galaxy Star Nurseries + 424 Living Lesson Star Jewels
- *   3. Multi-Scale Organic Gossamer Light Streams (custom camera-billboarded GLSL ribbons
- *      with feathery wisp falloff, traveling harmonic pulses, golden mastery waves, and
- *      dynamic star-to-star bioluminescent tendrils)
- *   4. Layer-1 3D Raycasting for direct click/tap flight to any cluster, galaxy, or light stream
- *   5. Automatic Software-WebGL (`isSoftwareGl`) detection & `gl.fenceSync` frame pacing
+ * Renders a JWST & Cosmic-Web inspired navigable 3D universe across three continuous scales:
+ *   1. Deep-Space Velvet Starfield framed by Sculpted Carina-Style Amber Nebula Dust Pillars
+ *   2. 8 Volumetric Discipline Cluster Nebulae + 60 Tilted JWST Subtopic Galaxies featuring
+ *      warm golden-ivory stellar bulges, dark logarithmic/equatorial dust lanes, star-forming
+ *      H-II knots, and varied 3D inclinations (face-on, inclined, and edge-on discs)
+ *   3. Silky Fibrous Cosmic-Web Gossamer Sheaths wrapping highlighted galaxies & surging
+ *      outward along Two-Color Braided Gossamer Bridges while flaring connected cousin galaxies
+ *   4. Warm Golden Sequential Lesson Ribbon linking cards along each galaxy's Curved 3D Spatial
+ *      Room Arc while feathery gossamer tendrils branch outward into open space
+ *   5. Layer-1 3D Raycasting + Software-WebGL (`isSoftwareGl`) `gl.fenceSync` frame pacing
  */
 
 import * as THREE from 'three';
@@ -33,9 +34,10 @@ import {
   vec3Sub,
   type CosmicFlightCameraState,
   type CosmicUniverseLayout,
+  type GalaxyMorphologyKind,
   type GossamerStreamSpec,
 } from './cosmicUniverseMath';
-import { clamp, type Vec3 } from './spatialRoomMath';
+import { clamp, damp, type Vec3 } from './spatialRoomMath';
 import type { SubjectId } from '../types/curriculum';
 
 export interface CosmicRaycastHit {
@@ -56,6 +58,8 @@ export interface CosmicWebglFrameHighlight {
   hoveredSubjectId: SubjectId | null;
   hoveredGalaxyId: string | null;
   hoveredStreamId: string | null;
+  sheathGalaxyId: string | null;
+  flaringCousinGalaxyIds: string[];
   activeBridgeId: string | null;
   pulledCousinStarId: string | null;
   pulledCousinWorldPos: Vec3 | null;
@@ -81,11 +85,6 @@ export interface CosmicWebglStageController {
   dispose: () => void;
 }
 
-/**
- * Detects software WebGL rasterizers (SwiftShader in headless Chromium, llvmpipe, WARP)
- * directly from `WEBGL_debug_renderer_info` so rendering cost and frame pacing adapt
- * automatically while preserving identical scene content, layout, and visuals.
- */
 export function detectIsSoftwareWebGl(): boolean {
   if (typeof document === 'undefined') return true;
   try {
@@ -108,32 +107,31 @@ function deterministicSeed01(index: number, salt: number): number {
 }
 
 /**
- * Procedurally paints a rich fallback equirectangular cosmic nebula texture so the 360° sky
- * is immediately atmospheric on frame 0 even before high-res skybox `.jpg` assets decode.
+ * Deep obsidian sky dome texture with subtle amber dust rim glow along the cosmic perimeter.
  */
-function createProceduralFallbackSkyTexture(maxAnisotropy: number): THREE.CanvasTexture {
+function createProceduralDeepVoidSkyTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const bg = ctx.createLinearGradient(0, 0, 0, 256);
-    bg.addColorStop(0, '#030814');
-    bg.addColorStop(0.48, '#061224');
-    bg.addColorStop(1, '#030711');
+    bg.addColorStop(0, '#02040B');
+    bg.addColorStop(0.5, '#040814');
+    bg.addColorStop(1, '#03050C');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 512, 256);
 
     const blobs = [
-      { x: 110, y: 118, r: 120, color: 'rgba(34, 93, 88, 0.24)' },
-      { x: 260, y: 132, r: 145, color: 'rgba(28, 64, 110, 0.24)' },
-      { x: 395, y: 112, r: 115, color: 'rgba(217, 140, 58, 0.14)' },
-      { x: 190, y: 88, r: 95, color: 'rgba(45, 212, 191, 0.12)' },
+      { x: 64, y: 142, r: 125, color: 'rgba(156, 86, 32, 0.22)' },
+      { x: 448, y: 174, r: 130, color: 'rgba(142, 74, 28, 0.20)' },
+      { x: 256, y: 118, r: 160, color: 'rgba(22, 46, 86, 0.18)' },
+      { x: 140, y: 205, r: 110, color: 'rgba(118, 56, 38, 0.18)' },
     ];
     for (const b of blobs) {
       const g = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
       g.addColorStop(0, b.color);
-      g.addColorStop(1, 'rgba(3, 8, 20, 0)');
+      g.addColorStop(1, 'rgba(2, 4, 11, 0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 512, 256);
     }
@@ -145,8 +143,108 @@ function createProceduralFallbackSkyTexture(maxAnisotropy: number): THREE.Canvas
 }
 
 /**
- * Procedurally paints a multi-lobed volumetric nebula cloud sprite texture (sRGB)
- * for the 8 Discipline Galaxy Clusters.
+ * Procedurally paints sculpted Carina-style amber-umber cosmic dust pillars (sRGB)
+ * with dark chocolate dust cores and warm sunlit amber-gold rim crests to frame the
+ * deep starfield void (inspired by the JWST Carina cliffs in IMG_2310).
+ */
+function createCarinaAmberPillarTexture(maxAnisotropy: number, variantSeed: number): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, size, size);
+
+    // 1. Subtle warm Carina ionization backlight along the outer dust ridge
+    for (let i = 0; i < 16; i++) {
+      const t = i / 15;
+      const px = size * (0.28 + 0.44 * deterministicSeed01(i + variantSeed * 31, 4));
+      const py = size * (0.14 + 0.72 * t);
+      const pr = 46 + deterministicSeed01(i, 9 + variantSeed) * 68;
+      const g = ctx.createRadialGradient(px, py, 2, px, py, pr);
+      if (i % 4 === 0) {
+        g.addColorStop(0, 'rgba(156, 72, 102, 0.22)');
+        g.addColorStop(0.55, 'rgba(92, 40, 56, 0.08)');
+      } else {
+        g.addColorStop(0, 'rgba(226, 142, 58, 0.28)');
+        g.addColorStop(0.5, 'rgba(132, 66, 24, 0.13)');
+      }
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Fine multi-scale craggy Carina dust-cliff silhouettes: crisp sunlit gold crest + dark umber interior
+    for (let p = 0; p < 58; p++) {
+      const frac = p / 57;
+      const spineX =
+        size * 0.46 +
+        Math.sin(frac * 7.4 + variantSeed * 1.9) * 52 +
+        Math.cos(frac * 15.2 + variantSeed) * 22 +
+        (deterministicSeed01(p, 17 + variantSeed) - 0.5) * 44;
+      const spineY = size * (0.08 + frac * 0.84);
+      const r = 18 + deterministicSeed01(p, 23 + variantSeed) * 34;
+
+      // Crisp sunlit amber-gold crest facing the interior starfield
+      const rimX = spineX + 9;
+      const rimY = spineY - 7;
+      const rimGrad = ctx.createRadialGradient(rimX, rimY, 1, spineX, spineY, r * 1.15);
+      rimGrad.addColorStop(0, 'rgba(252, 196, 112, 0.44)');
+      rimGrad.addColorStop(0.28, 'rgba(188, 104, 38, 0.28)');
+      rimGrad.addColorStop(0.7, 'rgba(72, 34, 15, 0.12)');
+      rimGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath();
+      ctx.arc(spineX, spineY, r * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Deep dark-chocolate dust core carving crisp shadowed crags
+      const coreGrad = ctx.createRadialGradient(
+        spineX - 5,
+        spineY + 4,
+        1.5,
+        spineX - 4,
+        spineY + 3,
+        r * 0.88
+      );
+      coreGrad.addColorStop(0, 'rgba(12, 7, 6, 0.86)');
+      coreGrad.addColorStop(0.58, 'rgba(30, 15, 10, 0.54)');
+      coreGrad.addColorStop(1, 'rgba(12, 7, 6, 0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(spineX - 4, spineY + 3, r * 0.88, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. Pinprick newborn golden & sapphire stars emerging from the dust cliff tips
+    ctx.globalCompositeOperation = 'lighter';
+    for (let s = 0; s < 36; s++) {
+      const sx = size * (0.24 + 0.52 * deterministicSeed01(s, 41 + variantSeed));
+      const sy = size * (0.12 + 0.78 * deterministicSeed01(s, 53 + variantSeed));
+      const sr = 1.6 + deterministicSeed01(s, 61) * 3.8;
+      const sg = ctx.createRadialGradient(sx, sy, 0.2, sx, sy, sr);
+      sg.addColorStop(0, s % 3 === 0 ? 'rgba(218, 236, 255, 0.85)' : 'rgba(255, 232, 174, 0.90)');
+      sg.addColorStop(0.45, 'rgba(236, 156, 72, 0.22)');
+      sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy;
+  return tex;
+}
+
+/**
+ * Soft cluster nebula envelope sprite texture (kept delicate so the tilted JWST spiral galaxies
+ * inside each cluster remain razor-sharp and dominant).
  */
 function createClusterNebulaCloudTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 256;
@@ -159,27 +257,24 @@ function createClusterNebulaCloudTexture(maxAnisotropy: number): THREE.CanvasTex
     const cx = size * 0.5;
     const cy = size * 0.5;
 
-    // Soft outer atmospheric cloud envelope
-    const base = ctx.createRadialGradient(cx, cy, 4, cx, cy, size * 0.48);
-    base.addColorStop(0, 'rgba(255, 252, 245, 0.85)');
-    base.addColorStop(0.22, 'rgba(235, 246, 255, 0.52)');
-    base.addColorStop(0.54, 'rgba(185, 225, 245, 0.20)');
-    base.addColorStop(0.82, 'rgba(120, 180, 220, 0.05)');
+    const base = ctx.createRadialGradient(cx, cy, 6, cx, cy, size * 0.48);
+    base.addColorStop(0, 'rgba(255, 246, 226, 0.48)');
+    base.addColorStop(0.26, 'rgba(215, 232, 250, 0.26)');
+    base.addColorStop(0.58, 'rgba(155, 195, 235, 0.10)');
     base.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, size, size);
 
-    // Organic off-center gossamer nebula wisps & star-nursery pockets
     ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 14; i++) {
-      const ang = (i / 14) * Math.PI * 2 + deterministicSeed01(i, 3) * 0.7;
-      const dist = 16 + deterministicSeed01(i, 7) * 44;
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2 + deterministicSeed01(i, 3) * 0.7;
+      const dist = 18 + deterministicSeed01(i, 7) * 44;
       const lx = cx + Math.cos(ang) * dist;
       const ly = cy + Math.sin(ang) * dist * 0.84;
-      const lr = 28 + deterministicSeed01(i, 11) * 44;
+      const lr = 26 + deterministicSeed01(i, 11) * 42;
       const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, lr);
-      lg.addColorStop(0, 'rgba(255, 255, 255, 0.20)');
-      lg.addColorStop(0.48, 'rgba(220, 245, 255, 0.08)');
+      lg.addColorStop(0, 'rgba(255, 250, 240, 0.14)');
+      lg.addColorStop(0.5, 'rgba(195, 225, 250, 0.06)');
       lg.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = lg;
       ctx.beginPath();
@@ -194,62 +289,342 @@ function createClusterNebulaCloudTexture(maxAnisotropy: number): THREE.CanvasTex
 }
 
 /**
- * Procedurally paints a 3-arm logarithmic spiral galaxy star-nursery texture (sRGB)
- * for the 60 Subtopic Galaxies so they look like luminous swirling galaxies from afar.
+ * Procedurally paints a high-resolution (512×512) JWST-inspired spiral galaxy disc texture:
+ *   • Radiant warm golden-ivory stellar bulge core (#FFF7E2 -> #F2B95E -> #B86F2A)
+ *   • Pearlescent silver-blue & starlight spiral arms (#DCE9FF -> #95B4E2)
+ *   • Rose-magenta & amber H-II star-forming knots (#E580A8, #FFD186)
+ *   • Dark logarithmic spiral dust lanes (#120A08) carved directly along the inner spiral arms!
  */
-function createSpiralGalaxyNurseryTexture(maxAnisotropy: number): THREE.CanvasTexture {
-  const size = 256;
+function createJwstGalaxyDiscTexture(
+  morphology: GalaxyMorphologyKind,
+  maxAnisotropy: number
+): THREE.CanvasTexture {
+  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
+
   if (ctx) {
     ctx.clearRect(0, 0, size, size);
     const cx = size * 0.5;
     const cy = size * 0.5;
 
-    // Warm galactic bulge core
-    const core = ctx.createRadialGradient(cx, cy, 1, cx, cy, size * 0.44);
-    core.addColorStop(0, 'rgba(255, 252, 240, 0.96)');
-    core.addColorStop(0.16, 'rgba(255, 244, 218, 0.62)');
-    core.addColorStop(0.44, 'rgba(210, 238, 255, 0.18)');
-    core.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = core;
+    // 1. Smooth pearlescent silver-blue & warm ivory galactic disc stellar bed
+    const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, size * 0.48);
+    halo.addColorStop(0, 'rgba(255, 242, 208, 0.72)');
+    halo.addColorStop(0.18, 'rgba(235, 214, 182, 0.42)');
+    halo.addColorStop(0.45, 'rgba(176, 198, 236, 0.24)');
+    halo.addColorStop(0.74, 'rgba(116, 148, 206, 0.10)');
+    halo.addColorStop(0.92, 'rgba(72, 98, 156, 0.025)');
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = halo;
     ctx.fillRect(0, 0, size, size);
 
-    // Three feathery spiral arms cradling glowing star-nursery knots
-    ctx.globalCompositeOperation = 'lighter';
-    const arms = 3;
-    for (let arm = 0; arm < arms; arm++) {
-      const armBase = (arm / arms) * Math.PI * 2;
-      for (let step = 0; step < 46; step++) {
-        const u = step / 45;
-        const r = 8 + u * (size * 0.42);
-        const theta = armBase + u * 3.35;
-        const jitter = (deterministicSeed01(arm * 60 + step, 19) - 0.5) * 9 * u;
-        const px = cx + Math.cos(theta) * r + jitter;
-        const py = cy + Math.sin(theta) * r - jitter * 0.6;
-        const knotR = (1 - u * 0.55) * 20 + 6;
-        const alpha = (1 - u) * 0.22;
+    // Optional warm golden central stellar bar for barred-spiral galaxies
+    if (morphology === 'barred-spiral') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(0.38);
+      const barGrad = ctx.createRadialGradient(0, 0, 3, 0, 0, 74);
+      barGrad.addColorStop(0, 'rgba(255, 244, 212, 0.76)');
+      barGrad.addColorStop(0.55, 'rgba(232, 174, 94, 0.30)');
+      barGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.scale(1.9, 0.44);
+      ctx.fillStyle = barGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 68, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
-        const kg = ctx.createRadialGradient(px, py, 0.5, px, py, knotR);
-        kg.addColorStop(0, `rgba(255, 253, 246, ${alpha.toFixed(3)})`);
-        kg.addColorStop(0.45, `rgba(215, 245, 255, ${(alpha * 0.48).toFixed(3)})`);
-        kg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = kg;
+    // 2. Tightly Wound Multi-Turn Logarithmic Spiral Arms + Feathery Spurs (matching IMG_2310!)
+    const armCount = morphology === 'flocculent-disc' ? 5 : 2;
+    const twistTurns =
+      morphology === 'barred-spiral'
+        ? 6.4
+        : morphology === 'flocculent-disc'
+          ? 8.2
+          : 7.5;
+    const startR = morphology === 'barred-spiral' ? 32 : 14;
+
+    ctx.globalCompositeOperation = 'lighter';
+    for (let arm = 0; arm < armCount; arm++) {
+      const baseTheta = (arm / armCount) * Math.PI * 2;
+      const steps = 165;
+      for (let s = 0; s < steps; s++) {
+        const u = s / (steps - 1);
+        const r = startR + Math.pow(u, 0.86) * (size * 0.44 - startR);
+        // True logarithmic-feeling tightly wound spiral wrap
+        const theta = baseTheta + Math.pow(u, 0.72) * twistTurns;
+
+        // Primary gossamer stellar arm + 2 fine trailing feather spurs
+        for (let sub = 0; sub < 3; sub++) {
+          const spurAngle = theta + (sub === 0 ? 0 : sub === 1 ? 0.26 * u : -0.19 * u);
+          const spurR = r + (sub === 0 ? 0 : sub === 1 ? 12 * u : -8 * u);
+          const jitter =
+            (deterministicSeed01(arm * 300 + s * 5 + sub, 19) - 0.5) * (5 + 13 * u);
+          const px = cx + Math.cos(spurAngle) * spurR + jitter;
+          const py = cy + Math.sin(spurAngle) * spurR - jitter * 0.7;
+          const knotR = (1 - u * 0.45) * (sub === 0 ? 18 : 11) + 4.5;
+          const alpha = (1 - u * 0.75) * (sub === 0 ? 0.115 : 0.052);
+
+          const kg = ctx.createRadialGradient(px, py, 0.4, px, py, knotR);
+          if (u < 0.28) {
+            kg.addColorStop(0, `rgba(255, 240, 204, ${(alpha * 1.2).toFixed(3)})`);
+            kg.addColorStop(0.5, `rgba(232, 184, 118, ${(alpha * 0.52).toFixed(3)})`);
+          } else {
+            kg.addColorStop(0, `rgba(224, 238, 255, ${alpha.toFixed(3)})`);
+            kg.addColorStop(0.55, `rgba(146, 182, 240, ${(alpha * 0.46).toFixed(3)})`);
+          }
+          kg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = kg;
+          ctx.beginPath();
+          ctx.arc(px, py, knotR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Hundreds of crisp pinprick star clusters & rose-amber H-II nurseries along the arms
+        if (u > 0.12 && u < 0.94) {
+          const pinAng =
+            theta + (deterministicSeed01(s * 7 + arm * 53, 37) - 0.5) * 0.22;
+          const pinR = r + (deterministicSeed01(s * 11 + arm, 29) - 0.5) * 10;
+          const kx = cx + Math.cos(pinAng) * pinR;
+          const ky = cy + Math.sin(pinAng) * pinR;
+          const kr = 1.6 + deterministicSeed01(s + arm * 17, 43) * 4.4;
+          const h2 = ctx.createRadialGradient(kx, ky, 0.2, kx, ky, kr);
+          const pick = (s + arm) % 5;
+          if (pick === 0 || pick === 3) {
+            h2.addColorStop(0, 'rgba(246, 148, 186, 0.46)'); // rose H-II star nursery
+            h2.addColorStop(0.5, 'rgba(188, 86, 134, 0.16)');
+          } else if (pick === 1) {
+            h2.addColorStop(0, 'rgba(255, 226, 162, 0.52)'); // warm golden cluster
+            h2.addColorStop(0.5, 'rgba(226, 158, 76, 0.16)');
+          } else {
+            h2.addColorStop(0, 'rgba(232, 244, 255, 0.58)'); // crisp sapphire-white OB association
+            h2.addColorStop(0.5, 'rgba(148, 188, 248, 0.18)');
+          }
+          h2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = h2;
+          ctx.beginPath();
+          ctx.arc(kx, ky, kr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 3. Carve Fine Dark Chocolate-Umber Logarithmic Spiral Dust Lanes (matching IMG_2310!)
+    ctx.globalCompositeOperation = 'source-over';
+    const dustArms = armCount * 2;
+    for (let da = 0; da < dustArms; da++) {
+      const baseTheta = (da / dustArms) * Math.PI * 2 + 0.15;
+      const dustSteps = 135;
+      for (let s = 0; s < dustSteps; s++) {
+        const u = s / (dustSteps - 1);
+        if (u < 0.06 || u > 0.9) continue;
+        const r = 13 + Math.pow(u, 0.86) * (size * 0.41 - 13);
+        const theta = baseTheta + Math.pow(u, 0.72) * twistTurns;
+        const wig = Math.sin(u * 34 + da * 2.3) * 3.2;
+        const dx = cx + Math.cos(theta) * (r - 4) + wig;
+        const dy = cy + Math.sin(theta) * (r - 4) - wig * 0.6;
+        const dr = 4.2 + u * 9.5;
+        const dustAlpha =
+          (da < armCount ? 0.68 : 0.42) * Math.sin(((u - 0.06) / 0.84) * Math.PI);
+
+        const dg = ctx.createRadialGradient(dx, dy, 0.4, dx, dy, dr);
+        dg.addColorStop(0, `rgba(11, 7, 6, ${dustAlpha.toFixed(3)})`);
+        dg.addColorStop(0.55, `rgba(26, 15, 11, ${(dustAlpha * 0.54).toFixed(3)})`);
+        dg.addColorStop(1, 'rgba(11, 7, 6, 0)');
+        ctx.fillStyle = dg;
         ctx.beginPath();
-        ctx.arc(px, py, knotR, 0, Math.PI * 2);
+        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
         ctx.fill();
       }
     }
+
+    // 4. Compact Radiant Warm Golden-Ivory Galactic Bulge Core
+    ctx.globalCompositeOperation = 'lighter';
+    const bulgeOuter = ctx.createRadialGradient(cx, cy, 0.8, cx, cy, size * 0.16);
+    bulgeOuter.addColorStop(0, 'rgba(255, 252, 240, 0.98)');
+    bulgeOuter.addColorStop(0.16, 'rgba(255, 228, 166, 0.82)');
+    bulgeOuter.addColorStop(0.42, 'rgba(232, 162, 78, 0.34)');
+    bulgeOuter.addColorStop(0.76, 'rgba(162, 92, 38, 0.09)');
+    bulgeOuter.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = bulgeOuter;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * 0.16, 0, Math.PI * 2);
+    ctx.fill();
   }
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = maxAnisotropy;
   return tex;
 }
 
-// ── Custom GLSL Shaders for Organic Gossamer Light Ribbons & Living Star Jewels ─
+// ── Custom GLSL Shaders ──────────────────────────────────────────────────────
+
+/**
+ * JWST Tilted 3D Galaxy Disc Shader:
+ * Preserves dark logarithmic dust-lane absorption via NormalBlending, automatically deepens
+ * an equatorial dust band when viewed edge-on (matching the tilted & edge-on galaxies in IMG_2310),
+ * keeps the stellar bulge warm golden-ivory, and tints outer star-forming arms subtly by discipline!
+ */
+const GALAXY_DISC_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  varying float vCamDist;
+  varying vec3 vWorldNormal;
+  varying vec3 vWorldPos;
+
+  void main() {
+    vUv = uv;
+    vec4 worldPos = modelMatrix * vec4(position, 1.0);
+    vWorldPos = worldPos.xyz;
+    vWorldNormal = normalize(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0));
+    vCamDist = distance(cameraPosition, worldPos.xyz);
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`;
+
+const GALAXY_DISC_FRAGMENT_SHADER = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform vec3 uDisciplineColor;
+  uniform float uBaseOpacity;
+  uniform float uInnerClearStart;
+  uniform float uInnerClearEnd;
+  uniform float uHighlight;
+  uniform float uCousinFlare;
+  uniform float uTime;
+
+  varying vec2 vUv;
+  varying float vCamDist;
+  varying vec3 vWorldNormal;
+  varying vec3 vWorldPos;
+
+  void main() {
+    vec4 tex = texture2D(uMap, vUv);
+    vec2 centered = vUv - vec2(0.5);
+    float radial = clamp(length(centered) * 2.0, 0.0, 1.0);
+
+    // Viewing angle relative to 3D galaxy disc: 1 = face-on, 0 = dramatic edge-on
+    vec3 viewDir = normalize(cameraPosition - vWorldPos);
+    float faceOn = abs(dot(viewDir, normalize(vWorldNormal)));
+    float edgeOnFactor = smoothstep(0.46, 0.14, faceOn);
+
+    // Subtle discipline signature woven into outer spiral arms while keeping core golden-ivory!
+    float armZone = smoothstep(0.16, 0.68, radial);
+    vec3 naturalRgb = tex.rgb;
+    vec3 tintedArms = mix(naturalRgb, naturalRgb * (vec3(0.62) + uDisciplineColor * 0.78), armZone * 0.46);
+
+    // Edge-on equatorial dark dust lane absorption (carves dark band across edge-on discs!)
+    float eqBand = exp(-pow(centered.y * 13.5, 2.0)) * smoothstep(0.92, 0.15, radial);
+    float dustOcclusion = 1.0 - edgeOnFactor * eqBand * 0.66;
+    vec3 shadedRgb = tintedArms * dustOcclusion;
+
+    // Boost warm golden bulge & outer spiral arms when highlighted or flaring as a cousin galaxy
+    float cousinPulse = uCousinFlare * (0.78 + 0.22 * sin(uTime * 3.6));
+    float energy = clamp(uHighlight + cousinPulse * 0.92, 0.0, 1.35);
+    vec3 goldenCoreBoost = vec3(1.0, 0.86, 0.56) * exp(-radial * radial * 14.0) * (0.18 + energy * 0.42);
+    vec3 rawCol = shadedRgb * (1.12 + energy * 0.36) + goldenCoreBoost;
+    vec3 finalRgb = rawCol / (vec3(1.0) + rawCol * 0.32);
+
+    // Part smoothly as Odie flies right inside the galaxy so 3D Spatial Room cards take center stage
+    float innerPart = smoothstep(uInnerClearStart, uInnerClearEnd, vCamDist);
+    float farFade = 1.0 - smoothstep(5400.0, 7200.0, vCamDist);
+    float radialSoftEdge = 1.0 - smoothstep(0.84, 1.0, radial);
+    float alpha = clamp(tex.a * uBaseOpacity * innerPart * farFade * radialSoftEdge * (1.0 + energy * 0.22), 0.0, 0.96);
+
+    if (alpha < 0.005) discard;
+    gl_FragColor = vec4(finalRgb, alpha);
+  }
+`;
+
+/**
+ * Silky Cosmic-Web Gossamer Sheath Shader (modeled directly on IMG_2309_0e483ada.jpeg):
+ * Wraps highlighted & cousin-flaring galaxies in multi-layered, counter-flowing fibrous
+ * blue-silver & discipline-tinted gossamer filaments + delicate astronomical diffraction rays!
+ */
+const GALAXY_SHEATH_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  varying float vCamDist;
+
+  void main() {
+    vUv = uv;
+    // Camera-billboarded around the galaxy center so the silky gossamer cocoon wraps cleanly from every 3D flight angle
+    vec3 centerWorld = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    vCamDist = distance(cameraPosition, centerWorld);
+    float scaleX = length(vec3(modelMatrix[0][0], modelMatrix[0][1], modelMatrix[0][2]));
+    float scaleY = length(vec3(modelMatrix[1][0], modelMatrix[1][1], modelMatrix[1][2]));
+
+    vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+    vec3 camUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+    vec3 worldPos = centerWorld + camRight * (position.x * scaleX) + camUp * (position.y * scaleY);
+    gl_Position = projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
+  }
+`;
+
+const GALAXY_SHEATH_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uDisciplineColor;
+  uniform float uSheathSurge;   // 0..1 when hovered, focused, or locked in flight reticle
+  uniform float uCousinFlare;   // 0..1 when flaring in resonance with a highlighted cousin galaxy
+  uniform float uTime;
+  uniform float uReducedMotion;
+  uniform float uPhaseSeed;
+
+  varying vec2 vUv;
+  varying float vCamDist;
+
+  void main() {
+    vec2 p = vUv * 2.0 - 1.0;
+    float r = length(p);
+    if (r > 1.0) discard;
+
+    float motion = 1.0 - uReducedMotion;
+    float theta = atan(p.y, p.x);
+
+    // Silky fibrous cosmic-web cocoon rings & swirling multi-filament tendrils (like IMG_2309)
+    float warp1 = sin(theta * 5.0 + r * 9.5 - uTime * 0.85 * motion + uPhaseSeed * 6.28);
+    float warp2 = cos(theta * 9.0 - r * 14.0 + uTime * 0.65 * motion - uPhaseSeed * 4.1);
+    float warp3 = sin(theta * 15.0 + warp1 * 1.6 + r * 18.0);
+
+    // Nested silky cocoon shell around r = 0.34 .. 0.78
+    float cocoonShell = exp(-pow((r - (0.46 + warp1 * 0.055)) * 5.4, 2.0));
+    float fineFibers = pow(0.5 + 0.5 * cos(r * 28.0 + warp1 * 2.2 + warp2 * 1.4), 2.2);
+    float radialStreamers = pow(0.5 + 0.5 * warp3, 2.6) * smoothstep(0.22, 0.55, r) * (1.0 - smoothstep(0.68, 0.98, r));
+
+    // Outward surging wave rings when highlighted!
+    float surgeWave = 0.5 + 0.5 * sin(r * 18.0 - uTime * 3.1 * motion);
+    float surgeHalo = cocoonShell * (0.55 + 0.45 * fineFibers) + radialStreamers * (0.45 + 0.55 * surgeWave);
+
+    // Subtle 4-ray JWST golden-silver core diffraction spike when active or flaring as cousin
+    float rotA = 0.42;
+    vec2 pr = vec2(p.x * cos(rotA) - p.y * sin(rotA), p.x * sin(rotA) + p.y * cos(rotA));
+    float spike = (exp(-abs(pr.x) * 32.0) * exp(-abs(pr.y) * 3.8) + exp(-abs(pr.y) * 32.0) * exp(-abs(pr.x) * 3.8)) * (1.0 - r);
+
+    float cousinPulse = uCousinFlare * (0.72 + 0.28 * sin(uTime * 3.6 * motion + uPhaseSeed * 6.28));
+    // Whisper-subtle cosmic web connectivity at rest (0.10), surging dramatically on highlight (1.0) or cousin flare!
+    float activity = clamp(0.09 + uSheathSurge * 0.95 + cousinPulse * 0.82, 0.0, 1.25);
+
+    vec3 silkSilverBlue = vec3(0.72, 0.83, 0.98);
+    vec3 warmGold = vec3(1.0, 0.86, 0.58);
+    vec3 sheathTint = mix(silkSilverBlue, uDisciplineColor, 0.42);
+    sheathTint = mix(sheathTint, warmGold, cousinPulse * 0.35);
+
+    vec3 rawRgb =
+      sheathTint * surgeHalo * (0.75 + uSheathSurge * 0.75) +
+      mix(warmGold, vec3(0.92, 0.96, 1.0), 0.45) * spike * (uSheathSurge * 0.55 + cousinPulse * 0.65);
+
+    vec3 finalRgb = rawRgb / (vec3(1.0) + rawRgb * 0.42);
+
+    float innerPart = smoothstep(235.0, 395.0, vCamDist);
+    float farFade = 1.0 - smoothstep(5200.0, 7000.0, vCamDist);
+    float edgeFade = 1.0 - smoothstep(0.76, 1.0, r);
+    float alpha = clamp((surgeHalo * 0.68 + spike * 0.45) * activity * innerPart * farFade * edgeFade, 0.0, 0.88);
+
+    if (alpha < 0.004) discard;
+    gl_FragColor = vec4(finalRgb * alpha, alpha);
+  }
+`;
 
 const GOSSAMER_RIBBON_VERTEX_SHADER = /* glsl */ `
   attribute vec3 aTangent;
@@ -280,7 +655,6 @@ const GOSSAMER_RIBBON_VERTEX_SHADER = /* glsl */ `
     vCamDist = camDist;
     vec3 viewDir = camDist > 0.001 ? toCam / camDist : vec3(0.0, 0.0, 1.0);
 
-    // Camera-facing ribbon normal perpendicular to 3D strand tangent so strands are lush from all 360° angles
     vec3 sideDir = cross(viewDir, normalize(aTangent));
     float sideLen = length(sideDir);
     if (sideLen < 0.001) {
@@ -289,7 +663,6 @@ const GOSSAMER_RIBBON_VERTEX_SHADER = /* glsl */ `
       sideDir /= sideLen;
     }
 
-    // Organic multi-harmonic S-curve breathing drift so gossamer strands flow like living silk & neural filaments
     float motionMask = 1.0 - uReducedMotion;
     float taper = sin(uv.x * 3.14159265);
     float wave1 = sin(uv.x * 7.85 + uTime * 0.95 + aMeta.y * 6.283) * (0.45 + 0.55 * motionMask);
@@ -297,10 +670,11 @@ const GOSSAMER_RIBBON_VERTEX_SHADER = /* glsl */ `
     vec3 driftDir = normalize(cross(normalize(aTangent), sideDir));
     vec3 driftedCenter =
       worldCenter +
-      driftDir * (wave1 * aHalfWidth * 0.58 * taper) +
-      sideDir * (wave2 * aHalfWidth * 0.36 * taper);
+      driftDir * (wave1 * aHalfWidth * 0.52 * taper) +
+      sideDir * (wave2 * aHalfWidth * 0.34 * taper);
 
-    float dynamicWidth = aHalfWidth * (1.08 + aMeta.w * 0.48);
+    // Highlighted gossamer bridges widen into lush fibrous cosmic-web sheaths!
+    float dynamicWidth = aHalfWidth * (1.08 + aMeta.w * 0.68);
     vec3 displaced = driftedCenter + sideDir * (aSide * dynamicWidth);
 
     gl_Position = projectionMatrix * viewMatrix * vec4(displaced, 1.0);
@@ -320,51 +694,57 @@ const GOSSAMER_RIBBON_FRAGMENT_SHADER = /* glsl */ `
 
   void main() {
     float u = vUv.x;
-    float vCentered = vUv.y * 2.0 - 1.0; // -1..+1 across ribbon width
+    float vCentered = vUv.y * 2.0 - 1.0;
     float absV = abs(vCentered);
 
-    // Gentle feathery endpoint taper into nebula/star nurseries
-    float endFade = smoothstep(0.0, 0.12, u) * smoothstep(1.0, 0.88, u);
+    float endFade = smoothstep(0.0, 0.10, u) * smoothstep(1.0, 0.90, u);
 
-    // Feathery gossamer wisps + delicate braided internal neural sub-filaments (zero harsh solid borders)
-    float wispWave1 = sin(u * 18.0 - uTime * 1.25 + vMeta.y * 6.28 + vCentered * 5.4);
-    float wispWave2 = sin(u * 29.0 + uTime * 0.92 - vMeta.y * 4.10 - vCentered * 8.6);
-    float braidedSub = 0.5 + 0.5 * cos(vCentered * 9.42 + sin(u * 12.5 + vMeta.y * 6.28) * 1.8);
-    float featheryWisp = (0.58 + 0.42 * (0.55 * wispWave1 + 0.45 * wispWave2)) * (0.68 + 0.32 * braidedSub);
+    // Multi-filament fibrous cosmic-web braiding (inspired by IMG_2309)
+    float wispWave1 = sin(u * 19.0 - uTime * 1.25 + vMeta.y * 6.28 + vCentered * 5.8);
+    float wispWave2 = sin(u * 31.0 + uTime * 0.92 - vMeta.y * 4.10 - vCentered * 9.2);
+    float fineFibers = 0.5 + 0.5 * cos(vCentered * 14.5 + sin(u * 15.0 + vMeta.y * 6.28) * 2.1);
+    float braidedSub = 0.5 + 0.5 * cos(vCentered * 7.8 + cos(u * 10.5 - uTime * 0.6) * 1.6);
+    float featheryWisp =
+      (0.54 + 0.46 * (0.55 * wispWave1 + 0.45 * wispWave2)) *
+      (0.52 + 0.48 * fineFibers);
 
-    float outerVeil = pow(max(0.0, 1.0 - absV), 2.55) * featheryWisp;
-    float innerCore = exp(-absV * absV * 14.0) * (0.45 + 0.55 * braidedSub);
+    float outerVeil = pow(max(0.0, 1.0 - absV), 2.15) * featheryWisp;
+    float innerCore = exp(-absV * absV * 11.5) * (0.42 + 0.58 * braidedSub);
 
-    // Traveling bioluminescent conceptual pulses along the bridge
+    // Traveling bioluminescent pulses surging outward along the bridge
     float motionMask = 1.0 - uReducedMotion;
-    float speed = vMeta.x * (0.85 + vMeta.w * 0.35);
+    float speed = vMeta.x * (0.9 + vMeta.w * 0.55);
     float pulseCoord1 = fract(u * 1.45 - uTime * speed * motionMask + vMeta.y);
-    float pulseCoord2 = fract((1.0 - u) * 1.15 - uTime * speed * 0.76 * motionMask + vMeta.y * 1.7);
+    float pulseCoord2 = fract((1.0 - u) * 1.15 - uTime * speed * 0.78 * motionMask + vMeta.y * 1.7);
 
-    float packet1 = exp(-pow((pulseCoord1 - 0.5) * 6.2, 2.0));
-    float packet2 = exp(-pow((pulseCoord2 - 0.5) * 7.0, 2.0)) * 0.68;
-    float harmonicPulse = (packet1 + packet2) * exp(-absV * absV * 7.5);
+    float packet1 = exp(-pow((pulseCoord1 - 0.5) * 5.8, 2.0));
+    float packet2 = exp(-pow((pulseCoord2 - 0.5) * 6.6, 2.0)) * 0.72;
+    float harmonicPulse = (packet1 + packet2) * exp(-absV * absV * 6.8);
 
-    // Blend discipline aurora colors along strand, warming to sunlit amber-gold on completed mastery bridges
-    vec3 baseGrad = mix(vColorA, vColorB, smoothstep(0.14, 0.86, u));
-    vec3 goldenAmber = vec3(0.95, 0.79, 0.47);
-    vec3 warmSilk = mix(baseGrad, vec3(1.0, 0.96, 0.88), 0.38);
+    // Two-color braided gradient: weave Color A and Color B across counter-twisting sub-strands!
+    float braidSide = clamp(0.5 + 0.45 * sin(u * 12.56 + vCentered * 3.14 + vMeta.y * 6.28), 0.0, 1.0);
+    vec3 linearGrad = mix(vColorA, vColorB, smoothstep(0.12, 0.88, u));
+    vec3 braidedColors = mix(mix(vColorA, vColorB, braidSide), linearGrad, 0.58);
+    // Blend with silky cosmic-web silver-blue sheen so strands feel organic and ethereal
+    vec3 cosmicSilk = mix(braidedColors, vec3(0.80, 0.88, 1.0), 0.24);
 
-    vec3 strandTint = mix(baseGrad, goldenAmber, clamp(vMeta.z * 0.58, 0.0, 0.72));
-    vec3 pulseTint = mix(warmSilk, goldenAmber, clamp(0.32 + vMeta.z * 0.68, 0.0, 1.0));
+    vec3 goldenAmber = vec3(0.97, 0.80, 0.44);
+    vec3 strandTint = mix(cosmicSilk, goldenAmber, clamp(vMeta.z * 0.72, 0.0, 0.86));
+    vec3 pulseTint = mix(vec3(0.96, 0.96, 1.0), goldenAmber, clamp(0.28 + vMeta.z * 0.72, 0.0, 1.0));
 
-    // Ambient strands stay ethereal & gossamer; focused/beckoning strands bloom vividly
-    float focusGain = 0.36 + vMeta.w * 0.92 + vMeta.z * 0.24;
-    float baseGlow = (outerVeil * 0.52 + innerCore * 0.34) * focusGain;
+    // Silky surge when highlighted while preserving rich two-color braided discipline hues
+    float focusGain = 0.28 + vMeta.w * 0.78 + vMeta.z * 0.28;
+    float baseGlow = (outerVeil * 0.54 + innerCore * 0.34) * focusGain;
 
-    vec3 rawRgb = strandTint * baseGlow * 1.15 + pulseTint * harmonicPulse * (0.34 + vMeta.w * 0.72);
-    // Soft Reinhard highlight roll-off so overlapping gossamer streams keep rich aurora hue instead of harsh white
+    vec3 rawRgb =
+      strandTint * baseGlow * 1.14 +
+      pulseTint * harmonicPulse * (0.28 + vMeta.w * 0.68);
     vec3 finalRgb = rawRgb / (vec3(1.0) + rawRgb * 0.48);
 
-    // Distance & near-camera veil parting (never blind the camera when flying right through a stream)
-    float nearPart = smoothstep(35.0, 145.0, vCamDist);
-    float distFade = 1.0 - smoothstep(2200.0, 4000.0, vCamDist);
-    float alpha = clamp((baseGlow * 0.68 + harmonicPulse * 0.48) * endFade * nearPart * distFade * uGlobalOpacity, 0.0, 0.88);
+    float nearPart = smoothstep(32.0, 135.0, vCamDist);
+    float distFade = 1.0 - smoothstep(5200.0, 7000.0, vCamDist);
+    float boostOpacity = mix(uGlobalOpacity, min(0.74, uGlobalOpacity * 1.85 + 0.16), clamp(vMeta.w, 0.0, 1.0));
+    float alpha = clamp((baseGlow * 0.70 + harmonicPulse * 0.46) * endFade * nearPart * distFade * boostOpacity, 0.0, 0.84);
 
     if (alpha < 0.004) discard;
     gl_FragColor = vec4(finalRgb * alpha, alpha);
@@ -391,10 +771,9 @@ const STARFIELD_VERTEX_SHADER = /* glsl */ `
     float dist = max(20.0, -mvPos.z);
 
     float twinkle = 0.84 + 0.16 * sin(uTime * 1.9 + aPhase * 6.28318) * (1.0 - uReducedMotion);
-    // As a lesson star blooms into a 3D DOM Monolith Card (aBloomSuppress -> 1), soften its sharp core into a gentle back-halo
     vAlpha = twinkle * (1.0 - aBloomSuppress * 0.68);
 
-    float ptSize = aSize * uSizeScale * uPixelRatio * (340.0 / dist) * (1.0 + aBloomSuppress * 0.85);
+    float ptSize = aSize * uSizeScale * uPixelRatio * (360.0 / dist) * (1.0 + aBloomSuppress * 0.85);
     gl_PointSize = clamp(ptSize, 1.4, 54.0);
     gl_Position = projectionMatrix * mvPos;
   }
@@ -412,9 +791,8 @@ const STARFIELD_FRAGMENT_SHADER = /* glsl */ `
     float r = sqrt(r2);
     float core = exp(-r * r * 10.5);
     float halo = pow(max(0.0, 1.0 - r), 2.4) * 0.52;
-    // Subtle 4-ray astronomical star diffraction glint on brighter stars
     float crossGlint = exp(-abs(p.x) * 14.0) * exp(-abs(p.y) * 3.2) + exp(-abs(p.y) * 14.0) * exp(-abs(p.x) * 3.2);
-    float intensity = core + halo + crossGlint * 0.16 * (1.0 - r);
+    float intensity = core + halo + crossGlint * 0.18 * (1.0 - r);
 
     vec3 rgb = mix(vColor, vec3(1.0, 0.99, 0.95), clamp(core * 0.85, 0.0, 1.0));
     float alpha = clamp(intensity * vAlpha, 0.0, 1.0);
@@ -451,21 +829,20 @@ const NEBULA_CLOUD_FRAGMENT_SHADER = /* glsl */ `
     vec4 tex = texture2D(uMap, vUv);
     float radial = clamp(length(vUv - vec2(0.5)) * 2.0, 0.0, 1.0);
     vec3 col = mix(uSecondaryColor, uPrimaryColor, smoothstep(0.1, 0.72, radial));
-    col = mix(col, vec3(1.0, 0.97, 0.88), clamp((1.0 - radial) * 0.42, 0.0, 0.45));
+    col = mix(col, vec3(1.0, 0.95, 0.84), clamp((1.0 - radial) * 0.36, 0.0, 0.42));
 
-    // Smoothly part the nebula mist as you fly directly inside the cluster/galaxy so 3D cards stay high-contrast!
     float innerPart = smoothstep(uInnerClearStart, uInnerClearEnd, vCamDist);
-    float farFade = 1.0 - smoothstep(2600.0, 4400.0, vCamDist);
-    float alpha = clamp(tex.a * uBaseOpacity * innerPart * farFade * (1.0 + uHighlight * 0.24), 0.0, 0.78);
+    float farFade = 1.0 - smoothstep(5400.0, 7400.0, vCamDist);
+    float alpha = clamp(tex.a * uBaseOpacity * innerPart * farFade * (1.0 + uHighlight * 0.28), 0.0, 0.72);
 
     if (alpha < 0.004) discard;
-    vec3 rawNeb = col * tex.rgb * (1.04 + uHighlight * 0.18);
-    vec3 tonedNeb = rawNeb / (vec3(1.0) + rawNeb * 0.58);
+    vec3 rawNeb = col * tex.rgb * (1.02 + uHighlight * 0.22);
+    vec3 tonedNeb = rawNeb / (vec3(1.0) + rawNeb * 0.62);
     gl_FragColor = vec4(tonedNeb * alpha, alpha);
   }
 `;
 
-// ── Ribbon Geometry Builder for Multi-Strand Gossamer Curves ─────────────────
+// ── Ribbon Geometry Builder ──────────────────────────────────────────────────
 
 interface RibbonCurveDescriptor {
   p0: Vec3;
@@ -522,7 +899,6 @@ function buildGossamerRibbonMesh(
       const u = s / segmentsPerCurve;
       const pt = evalQuadraticBezier3D(desc.p0, desc.p1, desc.p2, u);
 
-      // Exact quadratic Bezier derivative B'(u) = 2(1-u)(P1 - P0) + 2u(P2 - P1)
       const txRaw =
         2 * (1 - u) * (desc.p1.x - desc.p0.x) + 2 * u * (desc.p2.x - desc.p1.x);
       const tyRaw =
@@ -531,8 +907,7 @@ function buildGossamerRibbonMesh(
         2 * (1 - u) * (desc.p1.z - desc.p0.z) + 2 * u * (desc.p2.z - desc.p1.z);
       const tNorm = vec3Normalize({ x: txRaw, y: tyRaw, z: tzRaw });
 
-      // Taper width organically near endpoints so strands pinch gracefully into star/galaxy hubs
-      const endPinch = 0.38 + 0.62 * Math.sin(u * Math.PI);
+      const endPinch = 0.42 + 0.58 * Math.sin(u * Math.PI);
       const w = desc.halfWidth * endPinch;
 
       for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
@@ -642,10 +1017,12 @@ export function createCosmicWebglStage(
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
-  renderer.setClearColor(0x040915, 1);
+  renderer.toneMappingExposure = 1.16;
+  renderer.setClearColor(0x03060e, 1);
   renderer.setPixelRatio(
-    isSoftwareGl ? 1 : Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2)
+    isSoftwareGl
+      ? 1
+      : Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2)
   );
   renderer.shadowMap.enabled = false;
 
@@ -668,24 +1045,26 @@ export function createCosmicWebglStage(
   canvas.addEventListener('webglcontextrestored', onContextRestored, false);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x040915);
-  scene.fog = new THREE.FogExp2(0x040915, 0.00017);
+  scene.background = new THREE.Color(0x03060e);
+  scene.fog = new THREE.FogExp2(0x03060e, 0.00011);
 
-  // Studio PMREM environment map + warm/cool directional & hemisphere lighting
-  const pmremGenerator = new THREE.PMREMGenerator(renderer);
-  const envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
-  scene.environment = envRT.texture;
-  pmremGenerator.dispose();
+  let envRT: THREE.WebGLRenderTarget | null = null;
+  if (!isSoftwareGl) {
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envRT.texture;
+    pmremGenerator.dispose();
+  }
 
-  const hemiLight = new THREE.HemisphereLight(0x88c9e8, 0x16243b, 0.85);
+  const hemiLight = new THREE.HemisphereLight(0x88b8e8, 0x24160d, 0.85);
   scene.add(hemiLight);
-  const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.25);
-  keyLight.position.set(420, 680, 380);
+  const keyLight = new THREE.DirectionalLight(0xfff0d2, 1.28);
+  keyLight.position.set(420, 680, 460);
   scene.add(keyLight);
 
   const initW = Math.max(1, container.clientWidth || 1280);
   const initH = Math.max(1, container.clientHeight || 800);
-  const camera = new THREE.PerspectiveCamera(56, initW / initH, 4, 9500);
+  const camera = new THREE.PerspectiveCamera(56, initW / initH, 4, 12000);
   camera.rotation.order = 'YXZ';
 
   const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -693,38 +1072,42 @@ export function createCosmicWebglStage(
   const disposableMaterials: THREE.Material[] = [];
   const disposableTextures: THREE.Texture[] = [];
 
-  // ── 1. 360° Deep-Space Sky-Sphere & Inner Drifting Gossamer Nursery Veil ──
-  const fallbackSkyTex = createProceduralFallbackSkyTexture(maxAnisotropy);
+  const sharedPlaneGeo = new THREE.PlaneGeometry(1, 1, 1, 1);
+  const proxySphereGeo = new THREE.SphereGeometry(1, 12, 10);
+  disposableGeometries.push(sharedPlaneGeo, proxySphereGeo);
+
+  // ── 1. Deep-Space Obsidian Sky Dome + Sculpted Carina Amber Nebula Dust Pillars ─
+  const fallbackSkyTex = createProceduralDeepVoidSkyTexture(maxAnisotropy);
   disposableTextures.push(fallbackSkyTex);
 
-  const skyGeo = new THREE.SphereGeometry(4600, 40, 28);
+  const skyGeo = new THREE.SphereGeometry(6800, 40, 28);
   const skyMat = new THREE.MeshBasicMaterial({
     map: fallbackSkyTex,
-    color: 0x5c7391,
+    color: 0x42536b,
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
   });
   const skyDome = new THREE.Mesh(skyGeo, skyMat);
-  skyDome.renderOrder = -20;
+  skyDome.renderOrder = -30;
   skyDome.frustumCulled = false;
   scene.add(skyDome);
   disposableGeometries.push(skyGeo);
   disposableMaterials.push(skyMat);
 
-  const veilGeo = new THREE.SphereGeometry(3850, 32, 22);
+  const veilGeo = new THREE.SphereGeometry(5600, 32, 22);
   const veilMat = new THREE.MeshBasicMaterial({
     map: fallbackSkyTex,
-    color: 0x9bd6e0,
+    color: 0x92a8cf,
     side: THREE.BackSide,
     transparent: true,
-    opacity: 0.11,
+    opacity: 0.08,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false,
   });
   const veilDome = new THREE.Mesh(veilGeo, veilMat);
-  veilDome.renderOrder = -19;
+  veilDome.renderOrder = -29;
   veilDome.frustumCulled = false;
   scene.add(veilDome);
   disposableGeometries.push(veilGeo);
@@ -747,9 +1130,7 @@ export function createCosmicWebglStage(
       skyMat.needsUpdate = true;
     },
     undefined,
-    () => {
-      // Procedural fallback sky remains active cleanly
-    }
+    () => {}
   );
 
   texLoader.load(
@@ -766,17 +1147,63 @@ export function createCosmicWebglStage(
       tex.anisotropy = maxAnisotropy;
       disposableTextures.push(tex);
       veilMat.map = tex;
-      veilMat.opacity = 0.13;
+      veilMat.opacity = 0.09;
       veilMat.needsUpdate = true;
     },
     undefined,
-    () => {
-      // Procedural fallback veil remains active cleanly
-    }
+    () => {}
   );
 
-  // ── 2. 360° Multi-Depth Ambient Parallax Starfield (1,850 Background Stars) ─
-  const bgStarCount = 1850;
+  // Sculpted Carina-style Amber Nebula Dust Pillars framing the left, bottom-left,
+  // bottom-right, and upper perimeter of the deep starfield void (true 3D parallax!)
+  const carinaTexA = createCarinaAmberPillarTexture(maxAnisotropy, 1);
+  const carinaTexB = createCarinaAmberPillarTexture(maxAnisotropy, 2);
+  disposableTextures.push(carinaTexA, carinaTexB);
+
+  const pillarPlacements: Array<{
+    pos: Vec3;
+    sx: number;
+    sy: number;
+    rotZ: number;
+    tex: THREE.CanvasTexture;
+    opacity: number;
+  }> = [
+    // Outer left-flank Carina cliff framing the deep starfield perimeter (matching left edge of IMG_2310)
+    { pos: { x: -2420, y: -60, z: -760 }, sx: 1460, sy: 2550, rotZ: 0.12, tex: carinaTexA, opacity: 0.62 },
+    // Lower-left billowing amber dust cradle
+    { pos: { x: -1920, y: -1260, z: -480 }, sx: 1620, sy: 1380, rotZ: 1.18, tex: carinaTexB, opacity: 0.56 },
+    // Lower-right sculpted Carina pinnacle (matching bottom-right of IMG_2310)
+    { pos: { x: 2040, y: -1220, z: -560 }, sx: 1680, sy: 1440, rotZ: -0.86, tex: carinaTexA, opacity: 0.58 },
+    // Upper-left warm dust overhang
+    { pos: { x: -2280, y: 1180, z: -1020 }, sx: 1450, sy: 1280, rotZ: -0.45, tex: carinaTexB, opacity: 0.48 },
+    // Far right outer horizon dust spire
+    { pos: { x: 2560, y: 160, z: -960 }, sx: 1320, sy: 2100, rotZ: 2.85, tex: carinaTexB, opacity: 0.50 },
+    // Deep rear cosmic horizon cradle when looking around 360°
+    { pos: { x: 240, y: -1350, z: 2450 }, sx: 1950, sy: 1400, rotZ: 1.55, tex: carinaTexA, opacity: 0.48 },
+  ];
+
+  for (const pp of pillarPlacements) {
+    const pMat = new THREE.MeshBasicMaterial({
+      map: pp.tex,
+      transparent: true,
+      opacity: pp.opacity,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.NormalBlending,
+      fog: false,
+    });
+    disposableMaterials.push(pMat);
+    const pMesh = new THREE.Mesh(sharedPlaneGeo, pMat);
+    pMesh.position.set(pp.pos.x, pp.pos.y, pp.pos.z);
+    pMesh.lookAt(0, 40, 900);
+    pMesh.rotateZ(pp.rotZ);
+    pMesh.scale.set(pp.sx, pp.sy, 1);
+    pMesh.renderOrder = -16;
+    scene.add(pMesh);
+  }
+
+  // ── 2. 360° Multi-Depth Ambient Parallax Starfield + Distant Tiny Background Galaxies ─
+  const bgStarCount = 2150;
   const bgPositions = new Float32Array(bgStarCount * 3);
   const bgSizes = new Float32Array(bgStarCount);
   const bgColors = new Float32Array(bgStarCount * 3);
@@ -785,23 +1212,23 @@ export function createCosmicWebglStage(
 
   const starPalette = [
     new THREE.Color('#FFF8E7'),
-    new THREE.Color('#E2F2FF'),
-    new THREE.Color('#F3C979'),
-    new THREE.Color('#7CE8DC'),
-    new THREE.Color('#B8D4FF'),
+    new THREE.Color('#E5F0FF'),
+    new THREE.Color('#F5C87A'),
+    new THREE.Color('#FFE3B8'),
+    new THREE.Color('#B8D2FF'),
   ];
 
   for (let i = 0; i < bgStarCount; i++) {
     const u = deterministicSeed01(i, 1) * 2 - 1;
     const theta = deterministicSeed01(i, 2) * Math.PI * 2;
     const sqrtOneMinusU2 = Math.sqrt(Math.max(0, 1 - u * u));
-    const r = 560 + Math.pow(deterministicSeed01(i, 3), 0.75) * 3550;
+    const r = 680 + Math.pow(deterministicSeed01(i, 3), 0.78) * 4450;
 
     bgPositions[i * 3] = r * sqrtOneMinusU2 * Math.cos(theta);
     bgPositions[i * 3 + 1] = r * u;
     bgPositions[i * 3 + 2] = r * sqrtOneMinusU2 * Math.sin(theta);
 
-    bgSizes[i] = 3.5 + Math.pow(deterministicSeed01(i, 4), 2.4) * 11.5;
+    bgSizes[i] = 3.2 + Math.pow(deterministicSeed01(i, 4), 2.5) * 12.5;
     const c = starPalette[i % starPalette.length];
     bgColors[i * 3] = c.r;
     bgColors[i * 3 + 1] = c.g;
@@ -832,28 +1259,34 @@ export function createCosmicWebglStage(
   });
   const bgStarPoints = new THREE.Points(bgStarGeo, bgStarMat);
   bgStarPoints.frustumCulled = false;
-  bgStarPoints.renderOrder = -10;
+  bgStarPoints.renderOrder = -12;
   scene.add(bgStarPoints);
   disposableGeometries.push(bgStarGeo);
   disposableMaterials.push(bgStarMat);
 
-  // ── 3. Volumetric Galaxy Cluster Nebulae (8) & Swirling Subtopic Galaxies (60) ─
+  // ── 3. Cluster Nebulae (8) & JWST Golden-Core Tilted Galaxies + Gossamer Sheaths (60) ─
   const clusterCloudTex = createClusterNebulaCloudTexture(maxAnisotropy);
-  const spiralGalaxyTex = createSpiralGalaxyNurseryTexture(maxAnisotropy);
-  disposableTextures.push(clusterCloudTex, spiralGalaxyTex);
+  const jwstGrandSpiralTex = createJwstGalaxyDiscTexture('grand-spiral', maxAnisotropy);
+  const jwstBarredSpiralTex = createJwstGalaxyDiscTexture('barred-spiral', maxAnisotropy);
+  const jwstFlocculentTex = createJwstGalaxyDiscTexture('flocculent-disc', maxAnisotropy);
+  disposableTextures.push(
+    clusterCloudTex,
+    jwstGrandSpiralTex,
+    jwstBarredSpiralTex,
+    jwstFlocculentTex
+  );
 
-  const sharedPlaneGeo = new THREE.PlaneGeometry(1, 1, 1, 1);
-  const proxySphereGeo = new THREE.SphereGeometry(1, 12, 10);
-  disposableGeometries.push(sharedPlaneGeo, proxySphereGeo);
+  const galaxyTexByMorphology: Record<GalaxyMorphologyKind, THREE.CanvasTexture> = {
+    'grand-spiral': jwstGrandSpiralTex,
+    'barred-spiral': jwstBarredSpiralTex,
+    'flocculent-disc': jwstFlocculentTex,
+  };
 
-  const proxyInvisibleMat = new THREE.MeshBasicMaterial({
-    visible: false,
-  });
+  const proxyInvisibleMat = new THREE.MeshBasicMaterial({ visible: false });
   disposableMaterials.push(proxyInvisibleMat);
-
   const interactableProxies: THREE.Object3D[] = [];
 
-  interface NebulaVisualEntry {
+  interface ClusterVisualEntry {
     id: string;
     subjectId: SubjectId;
     group: THREE.Group;
@@ -862,15 +1295,30 @@ export function createCosmicWebglStage(
     spinSpeed: number;
   }
 
-  const clusterVisuals: NebulaVisualEntry[] = [];
-  const galaxyVisuals: NebulaVisualEntry[] = [];
+  interface GalaxyVisualEntry {
+    id: string;
+    subjectId: SubjectId;
+    group: THREE.Group;
+    spinDisc: THREE.Mesh;
+    discMat: THREE.ShaderMaterial;
+    sheathMat: THREE.ShaderMaterial;
+    spinSpeed: number;
+    targetHighlight: number;
+    currentHighlight: number;
+    targetCousinFlare: number;
+    currentCousinFlare: number;
+  }
 
-  // Build 8 Multi-Layered Volumetric Galaxy Cluster Nebulae
+  const clusterVisuals: ClusterVisualEntry[] = [];
+  const galaxyVisuals: GalaxyVisualEntry[] = [];
+  const galaxyVisualById = new Map<string, GalaxyVisualEntry>();
+
+  // 8 Subtle Discipline Cluster Atmospheric Halos
   for (let i = 0; i < layout.clusters.length; i++) {
     const cluster = layout.clusters[i];
     const group = new THREE.Group();
     group.position.set(cluster.position.x, cluster.position.y, cluster.position.z);
-    group.lookAt(0, 0, 0);
+    group.lookAt(0, 40, 1400);
 
     const primaryCol = new THREE.Color(cluster.accentHex);
     const secondaryCol = new THREE.Color(cluster.secondaryHex);
@@ -880,9 +1328,9 @@ export function createCosmicWebglStage(
         uMap: { value: clusterCloudTex },
         uPrimaryColor: { value: primaryCol },
         uSecondaryColor: { value: secondaryCol },
-        uBaseOpacity: { value: 0.42 },
-        uInnerClearStart: { value: 310 },
-        uInnerClearEnd: { value: 820 },
+        uBaseOpacity: { value: 0.30 },
+        uInnerClearStart: { value: 280 },
+        uInnerClearEnd: { value: 780 },
         uHighlight: { value: 0 },
       },
       vertexShader: NEBULA_CLOUD_VERTEX_SHADER,
@@ -892,28 +1340,16 @@ export function createCosmicWebglStage(
       side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
     });
-
-    const matCross = matOuter.clone();
-    matCross.uniforms = THREE.UniformsUtils.clone(matOuter.uniforms);
-    matCross.uniforms.uMap.value = clusterCloudTex;
-    matCross.uniforms.uBaseOpacity.value = 0.24;
-    disposableMaterials.push(matOuter, matCross);
+    disposableMaterials.push(matOuter);
 
     const planeA = new THREE.Mesh(sharedPlaneGeo, matOuter);
-    planeA.scale.set(960, 860, 1);
+    planeA.scale.set(820, 720, 1);
     planeA.rotation.z = i * 0.7;
-    planeA.renderOrder = -6;
+    planeA.renderOrder = -8;
     group.add(planeA);
 
-    const planeB = new THREE.Mesh(sharedPlaneGeo, matCross);
-    planeB.scale.set(840, 780, 1);
-    planeB.rotation.set(0.52, -0.46, i * 1.15);
-    planeB.renderOrder = -6;
-    group.add(planeB);
-
-    // Layer-1 Raycast Proxy Sphere for clicking distant Galaxy Clusters
     const proxy = new THREE.Mesh(proxySphereGeo, proxyInvisibleMat);
-    proxy.scale.setScalar(215);
+    proxy.scale.setScalar(195);
     proxy.layers.set(1);
     proxy.userData = {
       hit: {
@@ -931,12 +1367,12 @@ export function createCosmicWebglStage(
       subjectId: cluster.subjectId,
       group,
       spinDisc: planeA,
-      materials: [matOuter, matCross],
-      spinSpeed: (i % 2 === 0 ? 1 : -1) * 0.025,
+      materials: [matOuter],
+      spinSpeed: (i % 2 === 0 ? 1 : -1) * 0.018,
     });
   }
 
-  // Build 60 Swirling Subtopic Galaxy Star Nurseries tilted in 3D space
+  // 60 JWST Golden-Core + Dark-Dust-Lane Tilted 3D Galaxies + Silky Cosmic-Web Gossamer Sheaths
   const _upRef = new THREE.Vector3(0, 0, 1);
   const _discNorm = new THREE.Vector3();
 
@@ -945,51 +1381,66 @@ export function createCosmicWebglStage(
     const group = new THREE.Group();
     group.position.set(galaxy.position.x, galaxy.position.y, galaxy.position.z);
 
-    _discNorm.set(galaxy.discNormal.x, galaxy.discNormal.y, galaxy.discNormal.z).normalize();
+    _discNorm
+      .set(galaxy.discNormal.x, galaxy.discNormal.y, galaxy.discNormal.z)
+      .normalize();
     group.quaternion.setFromUnitVectors(_upRef, _discNorm);
 
-    const primaryCol = new THREE.Color(galaxy.accentHex);
-    const secondaryCol = new THREE.Color(galaxy.secondaryHex);
+    const disciplineCol = new THREE.Color(galaxy.accentHex);
+    const discTex = galaxyTexByMorphology[galaxy.morphology];
 
-    const spiralMat = new THREE.ShaderMaterial({
+    const discMat = new THREE.ShaderMaterial({
       uniforms: {
-        uMap: { value: spiralGalaxyTex },
-        uPrimaryColor: { value: primaryCol },
-        uSecondaryColor: { value: secondaryCol },
-        uBaseOpacity: { value: 0.88 },
-        uInnerClearStart: { value: 75 },
-        uInnerClearEnd: { value: 255 },
+        uMap: { value: discTex },
+        uDisciplineColor: { value: disciplineCol },
+        uBaseOpacity: { value: 0.96 },
+        uInnerClearStart: { value: 245 },
+        uInnerClearEnd: { value: 415 },
         uHighlight: { value: 0 },
+        uCousinFlare: { value: 0 },
+        uTime: { value: 0 },
       },
-      vertexShader: NEBULA_CLOUD_VERTEX_SHADER,
-      fragmentShader: NEBULA_CLOUD_FRAGMENT_SHADER,
+      vertexShader: GALAXY_DISC_VERTEX_SHADER,
+      fragmentShader: GALAXY_DISC_FRAGMENT_SHADER,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.NormalBlending,
+    });
+
+    const sheathMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uDisciplineColor: { value: disciplineCol },
+        uSheathSurge: { value: 0 },
+        uCousinFlare: { value: 0 },
+        uTime: { value: 0 },
+        uReducedMotion: { value: 0 },
+        uPhaseSeed: { value: deterministicSeed01(i, 89) },
+      },
+      vertexShader: GALAXY_SHEATH_VERTEX_SHADER,
+      fragmentShader: GALAXY_SHEATH_FRAGMENT_SHADER,
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
     });
+    disposableMaterials.push(discMat, sheathMat);
 
-    const cradleMat = spiralMat.clone();
-    cradleMat.uniforms = THREE.UniformsUtils.clone(spiralMat.uniforms);
-    cradleMat.uniforms.uMap.value = clusterCloudTex;
-    cradleMat.uniforms.uBaseOpacity.value = 0.48;
-    disposableMaterials.push(spiralMat, cradleMat);
-
-    const spiralDisc = new THREE.Mesh(sharedPlaneGeo, spiralMat);
-    spiralDisc.scale.set(305, 305, 1);
+    const discScale = 152 + (i % 3) * 18;
+    const spiralDisc = new THREE.Mesh(sharedPlaneGeo, discMat);
+    spiralDisc.scale.set(discScale, discScale, 1);
     spiralDisc.rotation.z = deterministicSeed01(i, 31) * Math.PI * 2;
     spiralDisc.renderOrder = -4;
     group.add(spiralDisc);
 
-    const cradleCloud = new THREE.Mesh(sharedPlaneGeo, cradleMat);
-    cradleCloud.scale.set(255, 255, 1);
-    cradleCloud.rotation.set(0.68, 0.35, i * 0.9);
-    cradleCloud.renderOrder = -5;
-    group.add(cradleCloud);
+    // Silky Cosmic-Web Gossamer Sheath wrapping the galaxy & surging outward on highlight!
+    const sheathMesh = new THREE.Mesh(sharedPlaneGeo, sheathMat);
+    sheathMesh.scale.set(discScale * 1.82, discScale * 1.82, 1);
+    sheathMesh.renderOrder = -3;
+    group.add(sheathMesh);
 
-    // Layer-1 Raycast Proxy Sphere for clicking Subtopic Galaxy Nurseries directly in 3D space
     const proxy = new THREE.Mesh(proxySphereGeo, proxyInvisibleMat);
-    proxy.scale.setScalar(92);
+    proxy.scale.setScalar(96);
     proxy.layers.set(1);
     proxy.userData = {
       hit: {
@@ -1003,17 +1454,24 @@ export function createCosmicWebglStage(
     interactableProxies.push(proxy);
 
     scene.add(group);
-    galaxyVisuals.push({
+    const entry: GalaxyVisualEntry = {
       id: galaxy.id,
       subjectId: galaxy.subjectId,
       group,
       spinDisc: spiralDisc,
-      materials: [spiralMat, cradleMat],
-      spinSpeed: (i % 2 === 0 ? 1 : -1) * (0.08 + (i % 5) * 0.015),
-    });
+      discMat,
+      sheathMat,
+      spinSpeed: (i % 2 === 0 ? 1 : -1) * (0.045 + (i % 5) * 0.01),
+      targetHighlight: 0,
+      currentHighlight: 0,
+      targetCousinFlare: 0,
+      currentCousinFlare: 0,
+    };
+    galaxyVisuals.push(entry);
+    galaxyVisualById.set(galaxy.id, entry);
   }
 
-  // ── 4. 424 Living Lesson Star Jewels (Smoothly Cross-Fading with 3D Monolith Cards) ─
+  // ── 4. 424 Living Lesson Star Jewels (Cross-Fading into Curved 3D Monolith Cards) ─
   const starCount = layout.stars.length;
   const lessonPositions = new Float32Array(starCount * 3);
   const lessonSizes = new Float32Array(starCount);
@@ -1021,7 +1479,7 @@ export function createCosmicWebglStage(
   const lessonPhases = new Float32Array(starCount);
   const lessonBloomSuppress = new Float32Array(starCount);
 
-  const goldColor = new THREE.Color('#F3C979');
+  const goldColor = new THREE.Color('#F5C869');
   const activeAmberColor = new THREE.Color('#F59E0B');
 
   for (let i = 0; i < starCount; i++) {
@@ -1029,9 +1487,9 @@ export function createCosmicWebglStage(
     lessonPositions[i * 3] = s.position.x;
     lessonPositions[i * 3 + 1] = s.position.y;
     lessonPositions[i * 3 + 2] = s.position.z;
-    lessonSizes[i] = 15.5 + (s.bridgeIds.length > 1 ? 3.5 : 0);
+    lessonSizes[i] = 14.0 + (s.bridgeIds.length > 1 ? 3.2 : 0);
 
-    const c = new THREE.Color(s.accentHex).lerp(new THREE.Color('#FFFDF7'), 0.32);
+    const c = new THREE.Color(s.accentHex).lerp(new THREE.Color('#FFF8E8'), 0.45);
     lessonColors[i * 3] = c.r;
     lessonColors[i * 3 + 1] = c.g;
     lessonColors[i * 3 + 2] = c.b;
@@ -1052,7 +1510,7 @@ export function createCosmicWebglStage(
     uniforms: {
       uTime: { value: 0 },
       uPixelRatio: { value: renderer.getPixelRatio() },
-      uSizeScale: { value: 1.35 },
+      uSizeScale: { value: 1.25 },
       uReducedMotion: { value: 0 },
     },
     vertexShader: STARFIELD_VERTEX_SHADER,
@@ -1069,7 +1527,7 @@ export function createCosmicWebglStage(
   disposableGeometries.push(lessonStarGeo);
   disposableMaterials.push(lessonStarMat);
 
-  // ── 5. Organic Multi-Scale Gossamer Light Streams & Feathery Star Tendrils ──
+  // ── 5. Two-Color Braided Gossamer Bridges + Warm Golden Sequential Lesson Path ─
   const buildStreamDescriptors = (
     streams: GossamerStreamSpec[],
     maxSubStrands: number,
@@ -1079,7 +1537,9 @@ export function createCosmicWebglStage(
     for (let idx = 0; idx < streams.length; idx++) {
       const st = streams[idx];
       const count = clamp(st.strandCount, 2, maxSubStrands);
-      const isLit = st.bridgeIds.some((bid) => overlay.illuminatedBridgeIds.has(bid)) ? 1 : 0;
+      const isLit = st.bridgeIds.some((bid) => overlay.illuminatedBridgeIds.has(bid))
+        ? 1
+        : 0;
       const colA = new THREE.Color(st.colorA);
       const colB = new THREE.Color(st.colorB);
 
@@ -1092,7 +1552,6 @@ export function createCosmicWebglStage(
           0,
           true
         );
-        // Blend stream's grand cosmic arch control point with per-strand organic braiding offset
         const braidedCtrl: Vec3 = {
           x: st.ctrlPos.x * 0.65 + subCtrl.x * 0.35,
           y: st.ctrlPos.y * 0.65 + subCtrl.y * 0.35,
@@ -1103,9 +1562,9 @@ export function createCosmicWebglStage(
           p1: braidedCtrl,
           p2: st.toPos,
           halfWidth: st.ribbonHalfWidth * (s === 0 ? 1.0 : 0.68),
-          colorA: colA,
-          colorB: colB,
-          pulseSpeedHz: st.pulseSpeedHz * (0.9 + s * 0.12),
+          colorA: s % 2 === 0 ? colA : colB,
+          colorB: s % 2 === 0 ? colB : colA,
+          pulseSpeedHz: st.pulseSpeedHz * (0.9 + s * 0.14),
           phaseSeed: deterministicSeed01(idx * 17 + s, 71),
           isGoldenMastery: isLit,
           highlightBoost: 0,
@@ -1119,7 +1578,7 @@ export function createCosmicWebglStage(
   const clusterRibbonBundle = buildGossamerRibbonMesh(
     buildStreamDescriptors(layout.clusterStreams, 3, initialProgress),
     24,
-    0.72,
+    0.58,
     1
   );
   scene.add(clusterRibbonBundle.mesh);
@@ -1127,23 +1586,22 @@ export function createCosmicWebglStage(
   disposableMaterials.push(clusterRibbonBundle.mesh.material);
 
   const galaxyRibbonBundle = buildGossamerRibbonMesh(
-    buildStreamDescriptors(layout.galaxyStreams, 2, initialProgress),
+    buildStreamDescriptors(layout.galaxyStreams, 3, initialProgress),
     18,
-    0.52,
+    0.34,
     2
   );
   scene.add(galaxyRibbonBundle.mesh);
   disposableGeometries.push(galaxyRibbonBundle.mesh.geometry);
   disposableMaterials.push(galaxyRibbonBundle.mesh.material);
 
-  // Add Layer-1 raycast proxy spheres along each Great Gossamer Cluster Stream (at t=0.35, 0.5, 0.65)
-  // so clicking directly on a glowing inter-cluster light stream glides straight along that bridge!
+  // Layer-1 raycast proxy spheres along inter-cluster gossamer streams
   for (const st of layout.clusterStreams) {
     for (const tSample of [0.35, 0.5, 0.65]) {
       const pt = evalQuadraticBezier3D(st.fromPos, st.ctrlPos, st.toPos, tSample);
       const proxy = new THREE.Mesh(proxySphereGeo, proxyInvisibleMat);
       proxy.position.set(pt.x, pt.y, pt.z);
-      proxy.scale.setScalar(68);
+      proxy.scale.setScalar(66);
       proxy.layers.set(1);
       proxy.userData = {
         hit: {
@@ -1160,7 +1618,10 @@ export function createCosmicWebglStage(
     }
   }
 
-  // Dynamic Feathery Star Tendrils Mesh (rebuilt cleanly only when focused star/galaxy or pulled cousin changes)
+  // Warm Golden Sequential Lesson Path inside the active galaxy's Curved 3D Spatial Room Arc
+  // + Outward-branching Feathery Gossamer Star Tendrils!
+  let goldenSequenceBundle: DynamicRibbonMeshBundle | null = null;
+  let lastGoldenGalaxyId = '';
   let starTendrilBundle: DynamicRibbonMeshBundle | null = null;
   let lastTendrilSignature = '';
   let currentProgress = initialProgress;
@@ -1171,16 +1632,64 @@ export function createCosmicWebglStage(
     hoveredSubjectId: null,
     hoveredGalaxyId: null,
     hoveredStreamId: null,
+    sheathGalaxyId: null,
+    flaringCousinGalaxyIds: [],
     activeBridgeId: null,
     pulledCousinStarId: null,
     pulledCousinWorldPos: null,
   };
 
+  function rebuildGoldenSequencePathIfNeeded(activeGalId: string | null) {
+    const targetGalId = activeGalId ?? '';
+    if (targetGalId === lastGoldenGalaxyId) return;
+    lastGoldenGalaxyId = targetGalId;
+
+    if (goldenSequenceBundle) {
+      scene.remove(goldenSequenceBundle.mesh);
+      goldenSequenceBundle.mesh.geometry.dispose();
+      goldenSequenceBundle.mesh.material.dispose();
+      goldenSequenceBundle = null;
+    }
+
+    if (!targetGalId || !layout.galaxyById[targetGalId]) return;
+    const gal = layout.galaxyById[targetGalId];
+    const pts = gal.goldenSequencePoints;
+    if (pts.length < 2) return;
+
+    const goldStart = new THREE.Color('#F7C95C');
+    const goldEnd = new THREE.Color('#FFE8A3');
+    const seqDescriptors: RibbonCurveDescriptor[] = [];
+
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i];
+      const p2 = pts[i + 1];
+      const mid = vec3Scale(vec3Add(p0, p2), 0.5);
+      // Gentle golden arch linking sequential lessons along the curved 3D Spatial Room arc
+      const ctrl = vec3Add(mid, vec3Scale(gal.galleryUp, -4.5));
+      seqDescriptors.push({
+        p0,
+        p1: ctrl,
+        p2,
+        halfWidth: 3.4,
+        colorA: goldStart,
+        colorB: goldEnd,
+        pulseSpeedHz: 0.42,
+        phaseSeed: i * 0.21,
+        isGoldenMastery: 1.0,
+        highlightBoost: 0.95,
+        streamGroupKey: `seq-${i}`,
+      });
+    }
+
+    goldenSequenceBundle = buildGossamerRibbonMesh(seqDescriptors, 16, 0.92, 3);
+    scene.add(goldenSequenceBundle.mesh);
+  }
+
   function rebuildStarTendrilsIfNeeded(hl: CosmicWebglFrameHighlight) {
     const posTag = hl.pulledCousinWorldPos
       ? `${Math.round(hl.pulledCousinWorldPos.x)},${Math.round(hl.pulledCousinWorldPos.y)},${Math.round(hl.pulledCousinWorldPos.z)}`
       : 'none';
-    const sig = `${hl.focusedStarId ?? ''}|${hl.focusedGalaxyId ?? ''}|${hl.activeBridgeId ?? ''}|${hl.pulledCousinStarId ?? ''}|${posTag}`;
+    const sig = `${hl.focusedStarId ?? ''}|${hl.focusedGalaxyId ?? ''}|${hl.sheathGalaxyId ?? ''}|${hl.activeBridgeId ?? ''}|${hl.pulledCousinStarId ?? ''}|${posTag}`;
     if (sig === lastTendrilSignature) return;
     lastTendrilSignature = sig;
 
@@ -1191,10 +1700,8 @@ export function createCosmicWebglStage(
       starTendrilBundle = null;
     }
 
-    // Collect relevant lesson-to-lesson bridges for the active star or galaxy neighborhood
     const relevantBridges: ConceptBridgeEdge[] = [];
     const seen = new Set<string>();
-
     const pushBridge = (br: ConceptBridgeEdge | undefined) => {
       if (!br || seen.has(br.id)) return;
       seen.add(br.id);
@@ -1209,14 +1716,12 @@ export function createCosmicWebglStage(
         pushBridge(layout.graph.bridgeById[bid]);
       }
     }
-    if (hl.focusedGalaxyId) {
+    const galId = hl.focusedGalaxyId ?? hl.sheathGalaxyId;
+    if (galId) {
       for (const br of layout.graph.bridges) {
-        if (
-          br.sourceSubtopicId === hl.focusedGalaxyId ||
-          br.targetSubtopicId === hl.focusedGalaxyId
-        ) {
+        if (br.sourceSubtopicId === galId || br.targetSubtopicId === galId) {
           pushBridge(br);
-          if (relevantBridges.length >= 16) break;
+          if (relevantBridges.length >= 8) break;
         }
       }
     }
@@ -1229,8 +1734,6 @@ export function createCosmicWebglStage(
       const sB = layout.starById[br.targetLessonId];
       if (!sA || !sB) return;
 
-      // If one of these endpoints is currently pulled close for side-by-side comparison,
-      // draw a lush close-up gossamer bridge straight to the pulled 3D card!
       let posA = sA.position;
       let posB = sB.position;
       if (hl.pulledCousinStarId && hl.pulledCousinWorldPos) {
@@ -1265,20 +1768,19 @@ export function createCosmicWebglStage(
           p0: posA,
           p1: ctrl,
           p2: posB,
-          halfWidth: (isPrimary ? 5.2 : 3.1) * (k === 0 ? 1 : 0.65),
+          halfWidth: (isPrimary ? 5.0 : 3.0) * (k === 0 ? 1 : 0.65),
           colorA: new THREE.Color(sA.accentHex),
           colorB: new THREE.Color(sB.accentHex),
           pulseSpeedHz: isPrimary ? 0.58 + k * 0.09 : 0.36,
           phaseSeed: deterministicSeed01(idx * 19 + k, 97),
           isGoldenMastery: isLit,
-          highlightBoost: isPrimary ? 1.0 : 0.35,
+          highlightBoost: isPrimary ? 1.15 : 0.55,
           streamGroupKey: br.id,
         });
       }
     });
 
     if (descriptors.length === 0) return;
-
     starTendrilBundle = buildGossamerRibbonMesh(descriptors, 22, 0.94, 4);
     scene.add(starTendrilBundle.mesh);
   }
@@ -1318,7 +1820,6 @@ export function createCosmicWebglStage(
     }
   }
 
-  // Apply initial progress colors to 424 lesson stars
   function applyStarProgressColors(overlay: GraphProgressOverlay) {
     const arr = lessonColorAttr.array as Float32Array;
     for (let i = 0; i < layout.stars.length; i++) {
@@ -1329,7 +1830,7 @@ export function createCosmicWebglStage(
       } else if (overlay.inProgressLessons.has(s.id)) {
         c = activeAmberColor;
       } else {
-        c = new THREE.Color(s.accentHex).lerp(new THREE.Color('#FFFDF7'), 0.32);
+        c = new THREE.Color(s.accentHex).lerp(new THREE.Color('#FFF8E8'), 0.45);
       }
       arr[i * 3] = c.r;
       arr[i * 3 + 1] = c.g;
@@ -1343,12 +1844,10 @@ export function createCosmicWebglStage(
     renderer.compile(scene, camera);
   }
 
-  // Reusable raycaster restricted strictly to Layer 1 proxy spheres
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(1);
   const _ndc = new THREE.Vector2();
 
-  // Pre-allocated frame scheduling state (supports `gl.fenceSync` `afterDraw` on software WebGL!)
   let scheduledRafId = 0;
   let scheduledTimerId = 0;
 
@@ -1372,8 +1871,6 @@ export function createCosmicWebglStage(
       return;
     }
 
-    // Software WebGL (SwiftShader / CPU rasterizer): wait for GPU command fence completion,
-    // then yield 80ms so the main thread and DOM interactions stay ultra-responsive!
     const gl = renderer.getContext() as WebGL2RenderingContext | null;
     if (gl && typeof gl.fenceSync === 'function') {
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -1433,7 +1930,7 @@ export function createCosmicWebglStage(
       }
       updateRibbonMetaAttributes(
         clusterRibbonBundle,
-        (key) => (key === currentHighlight.hoveredStreamId ? 0.95 : 0),
+        (key) => (key === currentHighlight.hoveredStreamId ? 1.1 : 0),
         (key) => clusterLitByStream.get(key) ?? 0
       );
 
@@ -1449,12 +1946,15 @@ export function createCosmicWebglStage(
         () => 0,
         (key) => galaxyLitByStream.get(key) ?? 0
       );
-      lastTendrilSignature = ''; // refresh tendrils with updated golden mastery state
+      lastTendrilSignature = '';
       rebuildStarTendrilsIfNeeded(currentHighlight);
     },
 
     syncHighlights(hl: CosmicWebglFrameHighlight) {
       currentHighlight = hl;
+      const cousinSet = new Set(hl.flaringCousinGalaxyIds);
+      const primarySheathGal =
+        hl.hoveredGalaxyId ?? hl.sheathGalaxyId ?? hl.focusedGalaxyId;
 
       for (const cv of clusterVisuals) {
         const active =
@@ -1467,28 +1967,48 @@ export function createCosmicWebglStage(
       }
 
       for (const gv of galaxyVisuals) {
-        const active =
-          gv.id === hl.focusedGalaxyId || gv.id === hl.hoveredGalaxyId ? 1 : 0;
-        for (const m of gv.materials) {
-          m.uniforms.uHighlight.value = active;
-        }
+        const isPrimary =
+          gv.id === primarySheathGal ||
+          gv.id === hl.hoveredGalaxyId ||
+          gv.id === hl.focusedGalaxyId;
+        const isCousin = !isPrimary && cousinSet.has(gv.id);
+        gv.targetHighlight = isPrimary ? 1.0 : 0.0;
+        gv.targetCousinFlare = isCousin ? 1.0 : 0.0;
       }
 
       const clusterStreamMap = new Map<string, GossamerStreamSpec>();
       for (const st of layout.clusterStreams) clusterStreamMap.set(st.id, st);
 
+      const sheathSubj = primarySheathGal
+        ? layout.galaxyById[primarySheathGal]?.subjectId ?? null
+        : null;
+
       updateRibbonMetaAttributes(
         clusterRibbonBundle,
         (key) => {
-          if (key === hl.hoveredStreamId) return 1.0;
+          if (key === hl.hoveredStreamId) return 1.25;
           const st = clusterStreamMap.get(key);
           if (!st) return 0;
-          if (hl.activeBridgeId && st.bridgeIds.includes(hl.activeBridgeId)) return 0.85;
+          if (hl.activeBridgeId && st.bridgeIds.includes(hl.activeBridgeId)) return 1.05;
           if (
-            hl.focusedSubjectId &&
-            (st.subjectA === hl.focusedSubjectId || st.subjectB === hl.focusedSubjectId)
+            primarySheathGal &&
+            st.bridgeIds.some((bid) => {
+              const b = layout.graph.bridgeById[bid];
+              return (
+                b &&
+                (b.sourceSubtopicId === primarySheathGal ||
+                  b.targetSubtopicId === primarySheathGal)
+              );
+            })
           ) {
-            return 0.45;
+            return 0.95;
+          }
+          const activeSubj = hl.hoveredSubjectId ?? hl.focusedSubjectId ?? sheathSubj;
+          if (
+            activeSubj &&
+            (st.subjectA === activeSubj || st.subjectB === activeSubj)
+          ) {
+            return 0.55;
           }
           return 0;
         },
@@ -1508,18 +2028,18 @@ export function createCosmicWebglStage(
         (key) => {
           const st = galaxyStreamMap.get(key);
           if (!st) return 0;
-          if (hl.activeBridgeId && st.bridgeIds.includes(hl.activeBridgeId)) return 1.0;
+          if (hl.activeBridgeId && st.bridgeIds.includes(hl.activeBridgeId)) return 1.3;
+          if (
+            primarySheathGal &&
+            (st.galaxyA === primarySheathGal || st.galaxyB === primarySheathGal)
+          ) {
+            return 1.25;
+          }
           if (
             hl.focusedGalaxyId &&
             (st.galaxyA === hl.focusedGalaxyId || st.galaxyB === hl.focusedGalaxyId)
           ) {
-            return 0.85;
-          }
-          if (
-            hl.hoveredGalaxyId &&
-            (st.galaxyA === hl.hoveredGalaxyId || st.galaxyB === hl.hoveredGalaxyId)
-          ) {
-            return 0.65;
+            return 1.05;
           }
           return 0;
         },
@@ -1531,6 +2051,7 @@ export function createCosmicWebglStage(
         }
       );
 
+      rebuildGoldenSequencePathIfNeeded(hl.focusedGalaxyId);
       rebuildStarTendrilsIfNeeded(hl);
     },
 
@@ -1541,11 +2062,10 @@ export function createCosmicWebglStage(
     ) {
       if (disposed || contextLost) return;
 
-      const dt = clamp(timeSec - lastTimeSec, 0, 0.1);
+      const dt = clamp(timeSec - lastTimeSec, 0.004, 0.1);
       lastTimeSec = timeSec;
       const rmVal = reducedMotion ? 1 : 0;
 
-      // Lock Three.js PerspectiveCamera to our exact 6-DOF CosmicFlightCameraState
       camera.position.set(cam.pos.x, cam.pos.y, cam.pos.z);
       camera.rotation.set(cam.pitch, cam.yaw, cam.bankRoll);
       if (Math.abs(camera.fov - cam.fovDeg) > 0.02) {
@@ -1553,26 +2073,42 @@ export function createCosmicWebglStage(
         camera.updateProjectionMatrix();
       }
 
-      // Keep 360° sky-domes centered around the explorer so you can never fly through the sky wall
       skyDome.position.copy(camera.position);
       veilDome.position.copy(camera.position);
       if (!reducedMotion) {
-        veilDome.rotation.y = timeSec * 0.008;
-        veilDome.rotation.x = Math.sin(timeSec * 0.005) * 0.06;
+        veilDome.rotation.y = timeSec * 0.006;
+        veilDome.rotation.x = Math.sin(timeSec * 0.004) * 0.05;
       }
 
-      // Gently swirl the 8 cluster clouds & 60 spiral galaxy star nurseries
-      if (!reducedMotion && dt > 0) {
-        for (let i = 0; i < clusterVisuals.length; i++) {
+      // Smoothly damp galaxy cosmic-web gossamer sheaths & cousin galaxy flares (~160ms response)
+      for (let i = 0; i < clusterVisuals.length; i++) {
+        if (!reducedMotion) {
           clusterVisuals[i].spinDisc.rotation.z += clusterVisuals[i].spinSpeed * dt;
         }
-        for (let i = 0; i < galaxyVisuals.length; i++) {
-          galaxyVisuals[i].spinDisc.rotation.z += galaxyVisuals[i].spinSpeed * dt;
-        }
       }
 
-      // Smoothly cross-fade WebGL lesson star points into soft halos as 3D Monolith DOM cards bloom,
-      // and track closest galaxy distance for 3-tier scale-aware gossamer stream parting!
+      for (let i = 0; i < galaxyVisuals.length; i++) {
+        const gv = galaxyVisuals[i];
+        if (!reducedMotion) {
+          gv.spinDisc.rotation.z += gv.spinSpeed * dt;
+        }
+        gv.currentHighlight = reducedMotion
+          ? gv.targetHighlight
+          : damp(gv.currentHighlight, gv.targetHighlight, 9.5, dt);
+        gv.currentCousinFlare = reducedMotion
+          ? gv.targetCousinFlare
+          : damp(gv.currentCousinFlare, gv.targetCousinFlare, 8.5, dt);
+
+        gv.discMat.uniforms.uHighlight.value = gv.currentHighlight;
+        gv.discMat.uniforms.uCousinFlare.value = gv.currentCousinFlare;
+        gv.discMat.uniforms.uTime.value = timeSec;
+
+        gv.sheathMat.uniforms.uSheathSurge.value = gv.currentHighlight;
+        gv.sheathMat.uniforms.uCousinFlare.value = gv.currentCousinFlare;
+        gv.sheathMat.uniforms.uTime.value = timeSec;
+        gv.sheathMat.uniforms.uReducedMotion.value = rmVal;
+      }
+
       const bloomArr = lessonBloomAttr.array as Float32Array;
       let bloomDirty = false;
       for (let i = 0; i < layout.stars.length; i++) {
@@ -1581,7 +2117,8 @@ export function createCosmicWebglStage(
         const dy = s.position.y - cam.pos.y;
         const dz = s.position.z - cam.pos.z;
         const distSq = dx * dx + dy * dy + dz * dz;
-        const nextBloom = distSq < 420 * 420 ? computeStarMonolithBloom(Math.sqrt(distSq)) : 0;
+        const nextBloom =
+          distSq < 420 * 420 ? computeStarMonolithBloom(Math.sqrt(distSq)) : 0;
         if (Math.abs(bloomArr[i] - nextBloom) > 0.015) {
           bloomArr[i] = nextBloom;
           bloomDirty = true;
@@ -1592,43 +2129,57 @@ export function createCosmicWebglStage(
       }
 
       let minGalDistSq = Infinity;
+      let nearestGalId: string | null = null;
       for (let i = 0; i < layout.galaxies.length; i++) {
         const gp = layout.galaxies[i].position;
         const dx = gp.x - cam.pos.x;
         const dy = gp.y - cam.pos.y;
         const dz = gp.z - cam.pos.z;
         const dSq = dx * dx + dy * dy + dz * dz;
-        if (dSq < minGalDistSq) minGalDistSq = dSq;
+        if (dSq < minGalDistSq) {
+          minGalDistSq = dSq;
+          nearestGalId = layout.galaxies[i].id;
+        }
       }
       const minGalDist = Math.sqrt(minGalDistSq);
 
-      // Scale-aware 3-tier gossamer hierarchy:
-      //   • Supercluster vista: Great Gossamer Cluster Streams shimmer across space (~0.42), galaxy ribbons whisper (~0.11)
-      //   • Inside a Cluster: Cluster streams soften (~0.20), branching Galaxy Ribbons bloom (~0.36)
-      //   • Inside a Galaxy / Comparing Cards: Background macro streams part (~0.09 / ~0.12) so 3D Cards & Feathery Star Tendrils own the foreground!
+      // Ensure the Warm Golden Sequential Lesson Path automatically threads the nearest galaxy
+      // as soon as Odie flies inside (< 420 units), even during free-flight!
+      const desiredGoldenGal =
+        currentHighlight.focusedGalaxyId ??
+        (minGalDist < 420 ? nearestGalId : null);
+      rebuildGoldenSequencePathIfNeeded(desiredGoldenGal);
+
       const isComparing = Boolean(currentHighlight.pulledCousinStarId);
-      const cardScaleBlend = 1 - clamp((minGalDist - 210) / 180, 0, 1); // 1 inside galaxy, 0 beyond 390
-      const clusterScaleBlend = 1 - clamp((minGalDist - 420) / 420, 0, 1); // 1 inside cluster, 0 beyond 840
+      const cardScaleBlend = 1 - clamp((minGalDist - 220) / 185, 0, 1);
+      const clusterScaleBlend = 1 - clamp((minGalDist - 460) / 480, 0, 1);
+
+      // Dim distant background galaxies gently when settled inside a galaxy's Curved 3D Spatial Room Card Arc
+      const bgGalaxyOpacity = isComparing
+        ? 0.22
+        : 0.96 * (1 - cardScaleBlend * 0.56);
+      for (let i = 0; i < galaxyVisuals.length; i++) {
+        galaxyVisuals[i].discMat.uniforms.uBaseOpacity.value = bgGalaxyOpacity;
+      }
 
       const clusterStreamOpacity = isComparing
-        ? 0.06
-        : 0.42 - clusterScaleBlend * 0.16 - cardScaleBlend * 0.17;
+        ? 0.04
+        : 0.29 - clusterScaleBlend * 0.08 - cardScaleBlend * 0.15;
       const galaxyStreamOpacity = isComparing
-        ? 0.08
-        : 0.12 + clusterScaleBlend * 0.24 - cardScaleBlend * 0.22;
+        ? 0.06
+        : 0.12 + clusterScaleBlend * 0.24 - cardScaleBlend * 0.16;
 
       clusterRibbonBundle.mesh.material.uniforms.uGlobalOpacity.value = clamp(
         clusterStreamOpacity,
-        0.05,
-        0.5
+        0.04,
+        0.46
       );
       galaxyRibbonBundle.mesh.material.uniforms.uGlobalOpacity.value = clamp(
         galaxyStreamOpacity,
-        0.06,
-        0.42
+        0.05,
+        0.44
       );
 
-      // Update shader uniforms
       bgStarMat.uniforms.uTime.value = timeSec;
       bgStarMat.uniforms.uReducedMotion.value = rmVal;
       lessonStarMat.uniforms.uTime.value = timeSec;
@@ -1640,12 +2191,20 @@ export function createCosmicWebglStage(
       galaxyRibbonBundle.mesh.material.uniforms.uTime.value = timeSec;
       galaxyRibbonBundle.mesh.material.uniforms.uReducedMotion.value = rmVal;
 
+      if (goldenSequenceBundle) {
+        goldenSequenceBundle.mesh.material.uniforms.uTime.value = timeSec;
+        goldenSequenceBundle.mesh.material.uniforms.uReducedMotion.value = rmVal;
+        goldenSequenceBundle.mesh.material.uniforms.uGlobalOpacity.value = isComparing
+          ? 0.22
+          : clamp(cardScaleBlend * 0.94, 0, 0.94);
+      }
+
       if (starTendrilBundle) {
         starTendrilBundle.mesh.material.uniforms.uTime.value = timeSec;
         starTendrilBundle.mesh.material.uniforms.uReducedMotion.value = rmVal;
         starTendrilBundle.mesh.material.uniforms.uGlobalOpacity.value = isComparing
-          ? 0.98
-          : 0.86;
+          ? 0.96
+          : clamp(0.18 + clusterScaleBlend * 0.30 + cardScaleBlend * 0.34, 0.18, 0.78);
       }
 
       renderer.render(scene, camera);
@@ -1665,10 +2224,10 @@ export function createCosmicWebglStage(
       const hits = raycaster.intersectObjects(interactableProxies, false);
       if (hits.length === 0) return null;
 
-      // Prefer nearer galaxy/stream hit over huge outer cluster sphere when inside a cluster
+      // Prefer direct galaxy or stream hit over broad outer cluster proxy sphere
       for (const h of hits) {
         const data = h.object.userData?.hit as CosmicRaycastHit | undefined;
-        if (data && (data.kind === 'galaxy' || data.kind === 'stream') && h.distance < 950) {
+        if (data && (data.kind === 'galaxy' || data.kind === 'stream')) {
           return data;
         }
       }
@@ -1686,6 +2245,12 @@ export function createCosmicWebglStage(
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
 
+      if (goldenSequenceBundle) {
+        scene.remove(goldenSequenceBundle.mesh);
+        goldenSequenceBundle.mesh.geometry.dispose();
+        goldenSequenceBundle.mesh.material.dispose();
+        goldenSequenceBundle = null;
+      }
       if (starTendrilBundle) {
         scene.remove(starTendrilBundle.mesh);
         starTendrilBundle.mesh.geometry.dispose();
@@ -1693,7 +2258,8 @@ export function createCosmicWebglStage(
         starTendrilBundle = null;
       }
 
-      envRT.dispose();
+      galaxyVisualById.clear();
+      envRT?.dispose();
       for (const g of disposableGeometries) g.dispose();
       for (const m of disposableMaterials) m.dispose();
       for (const t of disposableTextures) t.dispose();
