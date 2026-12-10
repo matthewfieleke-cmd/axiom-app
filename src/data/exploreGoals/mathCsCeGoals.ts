@@ -22,7 +22,9 @@ export const MATH_CS_CE_EXPLORE_GOALS: Record<string, string> = {
   'math-m1-7-s1':
     'Arrange n tiles into equal rows with zero leftovers to see why composite numbers form multiple rectangles while prime numbers only fit in one single row.',
   'math-m2-1-s1':
-    'Identify how the starting value b and constant step growth m completely determine every number in a linear pattern.',
+    'See how each input x and output y from y = mx + b plots as a point (x, y) on the XY graph, turning a table of numbers into one clear visual line.',
+  'math-m2-1-s1b':
+    'Compare frozen Greek shapes against Descartes’ live Distance-vs-Time graph to see how line steepness (slope) directly measures speed.',
   'math-m2-2-s1':
     'See why splitting one rectangle of width (b + c) into two smaller rectangles ab and ac always keeps the total area identical.',
   'math-m2-3-s1':

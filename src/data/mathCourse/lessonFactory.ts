@@ -37,6 +37,13 @@ export interface MathCourseLessonSpec {
     insightCallout?: string;
     professorNote?: ProfessorNote;
   };
+  extraDiscover?: {
+    idSuffix?: string;
+    title: string;
+    prompt: string;
+    widget: WidgetConfig;
+    insightCallout?: string;
+  };
   whyItWorks: {
     title: string;
     prompt: string;
@@ -78,16 +85,28 @@ export function buildMathCourseLesson(spec: MathCourseLessonSpec): Lesson {
     });
   }
 
+  steps.push({
+    id: `${spec.id}-s1`,
+    phase: 'Build & Discover',
+    title: spec.buildDiscover.title,
+    prompt: spec.buildDiscover.prompt,
+    widget: spec.buildDiscover.widget,
+    insightCallout: spec.buildDiscover.insightCallout,
+    professorNote: spec.buildDiscover.professorNote,
+  });
+
+  if (spec.extraDiscover) {
+    steps.push({
+      id: `${spec.id}-${spec.extraDiscover.idSuffix ?? 's1b'}`,
+      phase: 'Interactive Exploration',
+      title: spec.extraDiscover.title,
+      prompt: spec.extraDiscover.prompt,
+      widget: spec.extraDiscover.widget,
+      insightCallout: spec.extraDiscover.insightCallout,
+    });
+  }
+
   steps.push(
-    {
-      id: `${spec.id}-s1`,
-      phase: 'Build & Discover',
-      title: spec.buildDiscover.title,
-      prompt: spec.buildDiscover.prompt,
-      widget: spec.buildDiscover.widget,
-      insightCallout: spec.buildDiscover.insightCallout,
-      professorNote: spec.buildDiscover.professorNote,
-    },
     {
       id: `${spec.id}-s2`,
       phase: 'Why It Works',

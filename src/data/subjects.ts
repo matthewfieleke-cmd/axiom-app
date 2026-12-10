@@ -370,7 +370,7 @@ export const SUBJECTS: SubjectMeta[] = [
     accentDarkHex: '#A78BFA',
     tagline: 'From everyday motion, forces, and Mars landers to waves, starlight spectra, and a floating field station.',
     description:
-      'Explore 48 story-driven interactive physics labs across 6 modules—progressing smoothly from SI units, kinematics, reversing carts, Mars powered descent, and orbital mechanics through energy, torque, buoyancy, thermodynamics, waves, optics, electromagnetism, quantum spectra, and a naval capstone.',
+      'Explore 53 story-driven interactive physics labs across 7 modules—progressing smoothly from SI units, kinematics, reversing carts, Mars powered descent, and orbital mechanics through energy, torque, buoyancy, thermodynamics, waves, electromagnetism, quantum spectra, and The Clockwork Universe of Galileo and Kepler.',
     flagshipLessonId: 'physics-orbit',
     explorerLessonId: 'exp-physics-mars-lander',
     units: [
@@ -453,6 +453,19 @@ export const SUBJECTS: SubjectMeta[] = [
         ],
         lessonCount: 8,
         estimatedHours: 1.0,
+      },
+      {
+        id: 'phys-m7',
+        number: 7,
+        title: 'The Clockwork Universe',
+        summary: 'Experience the Scientific Revolution through storytelling: Galileo’s ramps, bottom-hole water clock, musical string ratios, and compound parabolas, plus Kepler’s three Mars detective laws.',
+        prerequisites: ['Curiosity about motion, music & the night sky'],
+        learningObjectives: [
+          'Discover Galileo’s 1–4–9–16 time-squared ramp law and compound parabolic trajectories.',
+          'Trace Kepler’s 3-chapter Mars detective story across elliptical foci, equal areas, and T² = a³.',
+        ],
+        lessonCount: 5,
+        estimatedHours: 0.9,
       },
     ],
   },

@@ -108,12 +108,12 @@ export const MATH_SCHOLARLY_ENRICHMENT: ScholarlyRegistry = {
       'Why multiplying by −1 flips "<" to ">": Reflecting the entire number line across 0 swaps left and right—since 2 < 5 lies to the left, its mirror image −2 > −5 lies to the right!',
   },
   'math-m2-6': {
-    seminarTitle: 'René Descartes’ Ceiling Fly & Linking Geometry to Algebra',
-    formalEquation: 'Constant Linear Slope:   (y₂ − y₁) / (x₂ − x₁) = (y₃ − y₂) / (x₃ − x₂) = m',
+    seminarTitle: 'The Clockwork Universe Breakthrough: Why Ancient Greeks Needed Descartes’ Axes',
+    formalEquation: 'Slope as Physical Rate:   m = Δy / Δx   (e.g.,  v = Δd / Δt  in meters/second)',
     seminarInsight:
-      'Before René Descartes published La Géométrie in 1637, Euclidean geometry (shapes) and algebra (equations) lived in separate worlds. By labeling every point on a flat plane with an ordered pair (x, y), Descartes turned curves into equations—and constant rise-over-run ratios via similar right triangles became straight lines!',
+      'Why did ancient Greek geniuses conquer static geometry yet stumble over everyday motion? Because Euclidean ratios prohibited dividing two unlike quantities—you could divide length by length, never meters by seconds! When René Descartes published La Géométrie in 1637, plotting time along x and distance along y turned speed into geometric steepness (Δd/Δt), directly paving the road to Newton and Leibniz’s calculus.',
     validityNote:
-      'Zero vs. Undefined slope: Horizontal flat ground has Δy = 0 so slope m = 0/Δx = 0; a sheer vertical cliff has Δx = 0 so m = Δy/0 is undefined!',
+      'Zero vs. Undefined slope: Horizontal flat ground (or standing still on d vs. t) has Δy = 0 so slope m = 0/Δx = 0; a sheer vertical cliff has Δx = 0 so m = Δy/0 is undefined!',
   },
   'math-m2-7': {
     seminarTitle: 'Point-Slope Form: The Cleanest Line Builder for Calculus',

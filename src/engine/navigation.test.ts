@@ -16,15 +16,15 @@ import {
 } from './lessonSlides';
 import { parseHashRoute, routeToHash } from '../hooks/useHashRoute';
 
-test('All 8 subjects have an even 6 or 8 subtopics, Math, CS, CE, EE, Physics, Chemistry & Biology cap every subtopic at 6–8 lessons, and all 406 lessons are covered without duplicates', () => {
+test('All 8 subjects have 6–8 subtopics, Math, CS, CE, EE, Physics, Chemistry & Biology cap every subtopic at 5–8 lessons, and all 411 lessons are covered without duplicates', () => {
   assert.equal(SUBJECTS.length, 8);
   const seenLessonIds = new Set<string>();
 
   for (const subject of SUBJECTS) {
     const subtopics = getSubjectSubtopics(subject.id);
     assert.ok(
-      subtopics.length === 6 || subtopics.length === 8,
-      `Subject ${subject.id} must have 6 or 8 subtopics for a symmetric 2-column grid, got ${subtopics.length}`
+      subtopics.length >= 6 && subtopics.length <= 8,
+      `Subject ${subject.id} must have 6–8 subtopics, got ${subtopics.length}`
     );
 
     for (const sub of subtopics) {
@@ -39,8 +39,8 @@ test('All 8 subjects have an even 6 or 8 subtopics, Math, CS, CE, EE, Physics, C
         subject.id === 'biology'
       ) {
         assert.ok(
-          sub.lessons.length >= 6 && sub.lessons.length <= 8,
-          `${subject.id} subtopic ${sub.id} must have 6–8 lessons so 3D rooms never pan, got ${sub.lessons.length}`
+          sub.lessons.length >= 5 && sub.lessons.length <= 8,
+          `${subject.id} subtopic ${sub.id} must have 5–8 lessons so 3D rooms never pan, got ${sub.lessons.length}`
         );
       }
       for (const lesson of sub.lessons) {
@@ -78,9 +78,9 @@ test('All 8 subjects have an even 6 or 8 subtopics, Math, CS, CE, EE, Physics, C
   assert.equal(eeAll[eeAll.length - 1].id, 'ee-c-6-8');
 
   const physAll = getSubjectAllLessons('physics');
-  assert.equal(physAll.length, 48);
+  assert.equal(physAll.length, 53);
   assert.equal(physAll[0].id, 'phys-c-1-1');
-  assert.equal(physAll[physAll.length - 1].id, 'phys-c-6-8');
+  assert.equal(physAll[physAll.length - 1].id, 'phys-c-7-5');
 
   const chemAll = getSubjectAllLessons('chemistry');
   assert.equal(chemAll.length, 48);

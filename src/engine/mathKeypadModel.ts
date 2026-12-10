@@ -310,6 +310,7 @@ const UNIT_DISTRACTORS: Record<string, readonly [string, string, string]> = {
   claims: ['trials', '%', 'units'],
 
   // Big History, Cosmology, Geology & Earth Systems
+  AU: ['yr', 'km', 'km/s'],
   yr: ['kyr', 'Myr', 'km'],
   kyr: ['yr', 'Myr', 'km'],
   Myr: ['kyr', 'Gyr', 'km'],

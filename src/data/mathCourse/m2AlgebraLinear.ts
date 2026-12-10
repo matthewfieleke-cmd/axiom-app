@@ -20,9 +20,9 @@ export const M2_ALGEBRA_LINEAR_LESSONS: Lesson[] = [
     difficulty: 'Foundational',
     standardsTag: 'Algebra · Variables, Expressions & Pattern Generalization',
     buildDiscover: {
-      title: 'Spot the Starting Value and the Step-by-Step Growth',
+      title: 'How an Equation Becomes an XY Graph',
       prompt:
-        'Explore the rule `y = m·x + b` in the pattern table below. Notice how `b` sets the **starting count** at step `0`, while `m` sets how much gets **added on every single step**!',
+        'An **XY graph** pairs two numbered lines meeting at `(0, 0)`: the horizontal **`x`-axis** shows your **input** (`Step n`), and the vertical **`y`-axis** shows your **output** (`Tiles`). To graph `y = m·x + b`, pick any `x`, calculate `y`, move across `x` and up/down `y` to plot `(x, y)`, and connect the dots. Why are XY graphs so helpful? One picture instantly reveals your starting height `b`, how steep the step-by-step growth `m` is, and every future or in-between value at a glance!',
       widget: {
         type: 'math-linear-lab',
         mode: 'pattern-table',
@@ -30,7 +30,21 @@ export const M2_ALGEBRA_LINEAR_LESSONS: Lesson[] = [
         initialB: 1,
         xLabel: 'Step n',
         yLabel: 'Tiles',
-        promptHint: 'With m = 3 and b = 1, Step 1 has 4 tiles, Step 2 has 7, Step 3 has 10—predict Step 100!',
+        promptHint:
+          'Tap any row in the table (like x = 2 → y = 7) to watch how (x, y) is plotted from (0, 0), then adjust m and b to see the whole line tilt or shift!',
+      },
+    },
+    extraDiscover: {
+      idSuffix: 's1b',
+      title: 'René Descartes, Ancient Greek Motion & What Steepness Represents',
+      prompt:
+        'Ancient Greek mathematicians like Euclid mastered **frozen shapes**—circles and triangles that never move—yet struggled for centuries to describe **changing motion** because static shapes had nowhere to put flowing time. In 1637, **René Descartes** solved the puzzle by crossing a horizontal **Time `t` axis** with a vertical **Distance `d` axis**. On a distance-versus-time graph, **how steep the line is (its slope) represents speed**: a flat line means standing still (`0 m/s`), a steeper line means moving faster, and a speeding-up ball bends into an upward curve!',
+      widget: {
+        type: 'math-linear-lab',
+        mode: 'descartes-motion',
+        initialM: 1.5,
+        initialB: 0,
+        initialMotionPreset: 'walk',
       },
     },
     whyItWorks: {
@@ -125,6 +139,14 @@ export const M2_ALGEBRA_LINEAR_LESSONS: Lesson[] = [
       },
     },
     connections: [
+      {
+        targetSubjectId: 'physics',
+        targetConcept: 'Galileo’s Ramps & The Clockwork Universe',
+        bridgeTitle: 'Descartes’ Grid Unlocked Galileo’s Rolling Ramps',
+        explanation:
+          'See how Galileo timed bronze balls with a leaking water bucket to discover the curved d ∝ t² motion law that Descartes’ coordinate axes made visible!',
+        targetLessonId: 'phys-c-7-1',
+      },
       {
         targetSubjectId: 'cs',
         targetConcept: 'Program Variables & Formulas',
@@ -688,12 +710,12 @@ export const M2_ALGEBRA_LINEAR_LESSONS: Lesson[] = [
       },
     },
     whyItWorks: {
-      title: 'Slope Is Vertical Change Divided by Horizontal Change',
+      title: 'How Descartes Freed Motion From Frozen Greek Geometry',
       prompt:
-        'René Descartes fused algebra and geometry by crossing a horizontal `x`-axis with a vertical `y`-axis so every point has an address `(x, y)`. Between any two points `(x₁, y₁)` and `(x₂, y₂)`, horizontal run is `Δx = x₂ − x₁` and vertical rise is `Δy = y₂ − y₁` (Greek capital delta `Δ` means *"change in"*). On a straight line, all step triangles are similar geometric triangles, so the ratio **`m = Δy / Δx`** is identical no matter which two points you pick!',
+        'Ancient Greek geometers refused to divide unlike quantities such as distance by time—they could compare two lengths, which kept them trapped in static snapshots and Zeno’s motion paradoxes. **René Descartes** shattered that wall in 1637 by crossing a horizontal `x`-axis with a vertical `y`-axis so changing quantities trace visible paths `(x, y)`. Between any two points `(x₁, y₁)` and `(x₂, y₂)`, horizontal run is `Δx = x₂ − x₁` and vertical rise is `Δy = y₂ − y₁`. Along a straight line, similar step triangles guarantee **`m = Δy / Δx`** stays constant everywhere—turning **steepness** directly into physical **speed** on a distance-versus-time graph!',
       formulaReveal: {
         equation: 'm = Δy / Δx = (y₂ − y₁) / (x₂ − x₁)     (for x₂ ≠ x₁)',
-        caption: 'Positive m rises left-to-right; negative m falls; m = 0 is horizontal; x₂ = x₁ (Δx = 0) is vertical with undefined slope.',
+        caption: 'Positive m climbs (forward speed); negative m falls (returning); m = 0 stands still; Δx = 0 is vertical (undefined slope).',
       },
       workedExample: {
         title: 'Computing Slope With Signed Coordinates',
@@ -713,7 +735,7 @@ export const M2_ALGEBRA_LINEAR_LESSONS: Lesson[] = [
       goDeeper: {
         title: 'Slope Carries Physical Rate Units',
         formula: 'Units of slope = (Units of y-axis) / (Units of x-axis)',
-        body: 'In science, slope is almost never a bare number: on a position (m) vs. time (s) graph, slope has units of m/s (velocity). On a voltage (V) vs. current (A) graph, slope has units of V/A = ohms (electrical resistance)!',
+        body: 'In science, slope is almost never a bare number: on a distance (m) vs. time (s) graph, slope has units of m/s (velocity). On a voltage (V) vs. current (A) graph, slope has units of V/A = ohms (electrical resistance)!',
         dimensionalOrEngineeringNote:
           'Why is a vertical line’s slope undefined rather than 0? On x = 3, Δx = 0 and Δy ≠ 0, giving Δy / 0—division by zero!',
       },
@@ -777,6 +799,14 @@ export const M2_ALGEBRA_LINEAR_LESSONS: Lesson[] = [
       },
     },
     connections: [
+      {
+        targetSubjectId: 'physics',
+        targetConcept: 'Galileo’s Ramps & Kepler’s Harmony Line',
+        bridgeTitle: 'From Descartes’ Steepness to The Clockwork Universe',
+        explanation:
+          'Explore how Galileo’s rolling balls curve upward on a distance-time graph and how Kepler’s Third Law snaps every planet onto one straight T² = a³ line!',
+        targetLessonId: 'phys-c-7-5',
+      },
       {
         targetSubjectId: 'math',
         targetConcept: 'Instantaneous Derivative',

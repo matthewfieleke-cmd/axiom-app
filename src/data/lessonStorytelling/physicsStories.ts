@@ -1345,4 +1345,145 @@ export const PHYSICS_LESSON_STORIES: LessonNarrativeRegistry = {
     storyResolution:
       'Predict first with Archimedes’ law, verify safe freeboard across lakes and seas, and your Odyssey Field Station is ready to power hardware and software.',
   },
+  'phys-c-7-1': {
+    storyTitle: 'A Grooved Plank, a Lute Player’s Ear, and a Bucket With a Hole',
+    storyHook:
+      'In 1604 Padua, Galileo Galilei faced a maddening puzzle: dropped stones plummeted far too fast for any clock on Earth to time! So the lute-playing mathematician carved a parchment-lined groove down a gentle wooden plank, sang a crisp musical rhythm while sliding gut frets to catch each "clack" of a rolling bronze ball, and weighed the water trickling out of a small hole in the bottom of a tall bucket—uncovering 1 inch in 1 second, 4 inches in 2 seconds, and 9 inches in 3 seconds!',
+    contextWhyItMatters:
+      'Galileo’s inclined-plane and water-clock experiment gave birth to quantitative experimental physics—replacing twenty centuries of armchair debate with precision measurement and mathematical square laws.',
+    basicsPlainLanguage:
+      'Tilting a smooth ramp to a shallow angle dilutes downward gravity without changing its mathematical rhythm. Because steady acceleration adds the exact same extra speed during every beat, total distance from rest grows with time squared (1², 2², 3², 4² = 1, 4, 9, 16 inches), while the distance gained during each individual beat climbs through the odd numbers (1, 3, 5, 7 inches)—echoing the exact integer and square-law harmonies Galileo and his father Vincenzo discovered on weighted lute strings!',
+    foundationalPrinciples: [
+      {
+        title: 'Inclined Ramps Dilute Gravity Cleanly',
+        explanation:
+          'A ramp tilted at angle θ reduces acceleration to a = g · sin θ, slowing motion enough to measure accurately while preserving the exact t² law of free fall.',
+      },
+      {
+        title: 'Time-Squared Totals & Odd-Number Steps',
+        explanation:
+          'Under constant acceleration from rest, total distance follows d = k · t² (1, 4, 9, 16) because consecutive odd interval gains (1 + 3 + 5 + 7) always sum to n².',
+      },
+      {
+        title: 'Water-Clock Mass & Musical String Squares',
+        explanation:
+          'Weighing steady water outflow turned time into grams on a balance scale, while plucking weighted lute strings revealed that doubling musical pitch requires 2² = 4× tension.',
+      },
+    ],
+    storyResolution:
+      'A leaking water bucket, gut lute frets, and a bronze sphere proved nature writes falling motion in perfect squares—handing science its very first kinematic law.',
+  },
+  'phys-c-7-2': {
+    storyTitle: 'Inked Bronze Balls Shattering Aristotle’s Two-Thousand-Year Cannonball Myth',
+    storyHook:
+      'For two millennia, scholars and artillery captains believed Aristotle’s rule that a fired cannonball flies along a straight line until its "violent impetus" runs out and then drops straight down like a stone. Galileo simply inked a warm bronze ball, rolled it off his workshop table, and measured the floor marks—watching two simple rules weave Apollonius’s ancient parabola right through thin air!',
+    contextWhyItMatters:
+      'Separating 2D motion into independent perpendicular axes powers everything from basketball arcs and fountain jets to spacecraft orbital insertion and electron-beam optics.',
+    basicsPlainLanguage:
+      'The instant a rolling sphere leaves a level tabletop, two perpendicular motions run simultaneously without interfering at all: horizontally, inertia keeps the ball coasting equal distances during every beat (x = v_x · t); vertically, gravity pulls it downward according to Galileo’s 1, 4, 9, 16 time-squared rule (y_drop = k · t²). Eliminating time t = x / v_x links vertical drop directly to horizontal distance squared: y_drop = (k / v_x²) · x², an exact parabola!',
+    foundationalPrinciples: [
+      {
+        title: 'Perpendicular Motions Run Independently',
+        explanation:
+          'Horizontal coasting at steady v_x neither delays nor speeds up vertical gravitational acceleration—a horizontally launched ball and a dropped ball hit the floor together.',
+      },
+      {
+        title: 'Linear X Plus Quadratic Y Traces a Parabola',
+        explanation:
+          'Combining x = v_x · t with y_drop = ½g · t² eliminates time to yield y_drop = (g / 2v_x²) · x², turning a static Greek conic section into a live trajectory.',
+      },
+      {
+        title: 'Continuous Compounding Overturns Impetus',
+        explanation:
+          'Projectiles never wait for horizontal motion to "expire" before falling—gravity curves the path smoothly from the very first millisecond of flight.',
+      },
+    ],
+    storyResolution:
+      'By compounding steady horizontal inertia with vertical time-squared fall, Galileo turned every tossed stone and fountain arc into living analytic geometry.',
+  },
+  'phys-c-7-3': {
+    storyTitle: 'Cosmic Detective Chapter 1: Tycho’s Mars Ledger and the Eight-Arcminute Crisis',
+    storyHook:
+      'On a windswept Danish island, flamboyant nobleman Tycho Brahe—sporting a prosthetic brass-and-silver nose—spent twenty years logging Mars’s sky positions to an astonishing ±2 arcminutes without a telescope. When young mathematician Johannes Kepler inherited that fiercely guarded ledger in Prague, seventy grueling attempts to fit Mars onto ancient Greek circles left a stubborn 8-arcminute scar—barely a quarter the width of the full Moon—that toppled 2,000 years of astronomy!',
+    contextWhyItMatters:
+      'Kepler’s First Law replaced philosophical dogma about "perfect heavenly circles" with honest fidelity to measurement error bars—the bedrock ethic of modern science and spaceflight navigation.',
+    basicsPlainLanguage:
+      'Pin two thumbtacks into a board, loop a taut string of slack length 2a around a pencil, and glide the pencil all the way around: you trace an ellipse, where distances to the two pins always add up to r₁ + r₂ = 2a! Move both pins onto the exact same spot (eccentricity e = 0) and you get a Greek circle. Kepler discovered that every planet traces an ellipse with the physical Sun sitting at ONE focal pin—and nothing at all sitting at the empty second focus!',
+    foundationalPrinciples: [
+      {
+        title: 'Constant Two-Focus String Sum (r₁ + r₂ = 2a)',
+        explanation:
+          'Every point on an ellipse keeps the sum of its distances to Focus 1 and Focus 2 equal to the major axis 2a, generalizing a circle (e = 0) cleanly.',
+      },
+      {
+        title: 'The Sun Occupies One Physical Focus',
+        explanation:
+          'Planetary orbits are not centered on the Sun; the Sun sits shifted off-center by c = a · e at one focus, creating closest perihelion a(1 − e) and farthest aphelion a(1 + e).',
+      },
+      {
+        title: 'Error Bars Decide Between Models',
+        explanation:
+          'Because Tycho’s sightings were trustworthy to ±2 arcminutes, Kepler recognized an 8-arcminute circular mismatch as nature falsifying circular orbits.',
+      },
+    ],
+    storyResolution:
+      'Refusing to sweep eight tiny arcminutes under the rug unlocked Chapter 1 of cosmic mechanics: planets travel ellipses with the Sun at one focus.',
+  },
+  'phys-c-7-4': {
+    storyTitle: 'Cosmic Detective Chapter 2: Why Mars Whips Past Perihelion and Lingers at Aphelion',
+    storyHook:
+      'Cracking Mars’s oval track solved only half of Kepler’s Prague mystery: Tycho’s ledger also showed Mars refusing to keep a steady pace, sprinting briskly whenever it swung near the Sun and dawdling lazily out in the cold dark! Searching for a hidden physical push streaming out from the Sun itself, Kepler shaded imaginary pie wedges from the Sun to Mars—and spotted an exact geometric heartbeat.',
+    contextWhyItMatters:
+      'Kepler’s Equal-Area Law explains Earth’s unequal season lengths, predicts comet flyby speeds, and directly embodies conservation of angular momentum across astrophysics.',
+    basicsPlainLanguage:
+      'Draw an imaginary tether from the Sun focus to an orbiting planet and shade the sector wedge it sweeps out over any fixed time window—say, 30 days. Near closest approach (perihelion), the tether is short so the planet sprints across a wide arc, carving a short, fat wedge; near farthest retreat (aphelion), the tether is long so the planet drifts across a narrow arc, carving a long, skinny wedge. Measure both shaded areas and they match identically!',
+    foundationalPrinciples: [
+      {
+        title: 'Constant Areal Sweep Rate (ΔA / Δt = Constant)',
+        explanation:
+          'A line joining the Sun focus to a planet sweeps out equal geometric areas during equal intervals of time anywhere along its elliptical orbit.',
+      },
+      {
+        title: 'Inverse Radius–Speed Balance at Turning Points',
+        explanation:
+          'At perihelion and aphelion where motion is perpendicular to r, equal triangle areas ½ r v Δt enforce r_peri · v_peri = r_aph · v_aph.',
+      },
+      {
+        title: 'Central Gravity Conserves Angular Momentum',
+        explanation:
+          'Because solar gravity pulls straight along the Sun-planet line with zero sideways torque, angular momentum L = m · r · v_⊥ stays strictly constant.',
+      },
+    ],
+    storyResolution:
+      'Chapter 2 revealed the Sun was no passive spectator: planets speed up close to the Sun focus and slow down far away so every equal tick of the cosmic clock sweeps equal area.',
+  },
+  'phys-c-7-5': {
+    storyTitle: 'Cosmic Detective Chapter 3: The Ten-Year Hunt for the Music of the Spheres',
+    storyHook:
+      'Even after publishing Mars’s first two laws in 1609, Kepler felt one grand piece of the Clockwork Universe was still missing: each planet obeyed its own ellipse and equal-area clock, yet nothing linked Mercury’s brisk 88-day lap to Jupiter’s majestic 12-year voyage! Amid war, plague, and personal tragedy, Kepler tested ratios for ten more years—until on May 15, 1618, squaring the periods and cubing the distances made the entire solar system sing one chord!',
+    contextWhyItMatters:
+      'Kepler’s Third Law (T² ∝ a³) lets astronomers weigh distant stars, exoplanet systems, Jupiter’s moons, and supermassive black holes—and gave Isaac Newton the direct clue for 1/r² universal gravity.',
+    basicsPlainLanguage:
+      'Why does a planet 4 times farther from the Sun than Earth (a = 4 AU) take 8 Earth years instead of 4 to complete one lap? Because outer planets face a double slowdown: their orbital track is 4 times longer AND weaker solar gravity lets them cruise at only half Earth’s speed (1/√4 = ½), taking 4 ÷ ½ = 8 years! Square the period in years (8² = 64) and cube the average distance in AU (4³ = 64), and T² = a³ holds identically from Mercury out past Saturn—snapping every planet onto a single straight line of slope 1 on Descartes’ T²-vs-a³ graph!',
+    foundationalPrinciples: [
+      {
+        title: 'Universal Harmonic Scaling (T² = a³)',
+        explanation:
+          'For all bodies orbiting our Sun, orbital period squared (in Earth years) equals semi-major axis cubed (in AU), independent of orbital eccentricity or planet mass.',
+      },
+      {
+        title: 'Wider Tracks Combine With Slower Orbital Speeds',
+        explanation:
+          'Because orbital circumference scales as a while gravitational cruising speed drops as 1/√a, lap time scales as T ∝ a / (1/√a) = a^(3/2).',
+      },
+      {
+        title: 'Linearizing Power Laws Unlocks Inverse-Square Gravity',
+        explanation:
+          'Plotting T² against a³ on Descartes’ axes produces a straight line whose slope 4π²/(G · M_star) directly proves 1/r² gravity and weighs the central star.',
+      },
+    ],
+    storyResolution:
+      'Descartes’ coordinate slopes, Galileo’s accelerating spheres, and Kepler’s T² = a³ planets converged into one breathtaking Clockwork Universe—ready for Newton to unite Earth and sky.',
+  },
 };
+

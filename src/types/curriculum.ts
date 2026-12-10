@@ -105,7 +105,9 @@ export type WidgetType =
   | 'bio-specimen-lab'
   | 'bio-trial-experiment'
   | 'bio-evolution-lab'
-  | 'bio-field-notebook-capstone';
+  | 'bio-field-notebook-capstone'
+  | 'physics-galileo-lab'
+  | 'physics-kepler-lab';
 
 export interface CoordinateGraphConfig {
   type: 'coordinate-graph';
@@ -303,13 +305,19 @@ export interface MathBalanceScaleConfig {
 
 export interface MathLinearLabConfig {
   type: 'math-linear-lab';
-  mode: 'slope-intercept' | 'pattern-table' | 'coordinates' | 'system-compare';
+  mode:
+    | 'slope-intercept'
+    | 'pattern-table'
+    | 'coordinates'
+    | 'system-compare'
+    | 'descartes-motion';
   initialM: number;
   initialB: number;
   compareM?: number;
   compareB?: number;
   xLabel?: string;
   yLabel?: string;
+  initialMotionPreset?: 'still' | 'walk' | 'sprint' | 'ramp';
   promptHint?: string;
 }
 
@@ -667,6 +675,26 @@ export interface PhysicsBuoyancyCapstoneConfig {
   promptHint?: string;
 }
 
+export interface PhysicsGalileoLabConfig {
+  type: 'physics-galileo-lab';
+  mode: 'ramp-water-strings' | 'compound-parabola';
+  initialTiltScale?: 1 | 2 | 3;
+  initialBeat?: number;
+  initialHorizontalStep?: number;
+  promptHint?: string;
+}
+
+export interface PhysicsKeplerLabConfig {
+  type: 'physics-kepler-lab';
+  mode: 'ellipse-pins' | 'tycho-mars-fit' | 'equal-areas' | 'harmonic-third-law';
+  initialEccentricity?: number;
+  initialPinAngleDeg?: number;
+  initialModelKind?: 'greek-circle' | 'greek-equant' | 'kepler-ellipse';
+  initialPlanetId?: 'mercury' | 'venus' | 'earth' | 'mars' | 'jupiter' | 'saturn' | 'custom';
+  initialCustomAu?: number;
+  promptHint?: string;
+}
+
 // ── Self-Paced Chemistry Course Widgets ──────────────────────────────────
 export interface ChemMatterSeparationConfig {
   type: 'chem-matter-separation';
@@ -852,6 +880,8 @@ export type WidgetConfig =
   | PhysicsWaveOpticsConfig
   | PhysicsEmAtomsConfig
   | PhysicsBuoyancyCapstoneConfig
+  | PhysicsGalileoLabConfig
+  | PhysicsKeplerLabConfig
   | ChemMatterSeparationConfig
   | ChemAtomPeriodicConfig
   | ChemBondingMysteryConfig

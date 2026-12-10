@@ -5,6 +5,7 @@ import { MODULE_3_ENERGY_MOMENTUM } from './module3EnergyMomentum';
 import { MODULE_4_FLUIDS_THERMAL } from './module4FluidsThermal';
 import { MODULE_5_OSCILLATIONS_WAVES_LIGHT } from './module5OscillationsWavesLight';
 import { MODULE_6_EM_ATOMS_CAPSTONE } from './module6EmAtomsCapstone';
+import { MODULE_7_CLOCKWORK_UNIVERSE } from './module7ClockworkUniverse';
 
 export interface PhysicsCourseModule {
   id: string;
@@ -69,6 +70,15 @@ export const PHYSICS_COURSE_MODULES: PhysicsCourseModule[] = [
     summary:
       'Build from Coulomb’s Law, electric fields, Ohm’s Law, and parallel circuits to motors, Faraday induction, quantum starlight spectra (P6.7), and the Floating Station Capstone (P6.8).',
     lessons: MODULE_6_EM_ATOMS_CAPSTONE,
+  },
+  {
+    id: 'phys-m7',
+    number: 7,
+    title: 'The Clockwork Universe',
+    shortLabel: 'M7 Clockwork',
+    summary:
+      'Relive the Scientific Revolution through hands-on storytelling—from Galileo’s ramps, leaking water bucket, plucked lute strings, and parabolic trajectories to Kepler’s three Mars detective laws.',
+    lessons: MODULE_7_CLOCKWORK_UNIVERSE,
   },
 ];
 

@@ -54,6 +54,8 @@ import { PhysicsThermalFluidWidget } from './physics/PhysicsThermalFluidWidget';
 import { PhysicsWaveOpticsWidget } from './physics/PhysicsWaveOpticsWidget';
 import { PhysicsEmAtomsWidget } from './physics/PhysicsEmAtomsWidget';
 import { PhysicsBuoyancyCapstoneWidget } from './physics/PhysicsBuoyancyCapstoneWidget';
+import { PhysicsGalileoLabWidget } from './physics/PhysicsGalileoLabWidget';
+import { PhysicsKeplerLabWidget } from './physics/PhysicsKeplerLabWidget';
 import { ChemMatterSeparationWidget } from './chemistry/ChemMatterSeparationWidget';
 import { ChemAtomPeriodicWidget } from './chemistry/ChemAtomPeriodicWidget';
 import { ChemBondingMysteryWidget } from './chemistry/ChemBondingMysteryWidget';
@@ -196,6 +198,10 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <PhysicsEmAtomsWidget config={config} />;
     case 'physics-buoyancy-capstone':
       return <PhysicsBuoyancyCapstoneWidget config={config} />;
+    case 'physics-galileo-lab':
+      return <PhysicsGalileoLabWidget config={config} />;
+    case 'physics-kepler-lab':
+      return <PhysicsKeplerLabWidget config={config} />;
     case 'chem-matter-separation':
       return <ChemMatterSeparationWidget config={config} />;
     case 'chem-atom-periodic':

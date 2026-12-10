@@ -205,32 +205,32 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
   // M2: Algebra & Linear Relationships (8 lessons)
   // =========================================================================
   'math-m2-1': {
-    storyTitle: 'Counting the 100th Café Table Without Drawing a Single Chair',
+    storyTitle: 'Counting the 100th Café Table—and Why Descartes Put Motion on a Graph',
     storyHook:
-      'A café pushes square tables end-to-end into one long banquet row. One table seats 4 guests, two tables seat 6, and three tables seat 8. When a wedding party reserves 100 tables in a row, nobody wants to sketch a hundred squares—can one short formula predict any row instantly?',
+      'A café pushes square tables end-to-end into one long banquet row (1 table seats 4, 2 seat 6, 3 seat 8)—while centuries earlier, ancient Greek geometers stared at rolling stones and flying arrows, rich in frozen circles and triangles yet lacking any axis for flowing time until René Descartes united algebra with XY coordinates.',
     contextWhyItMatters:
-      'Variables turn repetitive arithmetic into reusable rules—the exact leap behind spreadsheet formulas, physics equations, and every line of computer code.',
+      'Variables turn repetitive arithmetic into reusable rules, and Descartes’ XY graphs let science plot changing motion across time—where how steep a line climbs (its slope) reveals real-world rates like speed at a single glance.',
     basicsPlainLanguage:
-      'A variable like n is simply a labeled box holding a number that can vary. In the banquet row, each of the n tables holds 2 side chairs (2n), plus 2 end-cap chairs at the far left and right (+2), giving 2n + 2 for every positive n. Evaluating an expression means substituting a specific number for n and following the structural hierarchy of operations.',
+      'A variable like x or t is simply a labeled input slot in a rule such as y = 2x + 2 or d = 3t. To see the whole rule at once, René Descartes drew a horizontal x-axis (your input, such as tables or elapsed seconds) crossing a vertical y-axis (your output, such as chairs or distance traveled) at (0, 0). Plotting (x, y) pairs turns static Greek geometry into a living picture where a flat line means standing still, a steeper straight line means faster steady speed, and a line curving steeper every second reveals acceleration!',
     foundationalPrinciples: [
       {
         title: 'Variables Generalize Infinite Tables',
         explanation:
-          'Replacing a single case with a letter n captures infinitely many inputs inside one compact, verifiable rule.',
+          'Replacing a single case with a letter x or t captures infinitely many inputs inside one compact, verifiable rule.',
       },
       {
-        title: 'Structure Mirrors Visual Geometry',
+        title: 'Descartes’ XY Axes Give Time a Home',
         explanation:
-          'Seeing 2 side chairs per table plus 2 fixed end chairs translates directly into the constant rate 2n and starting offset +2.',
+          'Unlike frozen ancient Greek shapes, placing inputs or seconds on the horizontal axis and outputs or distance on the vertical axis turns change into a visible curve.',
       },
       {
-        title: 'Operation Hierarchy Prevents Ambiguity',
+        title: 'Steepness (Slope) Represents Rate and Speed',
         explanation:
-          'Grouping, exponents, multiplication/division, and addition/subtraction ensure 2 + 3n means 2 + (3·n) to every reader worldwide.',
+          'On a Distance-vs-Time XY graph, vertical rise divided by horizontal run measures exact speed—so steeper lines mean faster motion and curving lines mean changing speed.',
       },
     ],
     storyResolution:
-      'Plugging n = 100 into 2n + 2 gives 202 chairs in two seconds—saving you from falsely multiplying 100 × 4 = 400 and forgetting the hidden interior edges.',
+      'Plugging x = 100 into y = 2x + 2 predicts 202 chairs in two seconds—and Descartes’ coordinate plane turns that exact same steepness idea into the language of motion across physics.',
   },
   'math-m2-2': {
     storyTitle: 'The Mental-Math Shortcut Behind Multiplying 7 × 98 in Two Seconds',
@@ -345,32 +345,32 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
       'Up to 24 crates ride safely, and picturing a mirror reflection across zero ensures you never forget why −2x < 10 becomes x > −5.',
   },
   'math-m2-6': {
-    storyTitle: 'Descartes’ Ceiling Fly and the Universal Measure of Steepness',
+    storyTitle: 'Descartes’ Ceiling Fly, Ancient Greek Motion & What Steepness Means',
     storyHook:
-      'Legend says René Descartes lay sick in bed watching a fly crawl across his tiled ceiling and realized two simple wall distances—east and north from one corner—could pinpoint the fly’s exact spot and turn every geometric line into algebra.',
+      'For two thousand years, brilliant Greek geometers like Euclid perfected timeless circles and triangles—yet struggled to describe a speeding cart or falling stone because frozen shapes have no clock! Then René Descartes lay watching a fly crawl across his tiled bedroom ceiling and realized two numbers (x, y) could bridge geometry, algebra, and motion forever.',
     contextWhyItMatters:
-      'Computer screens, GPS maps, financial charts, and calculus derivatives all live on the Cartesian coordinate plane and measure change through slope.',
+      'Every Distance-vs-Time speedometer trace, financial chart, Kepler planetary graph, and calculus derivative lives on Descartes’ coordinate plane and reads real-world rates directly from slope.',
     basicsPlainLanguage:
-      'An ordered pair (x, y) walks x units horizontally and y units vertically from the origin (0, 0). Between any two points on a straight line, steepness is measured by slope m = Δy / Δx—vertical rise divided by horizontal run. Because similar step-triangles along a straight line scale proportionally, m stays identical no matter which two points you pick!',
+      'An ordered pair (x, y) walks x units horizontally and y units vertically from the origin (0, 0). Between any two points on a line, steepness is measured by slope m = Δy / Δx—vertical rise divided by horizontal run. Because slope inherits units of [y-unit per x-unit], the exact same geometric steepness represents meters per second (speed) on a Distance-vs-Time graph, dollars per hour on a wage chart, or degrees per minute in a chemistry lab!',
     foundationalPrinciples: [
       {
-        title: 'Coordinates Marry Algebra and Geometry',
+        title: 'Coordinates Bridge Static Shapes and Flowing Change',
         explanation:
-          'Every pair (x, y) plots a unique geometric point, turning algebraic equations into visible curves and shapes.',
+          'Assigning horizontal x to inputs (like time) and vertical y to outputs (like distance) turns dynamic motion into a single inspectable curve.',
       },
       {
-        title: 'Slope Measures Rise Per Unit Run',
+        title: 'Slope Measures Rise Per Unit Run With Real Units',
         explanation:
-          'Computing m = (y₂ − y₁)/(x₂ − x₁) tells exactly how much y changes each time x steps +1 unit rightward.',
+          'Computing m = (y₂ − y₁)/(x₂ − x₁) tells how much y changes per +1 step in x—translating steepness directly into speed, unit price, or flow rate.',
       },
       {
         title: 'Four Distinct Steepness Regimes',
         explanation:
-          'Lines climb (m > 0), fall (m < 0), stay flat horizontally (m = 0), or stand straight up vertically (Δx = 0, undefined slope).',
+          'Lines climb forward (m > 0), descend backward (m < 0), hold still horizontally (m = 0), or stand vertically (Δx = 0, undefined slope).',
       },
     ],
     storyResolution:
-      'Whether a road climbs 6 meters over 100 meters or a battery drops −2% per hour, Δy / Δx captures rate and direction in one unmistakable number.',
+      'By marrying Euclid’s geometry to algebra, Descartes gave Galileo, Kepler, and Newton the canvas where steepness became velocity and curvature became acceleration.',
   },
   'math-m2-7': {
     storyTitle: 'Four Different Masks for the Exact Same Candle',

@@ -395,6 +395,136 @@ export function computeFactorRectangleGridSpec(
   };
 }
 
+export interface ClippedLineSegment {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+/**
+ * Clips the line `y = m*x + b` strictly to the coordinate rectangle `[xMin, xMax] × [yMin, yMax]`
+ * so plotted lines terminate cleanly at the grid border instead of poking into axis margins.
+ */
+export function clipLinearSegmentToBounds(
+  m: number,
+  b: number,
+  xMin: number,
+  xMax: number,
+  yMin: number,
+  yMax: number
+): ClippedLineSegment | null {
+  const candidates: [number, number][] = [];
+  const eps = 1e-6;
+
+  const yAtXMin = m * xMin + b;
+  if (yAtXMin >= yMin - eps && yAtXMin <= yMax + eps) {
+    candidates.push([xMin, Math.max(yMin, Math.min(yMax, yAtXMin))]);
+  }
+  const yAtXMax = m * xMax + b;
+  if (yAtXMax >= yMin - eps && yAtXMax <= yMax + eps) {
+    candidates.push([xMax, Math.max(yMin, Math.min(yMax, yAtXMax))]);
+  }
+  if (Math.abs(m) > eps) {
+    const xAtYMin = (yMin - b) / m;
+    if (xAtYMin >= xMin - eps && xAtYMin <= xMax + eps) {
+      candidates.push([Math.max(xMin, Math.min(xMax, xAtYMin)), yMin]);
+    }
+    const xAtYMax = (yMax - b) / m;
+    if (xAtYMax >= xMin - eps && xAtYMax <= xMax + eps) {
+      candidates.push([Math.max(xMin, Math.min(xMax, xAtYMax)), yMax]);
+    }
+  }
+
+  // Deduplicate corner intersections
+  const unique: [number, number][] = [];
+  for (const pt of candidates) {
+    const dup = unique.some(
+      ([ux, uy]) => Math.abs(ux - pt[0]) < 1e-4 && Math.abs(uy - pt[1]) < 1e-4
+    );
+    if (!dup) unique.push(pt);
+  }
+  if (unique.length < 2) return null;
+
+  unique.sort((a, bPt) => a[0] - bPt[0] || a[1] - bPt[1]);
+  const first = unique[0];
+  const last = unique[unique.length - 1];
+  return {
+    x1: Number(first[0].toFixed(4)),
+    y1: Number(first[1].toFixed(4)),
+    x2: Number(last[0].toFixed(4)),
+    y2: Number(last[1].toFixed(4)),
+  };
+}
+
+export interface LinearRiseRunSpec {
+  startX: number;
+  startY: number;
+  run: number;
+  rise: number;
+  endX: number;
+  endY: number;
+}
+
+/**
+ * Picks a clean visible rise/run step triangle on `y = m*x + b` inside `[xMin, xMax] × [yMin, yMax]`:
+ * uses `run = 2` for fractional slopes (e.g. `1.5` -> `rise = +3`) when it fits inside bounds,
+ * and `run = 1` for steeper integer slopes so the triangle always stays comfortably inside the plot.
+ */
+export function computeLinearRiseRunStep(
+  m: number,
+  b: number,
+  xMax = 5,
+  yMin = -6,
+  yMax = 10
+): LinearRiseRunSpec {
+  const isFractionalSlope = Math.abs(m - Math.round(m)) > 1e-6;
+  const preferredRun = isFractionalSlope ? 2 : Math.abs(m) >= 2.5 ? 1 : 2;
+
+  const tryRuns = preferredRun === 2 ? [2, 1] : [1, 2];
+  const tryStarts = [0, 1, -1, -2];
+
+  // First pass: prefer a triangle whose horizontal leg sits comfortably clear of the x-axis (|startY| >= 2)
+  // Second pass: fall back to any in-bounds triangle
+  for (const requireClearOfXAxis of [true, false]) {
+    for (const run of tryRuns) {
+      for (const startX of tryStarts) {
+        const endX = startX + run;
+        const startY = Number((m * startX + b).toFixed(2));
+        const endY = Number((m * endX + b).toFixed(2));
+        if (requireClearOfXAxis && Math.abs(startY) < 2) continue;
+        if (
+          endX <= xMax - 0.5 &&
+          startY >= yMin + 0.5 &&
+          startY <= yMax - 0.5 &&
+          endY >= yMin + 0.5 &&
+          endY <= yMax - 0.5
+        ) {
+          return {
+            startX,
+            startY,
+            run,
+            rise: Number((endY - startY).toFixed(2)),
+            endX,
+            endY,
+          };
+        }
+      }
+    }
+  }
+
+  const startY = Number(b.toFixed(2));
+  const endY = Number((m + b).toFixed(2));
+  return {
+    startX: 0,
+    startY,
+    run: 1,
+    rise: Number((endY - startY).toFixed(2)),
+    endX: 1,
+    endY,
+  };
+}
+
 /** Pythagorean right triangle computation */
 export function computePythagorean(a: number, b: number) {
   const a2 = Number((a * a).toFixed(2));
@@ -696,3 +826,158 @@ export function computeBayesPosterior(
     posteriorPct: Number((exactPosterior * 100).toFixed(1)),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Descartes Greek-vs.-Motion Distance-Time Speed & Slope Presets (M2.1 & M2.6)
+// ---------------------------------------------------------------------------
+
+export type DescartesMotionPresetId = 'still' | 'walk' | 'sprint' | 'ramp';
+
+export interface DescartesMotionPresetMeta {
+  id: DescartesMotionPresetId;
+  label: string;
+  shortLabel: string;
+  equationText: string;
+  slopeSummary: string;
+  storyNote: string;
+  isCurved: boolean;
+}
+
+export const DESCARTES_MOTION_PRESETS: readonly DescartesMotionPresetMeta[] = [
+  {
+    id: 'still',
+    label: 'Standing Still',
+    shortLabel: 'Still (0 m/s)',
+    equationText: 'd = 3',
+    slopeSummary: 'Flat horizontal line · slope = 0 m/s',
+    storyNote:
+      'Time keeps marching rightward along the x-axis (0 → 4 s), while distance holds at 3 m. Zero rise over 1 s run gives speed = 0 m/s.',
+    isCurved: false,
+  },
+  {
+    id: 'walk',
+    label: 'Steady Walk',
+    shortLabel: 'Walk (1.5 m/s)',
+    equationText: 'd = 1.5t',
+    slopeSummary: 'Gentle uphill line · slope = 1.5 m/s',
+    storyNote:
+      'Every +1 second right adds +1.5 meters up. Constant speed turns straight into constant line steepness (Δd / Δt = 1.5 m/s).',
+    isCurved: false,
+  },
+  {
+    id: 'sprint',
+    label: 'Fast Sprint',
+    shortLabel: 'Sprint (3 m/s)',
+    equationText: 'd = 3t',
+    slopeSummary: 'Steep uphill line · slope = 3.0 m/s',
+    storyNote:
+      'Doubling speed from 1.5 m/s to 3.0 m/s tilts the line twice as steep: every +1 second right climbs +3 meters vertically!',
+    isCurved: false,
+  },
+  {
+    id: 'ramp',
+    label: 'Rolling Down Ramp',
+    shortLabel: 'Ramp (0.5t²)',
+    equationText: 'd = 0.5t²',
+    slopeSummary: 'Bending upward curve · steepness grows each second',
+    storyNote:
+      'Why the Greeks were stuck: a speeding-up ball has NO single static ratio! On Descartes’ grid, growing speed bends the path upward more steeply every second.',
+    isCurved: true,
+  },
+] as const;
+
+export interface DescartesMotionSample {
+  preset: DescartesMotionPresetMeta;
+  tSec: number;
+  distanceM: number;
+  instantSpeedMs: number;
+  stepStartT: number;
+  stepEndT: number;
+  stepStartD: number;
+  stepEndD: number;
+  stepRiseM: number;
+  stepRunS: number;
+  stepAverageSpeedMs: number;
+  curvePoints: { t: number; d: number }[];
+  milestoneTable: { t: number; d: number; deltaD: number | null }[];
+}
+
+export function evaluateDescartesMotionPreset(
+  presetId: DescartesMotionPresetId,
+  rawTSec: number
+): DescartesMotionSample {
+  const tSec = Number(Math.max(0, Math.min(4, rawTSec)).toFixed(2));
+  const preset =
+    DESCARTES_MOTION_PRESETS.find((p) => p.id === presetId) ?? DESCARTES_MOTION_PRESETS[1];
+
+  const evalD = (t: number): number => {
+    switch (presetId) {
+      case 'still':
+        return 3;
+      case 'walk':
+        return 1.5 * t;
+      case 'sprint':
+        return 3 * t;
+      case 'ramp':
+        return 0.5 * t * t;
+    }
+  };
+
+  const evalV = (t: number): number => {
+    switch (presetId) {
+      case 'still':
+        return 0;
+      case 'walk':
+        return 1.5;
+      case 'sprint':
+        return 3;
+      case 'ramp':
+        return t; // d/dt (0.5 t^2) = t
+    }
+  };
+
+  const distanceM = Number(evalD(tSec).toFixed(2));
+  const instantSpeedMs = Number(evalV(tSec).toFixed(2));
+
+  // Build 1-second rise/run triangle anchored near tSec inside [0, 4]
+  const stepStartT = Math.min(3, Math.max(0, Math.floor(tSec === 4 ? 3 : tSec)));
+  const stepEndT = stepStartT + 1;
+  const stepStartD = Number(evalD(stepStartT).toFixed(2));
+  const stepEndD = Number(evalD(stepEndT).toFixed(2));
+  const stepRiseM = Number((stepEndD - stepStartD).toFixed(2));
+  const stepRunS = 1;
+  const stepAverageSpeedMs = Number((stepRiseM / stepRunS).toFixed(2));
+
+  const curvePoints: { t: number; d: number }[] = [];
+  for (let i = 0; i <= 32; i++) {
+    const t = Number(((i / 32) * 4).toFixed(3));
+    curvePoints.push({ t, d: Number(evalD(t).toFixed(3)) });
+  }
+
+  const milestoneTable = [0, 1, 2, 3, 4].map((t, idx) => {
+    const d = Number(evalD(t).toFixed(2));
+    const prevD = idx > 0 ? Number(evalD(t - 1).toFixed(2)) : null;
+    return {
+      t,
+      d,
+      deltaD: prevD === null ? null : Number((d - prevD).toFixed(2)),
+    };
+  });
+
+  return {
+    preset,
+    tSec,
+    distanceM,
+    instantSpeedMs,
+    stepStartT,
+    stepEndT,
+    stepStartD,
+    stepEndD,
+    stepRiseM,
+    stepRunS,
+    stepAverageSpeedMs,
+    curvePoints,
+    milestoneTable,
+  };
+}
+

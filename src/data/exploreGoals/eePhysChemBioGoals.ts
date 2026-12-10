@@ -201,6 +201,18 @@ export const EE_PHYS_CHEM_BIO_EXPLORE_GOALS: Record<string, string> = {
     'Compare the mystery star’s dark absorption lines against known element spectra to identify which atoms sit in its atmosphere.',
   'phys-c-6-8-s1':
     'Predict the loaded hull’s exact waterline draft using Archimedes’ Principle first, then launch the boat to test your engineering prediction.',
+  'phys-c-7-1-s1':
+    'Step the bronze ball down Galileo’s ramp while weighing water from his leaking bucket to verify 1, 4, 9, 16-inch time-squared motion and string ratios.',
+  'phys-c-7-2-s1':
+    'Combine steady horizontal coasting with 1–4–9–16 vertical fall to trace Galileo’s parabola and contrast it against Aristotle’s sharp-corner myth.',
+  'phys-c-7-3-s1':
+    'Stretch a virtual taut string around two focal pins to verify r₁ + r₂ = 2a and watch an ellipse collapse smoothly to a circle at e = 0.',
+  'phys-c-7-3-s1b':
+    'Test centered and off-center Greek circles against Tycho Brahe’s Mars ledger to expose the 8-arcminute crisis that Kepler’s ellipse solved.',
+  'phys-c-7-4-s1':
+    'Compare equal-time perihelion and aphelion sector wedges to verify that a faster short radius sweeps the exact same area as a slower long radius.',
+  'phys-c-7-5-s1':
+    'Race the planets around the Sun and switch Descartes’ graph from T vs. a to T² vs. a³ to snap the entire solar system onto one slope-1 line.',
 
   // ── CHEMISTRY (48 interactive steps) ────────────────────────────────────────
   'chem-c-1-1-s1':

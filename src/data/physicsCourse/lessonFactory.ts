@@ -71,6 +71,13 @@ export interface PhysicsCourseSpec {
     widget: WidgetConfig;
     insightCallout?: string;
   };
+  extraDiscover?: {
+    idSuffix?: string;
+    title: string;
+    prompt: string;
+    widget: WidgetConfig;
+    insightCallout?: string;
+  };
   whyItWorks: {
     title: string;
     prompt: string;
@@ -127,6 +134,18 @@ export function buildPhysicsCourseLesson(spec: PhysicsCourseSpec): Lesson {
       widget: spec.buildDiscover.widget,
       insightCallout: spec.buildDiscover.insightCallout,
     },
+    ...(spec.extraDiscover
+      ? [
+          {
+            id: `${spec.id}-${spec.extraDiscover.idSuffix ?? 's1b'}`,
+            phase: 'Interactive Exploration' as const,
+            title: spec.extraDiscover.title,
+            prompt: spec.extraDiscover.prompt,
+            widget: spec.extraDiscover.widget,
+            insightCallout: spec.extraDiscover.insightCallout,
+          },
+        ]
+      : []),
     {
       id: `${spec.id}-s2`,
       phase: 'Why It Works',

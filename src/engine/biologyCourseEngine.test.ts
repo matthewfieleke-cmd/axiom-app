@@ -180,10 +180,10 @@ test('Field Notebook Capstone validates all 4 organisms across 3 scales with sta
   }
 });
 
-test('Biology 48-lesson curriculum integrity: 8×6 units, acyclic DAG, blank mathInputs, Model B2.2 & Capstone B8.6, How we know on all 48 lessons, and 406 total lessons', () => {
+test('Biology 48-lesson curriculum integrity: 8×6 units, acyclic DAG, blank mathInputs, Model B2.2 & Capstone B8.6, How we know on all 48 lessons, and 411 total lessons', () => {
   assert.equal(BIOLOGY_COURSE_MODULES.length, 8);
   assert.equal(BIOLOGY_COURSE_LESSONS.length, 48);
-  assert.equal(ALL_LESSONS.length, 406);
+  assert.equal(ALL_LESSONS.length, 411);
 
   const seenIds = new Set<string>();
   const seenCodes = new Set<string>();

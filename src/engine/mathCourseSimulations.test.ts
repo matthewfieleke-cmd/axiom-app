@@ -5,10 +5,12 @@ import {
   analyzeFractionSubdivision,
   analyzeMatrix2x2,
   analyzeQuadraticVertexForm,
+  clipLinearSegmentToBounds,
   computeBayesPosterior,
   computeDataSummary,
   computeFactorRectangleGridSpec,
   computeFixedPerimeterRectangle,
+  computeLinearRiseRunStep,
   computePythagorean,
   computeRiemannSum,
   computeUnitCircleState,
@@ -186,10 +188,31 @@ describe('mathCourseSimulations — pure deterministic math labs (M1–M8)', () 
     const bayes = computeBayesPosterior(1, 95, 5, 1000);
     assert.equal(bayes.posteriorPct, 16.1);
   });
+
+  it('clips linear equations strictly to XY plot bounds and chooses in-bounds rise/run triangles', () => {
+    // y = 2x + 1 clipped to x in [-5, 5], y in [-6, 10]: crosses y=-6 at x=-3.5 and y=10 at x=4.5
+    const seg = clipLinearSegmentToBounds(2, 1, -5, 5, -6, 10);
+    assert.ok(seg);
+    assert.equal(seg.x1, -3.5);
+    assert.equal(seg.y1, -6);
+    assert.equal(seg.x2, 4.5);
+    assert.equal(seg.y2, 10);
+
+    // Steep integer slope m = 3, b = 1 chooses clean run = 1, rise = 3 staying inside [-6, 10]
+    const steep = computeLinearRiseRunStep(3, 1, 5, -6, 10);
+    assert.equal(steep.run, 1);
+    assert.equal(steep.rise, 3);
+    assert.ok(steep.endY <= 10 && steep.startY >= -6);
+
+    // Fractional slope m = 1.5, b = 1 uses run = 2, rise = 3 for clean integer rise
+    const frac = computeLinearRiseRunStep(1.5, 1, 5, -6, 10);
+    assert.equal(frac.run, 2);
+    assert.equal(frac.rise, 3);
+  });
 });
 
 describe('Mathematics M1–M8 Gold-Standard Curriculum Graph Integrity', () => {
-  it('contains 8 balanced modules (7–8 lessons each, <= 8 cap) and 60 complete lessons registered in ALL_LESSONS (406 total)', () => {
+  it('contains 8 balanced modules (7–8 lessons each, <= 8 cap) and 60 complete lessons registered in ALL_LESSONS (411 total)', () => {
     assert.equal(MATH_COURSE_MODULES.length, 8);
     assert.equal(MATH_COURSE_LESSONS.length, 60);
     for (const mod of MATH_COURSE_MODULES) {
@@ -198,7 +221,7 @@ describe('Mathematics M1–M8 Gold-Standard Curriculum Graph Integrity', () => {
         `Subtopic ${mod.id} must have 7–8 lessons so 3D rooms never pan, got ${mod.lessons.length}`
       );
     }
-    assert.equal(ALL_LESSONS.length, 406);
+    assert.equal(ALL_LESSONS.length, 411);
 
     const seenIds = new Set<string>();
     const seenCodes = new Set<string>();

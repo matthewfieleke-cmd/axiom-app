@@ -55,8 +55,8 @@ const VALID_ARCHETYPES = new Set<PhenomenonArchetype>([
   'earth-strata',
 ]);
 
-test('buildSpatialArcLayout produces valid organic 3D constellation and dense ribbon for 2, 6, 7, 8, 10, and 11 cards', () => {
-  for (const count of [2, 6, 7, 8, 10, 11]) {
+test('buildSpatialArcLayout produces valid organic 3D constellation and dense ribbon for 2, 5, 6, 7, 8, 10, and 11 cards', () => {
+  for (const count of [2, 5, 6, 7, 8, 10, 11]) {
     const layout = buildSpatialArcLayout(count, {
       viewportWidth: 390,
       viewportHeight: 844,
@@ -170,9 +170,9 @@ test('stepSpatialCamera transitions smoothly through emerging, exploring, overvi
   assert.ok(cam.dollyZ > layout.radius * 0.75, 'Camera must dolly forward through the tapped card');
 });
 
-test('every subject has a custom 3D room theme and all 406 lessons + all subtopics resolve valid phenomenon previews', () => {
+test('every subject has a custom 3D room theme and all 411 lessons + all subtopics resolve valid phenomenon previews', () => {
   assert.equal(SUBJECTS.length, 8);
-  assert.equal(ALL_LESSONS.length, 406, `Expected full Odyssey catalog, found ${ALL_LESSONS.length}`);
+  assert.equal(ALL_LESSONS.length, 411, `Expected full Odyssey catalog, found ${ALL_LESSONS.length}`);
 
   const seenArchetypes = new Set<PhenomenonArchetype>();
 
@@ -227,7 +227,7 @@ test('organic 3D constellation fits ALL cards up to 8 with zero overlap on both 
     assert.ok(dims.height >= 102 && dims.height <= 128);
 
     // Every count <= 8 must show ALL cards simultaneously with zero 2D bounding-box overlap
-    for (const count of [6, 7, 8]) {
+    for (const count of [5, 6, 7, 8]) {
       const layout = buildSpatialArcLayout(count, {
         viewportWidth: vw,
         viewportHeight: vh,

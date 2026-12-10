@@ -252,14 +252,15 @@ test('Module 5 & 6: SHM springs, wave interference, Snell TIR, circuits, inducti
   assert.deepEqual(vegaMissing.missing, ['He']);
 });
 
-test('Physics Curriculum DAG integrity: 48 lessons across 6 modules, acyclic prerequisites, clean titles, blank mathInputs, and registry sync', () => {
-  assert.equal(PHYSICS_COURSE_MODULES.length, 6);
-  assert.equal(PHYSICS_COURSE_LESSONS.length, 48);
+test('Physics Curriculum DAG integrity: 53 lessons across 7 modules, acyclic prerequisites, clean titles, blank mathInputs, and registry sync', () => {
+  assert.equal(PHYSICS_COURSE_MODULES.length, 7);
+  assert.equal(PHYSICS_COURSE_LESSONS.length, 53);
   assert.equal(CORE_DISCOVERY_LESSONS.length, 16);
-  assert.equal(ALL_LESSONS.length, 406);
+  assert.equal(ALL_LESSONS.length, 411);
 
   for (const mod of PHYSICS_COURSE_MODULES) {
-    assert.equal(mod.lessons.length, 8, `Module ${mod.id} must have 8 lessons`);
+    const expectedCount = mod.id === 'phys-m7' ? 5 : 8;
+    assert.equal(mod.lessons.length, expectedCount, `Module ${mod.id} must have ${expectedCount} lessons`);
   }
 
   const seenIds = new Set<string>();
@@ -272,11 +273,14 @@ test('Physics Curriculum DAG integrity: 48 lessons across 6 modules, acyclic pre
     assert.equal(lesson.subjectId, 'physics');
     assert.ok(LESSONS_BY_ID[lesson.id], `Missing ${lesson.id} in LESSONS_BY_ID`);
     assert.equal(lesson.title.includes('`'), false, `Raw backtick in lesson title: ${lesson.title}`);
-    assert.equal(lesson.steps.length, 4, `Lesson ${lesson.id} must have 4 streamlined steps`);
+    const expectedSteps = lesson.id === 'phys-c-7-3' ? 5 : 4;
+    assert.equal(lesson.steps.length, expectedSteps, `Lesson ${lesson.id} must have ${expectedSteps} streamlined steps`);
     assert.ok(lesson.steps[0].widget, `Lesson ${lesson.id} step 1 must have an interactive widget`);
-    assert.ok(lesson.steps[2].mathInput, `Lesson ${lesson.id} step 3 must have a numeric mathInput`);
-    assert.equal(lesson.steps[2].mathInput?.placeholder, undefined, `Lesson ${lesson.id} mathInput must start blank`);
-    assert.equal(lesson.steps[3].quiz?.options.length, 4, `Lesson ${lesson.id} step 4 must have a 4-option quiz`);
+    const mathStep = lesson.steps[lesson.steps.length - 2];
+    const quizStep = lesson.steps[lesson.steps.length - 1];
+    assert.ok(mathStep.mathInput, `Lesson ${lesson.id} Your Turn step must have a numeric mathInput`);
+    assert.equal(mathStep.mathInput?.placeholder, undefined, `Lesson ${lesson.id} mathInput must start blank`);
+    assert.equal(quizStep.quiz?.options.length, 4, `Lesson ${lesson.id} Apply It step must have a 4-option quiz`);
     assert.ok(lesson.centralQuestion && lesson.centralQuestion.length > 10);
     assert.ok(lesson.interactionSummary && lesson.interactionSummary.length > 10);
     assert.ok(lesson.observableOutcome && lesson.observableOutcome.length > 10);

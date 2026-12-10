@@ -287,6 +287,6 @@ test('EE 48-lesson curriculum integrity: 6×8 modules, merged Flagship/Explorer 
   assert.ok(!seenIds.has('ee-c-1-7'), 'Retired duplicate ee-c-1-7 must not appear');
   assert.ok(!seenIds.has('ee-c-5-8'), 'Retired review filler ee-c-5-8 must not appear');
 
-  // Math (60) + CS (56) + CE (56) + EE (48) + Physics (48) + Chemistry (48) + Biology (48) + Big History (40) + remaining Flagships (1) + remaining Explorers (1) = 406
-  assert.equal(ALL_LESSONS.length, 406);
+  // Math (60) + CS (56) + CE (56) + EE (48) + Physics (53) + Chemistry (48) + Biology (48) + Big History (40) + remaining Flagships (1) + remaining Explorers (1) = 411
+  assert.equal(ALL_LESSONS.length, 411);
 });

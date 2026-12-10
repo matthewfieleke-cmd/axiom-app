@@ -142,7 +142,10 @@ function mapWidgetTypeToArchetype(
     // Physics
     case 'physics-sim':
     case 'mars-lander':
-      return { archetype: 'orbit-gravity', tag: 'v = √GM/r' };
+    case 'physics-kepler-lab':
+      return { archetype: 'orbit-gravity', tag: 'T² = a³ · e' };
+    case 'physics-galileo-lab':
+      return { archetype: 'curve-tangent', tag: 'd ∝ t² · y=ax²' };
     case 'physics-wave-optics':
     case 'physics-em-atoms':
       return { archetype: 'wave-optics', tag: 'λ · ν · c' };
