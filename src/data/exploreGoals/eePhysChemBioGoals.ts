@@ -169,10 +169,14 @@ export const EE_PHYS_CHEM_BIO_EXPLORE_GOALS: Record<string, string> = {
     'Mix materials with different specific heats in the calorimeter to see how water absorbs far more joules per degree than metal.',
   'phys-c-4-8-s1':
     'Add steady heat from ice to steam and spot why temperature stalls flat at 0 °C and 100 °C while energy breaks bonds during phase changes.',
+  'phys-c-4-9-s1':
+    'Predict whether a frictionless steam engine can reach 100% efficiency, then vary Kelvin reservoirs T_H and T_C to uncover Carnot’s 1 − T_C/T_H ceiling.',
   'phys-c-5-1-s1':
     'Stretch and compress the spring to verify Hooke’s Law: the restoring pull grows linearly with displacement and always points back to equilibrium.',
   'phys-c-5-2-s1':
     'Change hanging mass and spring stiffness to discover which slider speeds up oscillation frequency and why amplitude does not change the period.',
+  'phys-c-5-2b-s1':
+    'Predict how ocean wave pitching affects a gravity pendulum versus Harrison’s H4 spring balance wheel, then convert Greenwich time offset into ship longitude.',
   'phys-c-5-3-s1':
     'Adjust source frequency and medium wave speed to discover how medium sets speed v while source sets frequency f—fixing wavelength λ = v/f.',
   'phys-c-5-4-s1':
@@ -199,6 +203,8 @@ export const EE_PHYS_CHEM_BIO_EXPLORE_GOALS: Record<string, string> = {
     'Hold the magnet still inside the coil versus plunging it through to prove that only CHANGING magnetic flux induces voltage.',
   'phys-c-6-7-s1':
     'Compare the mystery star’s dark absorption lines against known element spectra to identify which atoms sit in its atmosphere.',
+  'phys-c-6-7b-s1':
+    'Predict how 92-proton repulsion reshapes a Uranium-235 liquid drop, then stretch it over the 5.7 MeV barrier peak to neck-snap (scission) and verify E = Δm·c².',
   'phys-c-6-8-s1':
     'Predict the loaded hull’s exact waterline draft using Archimedes’ Principle first, then launch the boat to test your engineering prediction.',
   'phys-c-7-1-s1':
@@ -413,4 +419,12 @@ export const EE_PHYS_CHEM_BIO_EXPLORE_GOALS: Record<string, string> = {
     'Compare Paramecium growth under low versus doubled food supply to discover how resource limits set an ecosystem’s carrying capacity K.',
   'bio-c-8-5-s1':
     'Pick a real organism, connect its cells, body systems, and ecosystem role, and draft a testable field question for your capstone notebook.',
+  'bio-c-1-1b-s1':
+    'Predict whether boiled broth spoils in an open swan-neck flask, then compare upright, tilted, sealed, and broken-neck controls over 30 days.',
+  'bio-c-4-2b-s1':
+    'Predict whether coal-soot cancer reflects internal humors or chemical mutagenesis, then compare unwashed London sweeps against daily-wash Danish guilds.',
+  'bio-c-8-3b-s1':
+    'Predict how climbing 1,000 meters reshapes mountain temperature and plant zones, then ascend Chimborazo from 0 m to 5,917 m under 1802 vs. +2 °C warming.',
+  'bio-c-8-6b-s1':
+    'Predict whether Soho cholera spread by miasma air or drinking water, then test the Broad Street pump handle and compare 300,000 mixed-street waterworks houses.',
 };

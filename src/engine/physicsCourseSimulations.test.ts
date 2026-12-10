@@ -252,14 +252,15 @@ test('Module 5 & 6: SHM springs, wave interference, Snell TIR, circuits, inducti
   assert.deepEqual(vegaMissing.missing, ['He']);
 });
 
-test('Physics Curriculum DAG integrity: 53 lessons across 7 modules, acyclic prerequisites, clean titles, blank mathInputs, and registry sync', () => {
+test('Physics Curriculum DAG integrity: 56 lessons across 7 modules, acyclic prerequisites, clean titles, blank mathInputs, and registry sync', () => {
   assert.equal(PHYSICS_COURSE_MODULES.length, 7);
-  assert.equal(PHYSICS_COURSE_LESSONS.length, 53);
+  assert.equal(PHYSICS_COURSE_LESSONS.length, 56);
   assert.equal(CORE_DISCOVERY_LESSONS.length, 16);
-  assert.equal(ALL_LESSONS.length, 416);
+  assert.equal(ALL_LESSONS.length, 424);
 
   for (const mod of PHYSICS_COURSE_MODULES) {
-    const expectedCount = mod.id === 'phys-m7' ? 5 : 8;
+    const expectedCount =
+      mod.id === 'phys-m7' ? 5 : ['phys-m4', 'phys-m5', 'phys-m6'].includes(mod.id) ? 9 : 8;
     assert.equal(mod.lessons.length, expectedCount, `Module ${mod.id} must have ${expectedCount} lessons`);
   }
 

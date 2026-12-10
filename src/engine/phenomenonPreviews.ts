@@ -99,6 +99,8 @@ function mapWidgetTypeToArchetype(
       return { archetype: 'curve-tangent', tag: 'lim · ẏ = 2t' };
     case 'math-leibniz-ftc-lab':
       return { archetype: 'curve-tangent', tag: 'dy/dx · ∫f dx' };
+    case 'math-eratosthenes-lab':
+      return { archetype: 'geometry-matrix', tag: '7.2° · 40,000 km' };
 
     // Computer Science
     case 'algorithm-trace':
@@ -161,6 +163,8 @@ function mapWidgetTypeToArchetype(
     case 'physics-thermal-fluid':
     case 'physics-buoyancy-capstone':
       return { archetype: 'fluid-thermal', tag: 'ρgV · ΔT' };
+    case 'physics-historical-lab':
+      return { archetype: 'fluid-thermal', tag: 'η · Δλ · Δmc²' };
 
     // Chemistry
     case 'chemistry-lab':
@@ -188,6 +192,8 @@ function mapWidgetTypeToArchetype(
     case 'bio-field-notebook-capstone':
     case 'creature-evo':
       return { archetype: 'ecology-evolution', tag: 'R = h²S' };
+    case 'bio-historical-lab':
+      return { archetype: 'cell-micrograph', tag: 'RR · ΔT/Δh' };
 
     // Big History
     case 'cosmic-timeline':

@@ -27,9 +27,9 @@ export const BIOLOGY_COURSE_MODULES: BiologyCourseModule[] = [
     subtitle: 'Boundaries, Osmosis & Endosymbiosis',
     puzzleQuestion: 'What do a bacterium, yeast, maple leaf, and robin share—and why doesn’t a pond cell burst?',
     summary:
-      'Inspect cells across four kingdoms, measure replicate osmosis trials, calculate surface-to-volume limits, watch active Paramecium pumps, read 400× leaf micrographs, and uncover endosymbiosis.',
+      'Inspect cells across four kingdoms, test Pasteur’s swan-neck biogenesis controls, measure replicate osmosis trials, calculate surface-to-volume limits, watch active Paramecium pumps, read 400× leaf micrographs, and uncover endosymbiosis.',
     description:
-      'Inspect cells across four kingdoms, measure replicate osmosis trials, calculate surface-to-volume limits, watch active Paramecium pumps, read 400× leaf micrographs, and uncover endosymbiosis.',
+      'Inspect cells across four kingdoms, test Pasteur’s swan-neck biogenesis controls, measure replicate osmosis trials, calculate surface-to-volume limits, watch active Paramecium pumps, read 400× leaf micrographs, and uncover endosymbiosis.',
     lessons: MODULE_1_CELLS_MEMBRANES,
   },
   {
@@ -63,9 +63,9 @@ export const BIOLOGY_COURSE_MODULES: BiologyCourseModule[] = [
     subtitle: 'Codons, Division, Switches & Variation',
     puzzleQuestion: 'How do four DNA letters fold proteins—and why do genetically identical hydrangea clones bloom two colors?',
     summary:
-      'Translate DNA codons into hemoglobin, contrast mitosis and meiosis, inspect gene switches, connect Mendelian crosses to polygenic bell curves, and test clonal plasticity.',
+      'Translate DNA codons into hemoglobin, contrast mitosis and meiosis, quantify Percivall Pott’s coal-soot carcinogenesis risk, inspect gene switches, connect Mendelian crosses to polygenic bell curves, and test clonal plasticity.',
     description:
-      'Translate DNA codons into hemoglobin, contrast mitosis and meiosis, inspect gene switches, connect Mendelian crosses to polygenic bell curves, and test clonal plasticity.',
+      'Translate DNA codons into hemoglobin, contrast mitosis and meiosis, quantify Percivall Pott’s coal-soot carcinogenesis risk, inspect gene switches, connect Mendelian crosses to polygenic bell curves, and test clonal plasticity.',
     lessons: MODULE_4_DNA_INHERITANCE,
   },
   {
@@ -111,9 +111,9 @@ export const BIOLOGY_COURSE_MODULES: BiologyCourseModule[] = [
     subtitle: 'Decomposers, Cascades, K & Capstone',
     puzzleQuestion: 'Where do autumn leaves go, why does removing one sea star collapse a shore, and what sets carrying capacity?',
     summary:
-      'Follow white-rot fungi cycling dead wood, solve park robin foraging clusters, trace 10% pyramids, analyze Paine’s keystone sea stars, model S-curve carrying capacity K, and build your 3-Scale Field Notebook.',
+      'Follow white-rot fungi cycling dead wood, solve park robin foraging clusters, trace 10% pyramids, climb Humboldt’s Mount Chimborazo climate zones, analyze Paine’s keystone sea stars, model S-curve carrying capacity K, map John Snow’s Broad Street cholera attack rates, and build your 3-Scale Field Notebook.',
     description:
-      'Follow white-rot fungi cycling dead wood, solve park robin foraging clusters, trace 10% pyramids, analyze Paine’s keystone sea stars, model S-curve carrying capacity K, and build your 3-Scale Field Notebook.',
+      'Follow white-rot fungi cycling dead wood, solve park robin foraging clusters, trace 10% pyramids, climb Humboldt’s Mount Chimborazo climate zones, analyze Paine’s keystone sea stars, model S-curve carrying capacity K, map John Snow’s Broad Street cholera attack rates, and build your 3-Scale Field Notebook.',
     lessons: MODULE_8_ECOLOGY_CAPSTONE,
   },
 ];

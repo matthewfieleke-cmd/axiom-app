@@ -378,30 +378,34 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
     if (activeSheet === 'principles') {
       const principles = briefing.introduction.importantConcepts;
-      const pages: React.ReactNode[] = [
-        <ol key="principles" className="space-y-3">
-          {principles.map((c) => (
-            <li
-              key={c.indexLabel}
-              className="flex items-start gap-3 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/70 p-3.5"
-            >
-              <span className="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#225D58]">
-                {c.indexLabel}
-              </span>
-              <div className="min-w-0 space-y-1">
-                {c.heading && (
-                  <h3 className="font-display text-sm font-bold text-[#16364E]">
-                    <RichText text={c.heading} />
-                  </h3>
-                )}
-                <p className="text-xs leading-relaxed text-[#476072] sm:text-sm">
-                  <RichText text={c.description} />
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>,
-      ];
+      const pages: React.ReactNode[] = [];
+      for (let i = 0; i < principles.length; i += 2) {
+        const chunk = principles.slice(i, i + 2);
+        pages.push(
+          <ol key={i} className="space-y-3">
+            {chunk.map((c) => (
+              <li
+                key={c.indexLabel}
+                className="flex items-start gap-3 rounded-2xl border border-[#DFD4C2] bg-[#F4ECE0]/70 p-3.5"
+              >
+                <span className="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#225D58]">
+                  {c.indexLabel}
+                </span>
+                <div className="min-w-0 space-y-1">
+                  {c.heading && (
+                    <h3 className="font-display text-sm font-bold text-[#16364E]">
+                      <RichText text={c.heading} />
+                    </h3>
+                  )}
+                  <p className="text-xs leading-relaxed text-[#476072] sm:text-sm">
+                    <RichText text={c.description} />
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        );
+      }
       return {
         title: 'Foundational Principles',
         kicker: lesson.title,
@@ -505,34 +509,43 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         );
       }
       if (activeHowWeKnow.sources.length > 0) {
-        pages.push(
-          <div key="sources" className="space-y-2.5">
-            <div className="font-mono text-xs font-semibold text-[#225D58]">
-              Primary Sources &amp; Archives
-            </div>
-            <ul className="space-y-2 text-xs">
-              {activeHowWeKnow.sources.slice(0, 4).map((src, i) => (
-                <li
-                  key={i}
-                  className="rounded-xl border border-[#DFD4C2] bg-[#F4ECE0]/70 p-3"
-                >
-                  <a
-                    href={src.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-[#225D58] hover:underline"
+        for (let sIdx = 0; sIdx < activeHowWeKnow.sources.length; sIdx += 2) {
+          const chunk = activeHowWeKnow.sources.slice(sIdx, sIdx + 2);
+          pages.push(
+            <div key={`sources-${sIdx}`} className="space-y-2.5">
+              <div className="font-mono text-xs font-semibold text-[#225D58]">
+                Primary Sources &amp; Archives
+                {activeHowWeKnow.sources.length > 2
+                  ? ` (${Math.floor(sIdx / 2) + 1}/${Math.ceil(activeHowWeKnow.sources.length / 2)})`
+                  : ''}
+              </div>
+              <ul className="space-y-2 text-xs">
+                {chunk.map((src, i) => (
+                  <li
+                    key={sIdx + i}
+                    className="rounded-xl border border-[#DFD4C2] bg-[#F4ECE0]/70 p-3"
                   >
-                    <span>{src.citation}</span>
-                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  </a>
-                  <span className="mt-0.5 block text-[11px] text-[#476072]">
-                    {src.institutionOrJournal}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
+                    <a
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-start gap-1 font-semibold leading-snug text-[#225D58] hover:underline"
+                    >
+                      <span>{src.citation}</span>
+                      <ExternalLink
+                        className="mt-0.5 h-3 w-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                    </a>
+                    <span className="mt-1 block text-[11px] leading-snug text-[#476072]">
+                      {src.institutionOrJournal}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        }
       }
       return {
         title: activeHowWeKnow.dataLabel,
@@ -1763,7 +1776,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                       <span className="block font-mono text-xs font-semibold text-[#B84316]">
                         Go Deeper · Formal Precision
                       </span>
-                      <span className="block truncate font-display text-[15.5px] font-bold text-[#16364E]">
+                      <span className="mt-0.5 block font-display text-[15px] font-bold leading-snug text-[#16364E] sm:text-[15.5px]">
                         <RichText text={briefing.summary.formalFormulation.title} />
                       </span>
                     </span>

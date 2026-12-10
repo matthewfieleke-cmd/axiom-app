@@ -31,6 +31,7 @@ import { MathCalculusLabWidget } from './math/MathCalculusLabWidget';
 import { MathMatrixVectorLabWidget } from './math/MathMatrixVectorLabWidget';
 import { MathZenoNewtonLabWidget } from './math/MathZenoNewtonLabWidget';
 import { MathLeibnizFtcLabWidget } from './math/MathLeibnizFtcLabWidget';
+import { MathEratosthenesLabWidget } from './math/MathEratosthenesLabWidget';
 import { CsRobotGridWidget } from './cs/CsRobotGridWidget';
 import { CsCodeStepperWidget } from './cs/CsCodeStepperWidget';
 import { CsBinaryLogicWidget } from './cs/CsBinaryLogicWidget';
@@ -58,6 +59,7 @@ import { PhysicsEmAtomsWidget } from './physics/PhysicsEmAtomsWidget';
 import { PhysicsBuoyancyCapstoneWidget } from './physics/PhysicsBuoyancyCapstoneWidget';
 import { PhysicsGalileoLabWidget } from './physics/PhysicsGalileoLabWidget';
 import { PhysicsKeplerLabWidget } from './physics/PhysicsKeplerLabWidget';
+import { PhysicsHistoricalLabWidget } from './physics/PhysicsHistoricalLabWidget';
 import { ChemMatterSeparationWidget } from './chemistry/ChemMatterSeparationWidget';
 import { ChemAtomPeriodicWidget } from './chemistry/ChemAtomPeriodicWidget';
 import { ChemBondingMysteryWidget } from './chemistry/ChemBondingMysteryWidget';
@@ -84,6 +86,7 @@ import { BioSpecimenLabWidget } from './biology/BioSpecimenLabWidget';
 import { BioTrialExperimentWidget } from './biology/BioTrialExperimentWidget';
 import { BioEvolutionLabWidget } from './biology/BioEvolutionLabWidget';
 import { BioFieldNotebookCapstoneWidget } from './biology/BioFieldNotebookCapstoneWidget';
+import { BioHistoricalLabWidget } from './biology/BioHistoricalLabWidget';
 
 interface WidgetRendererProps {
   config: WidgetConfig;
@@ -154,6 +157,8 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <MathZenoNewtonLabWidget config={config} />;
     case 'math-leibniz-ftc-lab':
       return <MathLeibnizFtcLabWidget config={config} />;
+    case 'math-eratosthenes-lab':
+      return <MathEratosthenesLabWidget config={config} />;
     case 'cs-robot-grid':
       return <CsRobotGridWidget config={config} accentColor={accentColor} />;
     case 'cs-code-stepper':
@@ -208,6 +213,8 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <PhysicsGalileoLabWidget config={config} />;
     case 'physics-kepler-lab':
       return <PhysicsKeplerLabWidget config={config} />;
+    case 'physics-historical-lab':
+      return <PhysicsHistoricalLabWidget config={config} />;
     case 'chem-matter-separation':
       return <ChemMatterSeparationWidget config={config} />;
     case 'chem-atom-periodic':
@@ -260,5 +267,7 @@ export const WidgetRenderer: React.FC<WidgetRendererProps> = ({ config, accentCo
       return <BioEvolutionLabWidget config={config} />;
     case 'bio-field-notebook-capstone':
       return <BioFieldNotebookCapstoneWidget config={config} />;
+    case 'bio-historical-lab':
+      return <BioHistoricalLabWidget config={config} />;
   }
 };

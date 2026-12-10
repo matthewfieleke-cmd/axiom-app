@@ -754,13 +754,161 @@ export const MODULE_6_EM_ATOMS_CAPSTONE: Lesson[] = [
     },
     connections: [
       {
+        targetSubjectId: 'physics',
+        targetConcept: 'Lise Meitner & Nuclear Fission',
+        bridgeTitle: 'Next: Kungälv, December 1938 — How a Snowy Walk Solved the Splitting of Uranium!',
+        explanation: 'Step inside the nucleus with Lise Meitner and Otto Frisch to see Coulomb repulsion overpower nuclear surface tension and unleash E = Δmc².',
+        targetLessonId: 'phys-c-6-7b',
+      },
+    ],
+  }),
+
+  // P6.7B — Historical Dilemma: Lise Meitner & Nuclear Fission (1938)
+  buildPhysicsCourseLesson({
+    id: 'phys-c-6-7b',
+    unitId: 'phys-m6',
+    courseCode: 'P6.7B',
+    title: 'Lise Meitner & Nuclear Fission: Liquid Drops & E = Δmc² (1938)',
+    subtitle: 'December 1938: Exiled from Nazi Germany in snowy Sweden, Lise Meitner receives a baffled letter from Berlin—how could a gentle neutron turn Uranium into Barium?',
+    durationMinutes: 8,
+    difficulty: 'Honors',
+    standardsTag: 'Historical Nuclear Physics · Liquid-Drop Fission & Mass-Energy Equivalence',
+    prerequisiteIds: ['phys-c-6-1', 'phys-c-6-7'],
+    prerequisites: ['Coulomb electrostatic repulsion (P6.1)', 'Atomic & nuclear structure (P6.7)'],
+    centralQuestion: 'Why does nudging a Uranium-235 nucleus with one slow neutron split it into two violently recoiling lighter elements—and where does the 200 MeV of energy come from if zero protons or neutrons vanish?',
+    interactionSummary: 'Commit to a prediction on Otto Hahn’s baffling 1938 Barium clue, then stretch Uranium-235, Uranium-238, and Iron-56 in the Liquid-Drop Fission Barrier Lab to track Δm · c².',
+    observableOutcome: 'Explain nuclear fission via competing short-range strong surface tension and long-range proton Coulomb repulsion, and compute released kinetic energy E = Δm · c² (1 u = 931.5 MeV) from mass defect.',
+    buildDiscover: {
+      title: 'Kungälv Snowy Walk (Dec 1938) — Predict the Barium Mystery First!',
+      prompt:
+        'Five months after fleeing Nazi Berlin, physicist **Lise Meitner** sat on a snowy tree trunk in Kungälv, Sweden with her nephew **Otto Frisch**, reading a baffled letter from Berlin chemist **Otto Hahn**: bombarding **Uranium (`Z = 92` protons)** with slow neutrons kept producing **Barium (`Z = 56` protons)**! Theorists insisted nuclei were too stiff to crack. Lock in your prediction, then stretch the **Liquid-Drop Nucleus**!',
+      widget: {
+        type: 'physics-historical-lab',
+        mode: 'meitner-fission',
+        initialDeformation: 0.78,
+      },
+      insightCallout:
+        'Compare ²³⁵U + Slow n, ²³⁸U + Slow n, and our ⁵⁶Fe Control (26 protons): Iron-56 sits at peak nuclear stability (42 MeV hill), whereas bloated 92-proton ²³⁵U has just a 5.7 MeV peak—once past α = 0.45, proton repulsion rolls potential energy downhill to thin the neck before it snaps (scission) at α = 0.68!',
+    },
+    whyItWorks: {
+      title: 'Why Energy Drops Before the Split: Barrier Peak vs. Scission + E = Δmc²',
+      prompt:
+        'In Niels Bohr’s **liquid-drop model**, **`Z`** counts positive **protons** and **`A`** counts total **nucleons** (protons + neutrons). Short-range **strong attraction** acts like surface tension pulling the drop spherical, while long-range **Coulomb repulsion (`P6.1`)** among **`Z = 92` protons** pushes outward. Watch the 3 stages of **fission** (the whole splitting process): **(1) Uphill (`α: 0 → 0.45`)**—stretching increases surface area up to the **`5.7 MeV` barrier peak**; **(2) Downhill Neck-Thinning (`α: 0.45 → 0.68`)**—past that peak, electric repulsion between the two proton-rich lobes *already overpowers* the weakening waist, so potential energy drops downhill *before* splitting while pulling the neck thinner; **(3) Scission (`α = 0.68`)**—the exact instant the neck snaps into `¹⁴¹Ba (56p)` + `⁹²Kr (36p)` + `3n`, converting **`Δm ≈ 0.215 u`** of missing rest mass into kinetic energy:',
+      equation: 'E_fission  =  Δm · c²  =  (m_before − m_after) × (931.5 MeV / u)   ≈   0.215 u × 931.5  ≈  200 MeV',
+      equationCaption: '1 atomic mass unit (u) = 1.6605 × 10⁻²⁷ kg ↔ 931.5 MeV via E = mc². 200 MeV per atom is ~50,000,000× a burning carbon chemical bond (~4 eV)!',
+      workedExample: {
+        title: 'Meitner’s Snowy-Walk Calculation: Checking Coulomb Push Against E = Δmc²',
+        problem:
+          'In one thermal fission event, ²³⁵U (235.0439 u) absorbs 1 neutron (1.0087 u) and splits into ¹⁴¹Ba + ⁹²Kr + 3 neutrons with combined rest mass 235.8379 u. Find (a) total nucleons before vs. after, (b) missing mass Δm in atomic mass units (u), and (c) released energy E in MeV (use 1 u · c² = 931.5 MeV).',
+        steps: [
+          {
+            expression: '(a) Nucleon count:  Before = 235 + 1 = 236   |   After = 141 + 92 + 3 = 236  (Zero nucleons destroyed!)',
+            explanation: 'Protons (92 = 56 + 36) and total nucleons (236) are 100% conserved—nothing disappears as particles!',
+          },
+          {
+            expression: '(b) Δm = (235.0439 + 1.0087) − 235.8379 = 236.0526 − 235.8379 = 0.2147 u',
+            explanation: 'Medium-sized nuclei (Ba, Kr) sit deeper in the nuclear binding well, so their bound assembly has 0.09% less rest mass.',
+          },
+          {
+            expression: '(c) E = 0.2147 u × 931.5 MeV/u ≈ 200.0 MeV',
+            explanation: 'Meitner also computed Coulomb electrostatic repulsion k(56e)(36e)/r_touch ≈ 200 MeV—both independent laws agreed to the number!',
+          },
+        ],
+        takeaway: 'In Einstein’s E = mc², mass is not "stuff that counts protons"—rest mass includes potential binding energy! Dropping into a more tightly bound nuclear state sheds rest mass Δm as kinetic energy.',
+      },
+      goDeeper: {
+        title: 'Why Frisch Named It "Fission" From Biology—and Element 109 Meitnerium',
+        formula: 'Chain Reaction Multiplier:   1 slow neutron in  →  2.4 neutrons out  (Moderated to sustain k_eff = 1.000 in power reactors)',
+        body: 'Returning to Copenhagen in January 1939, Otto Frisch asked American biologist William Arnold what biologists call a single living cell pinching and dividing in two—"binary fission," Arnold replied, coining "nuclear fission" in Meitner and Frisch’s landmark February 11, 1939 Nature paper! Because Nazi racial laws had forced Meitner’s name off Hahn’s December 1938 chemistry paper and wartime isolation clouded Stockholm deliberations, the 1944 Nobel Prize in Chemistry went solely to Hahn. Meitner later refused an invitation to work on the Manhattan Project atomic bomb at Los Alamos ("I will have nothing to do with a bomb!"), and in 1997 physicists permanently honored her on the periodic table with **Element 109: Meitnerium (Mt)**.',
+        dimensionalOrEngineeringNote:
+          'Why can’t natural Uranium ore (99.3% ²³⁸U, 0.7% ²³⁵U) explode on its own? As you saw in the lab’s ²³⁸U tab, slow neutrons give ²³⁸U only 4.8 MeV of excitation—below its 6.2 MeV fission barrier!',
+      },
+    },
+    yourTurn: {
+      title: 'Compute Nuclear Fission Energy From Mass Defect',
+      prompt:
+        'In a particular Uranium-235 fission pathway (producing Xenon-140, Strontium-94, and 2 neutrons), the total rest mass of the outgoing fragments and neutrons is **`Δm = 0.200 u`** *less* than the incoming `²³⁵U + neutron`. Using **`1 u · c² = 931.5 MeV`**, how much **energy (`E`)** in **MeV** is released (round to the nearest whole MeV)?',
+      mathInput: {
+        prompt: 'Enter released fission energy E in MeV (nearest whole number):',
+        correctAnswer: 186,
+        acceptedAnswers: ['186', '186.3'],
+        tolerance: 0.5,
+        unit: 'MeV',
+        hint: 'Multiply Δm × 931.5 MeV/u = 0.200 × 931.5.',
+        explanation: 'Exact! E = 0.200 u × 931.5 MeV/u = 186.3 MeV (186 MeV)—carried away primarily as kinetic energy of the two mutually repelling daughter nuclei!',
+        misconceptions: [
+          {
+            value: '931.5',
+            feedback: '931.5 MeV is the energy of a full 1.000 u mass defect; multiply by Δm = 0.200 u (one-fifth of 931.5 ≈ 186.3 MeV)!',
+          },
+          {
+            value: '4658',
+            feedback: 'You divided 931.5 by 0.200 instead of multiplying! Use E = Δm × 931.5 = 0.200 × 931.5 = 186.3 MeV.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Why Splitting Iron-56 Cannot Power a Nuclear Reactor',
+      prompt: 'Iron-56 (`Z = 26, A = 56`) sits near the very peak of nuclear binding stability (`~8.8 MeV` binding energy per nucleon, tighter than both light Hydrogen-2 and heavy Uranium-235).',
+      quizPrompt: 'What happens if an engineer tries to generate clean electricity by splitting Iron-56 nuclei into smaller halves?',
+      options: [
+        {
+          id: 'a',
+          label: 'Splitting ⁵⁶Fe ABSORBS net energy instead of releasing it: with only 26 protons, nuclear surface tension dominates Coulomb repulsion, and two lighter halves weigh MORE than ⁵⁶Fe (Δm < 0)!',
+          isCorrect: true,
+          feedback: 'Nuclear physics mastery! Energy is released only when moving TOWARD the Iron-56 stability peak—fusing light nuclei below Iron (stars, P6.7) or fissioning bloated heavy nuclei like Uranium-235 above Iron!',
+        },
+        {
+          id: 'b',
+          label: 'Splitting ⁵⁶Fe releases ~50 MeV per atom—about one-quarter of Uranium-235 because 56 is roughly one-quarter of 235',
+          isCorrect: false,
+          feedback: 'Fragments lighter than ⁵⁶Fe are LESS tightly bound per nucleon, so their combined rest mass exceeds ⁵⁶Fe—you have to PAY energy to split iron!',
+        },
+        {
+          id: 'c',
+          label: 'Splitting ⁵⁶Fe destroys 2 protons so electric charge is no longer conserved',
+          isCorrect: false,
+          feedback: 'Electric charge Z and total nucleon number A are strictly conserved in every strong nuclear reaction.',
+        },
+        {
+          id: 'd',
+          label: 'Iron-56 cannot absorb or scatter neutrons because iron is magnetic',
+          isCorrect: false,
+          feedback: 'Atomic ferromagnetism comes from outer 3d electrons and has zero ability to block uncharged neutrons from reaching the nucleus.',
+        },
+      ],
+    },
+    connections: [
+      {
         targetSubjectId: 'bighistory',
-        targetConcept: 'Stars & Element Forging',
-        bridgeTitle: 'Every Heavy Atom Was Forged Inside Stars',
-        explanation: 'Spectroscopy proves how generations of stars fused hydrogen and helium into the carbon, oxygen, and iron in our world.',
+        targetConcept: 'Supernovae & Heavy Element Forging',
+        bridgeTitle: 'Where Did Earth’s Uranium-235 Come From Before 1938?',
+        explanation: 'Because fusion inside stars stops releasing energy at Iron-56, every Uranium atom Meitner studied was forged in neutron-star mergers billions of years before Earth formed!',
         targetLessonId: 'bighistory-stars',
       },
     ],
+    howWeKnow: {
+      dataKind: 'archival-record',
+      dataLabel: 'Hahn–Meitner Dec 1938 Correspondence (Churchill Archives, Cambridge) & Meitner–Frisch Nature Letter (Feb 11, 1939)',
+      whatItEstablishes:
+        'Preserved letters between Berlin and Stockholm show Hahn & Strassmann proved chemically on Dec 19, 1938 that neutron-bombarded uranium yielded barium isotopes while asking Meitner if she could find any physical explanation; Meitner & Frisch derived the liquid-drop Coulomb scission mechanism and ~200 MeV mass-defect release over Christmas week in Kungälv, and Frisch measured the massive 200 MeV ionization pulses in Copenhagen on Jan 13, 1939.',
+      datingMethod: 'Dated Berlin–Stockholm letters (Dec 19–28, 1938), Naturwissenschaften (Jan 6, 1939), and Nature 143, 239–240 (Feb 11, 1939).',
+      whatRemainsUncertain:
+        'Historians accessed unsealed 1944–1946 Nobel Archive reports in the 1990s confirming wartime interdisciplinary blind spots between the Chemistry and Physics Nobel committees prevented proper joint recognition of Meitner’s decisive theoretical synthesis.',
+      sources: [
+        {
+          citation: 'Meitner, L. & Frisch, O. R. (1939), Disintegration of Uranium by Neutrons: a New Type of Nuclear Reaction',
+          institutionOrJournal: 'Nature 143, 239–240 (11 February 1939)',
+          url: 'https://doi.org/10.1038/143239a0',
+        },
+        {
+          citation: 'Sime, R. L. (1996), Lise Meitner: A Life in Physics (based on the Meitner Papers, Churchill College Archives, Cambridge)',
+          institutionOrJournal: 'University of California Press',
+          url: 'https://www.ucpress.edu/books/lise-meitner/paper',
+        },
+      ],
+    },
   }),
 
   // P6.8 — COURSE CAPSTONE: Floating Odyssey Field Station (Quiz correct: a)

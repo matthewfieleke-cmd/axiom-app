@@ -109,7 +109,10 @@ export type WidgetType =
   | 'physics-galileo-lab'
   | 'physics-kepler-lab'
   | 'math-zeno-newton-lab'
-  | 'math-leibniz-ftc-lab';
+  | 'math-leibniz-ftc-lab'
+  | 'math-eratosthenes-lab'
+  | 'physics-historical-lab'
+  | 'bio-historical-lab';
 
 export interface CoordinateGraphConfig {
   type: 'coordinate-graph';
@@ -911,7 +914,41 @@ export type WidgetConfig =
   | BioEvolutionLabConfig
   | BioFieldNotebookCapstoneConfig
   | MathZenoNewtonLabConfig
-  | MathLeibnizFtcLabConfig;
+  | MathLeibnizFtcLabConfig
+  | MathEratosthenesLabConfig
+  | PhysicsHistoricalLabConfig
+  | BioHistoricalLabConfig;
+
+export interface MathEratosthenesLabConfig {
+  type: 'math-eratosthenes-lab';
+  initialArcKm?: number;
+  initialShadowDeg?: number;
+  promptHint?: string;
+}
+
+export interface PhysicsHistoricalLabConfig {
+  type: 'physics-historical-lab';
+  mode: 'carnot-engine' | 'harrison-chronometer' | 'meitner-fission';
+  initialThK?: number;
+  initialTcK?: number;
+  initialRollDeg?: number;
+  initialLocalNoonGmtHours?: number;
+  initialDeformation?: number;
+  promptHint?: string;
+}
+
+export interface BioHistoricalLabConfig {
+  type: 'bio-historical-lab';
+  mode:
+    | 'pasteur-swan-neck'
+    | 'pott-soot-epidemiology'
+    | 'humboldt-chimborazo'
+    | 'snow-broad-street';
+  initialDays?: number;
+  initialExposureYears?: number;
+  initialElevationM?: number;
+  promptHint?: string;
+}
 
 export interface MathZenoNewtonLabConfig {
   type: 'math-zeno-newton-lab';

@@ -1,5 +1,6 @@
 import type {
   CrossConnection,
+  HowWeKnowPanel,
   Lesson,
   LessonStep,
   MathInputQuestion,
@@ -106,6 +107,7 @@ export interface PhysicsCourseSpec {
     goDeeper?: ProfessorNote;
   };
   connections?: CrossConnection[];
+  howWeKnow?: HowWeKnowPanel;
 }
 
 function resolveQuiz(block: {
@@ -211,5 +213,6 @@ export function buildPhysicsCourseLesson(spec: PhysicsCourseSpec): Lesson {
         targetLessonId: 'math-derivative',
       },
     ],
+    howWeKnow: spec.howWeKnow,
   };
 }

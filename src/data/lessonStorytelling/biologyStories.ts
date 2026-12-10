@@ -1345,5 +1345,117 @@ export const BIOLOGY_LESSON_STORIES: LessonNarrativeRegistry = {
     storyResolution:
       'Exponential math launches every boom, and finite pond space bends every boom into nature’s S-curve balance.',
   },
+  'bio-c-1-1b': {
+    storyTitle: '1859 Paris: Why Boiled Broth Spoiled—Until Pasteur Curved the Glass Neck',
+    storyHook:
+      'It is 1859 in France: wine vats are souring across entire vineyards, silkworm nurseries are collapsing, and naturalist Félix Pouchet insists boiled nutrient broth spontaneously breeds living microbes the moment fresh air touches it. Seal the flask shut and critics protest you suffocated nature’s "vital force"—how do you let fresh air in while locking unseen dust out?',
+    contextWhyItMatters:
+      'Pasteur’s swan-neck control established biogenesis, surgical antisepsis, vaccine sterility, and food pasteurization.',
+    basicsPlainLanguage:
+      'Pasteur heated a flask’s glass neck into a long, open S-curve and boiled yeast-sugar broth inside. Tiny oxygen molecules diffused freely down the open tube, while heavier airborne dust and bacterial spores settled by gravity in the low U-bend! With initial cells N₀ = 0, exponential doubling N(t) = N₀ · 2ⁿ (n = t/g) stayed at zero for years—until tilting the broth into the dusty bend turned it cloudy overnight.',
+    foundationalPrinciples: [
+      {
+        title: 'Single-Variable Control Separates Oxygen From Dust',
+        explanation:
+          'Leaving the curved glass tube completely open admitted fresh air continuously while gravity trapped micrometer-scale spores in the low bend.',
+      },
+      {
+        title: 'Zero Seed Cells Means Zero Exponential Growth',
+        explanation:
+          'Microbial division obeys N(t) = N₀ · 2ⁿ across n = t/g generations; whenever initial living cell count N₀ equals zero, sterilized broth remains crystal-clear indefinitely.',
+      },
+      {
+        title: 'Tilting Into the Dust Trap Proves Broth Fertility',
+        explanation:
+          'Tipping the exact same clear broth briefly into the dusty S-bend triggered a 10⁸ cells/mL bloom within 48 hours, proving boiling had not ruined the nutrients.',
+      },
+    ],
+    storyResolution:
+      'One open S-curved glass neck decoupled oxygen from dust—proving every cell arises only from a pre-existing living cell.',
+  },
+  'bio-c-4-2b': {
+    storyTitle: 'London 1775: The Surgeon Who Linked Coal Soot to Climbing Boys’ Cancer',
+    storyHook:
+      'In 1775 London, physicians still blamed tumors on an unpreventable internal imbalance of "black bile" humors. Then St. Bartholomew’s surgeon Percivall Pott noticed a tragic anomaly: a rare, fatal skin carcinoma struck young men who had spent childhood wedged naked inside narrow, coal-soot-choked chimneys—often erupting years after they quit sweeping.',
+    contextWhyItMatters:
+      'Pott’s discovery founded occupational epidemiology, environmental carcinogenesis, and preventive workplace hygiene laws.',
+    basicsPlainLanguage:
+      'Comparing disease incidence in exposed workers against unexposed tradesmen defines Relative Risk (`RR = I_exposed / I_control`). Polycyclic aromatic hydrocarbons (`benzo[a]pyrene`) in coal-tar soot lodge in skin folds and mutate DNA inside dividing basal stem cells; mitosis copies those somatic mutations forward for years! Danish sweep guilds who mandated daily bathing cut retained soot and slashed cancer rates dramatically.',
+    foundationalPrinciples: [
+      {
+        title: 'Relative Risk Quantifies Environmental Causation',
+        explanation:
+          'Dividing exposed incidence by control incidence revealed ~60-fold elevated risk among unwashed London sweeps compared with other trades.',
+      },
+      {
+        title: 'Somatic Stem-Cell Mutations Persist Across Mitosis',
+        explanation:
+          'Chemical DNA adducts inside dividing epidermal stem cells copy forward through mitotic clonal expansion, explaining multi-year clinical latency.',
+      },
+      {
+        title: 'Dose Reduction Proves Cancer Preventability',
+        explanation:
+          'Danish guild rules requiring daily washing and clean clothing lowered retained coal-tar exposure and prevented the vast majority of cases.',
+      },
+    ],
+    storyResolution:
+      'Counting occupational risk overturned fatalistic humoral dogma—proving external chemical mutagens cause cancer that hygiene and law can prevent.',
+  },
+  'bio-c-8-3b': {
+    storyTitle: 'Mount Chimborazo 1802: Climbing From the Equator to the Arctic in One Afternoon',
+    storyHook:
+      'On June 23, 1802, bleeding-gummed and gasping at 5,917 meters on Ecuador’s ice-clad volcano Chimborazo, Alexander von Humboldt and Aimé Bonpland looked down across every climate on Earth stacked vertically below their boots—from steamy banana palms at the base through quinine cloud forests and alpine grasses to bare arctic lichens at the snowline.',
+    contextWhyItMatters:
+      'Humboldt’s altitudinal lapse-rate biogeography founded modern ecosystem science and predicts upslope species shifts under climate warming.',
+    basicsPlainLanguage:
+      'Before Humboldt, naturalists cataloged species in static lists disconnected from physical climate. Carrying barometers and thermometers upslope, Humboldt mapped the tropospheric lapse rate: air cools ~6.5 °C per kilometer climbed (`T(h) = T₀ − 6.5 · h`). Rising 1,000 meters cools ecosystems like traveling ~920 km poleward—and +2 °C modern warming pushes every mountain biome ~308 meters upslope toward a shrinking summit.',
+    foundationalPrinciples: [
+      {
+        title: 'Adiabatic Lapse Rate Stacks Vertical Climate Bands',
+        explanation:
+          'Expanding air at lower barometric pressure cools ~6.5 °C per vertical kilometer, compressing equator-to-pole thermal zones onto one tropical peak.',
+      },
+      {
+        title: 'Isotherms Govern Plant Community Boundaries',
+        explanation:
+          'Humboldt’s Naturgemälde linked vegetation belts directly to temperature, pressure, and humidity limits across continents.',
+      },
+      {
+        title: 'Warming Drives Upslope Escalator Contraction',
+        explanation:
+          'A +2 °C baseline shift forces cold-adapted alpine species ~308 m higher onto narrower cone areas, threatening summit-top extinction.',
+      },
+    ],
+    storyResolution:
+      'Thermometer, barometer, and pressed alpine plants united physics with biology—revealing nature as one interconnected living web.',
+  },
+  'bio-c-8-6b': {
+    storyTitle: 'Soho 1854: Two Anomalies and 300,000 Londoners That Defeated Miasma Theory',
+    storyHook:
+      'In the first week of September 1854, over 500 residents collapsed and died within blocks of London’s Golden Square. Authorities blamed "miasma"—foul street air—because sewage stench hung everywhere. Yet physician John Snow knocked door-to-door and spotted a riddle miasma could never explain: 70 workers inside the Lion Brewery right next to the Broad Street pump suffered ZERO deaths!',
+    contextWhyItMatters:
+      'Snow’s spatial death mapping and mixed-street waterworks comparison founded modern epidemiology, clean water infrastructure, and causal inference.',
+    basicsPlainLanguage:
+      'Brewery workers breathed Soho air all day yet drank malt liquor or their private deep well—while a widow miles away in clean-air Hampstead died after drinking bottled Broad Street pump water! To defeat every street-level confounder, Snow tallied 300,000 South Londoners where two water companies piped mixed houses on the exact same streets: sewage-tainted Southwark water killed 315.4 per 10,000 houses vs. clean upstream Lambeth’s 37.5 (`RR = 8.4×`).',
+    foundationalPrinciples: [
+      {
+        title: 'Walking-Time Clusters & Anomalies Refute Miasma',
+        explanation:
+          'Cholera deaths tracked foot-travel distance to the Broad Street pump while sparing adjacent brewery workers who never drank its well water.',
+      },
+      {
+        title: 'Attack Rates Require Population Denominators',
+        explanation:
+          'Dividing deaths by exposed households (`AR = Cases / Houses × 10,000`) prevents large neighborhoods from looking riskier merely by population size.',
+      },
+      {
+        title: 'Mixed-Street Natural Experiments Eliminate Confounders',
+        explanation:
+          'Neighbors sharing identical air, soil, and income differed 8.4-fold in mortality based solely on which company’s underground pipe fed their tap.',
+      },
+    ],
+    storyResolution:
+      'Decades before microscopes spotted Vibrio cholerae, spatial maps and fair denominator ratios saved cities by separating clean water from sewage.',
+  },
 };
 

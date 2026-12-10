@@ -5,6 +5,7 @@ import {
   getSubjectSubtopics,
 } from '../data/subjectCatalog';
 import type { RectBox } from '../engine/birdFlightMath';
+import { resolveSubtopicCardBackSummary } from '../engine/cardBackCopy';
 import { resolveSubtopicPhenomenonPreview } from '../engine/phenomenonPreviews';
 import { SUBJECT_ROOM_THEMES } from '../engine/subjectRoomThemes';
 import { SpatialRoomStage, type SpatialRoomItem } from './SpatialRoomStage';
@@ -91,7 +92,7 @@ export const SubtopicGridView: React.FC<SubtopicGridViewProps> = ({
           testId: `subtopic-card-${sub.id}`,
           indexLabel: `${String(sub.number).padStart(2, '0')}`,
           title: sub.title,
-          summary: sub.summary,
+          summary: resolveSubtopicCardBackSummary(sub),
           metaLeft:
             doneCount > 0
               ? `${doneCount}/${totalCount} done`

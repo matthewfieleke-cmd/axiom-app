@@ -430,7 +430,7 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
   },
 
   // =========================================================================
-  // M3: Geometry & Spatial Reasoning (7 lessons)
+  // M3: Geometry & Spatial Reasoning (8 lessons)
   // =========================================================================
   'math-m3-1': {
     storyTitle: 'Tearing Off Three Paper Corners to Prove a 2,300-Year-Old Theorem',
@@ -515,6 +515,34 @@ export const MATH_LESSON_STORIES: LessonNarrativeRegistry = {
     ],
     storyResolution:
       'Archimedes trapped π between 96-sided polygons and proved that circumference and area share the exact same constant—bridging geometry and limits.',
+  },
+  'math-m3-3b': {
+    storyTitle: '240 BCE in Alexandria: One Shadowless Well and an Impossible Question',
+    storyHook:
+      'It is noon on the summer solstice around 240 BCE. You are Eratosthenes, chief librarian of Alexandria—a world with no satellites, no telescopes, and no ship that has ever circled the oceans. A traveler’s papyrus scroll reports a strange sight 800 kilometers south in Syene: at exact solstice noon, sunlight shines straight to the bottom of a deep vertical well with zero wall shadow. You step into Alexandria’s courtyard at that exact same noon—and your vertical obelisk casts a sharp 7.2° shadow!',
+    contextWhyItMatters:
+      'Spherical arc proportion turns local angular measurements and overland distances into planetary geodesy, GPS coordinates, and exoplanet surveying.',
+    basicsPlainLanguage:
+      'You cannot tunnel to Earth’s molten center with a giant protractor, nor walk a tape measure across unexplored oceans. All you have on your desk are two geometric tools you just mastered: parallel sunbeams arriving from a distant Sun (M3.1) and the rule that any arc along a circle occupies the exact same fraction of total circumference as its central angle occupies of 360° (M3.3), plus Egypt’s royal distance pacers (*bematists*) who have counted the exact steps along the Nile between Syene and Alexandria.',
+    foundationalPrinciples: [
+      {
+        title: 'Parallel Sunbeams Copy Surface Shadows to Earth’s Core',
+        explanation:
+          'Extending an upright obelisk radially down to Earth’s center forms a transversal across parallel solar rays, matching the surface shadow angle to central angle Δθ.',
+      },
+      {
+        title: 'Spherical Arc Proportion Δθ / 360° = s / C',
+        explanation:
+          'On any sphere, the overland meridian arc s between two latitudes is the exact same fraction of full circumference C as Δθ is of 360°.',
+      },
+      {
+        title: 'A Third Meridian City Refutes Flat-Earth Rivals',
+        explanation:
+          'Two cities alone could mimic a flat plane under a close lamp-Sun, whereas a third city checks whether shadow angle Δθ grows linearly with arc s (sphere) or nonlinearly as arctan(s / H) (flat plane).',
+      },
+    ],
+    storyResolution:
+      'Recognizing 7.2° as 1/50 of a full 360° circle let Eratosthenes multiply Egypt’s 800-kilometer paced Nile road by 50—landing at 40,000 km, within 0.02% of Earth’s true meridional circumference!',
   },
   'math-m3-4': {
     storyTitle: 'Why a 10× Giant Ant Would Collapse Under Its Own Legs',

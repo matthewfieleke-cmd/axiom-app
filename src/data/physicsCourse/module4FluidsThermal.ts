@@ -777,21 +777,21 @@ export const MODULE_4_FLUIDS_THERMAL: Lesson[] = [
     },
   }),
 
-  // P4.8
+  // P4.8 — Focused purely on Latent Heat & Phase-Change Plateaus (Q = m L)
   buildPhysicsCourseLesson({
     id: 'phys-c-4-8',
     courseCode: 'P4.8',
     unitId: 'phys-m4',
-    title: 'Phase-Change Plateaus (Q = m L), Entropy & Carnot Limits',
-    subtitle: 'Why roaring stove flames never push boiling pasta water past 100 °C—and why even a perfect heat engine cannot turn 100% of heat into work!',
+    title: 'Phase-Change Plateaus & Latent Heat (Q = m L)',
+    subtitle: 'Why roaring stove flames never push boiling pasta water past 100 °C—and why 100 °C steam packs 5× the burn energy of 100 °C water!',
     durationMinutes: 7,
-    difficulty: 'Honors',
-    standardsTag: 'AP Physics 2 · Latent Heat, First & Second Laws of Thermodynamics',
+    difficulty: 'Intermediate',
+    standardsTag: 'AP Physics 2 · Latent Heat of Fusion & Vaporization (Q = m L)',
     prerequisiteIds: ['phys-c-4-7'],
     prerequisites: ['Specific heat Q = mcΔT (P4.7)', 'Kelvin scale (P4.5)'],
-    centralQuestion: 'Where do thousands of kilojoules hide when melting ice or boiling water stays pinned at constant temperature—and what sets nature’s arrow of time?',
+    centralQuestion: 'Where do thousands of kilojoules hide when melting ice at 0 °C or boiling water at 100 °C refuses to rise in temperature by even a tenth of a degree?',
     interactionSummary: 'Scrub Heat Energy Added from 0 to 3,200 kJ in the Phase-Change Plateau Lab to observe the flat 0 °C melting and giant 100 °C boiling plateaus.',
-    observableOutcome: 'Calculate multi-stage heating + latent phase-change energy (Q = m L_f, m L_v) and apply the Second Law Carnot efficiency ceiling η_max = 1 − T_C / T_H.',
+    observableOutcome: 'Distinguish temperature-changing sensible heat (Q = mcΔT) from bond-breaking latent heat (Q = m L_f and Q = m L_v) across multi-stage heating curves.',
     buildDiscover: {
       title: 'Scrub Across the 0 °C & 100 °C Flat Plateaus',
       prompt:
@@ -804,86 +804,230 @@ export const MODULE_4_FLUIDS_THERMAL: Lesson[] = [
         'Why is a 100 °C steam burn so much worse than 100 °C liquid water? Before cooling a single degree, 1 gram of condensing steam dumps 2,260 J of latent heat onto skin—5.4× more energy than cooling 100 °C liquid water all the way to 0 °C!',
     },
     whyItWorks: {
-      title: 'Bond-Breaking Latent Heat + The Second Law Arrow of Time',
+      title: 'Breaking Intermolecular Bonds Without Speeding Molecules Up',
       prompt:
-        'During a phase transition, added heat `Q = m · L` raises **molecular potential energy** (pulling bonds apart) rather than kinetic speed, locking `ΔT = 0`. Zooming out to engines, the **First Law (`ΔU = Q − W`)** conserves energy, while the **Second Law (`ΔS_total ≥ 0`)** forbids turning disordered heat 100% into work without rejecting waste heat to a cold sink `T_C`:',
-      equation: 'Phase change: Q = m · L     |     Carnot Engine Limit: η_max = W / Q_H = 1 − (T_C / T_H)   (T in K!)',
-      equationCaption: 'For water: L_fusion = 334 kJ/kg (0 °C) and L_vaporization = 2,260 kJ/kg (100 °C). Reaching η = 100% would require T_C = 0 K!',
+        'Recall that thermometer temperature measures average molecular **kinetic energy**. During a phase transition, added heat **`Q = m · L`** goes 100% into **molecular potential energy**—snapping rigid ice hydrogen-bond cages at `0 °C` (`L_f`) or ripping liquid water molecules completely free into gas at `100 °C` (`L_v`) while locking `ΔT = 0`:',
+      equation: 'Phase Transition (ΔT = 0):   Q = m · L     (Water: L_f = 334 kJ/kg at 0 °C,  L_v = 2,260 kJ/kg at 100 °C)',
+      equationCaption: 'Vaporizing 1 kg of 100 °C water requires 6.8× more energy than melting 1 kg of 0 °C ice because boiling separates molecules completely!',
       workedExample: {
-        title: 'Melting 0 °C Ice Into Warm Tea & Power-Plant Carnot Limit',
-        problem: '(a) Find total heat to turn 0.50 kg of 0 °C ice into 20 °C liquid water (L_f = 334 kJ/kg, c_w = 4.186 kJ/kg·°C). (b) Find max possible efficiency of a steam turbine running between T_H = 600 K and river water T_C = 300 K.',
+        title: 'Two-Stage Heating: Melting 0 °C Ice Into 20 °C Iced Tea',
+        problem: 'Find the total heat absorbed when 0.50 kg of 0 °C ice melts completely and warms to 20 °C liquid water (L_f = 334 kJ/kg, c_water = 4.186 kJ/(kg·°C)).',
         steps: [
           {
-            expression: 'Stage 1 (melt at 0 °C): Q₁ = (0.50)(334) = 167 kJ  |  Stage 2 (warm 0→20 °C): Q₂ = (0.50)(4.186)(20) = 41.9 kJ  ⇒  Q_tot = 208.9 kJ',
-            explanation: 'Nearly 80% of the cooling power of ice cubes in iced tea comes from melting L_f, not warming 0 °C meltwater!',
+            expression: 'Stage 1 (melt at 0 °C):  Q₁ = m · L_f = (0.50 kg)(334 kJ/kg) = 167.0 kJ',
+            explanation: 'All 167 kJ breaks the solid ice crystal lattice while temperature stays pinned at 0 °C.',
           },
           {
-            expression: 'Carnot ceiling: η_max = 1 − (300 K / 600 K) = 1 − 0.50 = 0.50   (50% max efficiency)',
-            explanation: 'Even with zero friction, the Second Law forces at least half of Q_H out the cooling tower so total entropy never decreases!',
+            expression: 'Stage 2 (warm 0 → 20 °C):  Q₂ = m c ΔT = (0.50)(4.186)(20) = 41.9 kJ   ⇒   Q_total = 208.9 kJ',
+            explanation: 'Nearly 80% of the cooling power of ice cubes in a drink comes from melting L_f rather than warming 0 °C meltwater!',
           },
         ],
-        takeaway: 'Never lump a phase change into one mcΔT step—always sum piecewise: warm solid + melt (mL_f) + warm liquid + boil (mL_v)!',
+        takeaway: 'Never lump a phase change into one mcΔT formula—always sum piecewise: warm solid + melt (mL_f) + warm liquid + boil (mL_v)!',
       },
       goDeeper: {
-        title: 'Clausius Entropy ΔS = Q_rev / T & Boltzmann’s S = k_B ln Ω',
-        formula: 'dS = δQ_rev / T     |     Microstates: S = k_B ln Ω     ⇒     ΔS_universe ≥ 0',
-        body: 'Why does lukewarm coffee never spontaneously split into an ice cube floating inside boiling coffee even though that would conserve energy 100% (First Law)? Because shifting heat Q from low T_C to high T_H changes entropy by ΔS = −Q/T_C + Q/T_H < 0, corresponding via Boltzmann’s S = k_B ln Ω to a staggeringly less probable arrangement of trillions of random molecular microstates Ω!',
+        title: 'Evaporative Sweating & James Watt’s Separate Steam Condenser',
+        formula: 'Evaporating 1 L of sweat removes ~2,420 kJ of body heat — even when desert air exceeds 37 °C!',
+        body: 'Because pulling H₂O molecules out of liquid into vapor absorbs ~2,260–2,420 kJ/kg of latent heat, human sweating cools marathon runners even when outdoor desert air is hotter than human blood! In 1765 Glasgow, instrument maker James Watt measured this exact giant latent heat of steam with chemist Joseph Black—realizing early Newcomen mine engines wasted 75% of their coal re-boiling cold cylinder walls on every stroke, inspiring Watt’s separate condenser and setting the stage for Sadi Carnot in P4.9!',
         dimensionalOrEngineeringNote:
-          'Refrigerators and heat pumps move heat "uphill" from cold to hot ONLY by plugging into external electrical work W, increasing total room + grid entropy overall.',
+          'Specific heat c has units J/(kg·K) because temperature changes; latent heat L has units J/kg (no K!) because temperature stays constant during the transition.',
       },
     },
     yourTurn: {
-      title: 'Calculate Carnot Maximum Efficiency (%)',
-      prompt: 'A geothermal heat engine absorbs heat from underground steam at **`T_H = 500 K`** and exhausts waste heat to cool surface water at **`T_C = 300 K`**. What is its theoretical **maximum Carnot efficiency (`η_max`)** in **percent (`%`)**?',
+      title: 'Calculate Latent Heat to Boil Water Into Steam',
+      prompt: 'A kettle holds **`0.50 kg`** of liquid water already at its boiling point of **`100 °C`** (`L_v = 2,260 kJ/kg`). How many **kilojoules (`kJ`)** of heat are required to boil all `0.50 kg` completely into `100 °C` steam?',
       mathInput: {
-        prompt: 'Enter maximum efficiency η_max in percent (%):',
-        correctAnswer: 40,
-        acceptedAnswers: ['40', '40.0', '40%'],
-        unit: '%',
-        hint: 'Compute (1 − 300 / 500) × 100% = (1 − 0.60) × 100%.',
-        explanation: 'Thermodynamics pro! η_max = 1 − (300 K / 500 K) = 0.40 = 40%—at least 60% of input heat must exit to the 300 K sink.',
+        prompt: 'Enter latent heat Q in kilojoules (kJ):',
+        correctAnswer: 1130,
+        acceptedAnswers: ['1130', '1,130', '1130.0'],
+        unit: 'kJ',
+        hint: 'Use Q = m · L_v = 0.50 kg × 2,260 kJ/kg (no ΔT multiplier because temperature stays at 100 °C!).',
+        explanation: 'Spot on! Q = (0.50 kg)(2,260 kJ/kg) = 1,130 kJ—over five times the energy needed to warm that same half-kilogram of water from 0 °C all the way to 100 °C!',
         misconceptions: [
           {
-            value: '60',
-            feedback: '60% is T_C / T_H (the fraction of heat REJECTED as waste)! Subtract from 100%: 1 − 0.60 = 40% work efficiency.',
+            value: '167',
+            feedback: '167 kJ uses L_f = 334 kJ/kg (melting ice at 0 °C). Boiling at 100 °C uses L_v = 2,260 kJ/kg: 0.50 × 2,260 = 1,130 kJ!',
           },
           {
-            value: '0.4',
-            feedback: '0.40 is the decimal efficiency—multiply by 100 to enter as a percentage (40%).',
+            value: '113000',
+            feedback: 'Do not multiply by 100 °C! Latent heat Q = m · L_v occurs at constant temperature (ΔT = 0), so 0.50 × 2,260 = 1,130 kJ.',
           },
         ],
       },
     },
     applyIt: {
-      title: 'Leaving the Kitchen Refrigerator Door Wide Open',
-      prompt: 'On a hot summer afternoon inside a **sealed, well-insulated kitchen**, someone props the refrigerator door wide open with the fridge plugged in and running continuously.',
-      quizPrompt: 'What happens to the average air temperature of the sealed kitchen over the next two hours?',
+      title: 'Cranking Up the Stove Under Boiling Pasta Water',
+      prompt: 'A pot of pasta water at sea level (`1 atm`) is already at a rolling boil (`100 °C`). Hoping to cook the pasta faster by making the water hotter (`115 °C`), a cook turns the gas burner from medium to maximum flame.',
+      quizPrompt: 'What actually happens to the open pot of boiling water when the flame doubles?',
       options: [
         {
           id: 'a',
-          label: 'The kitchen gradually warms UP because all electrical work W drawn from the wall outlet turns into extra room heat',
+          label: 'The liquid water stays pinned at 100 °C while boiling into steam twice as fast (only a sealed pressure cooker raises the boiling temperature!)',
           isCorrect: true,
-          feedback: 'First & Second Law slam dunk! Pumping Q_C out the front of the fridge dumps Q_H = Q_C + W_elec right out the coils on the BACK into the same room—heating the kitchen by W_elec every second!',
+          feedback: 'Exact! At 1 atm every extra joule per second goes straight into latent heat Q = m·L_v (faster steam bubbles), keeping liquid T locked at 100 °C until the pot boils dry!',
         },
         {
           id: 'b',
-          label: 'The kitchen cools down steadily until reaching 4 °C',
+          label: 'The liquid water quickly climbs to 115 °C and cooks the pasta in half the time',
           isCorrect: false,
-          feedback: 'Air conditioners only cool a room because their hot exhaust coils vent OUTSIDE the window—a fridge’s hot coils sit inside your kitchen!',
+          feedback: 'Open water at 1 atm cannot stay liquid above 100 °C—raising the boiling temperature requires trapping steam pressure inside a sealed pressure cooker!',
         },
         {
           id: 'c',
-          label: 'The kitchen stays at the exact same temperature because cold air in front cancels warm coils in back',
+          label: 'The water cools down slightly because larger bubbles stir cooler room air downward',
           isCorrect: false,
-          feedback: 'Back coils reject Q_C PLUS the compressor’s electrical input power W_elec, so heat rejected exceeds heat absorbed!',
+          feedback: 'Rising steam bubbles sit in phase equilibrium with 100 °C liquid water throughout the pot.',
         },
         {
           id: 'd',
-          label: 'The kitchen cools first for an hour and then returns to its original temperature',
+          label: 'Boiling stops briefly while the extra heat warms the pot handle',
           isCorrect: false,
-          feedback: 'Total energy inside the sealed room increases continuously by P_wall · t from the very first minute.',
+          feedback: 'Doubling heat flux dQ/dt immediately doubles vaporization rate dm/dt = (dQ/dt) / L_v at 100 °C.',
+        },
+      ],
+    },
+    connections: [
+      {
+        targetSubjectId: 'physics',
+        targetConcept: 'Sadi Carnot & the Heat-Engine Ceiling',
+        bridgeTitle: 'Next: Why Couldn’t 1824 Steam Engines Turn 100% of That Steam Heat Into Work?',
+        explanation: 'Step into post-Waterloo Paris with 28-year-old Sadi Carnot to uncover nature’s unbreakable Kelvin ceiling on every engine.',
+        targetLessonId: 'phys-c-4-9',
+      },
+    ],
+  }),
+
+  // P4.9 — Historical Dilemma: Sadi Carnot & the Ideal Heat Engine (1824)
+  buildPhysicsCourseLesson({
+    id: 'phys-c-4-9',
+    courseCode: 'P4.9',
+    unitId: 'phys-m4',
+    title: 'Sadi Carnot & the 1824 Steam-Engine Ceiling (η_max = 1 − T_C / T_H)',
+    subtitle: 'It is 1824 in post-Waterloo Paris: British coal engines are out-pumping French mines two-to-one—is there no limit to turning heat into work?',
+    durationMinutes: 8,
+    difficulty: 'Honors',
+    standardsTag: 'Historical Thermodynamics · Second Law & Carnot Efficiency Ceiling',
+    prerequisiteIds: ['phys-c-4-5', 'phys-c-4-8'],
+    prerequisites: ['Absolute Kelvin temperature (P4.5)', 'Steam boiling & latent heat (P4.8)'],
+    centralQuestion: 'Even if engineers built a completely frictionless, leak-free steam engine, why can it NEVER convert 100% of boiler heat into mechanical work?',
+    interactionSummary: 'Commit to a prediction on 1824 steam efficiency, then vary hot boiler T_H and cold condenser T_C across Ideal Carnot, 1824 Cornish Steam, and an impossible 100%-Work claim.',
+    observableOutcome: 'Apply Carnot’s efficiency ceiling η_max = 1 − T_C / T_H (in Kelvin) to compute maximum mechanical work W_max and mandatory rejected heat Q_C.',
+    buildDiscover: {
+      title: 'Paris 1824: Predict the Frictionless Steam Limit First!',
+      prompt:
+        'After Napoleon’s defeat, 28-year-old French military engineer **Sadi Carnot** visited British-built high-pressure Cornish steam engines to learn why Britain’s coal power was outpacing France. Engineers assumed only **friction and leaky pipes** kept engines below `100%` efficiency. Lock in your prediction below—then test `T_H`, `T_C`, and the **`100%` Work Claim**!',
+      widget: {
+        type: 'physics-historical-lab',
+        mode: 'carnot-engine',
+        initialThK: 600,
+        initialTcK: 300,
+      },
+      insightCallout:
+        'Carnot’s waterwheel breakthrough: high water on a plateau cannot spin a millwheel unless there is a LOWER level for it to fall into—and heat at T_H cannot perform cyclic work without falling into a colder sink T_C!',
+    },
+    whyItWorks: {
+      title: 'Only the Kelvin Temperature Ratio Sets Nature’s Ceiling',
+      prompt:
+        'In his 1824 monograph *Reflections on the Motive Power of Fire*, Carnot proved two thunderbolt truths: **(1)** No cyclic engine operating between hot temperature **`T_H`** and cold sink **`T_C`** can ever beat a reversible engine, regardless of whether it runs on steam, air, or helium; and **(2)** When Lord Kelvin later anchored absolute temperature (`K = °C + 273.15`), Carnot’s reversible cycle (`ΔS_total = −Q_H/T_H + Q_C/T_C = 0`) locked maximum efficiency to one clean ratio:',
+      equation: 'η_max  =  W_max / Q_H  =  1 − (T_C / T_H)     [T_H and T_C MUST be in Kelvin!]',
+      equationCaption: 'Reaching η_max = 100% would require either T_C = 0 K (impossible!) or T_H = ∞. Every real engine satisfies η_real < 1 − T_C / T_H.',
+      workedExample: {
+        title: 'Why High-Pressure Cornish Steam Crushed Early Low-Pressure Boilers',
+        problem:
+          'Compare Carnot’s theoretical ceiling when condensing into T_C = 300 K (27 °C) cooling water for: (a) an atmospheric 100 °C boiler (T_H = 373 K), versus (b) a high-pressure superheated boiler at T_H = 600 K (327 °C) absorbing Q_H = 1,000 kJ.',
+        steps: [
+          {
+            expression: '(a) Low-pressure 373 K boiler:  η_max = 1 − (300 K / 373 K) = 1 − 0.804 = 19.6%',
+            explanation: 'Even a frictionless miracle engine could extract at most 196 kJ of work per 1,000 kJ of coal heat!',
+          },
+          {
+            expression: '(b) High-pressure 600 K boiler:  η_max = 1 − (300 K / 600 K) = 50.0%   ⇒   W_max = 500 kJ,  Q_C = 500 kJ',
+            explanation: 'Raising boiler temperature T_H more than DOUBLED the theoretical work ceiling—explaining British Cornish steam supremacy!',
+          },
+        ],
+        takeaway: 'Always convert Celsius to Kelvin (+273.15) BEFORE dividing T_C / T_H—dividing °C gives nonsensical answers (and negative efficiencies below 0 °C)!',
+      },
+      goDeeper: {
+        title: 'A 600-Copy Book Rescued From Obscurity After Carnot’s Death at 36',
+        formula: 'First Law: Q_H = W + Q_C   (Conservation)     |     Second Law: Q_C / Q_H ≥ T_C / T_H   (Entropy Arrow)',
+        body: 'In 1824, Carnot self-funded 600 copies of Reflections on the Motive Power of Fire—the only book he ever published. Practically no working steam builder read it, and in 1832 Carnot tragically died of cholera in Paris at age 36 (most of his personal papers were burned to stop contagion!). Two years later, fellow École Polytechnique engineer Émile Clapeyron translated Carnot’s prose into P–V indicator graphs, where young William Thomson (Lord Kelvin) and Rudolf Clausius rediscovered it in the 1840s—founding the Second Law of Thermodynamics and modern jet, turbine, and power-grid engineering.',
+        dimensionalOrEngineeringNote:
+          'Curious irony: Carnot in 1824 still pictured heat as an indestructible fluid ("caloric"), yet his reversible-cycle logic was so airtight that Clausius needed only replace conserved heat with conserved energy (Q_C = Q_H − W) to derive modern entropy!',
+      },
+    },
+    yourTurn: {
+      title: 'Calculate Carnot’s Efficiency Ceiling (%)',
+      prompt: 'A concentrated-solar heat engine absorbs sunlight at **`T_H = 750 K`** and rejects exhaust heat to a desert cooling loop at **`T_C = 300 K`**. What is its theoretical **maximum Carnot efficiency (`η_max`)** in **percent (`%`)**?',
+      mathInput: {
+        prompt: 'Enter maximum Carnot efficiency η_max in percent (%):',
+        correctAnswer: 60,
+        acceptedAnswers: ['60', '60.0', '60%'],
+        unit: '%',
+        hint: 'Compute (1 − T_C / T_H) × 100% = (1 − 300 / 750) × 100% = (1 − 0.40) × 100%.',
+        explanation: 'Exact! η_max = 1 − (300 K / 750 K) = 1 − 0.40 = 60%—meaning at least 40% of absorbed solar heat must exit to the 300 K cold loop.',
+        misconceptions: [
+          {
+            value: '40',
+            feedback: '40% is T_C / T_H (the minimum fraction REJECTED as waste heat to the cold sink!). Subtract from 100%: 100% − 40% = 60% work ceiling.',
+          },
+          {
+            value: '0.6',
+            feedback: '0.60 is the decimal ratio—multiply by 100 to enter as a percentage (60%).',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Modern Combined-Cycle Turbines vs. Ocean-Thermal Claims',
+      prompt: 'An inventor pitches a "Zero-Fuel Ship" that sucks in warm `27 °C` (`300 K`) tropical seawater, turns **100% of its thermal energy** into propeller shaft work with **no colder sink**, and drops ice blocks off the stern.',
+      quizPrompt: 'Why do marine engineers reject this machine immediately using Sadi Carnot’s 1824 discovery?',
+      options: [
+        {
+          id: 'a',
+          label: 'Without a colder reservoir T_C < T_H to accept rejected heat (T_C = T_H gives η_max = 1 − 1 = 0%), extracting cyclic work from a single-temperature ocean violates the Second Law of Thermodynamics',
+          isCorrect: true,
+          feedback: 'Carnot would applaud! A single reservoir has T_C = T_H ⇒ η_max = 0% (Kelvin–Planck statement of the Second Law). Real Ocean Thermal Energy Conversion (OTEC) plants must pump 4 °C (277 K) abyssal water up from 1 km depth just to reach η_max ≈ 7.7%!',
+        },
+        {
+          id: 'b',
+          label: 'Seawater at 27 °C contains zero molecular thermal kinetic energy',
+          isCorrect: false,
+          feedback: 'The ocean holds trillions of megajoules of thermal energy relative to 0 K—the barrier is the Second Law requirement of a temperature DIFFERENCE (T_H > T_C), not lack of energy!',
+        },
+        {
+          id: 'c',
+          label: 'Salt corrosion lowers Carnot’s theoretical ceiling below 1 − T_C / T_H',
+          isCorrect: false,
+          feedback: 'Carnot proved η_max = 1 − T_C / T_H depends solely on the two reservoir Kelvin temperatures, independent of working fluid or materials.',
+        },
+        {
+          id: 'd',
+          label: 'It violates the First Law of Conservation of Energy',
+          isCorrect: false,
+          feedback: 'Turning ocean heat into equal joules of propeller work + cold ice actually obeys the First Law (ΔE = 0)—it is the SECOND Law (Carnot/entropy) that forbids it!',
+        },
+      ],
+    },
+    howWeKnow: {
+      dataKind: 'archival-record',
+      dataLabel: 'Sadi Carnot (1824), Réflexions sur la puissance motrice du feu (Bachelier, Paris)',
+      whatItEstablishes:
+        'Carnot introduced the reversible four-step cycle (two isotherms + two adiabats) and proved by contradiction that if any engine beat the reversible cycle, coupling it backward as a heat pump would create perpetual motion.',
+      datingMethod: 'Original June 12, 1824 Académie des Sciences presentation record + Clapeyron (1834) & Thomson/Clausius (1848–1850) thermodynamic synthesis.',
+      whatRemainsUncertain:
+        'Because most of Carnot’s post-1824 notebooks were destroyed during the 1832 Paris cholera epidemic, historians learned only from a surviving 1878 manuscript fragment that Carnot had already privately abandoned caloric fluid and calculated the mechanical equivalent of heat (~370 kgf·m/kcal) before his death!',
+      sources: [
+        {
+          citation: 'Carnot, S. (1824), Reflections on the Motive Power of Fire — ed. & trans. E. Mendoza (Dover / Manchester University Press)',
+          institutionOrJournal: 'Académie des Sciences Paris / Dover Classics of Science',
+          url: 'https://store.doverpublications.com/products/9780486446417',
+        },
+        {
+          citation: 'Fox, R. (1986), Sadi Carnot: Reflexions on the Motive Power of Fire — A Critical Edition with the Surviving Manuscripts',
+          institutionOrJournal: 'Manchester University Press',
+          url: 'https://manchesteruniversitypress.co.uk/',
         },
       ],
     },
   }),
 ];
+

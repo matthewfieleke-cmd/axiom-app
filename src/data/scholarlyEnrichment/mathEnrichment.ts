@@ -134,12 +134,12 @@ export const MATH_SCHOLARLY_ENRICHMENT: ScholarlyRegistry = {
 
   // ===================== M3: GEOMETRY, SIMILARITY & SPATIAL REASONING =====================
   'math-m3-1': {
-    seminarTitle: 'Eratosthenes Measured the Entire Earth Using Alternate Interior Angles!',
-    formalEquation: 'Polygon Interior Angle Sum:   S(n) = (n − 2) · 180°     |     Exterior Angle Sum = 360°',
+    seminarTitle: 'Euclid’s Fifth Postulate & When Triangle Angles Do NOT Sum to 180°!',
+    formalEquation: 'Flat Plane: α + β + γ = 180°     |     Sphere of radius R:  α + β + γ = 180° + (Area / R²)·(180°/π)',
     seminarInsight:
-      'Around 240 BCE, Eratosthenes knew sunlight shone straight down a deep well in Syene at noon on the solstice while casting a 7.2° shadow 800 km north in Alexandria. Treating parallel sunbeams as crossed by the Alexandria–Earth-center line, alternate interior angles gave 7.2° = 1/50 of 360°—estimating Earth’s circumference at ~40,000 km within ~2%!',
+      'Notice how proving α + β + γ = 180° required drawing ONE unique parallel line through the triangle’s top vertex (Euclid’s Parallel Postulate)! On a curved globe like Earth, walk from the North Pole down to the Equator, turn 90° along the Equator for a quarter-Earth, and walk straight back up to the Pole: you just traced a spherical triangle with THREE 90° corners summing to 270°!',
     validityNote:
-      'Curved-surface boundary: Triangle angles sum to 180° on flat Euclidean planes; on a sphere like Earth, giant triangles sum to MORE than 180° (up to 540°)!',
+      'Forward bridge to M3.3B: In two lessons, you will use alternate interior Z-angles across parallel sunbeams alongside Eratosthenes (~240 BCE) to measure the entire Earth!',
   },
   'math-m3-2': {
     seminarTitle: 'Shoelace Coordinate Area & Cavalieri’s Shearing Principle',
@@ -156,6 +156,14 @@ export const MATH_SCHOLARLY_ENRICHMENT: ScholarlyRegistry = {
       'How did Archimedes pin down π without decimals or trig tables? He trapped a unit circle tightly between an inscribed regular polygon inside and a circumscribed polygon outside, doubling sides from 6 → 12 → 24 → 48 → 96 until the inner and outer perimeters squeezed π between 3.1408 and 3.1429!',
     validityNote:
       'Dimensional check: Remember 2πr has degree 1 in r (length: meters), whereas πr² has degree 2 in r (area: square meters)—dimensions prevent mixing up the two formulas!',
+  },
+  'math-m3-3b': {
+    seminarTitle: 'Egyptian Bematists, Solar Parallax (<0.003°), & Why Columbus Shrank the Globe',
+    formalEquation: '5,000 stadia × (360° / 7.2°) = 250,000 stadia     |     Solar ray divergence: arctan(800 / 1.5×10⁸) ≈ 0.0003°',
+    seminarInsight:
+      'Why did Eratosthenes succeed around 240 BCE in Alexandria? First, the Sun sits ~150 million km away, so rays hitting Syene and Alexandria diverge by only 0.0003°—making Euclid’s parallel-transversal model extraordinarily exact! Second, Ptolemaic Egypt employed professional royal distance pacers (bematists) trained to walk the flat Nile road in uniform calibrated steps for tax surveys. Seventeen centuries later, Christopher Columbus misapplied shorter Roman miles to Arabic mile translations of Al-Farghani, underestimating Earth’s circumference by ~25% and stumbling onto the Americas while expecting Japan!',
+    validityNote:
+      'Rival-model falsification: With only TWO cities, a flat Earth under a tiny Sun hovering H ≈ 6,333 km overhead also gives arctan(800 / 6333) = 7.2°—adding a THIRD meridian city breaks the tie immediately because linear Δθ ∝ s beats arctan(s / H)!',
   },
   'math-m3-4': {
     seminarTitle: 'Dido’s Isoperimetric Theorem & Why Soap Bubbles Are Spherical',

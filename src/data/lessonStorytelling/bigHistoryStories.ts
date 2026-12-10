@@ -394,18 +394,18 @@ export const BIG_HISTORY_LESSON_STORIES: LessonNarrativeRegistry = {
       'Seashells on Everest didn’t swim up a mountain—India’s plate ramming Eurasia lifted the Tethys seafloor into the clouds.',
   },
   'bh-c-3-3': {
-    storyTitle: 'Cold War Submarine Magnetometers Discovering a Giant Tape Recorder on the Ocean Floor!',
+    storyTitle: 'Marie Tharp’s Rift Valley & Cold War Magnetometers Proving Continents Move!',
     storyHook:
-      'In 1912, Alfred Wegener pointed out South America and Africa fit like torn newspaper—complete with matching *Mesosaurus* reptile fossils and coal beds—yet geologists rejected "continental drift" because he couldn’t explain how continents plowed through solid rock! Then 1950s–60s Cold War ocean ships towed magnetometers across the Mid-Atlantic Ridge and gasped at **mirror-image zebra stripes** of normal and reversed magnetism frozen symmetrically on both sides!',
+      'In 1912, Alfred Wegener noticed South America and Africa fit like torn newspaper—with matching *Mesosaurus* fossils—yet geologists dismissed "continental drift" for lacking a mechanism. Then in 1952, barred as a woman from boarding research ships, cartographer Marie Tharp hand-plotted Bruce Heezen’s Cold War sonar profiles and uncovered a 40,000-mile V-shaped **Mid-Atlantic Rift Valley**—right before towed magnetometers revealed **mirror-image magnetic zebra stripes** frozen symmetrically on both sides!',
     contextWhyItMatters:
       'Plate tectonics is geology’s grand unifying theory—explaining earthquakes, volcanic arcs, mountain belts, ocean basins, and long-term carbon climate thermostats.',
     basicsPlainLanguage:
-      'Continents don’t plow *through* ocean floor—entire rigid **lithospheric plates** ride together at fingernail-growth speed (~2–10 cm/yr, measured live today by GPS!) atop warm convecting mantle! Fresh basalt magma wells up along **divergent mid-ocean ridges**, locking in Earth’s flipping magnetic compass direction as it cools and spreads outward (youngest rock at the ridge crest, oldest near trenches!), while dense old ocean crust dives back down at **convergent subduction zones**!',
+      'Heezen initially dismissed Tharp’s V-shaped seafloor cleft as "girl talk" until plotting submarine earthquake epicenters landed straight inside her rift! Continents don’t plow *through* ocean crust—rigid **lithospheric plates** ride together (~2–10 cm/yr on live GPS) atop convecting mantle as fresh basalt wells up along **mid-ocean rift valleys**, locking in Earth’s flipping magnetic field while old ocean crust subducts at trenches!',
     foundationalPrinciples: [
       {
-        title: 'Symmetric Magnetic Stripes + Rising Seafloor Age Prove Spreading',
+        title: 'Tharp’s Sonar Rift + Symmetric Magnetic Stripes Prove Spreading',
         explanation:
-          'Basalt age climbs steadily from ~0 Myr at mid-ocean ridges to <200 Myr near trenches—vastly younger than 4-billion-year continental cratons!',
+          'Marie Tharp’s axial rift valley marks where young (~0 Myr) magma splits the seafloor, aging symmetrically outward to <200 Myr near trenches.',
       },
       {
         title: 'Three Plate-Boundary Regimes (Divergent, Convergent, Transform)',
@@ -419,7 +419,7 @@ export const BIG_HISTORY_LESSON_STORIES: LessonNarrativeRegistry = {
       },
     ],
     storyResolution:
-      'Wegener’s puzzle pieces plus seafloor magnetic tape recorders turned geology into one dynamic living engine.',
+      'Wegener’s torn-map fossils, Marie Tharp’s V-shaped sonar rift, and magnetic seafloor stripes united geology into one living planetary engine.',
   },
   'bh-c-3-4': {
     storyTitle: 'A House-Sized Pink Granite Boulder Parked Mysteriously Atop Gray Limestone Farmland!',

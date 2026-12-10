@@ -421,6 +421,17 @@ export const BH_MODULE_3_LESSONS: Lesson[] = [
           discriminates: false,
         },
         {
+          id: 'tharp-heezen-rift-valley',
+          label: 'Marie Tharp & Bruce Heezen’s Cold War Sonar Profiles (1952–1957): The 40,000-Mile Mid-Ocean Rift Valley',
+          sourceType: 'direct-measurement',
+          datingMethod: 'Precision echo-sounder bathymetry + co-located submarine earthquake epicenter mapping',
+          summary: 'Barred as a woman from boarding 1950s research ships, cartographer Marie Tharp hand-plotted six transatlantic sonar profiles in New York and discovered a continuous V-shaped rift valley splitting the crest of the Mid-Atlantic Ridge—initially dismissed by Bruce Heezen as "girl talk" until earthquake epicenters lined up directly inside her rift!',
+          finding: 'Revealed the physical seam where Earth’s oceanic crust is actively pulling apart—transforming the "flat, featureless" ocean floor into a globe-spanning 65,000 km volcanic ridge system.',
+          discriminates: true,
+          supportsHypothesisId: 'seafloor-spreading',
+          refutesHypothesisId: 'sunken-land-bridges',
+        },
+        {
           id: 'vine-matthews-glomar',
           label: 'Vine–Matthews–Morley Magnetic Stripes + Glomar Challenger Deep-Sea Drill Cores (1968)',
           sourceType: 'direct-measurement',
@@ -457,7 +468,7 @@ export const BH_MODULE_3_LESSONS: Lesson[] = [
     professorNoteTitle: 'Why Plate Tectonics Matters for Habitability & Human History',
     professorNoteFormula: 'CaSiO₃ + CO₂  ⇌  CaCO₃ + SiO₂   (Carbonate–Silicate Thermostat over ~10⁵–10⁶ yr)',
     professorNoteBody:
-      'Plate tectonics is not merely background scenery: subduction volcanoes return CO₂ to the atmosphere while mountain uplift exposes fresh silicate rock that weathers CO₂ back down—stabilizing Earth’s surface liquid water across billions of years as the Sun brightened by ~30%. Tectonics also created the rain-shadow deserts, fertile volcanic soils, and copper/tin ore belts that later shaped human agriculture and trade.',
+      'Why did Wegener’s 1912 continental drift wait 50 years for vindication? Only Cold War submarine warfare drove navies to fund sonar bathymetry and seafloor magnetometers—and even then, cartographer Marie Tharp (barred from ships until 1968) had to hand-draft six Atlantic echo-sounder transects in 1952–1953 to uncover the V-shaped Mid-Atlantic Rift Valley before Bruce Heezen and Howard Foster’s earthquake epicenter map proved the rift was alive! Plate tectonics also stabilizes Earth’s climate: subduction volcanoes return CO₂ to the atmosphere while mountain uplift weathers silicate rock, keeping liquid oceans habitable over billions of years.',
     professorNoteValidity:
       'Active research frontier: Geologists actively debate when modern subduction-driven plate tectonics began—estimates range from ~3.8 Ga to ~1.0 Ga, with strong evidence for mobile-lid tectonics by at least ~3.0–2.5 Ga.',
     quizTitle: 'Check Your Plate-Tectonic Evidence',
@@ -507,6 +518,11 @@ export const BH_MODULE_3_LESSONS: Lesson[] = [
         },
       ],
       sources: [
+        {
+          citation: 'Heezen, B. C., Tharp, M., & Ewing, M. (1959), The Floors of the Oceans: I. The North Atlantic',
+          institutionOrJournal: 'Geological Society of America Special Paper 65 / Lamont-Doherty Earth Observatory',
+          url: 'https://doi.org/10.1130/SPE65-p1',
+        },
         {
           citation: 'Vine, F. J. & Matthews, D. H. (1963), Magnetic Anomalies Over Oceanic Ridges',
           institutionOrJournal: 'Nature 199, 947–949',

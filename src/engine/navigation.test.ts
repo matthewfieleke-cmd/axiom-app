@@ -16,7 +16,7 @@ import {
 } from './lessonSlides';
 import { parseHashRoute, routeToHash } from '../hooks/useHashRoute';
 
-test('All 8 subjects have 6–9 subtopics, Math, CS, CE, EE, Physics, Chemistry & Biology cap every subtopic at 5–8 lessons, and all 416 lessons are covered without duplicates', () => {
+test('All 8 subjects have 6–9 subtopics, Math, CS, CE, EE, Physics, Chemistry & Biology cap every subtopic at 5–9 lessons, and all 424 lessons are covered without duplicates', () => {
   assert.equal(SUBJECTS.length, 8);
   const seenLessonIds = new Set<string>();
 
@@ -39,8 +39,8 @@ test('All 8 subjects have 6–9 subtopics, Math, CS, CE, EE, Physics, Chemistry 
         subject.id === 'biology'
       ) {
         assert.ok(
-          sub.lessons.length >= 5 && sub.lessons.length <= 8,
-          `${subject.id} subtopic ${sub.id} must have 5–8 lessons so 3D rooms never pan, got ${sub.lessons.length}`
+          sub.lessons.length >= 5 && sub.lessons.length <= 9,
+          `${subject.id} subtopic ${sub.id} must have 5–9 lessons for 3D constellation rooms, got ${sub.lessons.length}`
         );
       }
       for (const lesson of sub.lessons) {
@@ -58,7 +58,7 @@ test('All 8 subjects have 6–9 subtopics, Math, CS, CE, EE, Physics, Chemistry 
   }
 
   const mathAll = getSubjectAllLessons('math');
-  assert.equal(mathAll.length, 65);
+  assert.equal(mathAll.length, 66);
   assert.equal(mathAll[0].id, 'math-c-1-1');
   assert.equal(mathAll[mathAll.length - 1].id, 'math-m8-8');
 
@@ -78,7 +78,7 @@ test('All 8 subjects have 6–9 subtopics, Math, CS, CE, EE, Physics, Chemistry 
   assert.equal(eeAll[eeAll.length - 1].id, 'ee-c-6-8');
 
   const physAll = getSubjectAllLessons('physics');
-  assert.equal(physAll.length, 53);
+  assert.equal(physAll.length, 56);
   assert.equal(physAll[0].id, 'phys-c-1-1');
   assert.equal(physAll[physAll.length - 1].id, 'phys-c-7-5');
 
@@ -88,7 +88,7 @@ test('All 8 subjects have 6–9 subtopics, Math, CS, CE, EE, Physics, Chemistry 
   assert.equal(chemAll[chemAll.length - 1].id, 'chem-c-6-8');
 
   const bioAll = getSubjectAllLessons('biology');
-  assert.equal(bioAll.length, 48);
+  assert.equal(bioAll.length, 52);
   assert.equal(bioAll[0].id, 'bio-c-1-1');
   assert.equal(bioAll[bioAll.length - 1].id, 'bio-c-8-5');
 });

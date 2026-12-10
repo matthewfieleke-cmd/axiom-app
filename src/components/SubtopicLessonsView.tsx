@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import type { SubjectMeta, UserProgress } from '../types/curriculum';
 import type { SubtopicMeta } from '../data/subjectCatalog';
 import type { RectBox } from '../engine/birdFlightMath';
+import { resolveLessonCardBackSummary } from '../engine/cardBackCopy';
 import { resolveLessonPhenomenonPreview } from '../engine/phenomenonPreviews';
 import { SpatialRoomStage, type SpatialRoomItem } from './SpatialRoomStage';
 
@@ -83,7 +84,7 @@ export const SubtopicLessonsView: React.FC<SubtopicLessonsViewProps> = ({
             ? `${lesson.courseCode} · ${String(idx + 1).padStart(2, '0')}`
             : `${String(idx + 1).padStart(2, '0')}`,
           title: lesson.title,
-          summary: lesson.centralQuestion ?? lesson.subtitle,
+          summary: resolveLessonCardBackSummary(lesson),
           metaLeft: `${lesson.durationMinutes} min · ${totalSteps} steps`,
           metaRight: isDone
             ? '100%'

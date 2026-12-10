@@ -214,6 +214,150 @@ export const MODULE_5_OSCILLATIONS_WAVES_LIGHT: Lesson[] = [
         },
       ],
     },
+    connections: [
+      {
+        targetSubjectId: 'physics',
+        targetConcept: 'John Harrison & the Longitude Chronometer',
+        bridgeTitle: 'Next: Why Gravity Pendulums Wrecked Fleets at Sea—and How a Spring Watch Conquered Longitude!',
+        explanation: 'Apply T_spring vs. T_pendulum directly to the deadliest ocean-navigation crisis of the 18th century.',
+        targetLessonId: 'phys-c-5-2b',
+      },
+    ],
+  }),
+
+  // P5.2B — Historical Dilemma: John Harrison & the Marine Chronometer (1714–1760s)
+  buildPhysicsCourseLesson({
+    id: 'phys-c-5-2b',
+    unitId: 'phys-m5',
+    courseCode: 'P5.2B',
+    title: 'John Harrison’s Chronometer: Conquering Ocean Longitude (15°/hr)',
+    subtitle: 'October 1707: Four warships wreck off the Isles of Scilly because sailors cannot find east–west longitude—and every pendulum clock goes haywire on a rolling deck!',
+    durationMinutes: 8,
+    difficulty: 'Intermediate',
+    standardsTag: 'Historical Mechanics & Navigation · Harmonic Timekeeping & Rotational Longitude',
+    prerequisiteIds: ['phys-c-5-1', 'phys-c-5-2'],
+    prerequisites: ['Hooke’s Law restoring force (P5.1)', 'Spring vs. pendulum period T (P5.2)'],
+    centralQuestion: 'Why does comparing local solar noon against a pitch-immune Greenwich spring watch reveal your exact east–west longitude across an empty ocean?',
+    interactionSummary: 'Commit to a 15°/hr longitude prediction, then test Harrison’s H4 balance-spring watch against a gravity pendulum across 25° Atlantic storm rolls on the 81-day Jamaica trial.',
+    observableOutcome: 'Calculate east–west longitude Δλ = 15°/hr · Δt from Greenwich time offset at local solar noon, and explain why a balanced torsional spring oscillator (T = 2π√(I/κ)) stays immune to ship pitch while a gravity pendulum (T = 2π√(L/g)) fails.',
+    buildDiscover: {
+      title: '1761 Atlantic Trial to Jamaica — Predict Your Ship’s Longitude First!',
+      prompt:
+        'After the 1707 Scilly disaster killed nearly 2,000 sailors, Britain’s **1714 Longitude Act** offered £20,000 to anyone who could pinpoint ocean longitude within `0.5°` (`~30` nautical miles) after a six-week voyage to the West Indies. Self-taught Yorkshire carpenter **John Harrison** realized **time IS longitude**—if a clock can survive pitching waves! Lock in your prediction below, then compare **Harrison’s H4 Spring Watch** against a **Gravity Pendulum** in a storm!',
+      widget: {
+        type: 'physics-historical-lab',
+        mode: 'harrison-chronometer',
+        initialRollDeg: 14,
+        initialLocalNoonGmtHours: 17.0,
+      },
+      insightCallout:
+        'Look at the two period equations side by side: gravity g sits right inside a pendulum’s denominator T = 2π√(L/g), whereas a balanced spiral spring T = 2π√(I/κ) has NO g anywhere—waves cannot fool it!',
+    },
+    whyItWorks: {
+      title: 'Earth Spins 15° Every Hour — Turning Seconds Into Miles',
+      prompt:
+        'Finding north–south **latitude** at sea is easy (just measure the height of Polaris or the noon Sun). East–west **longitude** stumped humanity for millennia because a rotating sphere looks identical at every meridian—unless you carry the **home time** of your starting port! Because Earth completes one `360°` eastward rotation every `24 hours`, meridians sweep beneath the Sun at a rock-steady **`15°` per hour** (`1°` every `4 minutes`):',
+      equation: 'ω_Earth = 360° / 24 hr = 15° / hr     ⇒     Δλ = (12:00 − t_GMT,noon) × (15° / hr)',
+      equationCaption: 'Negative Δλ = West of Greenwich (local noon arrives AFTER 12:00 GMT); positive Δλ = East of Greenwich (local noon arrives BEFORE 12:00 GMT).',
+      workedExample: {
+        title: 'HMS Deptford Arrives at Port Royal, Jamaica (November 1761)',
+        problem:
+          'After 81 stormy days at sea aboard HMS Deptford, John Harrison’s son William observes the Sun peak at local 12:00 noon while the pocket-sized H4 chronometer reads 17:07:12 GMT (5.120 hours past Greenwich noon). (a) What longitude does H4 report? (b) H4 lost just 5.1 seconds over 81 days—how many degrees of error was that?',
+        steps: [
+          {
+            expression: '(a)  Δt = 12.000 − 17.120 = −5.120 hr   ⇒   λ = −5.120 hr × 15°/hr = −76.8°  (76.8° West!)',
+            explanation: 'Matches Port Royal, Jamaica’s true longitude (76.84° W) almost to the harbor entrance!',
+          },
+          {
+            expression: '(b)  5.1 s ÷ (3,600 s / 15°) = 5.1 s ÷ 240 s/° = 0.021° error  (≈ 1.2 nautical miles at 18° N!)',
+            explanation: 'Well inside Parliament’s 0.5° (~30 nautical mile) prize threshold—proving mechanical sea timekeeping worked!',
+          },
+        ],
+        takeaway: 'At the equator, 4 minutes of clock drift puts a ship 1° = 60 nautical miles (111 km) off course—which is why even a 10-second-per-day pendulum error meant deadly reefs after two months!',
+      },
+      goDeeper: {
+        title: 'Astronomers vs. the Clockmaker & Harrison’s Bimetallic Strip',
+        formula: 'Thermal Compensation:   Brass (α ≈ 19×10⁻⁶ /K) bonded to Steel (α ≈ 11×10⁻⁶ /K) bends with ΔT to tune spring length!',
+        body: 'Why did Harrison have to fight the Board of Longitude for decades—until King George III personally intervened in 1773 ("By God, Harrison, I will see you righted!")? Royal Astronomers led by Nevil Maskelyne wanted navigation controlled by elite star tables ("lunar distances"—measuring the Moon’s angle against background stars through 4 hours of grueling spherical trigonometry), dismissing a provincial carpenter’s "box of tricks"! Meanwhile, moving from chilly England to tropical Jamaica warmed steel balance springs, weakening stiffness κ and slowing watches down—so Harrison invented the **bimetallic strip** (riveting high-expansion brass to low-expansion steel so temperature changes automatically bent curb pins to shorten the active spring)!',
+        dimensionalOrEngineeringNote:
+          'Modern GPS satellites are Harrison’s direct heirs: every GPS satellite carries rubidium/cesium atomic clocks, because light travels 300 meters in 1 microsecond (1 μs clock error = 300 m map error)!',
+      },
+    },
+    yourTurn: {
+      title: 'Pinpoint Your Ship’s Longitude From Greenwich Time',
+      prompt:
+        'Sailing west across the Atlantic, your navigator sights the Sun at its highest point (**`12:00` local solar noon**) at the exact instant your Harrison marine chronometer reads **`15:20 GMT`** (`3` hours and `20` minutes = **`3.333...` hours** past `12:00` Greenwich noon). How many **degrees West** of Greenwich is your ship?',
+      mathInput: {
+        prompt: 'Enter ship longitude in degrees West (°W):',
+        correctAnswer: 50,
+        acceptedAnswers: ['50', '50.0', '-50'],
+        unit: '°',
+        hint: '3 hours × 15°/hr = 45°, plus 20 minutes (= 1/3 hour) × 15°/hr = 5° → 45° + 5°!',
+        explanation: 'Dead-on navigation! 3 hr 20 min = (10/3) hr × 15°/hr = 50° West longitude (every 4 minutes past Greenwich noon equals 1° West).',
+        misconceptions: [
+          {
+            value: '45',
+            feedback: '45° accounts for the 3 full hours (3 × 15°), so don’t forget the extra 20 minutes (1/3 hour × 15° = +5° → 50°)!',
+          },
+          {
+            value: '48',
+            feedback: 'Watch sexagesimal minutes: 20 minutes is 20/60 = 1/3 of an hour (0.333 hr, NOT 0.20 hr!), so (3 + 1/3) × 15° = 50°.',
+          },
+        ],
+      },
+    },
+    applyIt: {
+      title: 'Sailing East Into the Indian Ocean',
+      prompt: 'A research vessel sails into the Indian Ocean. When the Sun peaks at **`12:00` local solar noon**, the ship’s precision Greenwich atomic chronometer reads **`08:00 GMT`** (`4.0` hours *before* Greenwich reaches noon).',
+      quizPrompt: 'What is the research vessel’s longitude, and why could a pendulum clock never have delivered that fix reliably in heavy seas?',
+      options: [
+        {
+          id: 'a',
+          label: '60° East longitude (local noon arrived 4 hr × 15°/hr earlier than Greenwich), and a pendulum’s period T = 2π√(L/g) drifts whenever wave accelerations alter effective g',
+          isCorrect: true,
+          feedback: 'Master navigator! Because Earth rotates eastward, places EAST of Greenwich meet solar noon earlier (08:00 GMT → 4 × 15° = 60° E), and only a gravity-independent oscillator keeps time on rolling waves!',
+        },
+        {
+          id: 'b',
+          label: '60° West longitude, because 08:00 is less than 12:00',
+          isCorrect: false,
+          feedback: 'Meeting noon BEFORE London (08:00 GMT) means your ship sits closer to sunrise—60° EAST of Greenwich!',
+        },
+        {
+          id: 'c',
+          label: '120° East longitude, from multiplying 08:00 GMT directly by 15°/hr',
+          isCorrect: false,
+          feedback: 'Always take the time DIFFERENCE from 12:00 Greenwich noon: 12:00 − 08:00 = 4.0 hours × 15°/hr = 60° East.',
+        },
+        {
+          id: 'd',
+          label: '60° East longitude, and a heavier lead pendulum bob would have eliminated sea-roll drift since mass cancels gravity',
+          isCorrect: false,
+          feedback: 'In T = 2π√(L/g), bob mass m cancels out while effective gravity g_eff stays right in the formula—so heavier bobs drift just as badly on pitching decks!',
+        },
+      ],
+    },
+    howWeKnow: {
+      dataKind: 'archival-record',
+      dataLabel: 'Royal Observatory Greenwich Archives — Board of Longitude Papers (1714–1773) & H1–H4 Sea Trials',
+      whatItEstablishes:
+        'Original Board of Longitude sea-trial logs confirm H4 lost just 5.1 seconds on the 81-day 1761 voyage to Jamaica (and 39.2 seconds on the 1764 Barbados rematch—3× better than the 1714 Act’s half-degree standard), and Captain James Cook praised Larcum Kendall’s K1 copy of H4 ("our trusty friend the Watch") across his 1772–1775 Pacific voyage.',
+      datingMethod: 'Dated Parliamentary Statute 12 Anne c. 15 (1714), HMS Deptford ship logbooks (1761–1762), and surviving working H1–H4 timekeepers at Greenwich.',
+      whatRemainsUncertain:
+        'Both chronometers and lunar-distance tables actually coexisted for nearly a century because handmade H4-style watches initially cost ~£450 (~30% of a small ship!) until Thomas Earnshaw and John Arnold industrialized marine chronometers in the 1780s–1800s.',
+      sources: [
+        {
+          citation: 'Cambridge Digital Library — Papers of the Board of Longitude (RGO 14), Royal Observatory Greenwich',
+          institutionOrJournal: 'University of Cambridge / National Maritime Museum',
+          url: 'https://cudl.lib.cam.ac.uk/collections/longitude',
+        },
+        {
+          citation: 'Sobel, D. (1995) & Andrewes, W. J. H. ed. (1996), The Quest for Longitude: Proceedings of the Longitude Symposium, Harvard University',
+          institutionOrJournal: 'Collection of Historical Scientific Instruments, Harvard University',
+          url: 'https://chsi.harvard.edu/',
+        },
+      ],
+    },
   }),
 
   // P5.3 — Traveling Waves: v = f · λ (Quiz correct: d)

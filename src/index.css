@@ -882,8 +882,13 @@ input[type="range"].axiom-slider::-moz-range-thumb {
 }
 
 .odyssey-spatial-card-btn[data-grabbed="true"] .odyssey-monolith-rear,
-.odyssey-spatial-card-btn[data-spin-active="true"] .odyssey-monolith-rear {
+.odyssey-spatial-card-btn[data-spin-active="true"] .odyssey-monolith-rear,
+.odyssey-spatial-card-btn[data-rear-visible="true"] .odyssey-monolith-rear {
   display: flex;
+}
+
+.odyssey-spatial-card-btn[data-rear-visible="true"] .odyssey-monolith-rear {
+  pointer-events: auto;
 }
 
 /* High-speed kugel overdrive prismatic halo (zero box-shadow blur & opacity:1 so preserve-3d never stalls!) */

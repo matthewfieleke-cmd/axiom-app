@@ -24,6 +24,7 @@ import {
   saveFlightSoundMuted,
   unlockFlightAudio,
 } from './engine/flightAudio';
+import { getSpatialWarpState } from './engine/spatialWarpBridge';
 import { routeToHash, useHashRoute, type AppRoute } from './hooks/useHashRoute';
 import { useTheme } from './hooks/useTheme';
 import { HomeView } from './components/HomeView';
@@ -191,7 +192,14 @@ export default function App() {
   // Quick ~1.08s graceful direct swoop (no warp tunnel) for Back, Return Home, and Lesson entry/exit
   const navigateWithSwoop = useCallback(
     (next: AppRoute) => {
-      if (flightStateRef.current) return;
+      const activeFlight = flightStateRef.current;
+      if (activeFlight) {
+        const settledInRoom =
+          activeFlight.pendingRoute.view === route.view && !getSpatialWarpState().active;
+        if (!settledInRoom || activeFlight.request.mode === 'swoop') {
+          return;
+        }
+      }
 
       const prefersReduced =
         typeof window !== 'undefined' &&
@@ -271,7 +279,15 @@ export default function App() {
   // Trigger 5.4-second first-person POV portal morph flight into a Subject (Home -> Subtopics)
   const handleOpenSubject = useCallback(
     (subjectId: SubjectId, cardRect?: RectBox) => {
-      if (flightState) return; // Guard against rapid double taps mid-flight
+      if (flightStateRef.current) return; // Guard against rapid double taps mid-flight
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        navigateDirect({ view: 'subject', subjectId });
+        return;
+      }
 
       if (!soundMuted) {
         unlockFlightAudio();
@@ -309,13 +325,26 @@ export default function App() {
         launchingSubjectId: subjectId,
       });
     },
-    [flightState, soundMuted]
+    [navigateDirect, soundMuted]
   );
 
   // Trigger 5.4-second first-person POV portal morph flight into a Subtopic (Subtopics -> Lessons)
   const handleOpenSubtopic = useCallback(
     (subjectId: SubjectId, subtopicId: string, cardRect?: RectBox) => {
-      if (flightState) return;
+      const activeFlight = flightStateRef.current;
+      if (activeFlight) {
+        const canLaunchFromSettledSubjectRoom =
+          activeFlight.pendingRoute.view === 'subject' && !getSpatialWarpState().active;
+        if (!canLaunchFromSettledSubjectRoom) return;
+      }
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        navigateDirect({ view: 'subtopic', subjectId, subtopicId });
+        return;
+      }
 
       if (!soundMuted) {
         unlockFlightAudio();
@@ -354,7 +383,7 @@ export default function App() {
         launchingSubtopicId: subtopicId,
       });
     },
-    [flightState, soundMuted]
+    [navigateDirect, soundMuted]
   );
 
   const handleCommitFlightRoute = useCallback(
@@ -395,7 +424,12 @@ export default function App() {
   // and cross-fades into the warm-parchment 2D LessonPlayer!
   const handleOpenLesson = useCallback(
     (lessonId: string, cardRect?: RectBox) => {
-      if (flightStateRef.current) return;
+      const activeFlight = flightStateRef.current;
+      if (activeFlight) {
+        const canLaunchFromSettledLessonsRoom =
+          activeFlight.pendingRoute.view === 'subtopic' && !getSpatialWarpState().active;
+        if (!canLaunchFromSettledLessonsRoom) return;
+      }
 
       const prefersReduced =
         typeof window !== 'undefined' &&

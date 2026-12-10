@@ -383,12 +383,163 @@ export const M3_GEOMETRY_SPATIAL_LESSONS: Lesson[] = [
     connections: [
       {
         targetSubjectId: 'math',
-        targetConcept: 'Radian Measure',
-        bridgeTitle: 'Arc Length ÷ Radius Defines Radians',
-        explanation: 'In Subtopic M6.2, measuring angles by how many radii wrap along the rim turns 360° into 2π radians.',
-        targetLessonId: 'math-m6-2',
+        targetConcept: 'Eratosthenes & Spherical Arc Proportion',
+        bridgeTitle: 'Next: How Parallel Lines & One Shadow Measured the Whole Earth (~240 BCE)',
+        explanation: 'Combine alternate interior Z-angles from M3.1 with circle arc ratios from M3.3 to weigh our planet alongside Eratosthenes.',
+        targetLessonId: 'math-m3-3b',
       },
     ],
+  }),
+
+  // M3.3B — Historical Dilemma: Eratosthenes Measures the Earth (~240 BCE)
+  buildMathCourseLesson({
+    id: 'math-m3-3b',
+    courseCode: 'M3.3B',
+    unitId: 'math-m3',
+    title: 'Eratosthenes Measures the Earth: Two Shadows & One Proportion',
+    centralQuestion:
+      'Around 240 BCE—with no satellites, telescopes, or ocean-crossing ships—how did Alexandria’s chief librarian measure the circumference of the entire Earth to within ~1% using a deep well, one upright stick, and professional walkers?',
+    observableOutcome:
+      'Combine parallel-line alternate interior Z-angles with circle arc proportion (Δθ / 360° = s / C) to calculate planetary circumference from shadow angles and meridian distance.',
+    interactionSummary:
+      'Commit to a geometric prediction on Eratosthenes’s Syene-well and Alexandria-obelisk apparatus, vary paced meridian distance s, and test why a third city refutes the flat-Earth nearby-sun rival.',
+    prerequisiteIds: ['math-m3-1', 'math-m3-3'],
+    prerequisites: ['Parallel-line alternate interior angles (M3.1)', 'Circle circumference & arc ratios (M3.3)'],
+    durationMinutes: 8,
+    difficulty: 'Intermediate',
+    standardsTag: 'Historical Geometry · Parallel Transversals & Spherical Arc Proportions',
+    buildDiscover: {
+      title: 'Alexandria & Syene at Solstice Noon (~240 BCE) — Predict First!',
+      prompt:
+        'A papyrus scroll in the Great Library of Alexandria catches **Eratosthenes’s** eye: in the frontier town of **Syene** (`~800 km` south), at noon on the summer solstice, sunlight shines straight to the water at the bottom of a deep vertical well (`0°` shadow). Yet at the **exact same noon** in **Alexandria**, a vertical obelisk casts a crisp **`7.2°`** shadow! Lock in your geometric prediction below, then test both curved-Earth and flat-Earth hypotheses!',
+      widget: {
+        type: 'math-eratosthenes-lab',
+        initialArcKm: 800,
+        initialShadowDeg: 7.2,
+      },
+      insightCallout:
+        'Look at the Z-shape formed by the two parallel sunbeams and the Alexandria–Earth-center line: alternate interior angles copy the 7.2° shadow straight down to Earth’s unreachable core!',
+    },
+    whyItWorks: {
+      title: 'One Proportional Fraction Unlocks the Whole Globe',
+      prompt:
+        'Notice how **two simple geometric ideas** you just learned in `M3.1` and `M3.3` solve a seemingly impossible planetary measurement! First, because the Sun is ~150 million km away, sunbeams arriving at Syene and Alexandria are parallel to within `0.003°`. Extending Alexandria’s upright obelisk radially down to Earth’s center creates a **transversal** cutting two parallel rays—so Alexandria’s **`7.2°` shadow angle** equals **Earth’s central angle `Δθ`**! Second, because **`7.2°`** is exactly **`1/50` of a full `360°` circle**, the `800 km` (5,000 stadia) walked by Egypt’s royal distance pacers (*bematists*) must be **`1/50` of Earth’s circumference**:',
+      formulaReveal: {
+        equation: 'Δθ / 360°  =  s / C     ⇒     C  =  s · (360° / Δθ)  =  800 km × (360° / 7.2°)  =  40,000 km',
+        caption: 'Arc-to-circumference proportion on a sphere: Earth’s true meridional circumference is 40,008 km!',
+      },
+      workedExample: {
+        title: 'Using Two Meridian Cities on Mars',
+        problem:
+          'Suppose two Mars rovers sit due north–south along the same meridian separated by arc distance s = 590 km. At solar noon when Rover A sees the Sun directly overhead (0° shadow), Rover B’s vertical mast casts a 10.0° shadow. Find Mars’s circumference C and radius R.',
+        steps: [
+          {
+            expression: 'Circle fraction:  Δθ / 360° = 10.0° / 360° = 1 / 36 of Mars’s full meridian circle',
+            explanation: 'By parallel-ray alternate interior angles, the 10.0° mast shadow equals the central angle Δθ at Mars’s core.',
+          },
+          {
+            expression: 'Circumference & Radius:  C = 590 km × 36 = 21,240 km   ⇒   R = C / (2π) ≈ 3,380 km',
+            explanation: 'Matches NASA’s measured Martian radius (3,390 km) to better than 0.3% using pure 240 BCE geometry!',
+          },
+        ],
+        takeaway: 'Whenever parallel rays strike a sphere, surface arc distance s divided by angular shadow shift Δθ gives kilometers-per-degree everywhere around that world.',
+      },
+      goDeeper: {
+        title: 'Egyptian Bematists, the Library of Alexandria & Why Columbus Got It Wrong!',
+        formula: '5,000 Egyptian stadia × 50 = 250,000 stadia   (1 Attic/Egyptian stadion ≈ 157.5–185 m → 39,375–46,250 km)',
+        body: 'Why did this breakthrough happen in Ptolemaic Egypt around 240 BCE? Eratosthenes stood at the crossroads of two Hellenistic institutions: the **Great Library of Alexandria** (collecting travelers’ solstice reports from across the Nile) and Egypt’s professional **bematists**—cadastral surveyors trained from childhood to walk in uniform, counted paces along the flat Nile floodplain for Pharaoh’s tax records! Seventeen centuries later, Christopher Columbus misread Arabic-to-Latin unit conversions (substituting shorter Roman miles for Arabic miles on Posidonius’s and Al-Farghani’s estimates), shrinking Earth on paper by ~25% and convincing himself Asia lay just west of the Canary Islands!',
+        dimensionalOrEngineeringNote:
+          'Two tiny errors in Eratosthenes’s survey happily canceled out: Alexandria lies slightly west of Syene’s meridian (~3° longitude offset) and Syene sat ~55 km north of the exact 240 BCE Tropic of Cancer.',
+      },
+    },
+    yourTurn: {
+      title: 'Measure an Exoplanet With Eratosthenes’s Method',
+      prompt:
+        'On a spherical rocky moon, two landing beacons sit `450 km` apart along a north–south meridian. When noon sunlight shines straight down a vertical shaft at Beacon 1 (`0°`), a vertical mast at Beacon 2 casts a **`9.0°`** shadow. What is the moon’s full **circumference (`C`)** in **kilometers**?',
+      mathInput: {
+        prompt: 'Enter the moon’s circumference C in kilometers:',
+        unitSuffix: 'km',
+        acceptedAnswers: ['18000', '18,000'],
+        misconceptions: [
+          {
+            match: '4050',
+            feedback: '4,050 comes from multiplying 450 × 9. Instead, ask how many 9° slices fit in 360° (360 ÷ 9 = 40 slices), then multiply 450 km × 40!',
+          },
+          {
+            match: '40',
+            feedback: '40 is the circle multiplier (360° ÷ 9° = 40). Multiply that 40 by the 450 km arc length between the beacons!',
+          },
+        ],
+        hint: 'First find what fraction of 360° a 9.0° angle is: 360° ÷ 9.0° = 40 equal arcs around the moon.',
+        fallbackFeedback: 'Compute C = s × (360° / Δθ) = 450 km × (360 / 9) = 450 × 40.',
+        successFeedback: '18,000 km! Because 9° is 1/40 of a 360° circle, multiplying the 450 km arc by 40 measures the entire moon cleanly.',
+      },
+    },
+    applyIt: {
+      title: 'Modern Geodesy & Breaking the Flat-Earth Degeneracy',
+      prompt:
+        'A skeptic argues: *"Two cities alone don’t prove Earth is curved—if Earth were a flat plane and a small Sun hovered just `6,334 km` directly above Syene, trigonometry (`tan 7.2° = 800 / 6,334`) would ALSO cast a `7.2°` shadow `800 km` away in Alexandria!"*',
+      quiz: {
+        prompt: 'Which measurement immediately distinguishes our curved Earth with distant parallel sunbeams from a flat plane under a nearby 6,334 km Sun?',
+        allowRetry: true,
+        options: [
+          {
+            id: 'a',
+            label: 'Measure noon shadows at a THIRD city along the meridian (e.g., 1,600 km north): on curved Earth the angle doubles linearly to 14.4°, whereas a flat-Earth close Sun predicts arctan(1,600 / 6,334) = 14.18° (and diverges more at higher latitudes)!',
+            isCorrect: true,
+            feedback: 'Masterful scientific reasoning! Linear proportionality Δθ ∝ s across three or more latitudes holds ONLY on a circle under parallel rays—and modern GPS geodetic networks use this exact multi-station arc geometry with radio satellites!',
+          },
+          {
+            id: 'b',
+            label: 'Use a taller obelisk in Alexandria so the shadow angle grows larger than 7.2°.',
+            isCorrect: false,
+            feedback: 'By similar right triangles, doubling obelisk height doubles shadow length while keeping the shadow ANGLE fixed at 7.2° in both models!',
+          },
+          {
+            id: 'c',
+            label: 'Re-measure the same Alexandria obelisk using meters instead of ancient Greek stadia.',
+            isCorrect: false,
+            feedback: 'Changing length units does not change dimensionless angles—you need a third latitude station to test linear Δθ ∝ s vs. arctan(s / H)!',
+          },
+          {
+            id: 'd',
+            label: 'Wait until midnight on the winter solstice and measure the obelisk’s sunlight shadow.',
+            isCorrect: false,
+            feedback: 'At midnight the Sun is below the horizon—measuring noon zenith angles across multiple latitudes along a meridian is the decisive geometric test.',
+          },
+        ],
+      },
+    },
+    connections: [
+      {
+        targetSubjectId: 'physics',
+        targetConcept: 'Rotational Longitude & 15°/hr Navigation',
+        bridgeTitle: 'From Latitude Shadows to Harrison’s Ocean Longitude',
+        explanation: 'Sun altitude measures north–south latitude, while John Harrison’s marine chronometer conquered east–west longitude across pitching seas.',
+        targetLessonId: 'phys-c-5-2b',
+      },
+    ],
+    howWeKnow: {
+      dataKind: 'archival-record',
+      dataLabel: 'Cleomedes’s On the Circular Motions of the Celestial Bodies & Ptolemaic Bematist Surveys',
+      whatItEstablishes:
+        'Eratosthenes’s original treatise On the Measurement of the Earth was lost with the Library of Alexandria, but astronomer Cleomedes preserved his exact solstice method: 1/50 of a circle (7.2°) across 5,000 paced stadia yields 250,000 stadia.',
+      datingMethod: 'Hellenistic textual transmission (Cleomedes, Strabo, Pliny) + Ptolemaic Egyptian royal surveyor itineraries (~240 BCE).',
+      whatRemainsUncertain:
+        'Historians debate whether Eratosthenes used the 157.5 m Egyptian itinerary stadion (~39,375 km, 1.6% off) or the 185 m Attic stadion (~46,250 km, 15.6% off); either way, his geometric method itself is exact.',
+      sources: [
+        {
+          citation: 'Cleomedes, Lectures on Astronomy (Caelestia / On the Circular Motions of the Celestial Bodies), Book I.7 — trans. Alan C. Bowen & Robert B. Todd (2004)',
+          institutionOrJournal: 'University of California Press',
+          url: 'https://www.ucpress.edu/books/cleomedes-lectures-on-astronomy/hardcover',
+        },
+        {
+          citation: 'Roller, D. W. (2010), Eratosthenes’ Geography: Fragments Collected and Translated, with Commentary and Additional Material',
+          institutionOrJournal: 'Princeton University Press',
+          url: 'https://press.princeton.edu/books/hardcover/9780691142678/eratosthenes-geography',
+        },
+      ],
+    },
   }),
 
   // M3.4

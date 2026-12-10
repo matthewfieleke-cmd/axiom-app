@@ -159,11 +159,177 @@ export const MODULE_1_CELLS_MEMBRANES: Lesson[] = [
     },
     connections: [
       {
+        targetSubjectId: 'biology',
+        targetConcept: 'Biogenesis & Experimental Controls',
+        bridgeTitle: 'Next: How Louis Pasteur Proved Cells Only Come From Cells',
+        explanation: 'Test how Pasteur’s 1859 S-curved swan-neck flask admitted fresh air while trapping airborne dust spores to refute spontaneous generation.',
+        targetLessonId: 'bio-c-1-1b',
+      },
+      {
         targetSubjectId: 'bighistory',
         targetConcept: 'LUCA & Early Life',
         bridgeTitle: 'Deep Time Origin of Cellular Boundaries',
         explanation: 'The shared membrane-and-ribosome core visible in every microscope drop traces directly back to Earth’s earliest microbial ecosystems.',
         targetLessonId: 'bh-c-4-2',
+      },
+    ],
+  }),
+
+  buildBiologyLesson({
+    id: 'bio-c-1-1b',
+    unitId: 'bio-u1',
+    courseCode: 'B1.1B',
+    badgeLabel: 'Historical Lab',
+    title: 'Louis Pasteur & the Swan-Neck Flask (1859)',
+    subtitle: 'Isolating fresh oxygen from airborne dust spores to prove every microbe comes from a parent cell',
+    durationMinutes: 8,
+    difficulty: 'Foundational',
+    standardsTag: 'NGSS HS-LS1-2 · Cell Theory, Biogenesis & Experimental Control',
+    centralQuestion:
+      'If sealing boiled broth stops microbial growth, how can you prove microbes ride in on invisible dust rather than sprouting spontaneously from fresh air?',
+    interactionSummary:
+      'Commit to a prediction on Pasteur’s open S-curved flask, then compare intact, tilted, straight-neck, and flame-sealed flasks across 30 days of incubation.',
+    observableOutcome:
+      'Explain single-variable experimental control and apply exponential cell doubling N(t) = N₀ · 2ⁿ (n = t/g) to explain why N₀ = 0 stays sterile forever.',
+    prerequisiteIds: ['bio-c-1-1'],
+    prerequisites: ['Universal cell architecture and cell theory (B1.1)'],
+    learningObjectives: [
+      'Explain why flame-sealing a boiled flask confounded two variables (blocking both fresh air O₂ and dust-borne spores)',
+      'Trace how Pasteur’s open S-curved swan-neck admitted O₂ by gas diffusion while trapping micrometer dust spores by gravity',
+      'Calculate bacterial population growth N(t) = N₀ · 2ⁿ (where n = t/g) once even a few seed cells (N₀ > 0) enter sterile broth',
+    ],
+    investigateTitle: '1859 Paris Academy Challenge — Predict the Open Swan-Neck Flask First!',
+    investigatePrompt:
+      'In 1859 France’s wine and silkworm industries faced ruinous spoilage while naturalist **Félix Pouchet** claimed boiled broth sealed from air stayed clear only because sealing killed air’s "vital force." Chemist **Louis Pasteur** softened a flask neck in a flame and drew it into an open S-curve. Lock in your prediction first, then test all four flasks!',
+    investigateCallout:
+      'Notice the decisive experimental move: **tilting** the crystal-clear swan-neck flask so broth touches the dusty low bend—and tilting it back—turns the exact same broth cloudy within 48 hours!',
+    investigateWidget: {
+      type: 'bio-historical-lab',
+      mode: 'pasteur-swan-neck',
+      initialDays: 14,
+    },
+    explainTitle: 'Biogenesis & the Law of Single-Variable Control',
+    explainPrompt:
+      'Cell theory’s third pillar—*Omnis cellula e cellula* ("every cell arises from a preexisting cell")—translates directly into binary division math: every generation time `g`, each living parent cell splits into two across `n = t / g` doublings.',
+    formulaEquation: 'N(t) = N₀ · 2ⁿ   (n = t / g;  when N₀ = 0,  N(t) = 0 forever!)',
+    formulaCaption:
+      '`N₀` is initial living seed cells per mL and `n = t / g` is the number of generations. Fresh oxygen cannot create `N₀ ≥ 1` out of `0`!',
+    workedExample: {
+      title: 'Tilting Pasteur’s Flask Into the S-Bend Dust Trap',
+      problem:
+        'An upright boiled swan-neck flask (`N₀ = 0`) sits crystal-clear for 30 days. Pasteur then tilts the broth once into the dusty S-bend, picking up `N₀ = 15 cells/mL` with doubling time `g = 2 hours`. What is `N(t)` after `8 hours` (`4` doublings)?',
+      steps: [
+        {
+          expression: 'Number of doublings = t / g = 8 hr / 2 hr = 4 generations',
+          explanation: 'Every 2 hours, each bacterium copies its DNA and divides into 2 daughter cells.',
+        },
+        {
+          expression: 'N(8 hr) = 15 × 2⁴ = 15 × 16 = 240 cells/mL (and >6 × 10⁵ by 24 hr!)',
+          explanation: 'Once N₀ > 0 enters from the trapped dust, exponential doubling rapidly clouds the broth.',
+        },
+      ],
+      takeaway:
+        'Upright (`N₀ = 0`) yields `0 × 2ⁿ = 0` for over a century; one touch of dust (`N₀ > 0`) launches `2ⁿ` growth in identical air!',
+    },
+    professorNoteTitle: 'Why Wine Spoilage, Silk Blight & Surgical Antisepsis Hinged on 1861',
+    professorNoteFormula: 'Diffusion: d_gas ≈ 0.3 nm (passes S-bend)  vs.  Settling: d_spore ≈ 1–5 µm (trapped in dip)',
+    professorNoteBody:
+      'Economic crisis propelled Pasteur’s basic science: Emperor Napoleon III asked Pasteur to rescue French wine exports turning sour in barrels, while pebrine disease devastated southern France’s silkworms. Once Pasteur proved spoilage and fermentation come from airborne microbes rather than spontaneous chemistry, he invented gentle heat pasteurization (55–60 °C) and inspired British surgeon Joseph Lister (1867) to sterilize surgical instruments and bandages with carbolic acid—slashing hospital ward mortality!',
+    professorNoteValidity:
+      'Important nuance discovered later by John Tyndall (1876): heat-resistant bacterial endospores (Bacillus) in hay infusions can survive a brief 100 °C boil, requiring 121 °C pressurized autoclaving for complete sterilization.',
+    practiceTitle: 'Your Turn: Calculate Microbial Doubling After Snapping the Swan-Neck',
+    practicePrompt:
+      'A boiled swan-neck flask remains at `0 cells/mL` for weeks. You snap off the glass S-neck so airborne dust seeds the broth with `N₀ = 10 cells/mL`. If the bacteria double once every hour (`g = 1 hr`), how many **cells per mL** are present after `5 hours` (`5` doublings)?',
+    mathInput: {
+      prompt: 'Enter microbial density N(5 hr) in cells/mL:',
+      correctAnswer: 320,
+      tolerance: 0.5,
+      unit: 'cells/mL',
+      hint: 'Compute 2⁵ (= 32) for 5 doublings, then multiply by the initial seed N₀ = 10 cells/mL.',
+      explanation:
+        '10 × 2⁵ = 10 × 32 = 320 cells/mL! Within 24 hours (2²⁴ ≈ 16.7 million-fold), that invisible 10-cell dust speck turns the entire flask opaque.',
+      misconceptions: [
+        {
+          value: '100',
+          feedback: '100 comes from multiplying 10 × 2 × 5 linearly. Binary fission doubles repeatedly: 10 → 20 → 40 → 80 → 160 → 320!',
+        },
+        {
+          value: '32',
+          feedback: '2⁵ = 32 is the multiplication factor per initial cell—multiply 32 by the N₀ = 10 starting cells/mL!',
+        },
+      ],
+    },
+    quizTitle: 'Apply It: Modern Biosafety & Abiogenesis vs. Biogenesis',
+    quizPrompt:
+      'Connect Pasteur’s 1861 swan-neck control to modern sterile vaccine manufacturing and origins-of-life chemistry.',
+    quizQuestion:
+      'Why was leaving the tip of Pasteur’s swan-neck flask WIDE OPEN to room air far more convincing than sealing the glass shut?',
+    quizOptions: [
+      {
+        id: 'single-variable',
+        label: 'Keeping the tip open admitted fresh oxygen while blocking only airborne dust—isolating a single variable so critics could not blame missing air',
+        isCorrect: true,
+        feedback:
+          'Exactly right! A sealed flask changed TWO variables at once (blocking air AND dust); the open S-curve changed only ONE variable (dust entry), clinching the proof.',
+      },
+      {
+        id: 'heated-oxygen',
+        label: 'The glass S-bend superheated incoming room air to 500 °C all week long',
+        isCorrect: false,
+        feedback:
+          'Once cooled after boiling, the entire flask sat at ordinary room temperature; gravity alone held dust particles in the lower glass curve.',
+      },
+      {
+        id: 'disproves-early-earth',
+        label: 'It proved life could never emerge from non-living prebiotic chemistry even over 500 million years on early anoxic Earth',
+        isCorrect: false,
+        feedback:
+          'Pasteur refuted rapid spontaneous generation of modern complex microbes in soup over days—not gradual prebiotic chemical evolution over geological eons on early Earth!',
+      },
+      {
+        id: 'kills-viruses-vacuum',
+        label: 'Curved glass creates an automatic vacuum inside the round bulb',
+        isCorrect: false,
+        feedback:
+          'Because the tip remained open, atmospheric pressure and oxygen equilibrated freely inside the flask.',
+      },
+    ],
+    howWeKnow: {
+      dataKind: 'archival-record',
+      dataLabel: 'Pasteur’s 1861 Mémoire & Surviving Sterile Swan-Neck Flasks (Institut Pasteur)',
+      whatItEstablishes:
+        'Pasteur’s 1861 controlled series (Paris Courtyard vs. Montanvert Alpine Glacier flasks) proved airborne microbial distribution varies with dust load and established biogenesis.',
+      whatRemainsUncertain:
+        'How prebiotic RNA, peptides, and lipid protocells first crossed the threshold into Darwinian replication ~4 billion years ago remains science’s deepest origins frontier.',
+      analogyLimit:
+        'Biogenesis ("cells only from cells today") governs modern ecosystems and sterile medicine, whereas abiogenesis investigates 10⁸-year prebiotic chemistry on an oxygen-free early Earth devoid of competing microbes.',
+      sources: [
+        {
+          citation: 'Pasteur, L. (1861). Mémoire sur les corpuscules organisés qui existent dans l’atmosphère: Examen de la doctrine des générations spontanées.',
+          institutionOrJournal: 'Annales des Sciences Naturelles / Institut Pasteur Museum',
+          url: 'https://www.pasteur.fr/en/institut-pasteur/history',
+        },
+        {
+          citation: 'Lister, J. (1867). On the Antiseptic Principle in the Practice of Surgery.',
+          institutionOrJournal: 'The Lancet / PubMed Central',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2310614/',
+        },
+      ],
+    },
+    connections: [
+      {
+        targetSubjectId: 'biology',
+        targetConcept: 'Membranes, Osmosis & Replicate Trials',
+        bridgeTitle: 'Next: How Living Cell Membranes Gate Water & Solutes',
+        explanation: 'Now that we know every microbe and tissue cell comes from a living parent cell, explore how its plasma membrane controls water balance.',
+        targetLessonId: 'bio-c-1-2',
+      },
+      {
+        targetSubjectId: 'biology',
+        targetConcept: 'Yeast Fermentation Controls',
+        bridgeTitle: 'Pasteur’s Wine & Yeast Metabolism Discovery',
+        explanation: 'Connect Pasteur’s sterile broth flasks to how living yeast cells ferment sugar into ethanol and CO₂ in Unit 2.',
+        targetLessonId: 'bio-c-2-5',
       },
     ],
   }),

@@ -870,32 +870,60 @@ export const PHYSICS_LESSON_STORIES: LessonNarrativeRegistry = {
       'Water’s huge specific heat c = 4,184 J/(kg·°C) makes both ocean surf refreshing at noon and radiator coolant unbeatable under your car’s hood.',
   },
   'phys-c-4-8': {
-    storyTitle: 'Boiling Pasta Plateaus, Entropy, and Why Heat Never Runs Uphill',
+    storyTitle: 'Why a Rolling Boil Never Passes 100 °C—Yet Steam Burns Worse Than Boiling Water',
     storyHook:
-      'Once sea-level pasta water hits a rolling boil at 100 °C, cranking the stove burner higher never makes the water hotter—it stays pinned at 100.0 °C until boiled dry! And why does a melted ice cube in warm tea *never* spontaneously refreeze itself while making the tea hotter, even though total energy would stay conserved?',
+      'Once sea-level pasta water hits a rolling boil at 100.0 °C, cranking the stove burner twice as high never makes the thermometer climb to 101 °C—it stays pinned dead-flat at 100.0 °C until the pot boils dry! Even stranger: accidentally brush your finger against 100 °C steam above the kettle and the burn is far more severe than touching 100 °C liquid water at the exact same temperature. Where did all those hidden stove joules go?',
     contextWhyItMatters:
-      'Latent phase-change heat and the Second Law of Thermodynamics govern weather, sweat cooling, refrigerators, and power-plant efficiency.',
+      'Latent heat of fusion and vaporization drives thunderstorm updrafts, human sweat cooling, espresso steam wands, and industrial phase-change thermal storage.',
     basicsPlainLanguage:
-      'During melting or boiling, incoming heat Q = mL breaks intermolecular bonds instead of speeding molecules up, holding temperature flat! Meanwhile, nature’s Second Law states total entropy (microscopic disorder) never decreases in an isolated system—fixing the arrow of time and capping every heat engine below Carnot’s limit η_max = 1 − T_C/T_H.',
+      'Within a single phase (solid ice, liquid water, or steam vapor), adding heat speeds molecules up and raises temperature via Q = m·c·ΔT. Right at a melting or boiling point, however, every incoming joule gets hijacked to pull intermolecular attractions apart without speeding molecules up at all! That hidden bond-breaking budget is called *latent heat* (Q = m·L)—and when steam condenses back onto cooler skin, it dumps all 2,260 kilojoules per kilogram straight back out before cooling a single degree!',
     foundationalPrinciples: [
       {
         title: 'Flat-Temperature Latent Heat Plateaus (Q = m · L)',
         explanation:
-          'Melting ice (334 kJ/kg) and boiling water (2,260 kJ/kg) absorb huge latent energy at constant temperature until phase change completes.',
+          'Melting 0 °C ice requires L_f = 334 kJ/kg and boiling 100 °C water requires L_v = 2,260 kJ/kg while thermometer readings remain completely flat.',
       },
       {
-        title: 'Second Law & Rising Entropy (ΔS_total ≥ 0)',
+        title: 'Piecewise Heating Budgets Add Slopes and Plateaus',
         explanation:
-          'Thermal energy spreads spontaneously from hot to cold because dispersed energy states vastly outnumber concentrated ones.',
+          'Turning −10 °C ice into 110 °C steam adds five distinct stages in sequence: warm solid + melt + warm liquid + boil + warm vapor.',
       },
       {
-        title: 'Carnot Heat-Engine Efficiency Ceiling',
+        title: 'Condensation Releases Exact Latent Heat in Reverse',
         explanation:
-          'Even a frictionless engine operating between Kelvin reservoirs T_H and T_C must reject waste heat, capping efficiency at 1 − T_C / T_H.',
+          'When 1 g of 100 °C steam condenses onto skin into 100 °C liquid, it releases 2,260 J before cooling—over five times more energy than cooling 1 g of 100 °C water down to 0 °C!',
       },
     ],
     storyResolution:
-      'Latent heat explains flat boiling plateaus, while rising entropy explains why time—and heat—always flow forward.',
+      'Thermometers track average kinetic speed, while latent heat Q = m·L tracks invisible bond potential energy—explaining flat boiling plateaus and steam’s hidden punch.',
+  },
+  'phys-c-4-9': {
+    storyTitle: '1824 Paris: Why Can’t Any Engineer Build a 100% Efficient Steam Engine?',
+    storyHook:
+      'It is 1824 in Paris, nine years after Waterloo. Twenty-seven-year-old military engineer Sadi Carnot tours workshops watching high-pressure British Cornish steam engines haul three times more coal and water per bushel of fuel than France’s best designs. Mechanics everywhere assume the waste heat pouring into cooling condensers is merely friction and leaky pistons—surely better machining could eventually turn *100%* of furnace heat into mechanical work! Carnot stops and asks a radical question: even in a *frictionless, perfectly insulated* dream engine, is dumping waste heat into a cold sink an unavoidable law of nature?',
+    contextWhyItMatters:
+      'Carnot’s efficiency ceiling and the Second Law of Thermodynamics set the absolute physical performance limit of every turbine, jet engine, EV power plant, heat pump, and refrigerator.',
+    basicsPlainLanguage:
+      'Just as a waterwheel cannot spin inside a high mountain lake unless water *falls* to a lower valley below, thermal energy cannot deliver continuous cyclic work from a hot boiler at T_H alone—heat must flow *downhill* toward a colder sink at T_C! Because total entropy (microscopic spreading of energy) can never decrease across a closed cycle, an engine absorbing Q_H at hot absolute temperature T_H is forced to pay an unavoidable exhaust tax Q_C into the cold sink before resetting its piston for the next stroke.',
+    foundationalPrinciples: [
+      {
+        title: 'Absolute Kelvin Ceiling η_max = 1 − T_C / T_H',
+        explanation:
+          'Maximum theoretical efficiency depends strictly on the absolute Kelvin ratio T_C / T_H (with T in K = °C + 273.15)—independent of whether the working gas is steam, air, or helium.',
+      },
+      {
+        title: 'First Law Conservation vs. Second Law Entropy Tax',
+        explanation:
+          'Energy conservation fixes W = Q_H − Q_C, while non-decreasing entropy (Q_C / T_C ≥ Q_H / T_H) forbids Q_C = 0 whenever T_C > 0 K.',
+      },
+      {
+        title: 'Why High-Temperature Steam Won the Industrial Age',
+        explanation:
+          'British Cornish boilers beat low-pressure engines primarily because raising steam pressure raised boiler temperature T_H, widening the Kelvin gap (T_H − T_C) / T_H.',
+      },
+    ],
+    storyResolution:
+      'Carnot proved that 100% thermal conversion is outlawed even without friction whenever T_C > 0 K—founding thermodynamics by showing temperature *ratios*, not clever gears, set nature’s ceiling.',
   },
   'phys-c-5-1': {
     storyTitle: 'Robert Hooke’s Secret Anagram Inside Pocket Watches',
@@ -952,6 +980,34 @@ export const PHYSICS_LESSON_STORIES: LessonNarrativeRegistry = {
     ],
     storyResolution:
       'Amplitude sets *how energetic* the swing is while √(m/k) or √(L/g) sets *how fast the clock ticks*—the secret behind every mechanical timepiece.',
+  },
+  'phys-c-5-2b': {
+    storyTitle: 'Fog Off the Isles of Scilly (1707): Why Pendulum Clocks Failed at Sea',
+    storyHook:
+      'On the stormy night of October 22, 1707, Admiral Sir Cloudesley Shovell’s flagship squadron sailed home toward England in thick Atlantic fog. His navigators could measure *latitude* (north–south) from the Sun or North Star, yet had no way to know *longitude* (east–west)—until four Royal Navy warships smashed onto the rocks of the Isles of Scilly, costing nearly 2,000 lives! Seven years later Parliament offered a £20,000 fortune to anyone who could find longitude within 0.5° at sea. Why did every cathedral-grade pendulum clock go wildly wrong the moment a ship left port—and how could a self-taught Yorkshire carpenter’s pocket watch save the fleet?',
+    contextWhyItMatters:
+      'Turning precision timekeeping into spatial coordinates underpins marine navigation, aviation waypoints, and modern satellite GPS atomic clocks (where a 1-microsecond clock drift shifts position by 300 meters!).',
+    basicsPlainLanguage:
+      'Earth spins a full 360° eastward every 24 hours—exactly 15° of longitude per hour (1° every 4 minutes). If you carry a clock locked to home-port Greenwich time aboard your ship and compare it against the moment the Sun crosses your local noon meridian at sea, the time difference Δt immediately reveals how many degrees east or west you have sailed! The catch? You just saw in P5.2 that a pendulum’s beat T = 2π√(L/g) depends directly on downward gravity g—which surges and lurches violently on every pitching ocean wave—whereas a rotary balance wheel governed by a coiled spring ticks according to inertia and spring stiffness alone!',
+    foundationalPrinciples: [
+      {
+        title: 'Earth’s Rotation Converts Time Directly Into Longitude',
+        explanation:
+          'Because Earth rotates eastward at ω = 360° / 24 hr = 15°/hr, local solar noon occurring Δt hours after Greenwich noon places a ship 15° × Δt west of Greenwich.',
+      },
+      {
+        title: 'Gravity-Free Spring Period T = 2π√(I / κ) vs. Pendulum √(L / g)',
+        explanation:
+          'Pitching decks alter effective acceleration g_eff and wreck pendulum clocks, while a balanced rotary spring oscillator contains zero g inside its restoring torque.',
+      },
+      {
+        title: 'Cumulative Drift Budgets Over Multi-Month Voyages',
+        explanation:
+          'At tropical latitudes (1° ≈ 111 km), winning the 0.5° Longitude Prize after a 6-week crossing required keeping total accumulated time error inside 2 minutes (~3 seconds/day).',
+      },
+    ],
+    storyResolution:
+      'On its 81-day 1761 sea trial to Jamaica, John Harrison’s spring-driven H4 sea watch drifted by just 5.1 seconds (~0.02° = 2 km)—proving humble mechanical oscillators could out-navigate the Royal Observatory’s astronomers!',
   },
   'phys-c-5-3': {
     storyTitle: 'Fifty Thousand Stadium Fans Doing "The Wave" Without Leaving Their Seats',
@@ -1316,6 +1372,34 @@ export const PHYSICS_LESSON_STORIES: LessonNarrativeRegistry = {
     ],
     storyResolution:
       'Comte underestimated light: quantized atomic staircases turn every beam of starlight into a chemical passport and speedometer across the cosmos.',
+  },
+  'phys-c-6-7b': {
+    storyTitle: 'December 1938 in Snowy Sweden: How Could a Tiny Neutron Split Uranium in Half?',
+    storyHook:
+      'In December 1938, physicist Lise Meitner—forced to flee Berlin months earlier to escape Nazi persecution—opened an urgent, bewildered letter in Kungälv, Sweden from her longtime Berlin chemistry partner Otto Hahn. Firing gentle, slow-moving thermal neutrons at heavy Uranium-235 nuclei (`Z = 92` positive protons) was supposed to chip off at most a tiny helium particle or add one neutron. Instead, Hahn’s chemical tests kept finding **Barium (`Z = 56` protons)**—an element with barely *half* of uranium’s protons! Walking through the snowy woods on Christmas Eve with her nephew Otto Frisch, Meitner sat on a fallen tree trunk with scraps of paper: how could a gentle tap cleave nature’s heaviest nucleus in two, and why would the pieces fly apart with *millions* of times more energy than dynamite?',
+    contextWhyItMatters:
+      'Nuclear fission and mass-defect energy equivalence (E = Δm·c²) explain clean baseload nuclear reactors, why medium elements like Iron-56 (Z = 26 protons) sit at peak nuclear stability, medical radioisotopes, and nuclear nonproliferation.',
+    basicsPlainLanguage:
+      'Think of a heavy atomic nucleus not as a rigid bag of marbles, but as a quivering **charged liquid drop** where **`Z`** is the proton count! Short-range strong nuclear attraction acts like surface tension pulling neighboring nucleons into a sphere, while **`Z = 92` positive protons** push relentlessly apart via long-range electric repulsion (P6.1). Stretching Uranium-235 climbs a small `5.7 MeV` surface-tension hill (`α = 0.45`); once over that peak, electric repulsion between the two proton-rich lobes already overpowers the middle waist—rolling potential energy *downhill* to pull the neck thinner and thinner until it finally snaps (**scission**, at `α = 0.68`), completing **fission**!',
+    foundationalPrinciples: [
+      {
+        title: 'Barrier Peak (α = 0.45) vs. Scission Neck-Snap (α = 0.68)',
+        explanation:
+          'Fission is the whole splitting reaction; scission is the snap instant. Past the 5.7 MeV hilltop, 92-proton repulsion beats surface tension so potential energy drops BEFORE the neck snaps!',
+      },
+      {
+        title: 'Mass-Defect Energy Equivalence E = Δm · c²',
+        explanation:
+          'All 92 protons (56 + 36) and 236 nucleons survive, yet tighter binding in Ba + Kr sheds Δm ≈ 0.215 u of rest mass into ~200 MeV of kinetic energy (1 u·c² = 931.5 MeV).',
+      },
+      {
+        title: 'Why Iron-56 (Z = 26) Is Our Control Alongside U-238 (Z = 92)',
+        explanation:
+          'Medium Iron-56 has only 26 protons at peak binding stability (a steep 42 MeV hill), proving why only bloated 92-proton nuclei teeter near fission—and why U-238 (4.8 < 6.2 MeV) needs fast neutrons.',
+      },
+    ],
+    storyResolution:
+      'On that snowy Swedish walk, Meitner and Frisch calculated both the ~200 MeV Coulomb blast and the matching E = Δmc² mass loss—coining the word "nuclear fission" from cell biology and ushering humanity into the atomic age.',
   },
   'phys-c-6-8': {
     storyTitle: 'Engineering the Floating Odyssey Field Station Before Launch',

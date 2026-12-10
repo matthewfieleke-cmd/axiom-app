@@ -42,6 +42,12 @@ export const PagedSheetModal: React.FC<PagedSheetModalProps> = ({
 
   const safeIdx = Math.max(0, Math.min(pages.length - 1, pageIdx));
   const plainTitle = title.replace(/`/g, '');
+  const titleSizeClass =
+    plainTitle.length > 82
+      ? 'text-[14.5px] leading-snug sm:text-[16px]'
+      : plainTitle.length > 52
+        ? 'text-[15.5px] leading-snug sm:text-[17px]'
+        : 'text-base leading-snug sm:text-lg';
 
   return (
     <div
@@ -56,15 +62,17 @@ export const PagedSheetModal: React.FC<PagedSheetModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[84dvh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-[#CBBCA4] bg-[#FBF7F0] text-[#16364E] shadow-xl"
       >
-        {/* Sheet Header */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E1D6C3] px-5 py-3.5">
-          <div className="min-w-0">
+        {/* Sheet Header — Full wrapped title (zero truncation) */}
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E1D6C3] px-5 py-3.5">
+          <div className="min-w-0 flex-1">
             {kicker && (
-              <div className="font-mono text-[11px] font-semibold text-[#225D58]">
+              <div className="font-mono text-[11px] font-semibold leading-snug text-[#225D58]">
                 {kicker.replace(/`/g, '')}
               </div>
             )}
-            <h2 className="truncate font-display text-base font-bold text-[#16364E] sm:text-lg">
+            <h2
+              className={`mt-0.5 text-balance font-display font-bold text-[#16364E] ${titleSizeClass}`}
+            >
               <RichText text={title} />
             </h2>
           </div>
@@ -72,49 +80,64 @@ export const PagedSheetModal: React.FC<PagedSheetModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={`Close ${plainTitle}`}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#476072] transition-colors hover:bg-[#EAE0CE] hover:text-[#16364E]"
+            className="-mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#476072] transition-colors hover:bg-[#EAE0CE] hover:text-[#16364E]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Sheet Page Body (Zero-Scroll Bounded Content) */}
-        <div className="flex-1 overflow-hidden px-5 py-4">
+        {/* Sheet Page Body (Paginated with graceful overflow-y-auto safety net so multi-line titles never clip content) */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {pages[safeIdx]}
         </div>
 
         {/* Sheet Pagination / Close Footer */}
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[#E1D6C3] bg-[#F4ECE0] px-5 py-3">
           {pages.length > 1 ? (
-            <>
-              <button
-                type="button"
-                disabled={safeIdx === 0}
-                onClick={() => setPageIdx((p) => Math.max(0, p - 1))}
-                className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[#CBBCA4] bg-[#FBF7F0] px-3 py-1.5 text-xs font-semibold text-[#16364E] hover:border-[#225D58] disabled:opacity-40"
+            <div className="grid min-h-[40px] w-full grid-cols-3 items-center">
+              <div className="flex justify-start">
+                {safeIdx > 0 && (
+                  <button
+                    type="button"
+                    data-testid="sheet-prev-btn"
+                    onClick={() => setPageIdx((p) => Math.max(0, p - 1))}
+                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl border border-[#CBBCA4] bg-[#FBF7F0] px-3 py-1.5 text-xs font-semibold text-[#16364E] transition-colors hover:border-[#225D58] whitespace-nowrap"
+                  >
+                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Prev</span>
+                  </button>
+                )}
+              </div>
+
+              <span
+                data-testid="sheet-page-indicator"
+                className="text-center font-mono text-xs tabular-nums text-[#476072] whitespace-nowrap"
               >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Prev</span>
-              </button>
-              <span className="font-mono text-xs tabular-nums text-[#476072]">
                 {safeIdx + 1} / {pages.length}
               </span>
-              <button
-                type="button"
-                disabled={safeIdx >= pages.length - 1}
-                onClick={() => setPageIdx((p) => Math.min(pages.length - 1, p + 1))}
-                className="inline-flex min-h-[40px] items-center gap-1 rounded-xl bg-[#225D58] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#194A46] disabled:bg-[#CBBCA4] disabled:text-[#476072]"
-              >
-                <span>Next</span>
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </>
+
+              <div className="flex justify-end">
+                {safeIdx < pages.length - 1 && (
+                  <button
+                    type="button"
+                    data-testid="sheet-next-btn"
+                    onClick={() =>
+                      setPageIdx((p) => Math.min(pages.length - 1, p + 1))
+                    }
+                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl bg-[#225D58] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#194A46] whitespace-nowrap"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
           ) : (
             <div className="flex w-full justify-end">
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex min-h-[40px] items-center rounded-xl bg-[#225D58] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#194A46]"
+                className="inline-flex min-h-[40px] items-center rounded-xl bg-[#225D58] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#194A46] whitespace-nowrap"
               >
                 Done
               </button>

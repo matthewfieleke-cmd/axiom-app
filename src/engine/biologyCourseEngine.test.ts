@@ -180,16 +180,17 @@ test('Field Notebook Capstone validates all 4 organisms across 3 scales with sta
   }
 });
 
-test('Biology 48-lesson curriculum integrity: 8×6 units, acyclic DAG, blank mathInputs, Model B2.2 & Capstone B8.6, How we know on all 48 lessons, and 416 total lessons', () => {
+test('Biology 52-lesson curriculum integrity: 8 units (6–8 cards each), acyclic DAG, blank mathInputs, Model B2.2 & Capstone B8.6, How we know on all 52 lessons, and 424 total lessons', () => {
   assert.equal(BIOLOGY_COURSE_MODULES.length, 8);
-  assert.equal(BIOLOGY_COURSE_LESSONS.length, 48);
-  assert.equal(ALL_LESSONS.length, 416);
+  assert.equal(BIOLOGY_COURSE_LESSONS.length, 52);
+  assert.equal(ALL_LESSONS.length, 424);
 
   const seenIds = new Set<string>();
   const seenCodes = new Set<string>();
 
   for (const mod of BIOLOGY_COURSE_MODULES) {
-    assert.equal(mod.lessons.length, 6, `Unit ${mod.number} (${mod.id}) should have 6 lessons`);
+    const expectedLen = mod.id === 'bio-u8' ? 8 : mod.id === 'bio-u1' || mod.id === 'bio-u4' ? 7 : 6;
+    assert.equal(mod.lessons.length, expectedLen, `Unit ${mod.number} (${mod.id}) should have ${expectedLen} lessons`);
     assert.ok(mod.title.length <= 32, `Unit title too long for 1-line atlas tile: ${mod.title}`);
   }
 

@@ -53,10 +53,15 @@ import {
   stepCardSpinPhysics,
   type CardSpinBodyState,
 } from '../engine/spatialCardSpinPhysics';
+import {
+  getCardBackTypographyClass,
+  stripCardBackMarkup,
+} from '../engine/cardBackCopy';
 import { SpatialCardTactileController } from '../engine/spatialCardHaptics';
 import type { OdieSpinObservation } from '../engine/odieCuriosity';
 import { FlightSoundToggle, OdysseyMascot } from './OdysseyBrand';
 import { AmbientPhenomenonGlyph } from './AmbientPhenomenonGlyph';
+import { renderScientificText } from './Term';
 import { getSpatialWorldImageUrl } from './spatialWorldAssets';
 
 export interface SpatialRoomItem {
@@ -322,6 +327,9 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
     gazeY: 0,
     diveDispatched: false,
     diveTargetItem: null as SpatialRoomItem | null,
+    downCardIdx: -1,
+    downIsPrimary: false,
+    lastSelectedTs: 0,
   });
 
   useEffect(() => {
@@ -1004,6 +1012,7 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
       inter.lastY = e.clientY;
       inter.lastMoveTs = performance.now();
       inter.hasDragged = false;
+      inter.downIsPrimary = e.pointerType !== 'mouse' || e.button === 0;
 
       let hitCardIdx = -1;
       if (cardEl) {
@@ -1013,30 +1022,35 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         }
       }
 
-      // If a card is spinning or tilted edge-on (narrowing its 3D DOM polygon), keep its full
-      // unrotated constellation socket grabbable so rapid multi-flick pumping & braking never miss!
+      // If a card is spinning, tilted edge-on, or settled on its 180° rear face (where front glass
+      // has backface-visibility: hidden), keep its projected constellation socket clickable & grabbable!
       if (hitCardIdx < 0 && stageRect) {
-        const lx = e.clientX - stageRect.left;
-        const ly = e.clientY - stageRect.top;
-        let bestDist = Infinity;
-        for (let i = 0; i < cardProjectedBoundsRef.current.length; i++) {
+        let bestScore = Infinity;
+        for (let i = 0; i < itemsRef.current.length; i++) {
           const b = cardProjectedBoundsRef.current[i];
-          const sb = spinBodiesRef.current[i];
-          if (!b?.visible || !sb) continue;
-          const isTiltedOrSpinning =
-            getAngularSpeed(sb) > 0.2 || Math.abs(getFrontNormalZ(sb.q)) < 0.94;
-          if (!isTiltedOrSpinning) continue;
-          const halfW = cardWidth * b.scale * 0.54;
-          const halfH = cardHeight * b.scale * 0.54;
-          if (Math.abs(lx - b.cx) <= halfW && Math.abs(ly - b.cy) <= halfH) {
-            const d = Math.hypot(lx - b.cx, ly - b.cy);
-            if (d < bestDist) {
-              bestDist = d;
+          const btnEl = cardRefs.current[i];
+          if (!b?.visible || !btnEl) continue;
+          const r = btnEl.getBoundingClientRect();
+          if (
+            r.width > 8 &&
+            r.height > 8 &&
+            e.clientX >= r.left &&
+            e.clientX <= r.right &&
+            e.clientY >= r.top &&
+            e.clientY <= r.bottom
+          ) {
+            const rcx = r.left + r.width * 0.5;
+            const rcy = r.top + r.height * 0.5;
+            const d = Math.hypot(e.clientX - rcx, e.clientY - rcy) / Math.max(0.4, b.scale);
+            if (d < bestScore) {
+              bestScore = d;
               hitCardIdx = i;
             }
           }
         }
       }
+
+      inter.downCardIdx = hitCardIdx;
 
       if (hitCardIdx >= 0) {
         const idx = hitCardIdx;
@@ -1054,12 +1068,10 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         tactileRef.current?.onCardGrab(caughtFastSpin, initialSpeed, soundMutedRef.current);
         odieSpinObsRef.current.grabNonce += 1;
 
-        // Capture pointer on stage so rapid off-edge spin flicks stay seamlessly connected!
-        try {
-          stageEl?.setPointerCapture(e.pointerId);
-        } catch {
-          // Ignore synthetic test pointers lacking capture
-        }
+        // NOTE: Do NOT call stageEl.setPointerCapture here on pointerdown!
+        // On desktop Chromium/PWA, capturing pointer on the parent stage div before any drag movement
+        // redirects pointerup away from <button>, preventing native mouse click events on cards.
+        // Pointer capture is deferred until handleArenaPointerMove crosses the drag threshold!
 
         const bound = cardProjectedBoundsRef.current[idx];
         if (bound && bound.visible && stageRect) {
@@ -1077,6 +1089,7 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
       inter.gestureMode = 'room-pan';
       inter.spinCardIdx = -1;
       inter.grabbedCardIdx = -1;
+      inter.downCardIdx = -1;
       cam.arcVelocity = 0;
       cam.pitchVelocity = 0;
     } else if (inter.pointers.size === 2) {
@@ -1145,15 +1158,20 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
     const totalDist = Math.hypot(e.clientX - inter.startX, e.clientY - inter.startY);
 
     if (inter.gestureMode === 'card-spin' && inter.spinCardIdx >= 0) {
-      if (totalDist > 7) {
+      if (!inter.hasDragged && totalDist > 7) {
         inter.hasDragged = true;
         if (cam.mode === 'emerging') {
           cam.mode = 'exploring';
         }
+        try {
+          stageRef.current?.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore synthetic test pointers lacking capture
+        }
       }
 
       const spinBody = spinBodiesRef.current[inter.spinCardIdx];
-      if (spinBody && (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05)) {
+      if (inter.hasDragged && spinBody && (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05)) {
         const stageRect = stageRef.current?.getBoundingClientRect();
         const bound = cardProjectedBoundsRef.current[inter.spinCardIdx];
         const effScale = bound?.visible ? bound.scale : 1;
@@ -1219,9 +1237,32 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
     }
   };
 
+  const selectCardAtIndex = (idx: number, buttonEl?: HTMLElement | null) => {
+    const inter = interactionRef.current;
+    const now = performance.now();
+    if (now - inter.lastSelectedTs < 360) return;
+
+    const cam = cameraRef.current;
+    if (
+      !cam ||
+      cam.mode === 'diving' ||
+      launchingItemIdRef.current !== null ||
+      isSpatialWarpActiveForVariant(getSpatialWarpState(), variant)
+    ) {
+      return;
+    }
+
+    const item = itemsRef.current[idx];
+    if (!item) return;
+
+    inter.lastSelectedTs = now;
+    triggerItemSelection(item, idx, buttonEl ?? cardRefs.current[idx]);
+  };
+
   const handleArenaPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
     const cam = cameraRef.current;
     const inter = interactionRef.current;
+    const wasPrimaryPointer = e.pointerId === inter.primaryPointerId;
     inter.pointers.delete(e.pointerId);
 
     try {
@@ -1240,6 +1281,16 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
         endCardGrab(body);
       }
 
+      const tappedCardIdx = inter.downCardIdx;
+      const shouldSelectOnTap =
+        e.type === 'pointerup' &&
+        wasPrimaryPointer &&
+        inter.downIsPrimary &&
+        tappedCardIdx >= 0 &&
+        !inter.hasDragged &&
+        !caughtSpinOnTap &&
+        performance.now() >= inter.suppressClickUntil;
+
       // Suppress navigation click if user dragged OR tapped a fast-spinning card to catch/brake it!
       if (inter.hasDragged || caughtSpinOnTap) {
         inter.suppressClickUntil = performance.now() + 280;
@@ -1250,7 +1301,13 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
       inter.spinCardIdx = -1;
       inter.hasDragged = false;
       inter.grabbedCardIdx = -1;
+      inter.downCardIdx = -1;
+      inter.downIsPrimary = false;
       if (cam) cam.isDragging = false;
+
+      if (shouldSelectOnTap) {
+        selectCardAtIndex(tappedCardIdx, cardRefs.current[tappedCardIdx]);
+      }
     }
   };
 
@@ -1276,10 +1333,10 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
     }
   };
 
-  // Single tap on ANY visible floating card immediately morphs into the card -> vortex tunnel!
+  // Single tap/click or keyboard Enter/Space on ANY visible floating card launches it cleanly!
   const handleCardClick = (
     e: React.MouseEvent<HTMLButtonElement>,
-    item: SpatialRoomItem,
+    _item: SpatialRoomItem,
     idx: number
   ) => {
     const inter = interactionRef.current;
@@ -1287,17 +1344,7 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
       e.preventDefault();
       return;
     }
-    const cam = cameraRef.current;
-    if (
-      !cam ||
-      cam.mode === 'diving' ||
-      launchingItemIdRef.current !== null ||
-      isSpatialWarpActiveForVariant(getSpatialWarpState(), variant)
-    ) {
-      return;
-    }
-
-    triggerItemSelection(item, idx, e.currentTarget);
+    selectCardAtIndex(idx, e.currentTarget);
   };
 
   const handleToggleOverview = () => {
@@ -1510,42 +1557,60 @@ export const SpatialRoomStage: React.FC<SpatialRoomStageProps> = ({
                 className="odyssey-monolith-slice odyssey-monolith-slice-outer odyssey-monolith-slice-z-p6 odyssey-monolith-spin-detail"
               />
 
-              {/* Z = -8px (rotated 180°): Non-Mirrored Engraved Odyssey Rear Monument Face */}
-              <div
-                aria-hidden="true"
-                className="odyssey-monolith-rear flex flex-col justify-between px-2.5 py-2"
-              >
-                <span className="pointer-events-none absolute top-1.5 left-1.5 h-2 w-2 rounded-tl-[3px] border-t-[1.5px] border-l-[1.5px] border-[#F3C979]/55" />
-                <span className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 rounded-tr-[3px] border-t-[1.5px] border-r-[1.5px] border-[#F3C979]/55" />
-                <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-2 w-2 rounded-bl-[3px] border-b-[1.5px] border-l-[1.5px] border-[#2DD4BF]/50" />
-                <span className="pointer-events-none absolute right-1.5 bottom-1.5 h-2 w-2 rounded-br-[3px] border-r-[1.5px] border-b-[1.5px] border-[#2DD4BF]/50" />
-
-                <div className="flex items-center justify-between gap-1 text-[9.5px] font-mono tabular-nums text-[#94A3B8]">
-                  <span className="truncate text-[#2DD4BF]/90">{item.indexLabel}</span>
-                  <span
-                    className={
-                      item.isCompleted
-                        ? 'font-sans font-semibold text-[#F3C979]'
-                        : item.isUpNext
-                          ? 'font-sans font-semibold text-[#F07143]'
-                          : 'font-sans font-medium text-[#94A3B8]'
-                    }
+              {/* Z = -8px (rotated 180°): Non-Mirrored Engraved Odyssey Rear Monument Face (100% Unclipped) */}
+              {(() => {
+                const rearSummary = stripCardBackMarkup(item.summary);
+                const rearTextClass = getCardBackTypographyClass(rearSummary.length);
+                return (
+                  <div
+                    aria-hidden="true"
+                    className="odyssey-monolith-rear flex flex-col justify-between px-2.5 py-1.5"
                   >
-                    {item.isCompleted ? 'Done' : item.isUpNext ? 'Up next' : 'Odyssey'}
-                  </span>
-                </div>
+                    <span className="pointer-events-none absolute top-1.5 left-1.5 h-2 w-2 rounded-tl-[3px] border-t-[1.5px] border-l-[1.5px] border-[#F3C979]/55" />
+                    <span className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 rounded-tr-[3px] border-t-[1.5px] border-r-[1.5px] border-[#F3C979]/55" />
+                    <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-2 w-2 rounded-bl-[3px] border-b-[1.5px] border-l-[1.5px] border-[#2DD4BF]/50" />
+                    <span className="pointer-events-none absolute right-1.5 bottom-1.5 h-2 w-2 rounded-br-[3px] border-r-[1.5px] border-b-[1.5px] border-[#2DD4BF]/50" />
 
-                <div className="my-0.5 flex flex-1 flex-col items-center justify-center gap-1 text-center">
-                  <div className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#F3C979]/38 bg-[#040B16]/75">
-                    <AmbientPhenomenonGlyph spec={item.preview} className="h-3.5 w-3.5" />
+                    <div className="flex shrink-0 items-center justify-between gap-1 text-[9.5px] font-mono tabular-nums text-[#94A3B8]">
+                      <span className="inline-flex min-w-0 items-center gap-1">
+                        <AmbientPhenomenonGlyph
+                          spec={item.preview}
+                          className="h-3.5 w-3.5 shrink-0"
+                        />
+                        <span className="truncate font-semibold text-[#2DD4BF]/90">
+                          {item.indexLabel}
+                        </span>
+                      </span>
+                      <span
+                        className={`shrink-0 ${
+                          item.isCompleted
+                            ? 'font-sans font-semibold text-[#F3C979]'
+                            : item.isUpNext
+                              ? 'font-sans font-semibold text-[#F07143]'
+                              : 'font-mono text-[9px] text-[#94A3B8]'
+                        }`}
+                      >
+                        {item.isCompleted
+                          ? 'Done'
+                          : item.isUpNext
+                            ? 'Up next'
+                            : item.metaLeft}
+                      </span>
+                    </div>
+
+                    <div className="my-0.5 flex flex-1 items-center justify-center px-0.5 text-center">
+                      <p
+                        data-card-rear-copy="true"
+                        className={`text-balance text-[#E2E8F0]/95 ${rearTextClass}`}
+                      >
+                        {renderScientificText(rearSummary, `rear-${item.id}`)}
+                      </p>
+                    </div>
+
+                    <div className="h-[1.5px] w-full shrink-0 rounded-full bg-gradient-to-r from-transparent via-[#F3C979]/45 to-transparent" />
                   </div>
-                  <p className="line-clamp-3 text-[9px] leading-[1.22] text-[#CBD5E1]/92">
-                    {item.summary}
-                  </p>
-                </div>
-
-                <div className="h-[1.5px] w-full rounded-full bg-gradient-to-r from-transparent via-[#F3C979]/45 to-transparent" />
-              </div>
+                );
+              })()}
 
               {/* Z = +8px: Translucent Smoked Spatial Glass Front Face (100% Unclipped Title-First) */}
               <div

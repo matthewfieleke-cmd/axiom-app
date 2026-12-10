@@ -1,5 +1,6 @@
 import type {
   CrossConnection,
+  HowWeKnowPanel,
   Lesson,
   LessonStep,
   MathInputQuestion,
@@ -67,6 +68,7 @@ export interface MathCourseLessonSpec {
     goDeeper?: ProfessorNote;
   };
   connections: CrossConnection[];
+  howWeKnow?: HowWeKnowPanel;
 }
 
 export function buildMathCourseLesson(spec: MathCourseLessonSpec): Lesson {
@@ -159,5 +161,6 @@ export function buildMathCourseLesson(spec: MathCourseLessonSpec): Lesson {
     ],
     steps,
     connections: spec.connections,
+    howWeKnow: spec.howWeKnow,
   };
 }

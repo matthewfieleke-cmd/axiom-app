@@ -45,6 +45,8 @@ export const MATH_CS_CE_EXPLORE_GOALS: Record<string, string> = {
     'Find which rectangle shape encloses the largest possible area using the exact same 24 meters of fence.',
   'math-m3-3-s1':
     'Discover why multiplying a shape’s side lengths by k multiplies its enclosed area by k² instead of k.',
+  'math-m3-3b-s1':
+    'Commit to a geometric prediction on Syene’s well and Alexandria’s 7.2° obelisk shadow, then test how arc proportion measures Earth and refutes a flat-Earth Sun.',
   'math-m3-4-s1':
     'See how stacking a flat base of area B straight upward by height h sweeps out the exact 3D volume B · h.',
   'math-m3-5-s1':

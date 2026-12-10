@@ -280,11 +280,177 @@ export const MODULE_4_DNA_INHERITANCE: Lesson[] = [
     },
     connections: [
       {
+        targetSubjectId: 'biology',
+        targetConcept: 'Somatic Mutations & Environmental Carcinogenesis',
+        bridgeTitle: 'Next: Percivall Pott & the First Environmental Carcinogen (1775)',
+        explanation: 'See what happens when external coal-soot chemicals mutate DNA inside dividing somatic skin stem cells—and how epidemiology measures Relative Risk.',
+        targetLessonId: 'bio-c-4-2b',
+      },
+      {
         targetSubjectId: 'math',
         targetConcept: 'Combinatorics & Powers of Two',
         bridgeTitle: 'Meiosis Runs on Binary Combinatorics',
         explanation: 'Choosing maternal (0) or paternal (1) across n chromosome pairs is identical to counting n-bit binary strings (2ⁿ).',
         targetLessonId: 'math-m8-3',
+      },
+    ],
+  }),
+
+  buildBiologyLesson({
+    id: 'bio-c-4-2b',
+    unitId: 'bio-u4',
+    courseCode: 'B4.2B',
+    badgeLabel: 'Historical Lab',
+    title: 'Percivall Pott & Chimney Sweeps’ Cancer (1775)',
+    subtitle: 'How London’s climbing boys overturned humoral medicine and revealed environmental carcinogenesis',
+    durationMinutes: 8,
+    difficulty: 'Intermediate',
+    standardsTag: 'NGSS HS-LS3-2 · Somatic DNA Mutation, Mitosis & Occupational Epidemiology',
+    centralQuestion:
+      'How did an 18th-century London surgeon prove an external workplace substance—coal soot—causes cancer years after exposure ends, overturning 2,000 years of humoral theory?',
+    interactionSummary:
+      'Predict why young former chimney sweeps developed carcinoma years after quitting, then vary soot exposure years and compare 1775 London against Danish daily-washing guilds.',
+    observableOutcome:
+      'Calculate epidemiological Relative Risk (RR = I_exposed / I_control) and explain why somatic DNA mutations in basal stem cells persist across mitotic cell divisions.',
+    prerequisiteIds: ['bio-code-of-life', 'bio-c-4-1'],
+    prerequisites: ['DNA mutations (B4.1) and somatic mitosis vs. meiosis (B4.2)'],
+    learningObjectives: [
+      'Compute epidemiological Relative Risk (RR) comparing disease incidence in an exposed occupational cohort against an unexposed control group',
+      'Explain why chemical mutagens (such as coal-tar benzo[a]pyrene) cause long-latency cancer by mutating dividing somatic stem cells during mitosis',
+      'Contrast somatic mutations (copied within one person’s body tissues) against germline meiotic mutations (passed to offspring)',
+    ],
+    investigateTitle: 'St. Bartholomew’s Ward (1775) — Predict the Soot Link First!',
+    investigatePrompt:
+      'After the 1666 Great Fire of London, builders constructed narrow, twisting `9-inch` coal chimneys—and master sweeps sent poor orphans as young as age `4` ("climbing boys") naked up hot, soot-choked flues. In **1775**, surgeon **Percivall Pott** realized patients with a rare skin carcinoma shared one childhood job. Lock in your prediction first, then test exposure years and Danish hygiene rules!',
+    investigateCallout:
+      'Notice the two breakthroughs at once: **Relative Risk (`RR = 60×`)** pinpoints coal soot before anyone knew DNA existed, and **Danish daily-bathing guild rules** slash incidence by `>85%`!',
+    investigateWidget: {
+      type: 'bio-historical-lab',
+      mode: 'pott-soot-epidemiology',
+      initialExposureYears: 10,
+    },
+    explainTitle: 'Relative Risk & Why Mitosis Remembers Soot Years Later',
+    explainPrompt:
+      'Epidemiologists measure how strongly an exposure is linked to disease by dividing incidence in the exposed group (`I_exposed`) by baseline incidence in an unexposed comparison group (`I_control`). Biologically, polycyclic aromatic hydrocarbons (benzo[a]pyrene) in coal soot chemically bind {{term:dna|DNA}} bases (`G → T` transversions) inside basal skin stem cells—and {{term:mitosis-meiosis|mitosis}} faithfully copies those somatic mutations for decades!',
+    formulaEquation: 'Relative Risk (RR) = I_exposed / I_control',
+    formulaCaption:
+      '`RR = 1` means zero added risk; `RR = 60` means the exposed cohort develops the disease at **60 times** the baseline rate of unexposed workers!',
+    workedExample: {
+      title: 'Quantifying Occupational Relative Risk in 18th-Century Trades',
+      problem:
+        'Suppose a longitudinal hospital registry tracks 1,000 former London climbing boys (`30` develop soot carcinoma: `I_exposed = 30 / 1,000`) alongside 4,000 unexposed London carpenters and bakers (`2` develop the carcinoma: `I_control = 2 / 4,000 = 0.5 / 1,000`). What is the Relative Risk (`RR`)?',
+      steps: [
+        {
+          expression: 'I_exposed = 30 / 1,000 = 0.030   |   I_control = 2 / 4,000 = 0.0005 (0.5 per 1,000)',
+          explanation: 'Convert both cohorts to a common per-1,000 incidence denominator first so different group sizes never distort the comparison.',
+        },
+        {
+          expression: 'RR = 30 / 0.5 = 60×',
+          explanation: 'Chimney sweeps faced 60 times the carcinoma risk of unexposed workers—an unmistakable environmental signal!',
+        },
+      ],
+      takeaway:
+        'Standardizing incidence rates (`cases / population`) lets observational epidemiology uncover hidden environmental carcinogens across real human workplaces.',
+    },
+    professorNoteTitle: 'From 9-Inch Georgian Flues to Benzo[a]pyrene & Modern Workplace Safety',
+    professorNoteFormula: 'Benzo[a]pyrene → CYP1A1 Epoxide → Guanine DNA Adduct (TP53 G→T Mutation)',
+    professorNoteBody:
+      'Why Britain in 1775? London’s massive shift from wood to sea-coal collided with narrow post-1666 brick flues and unregulated parish child-apprentice labor. While Denmark’s chimney-sweep guild mandated daily washing and protective clothing—virtually eliminating the cancer—British Parliament resisted full bans on child climbing boys through 1788 and 1834 until Lord Shaftesbury’s 1875 Chimney Sweepers Act finally enforced licensing! In 1915 Yamagiwa reproduced Pott’s discovery experimentally with coal tar, and in 1933 Ernest Kennaway isolated its exact mutagen: benzo[a]pyrene—the same carcinogen later identified in cigarette smoke and diesel exhaust.',
+    professorNoteValidity:
+      'Somatic vs. Germline boundary: because coal soot mutates somatic epidermal stem cells rather than meiotic germ cells, the cancer develops in the exposed worker (often after a 10–20 year multi-hit latency) and is NOT inherited by their children.',
+    practiceTitle: 'Your Turn: Compute Occupational Relative Risk',
+    practicePrompt:
+      'In a modern occupational health study of unprotected coal-tar pitch roofers, `24` out of `1,000` exposed workers develop skin lesions (`I_exposed = 24` per `1,000`), compared with `3` out of `2,000` unexposed office workers (`I_control = 1.5` per `1,000`). What is the **Relative Risk (`RR`)** for the exposed roofers?',
+    mathInput: {
+      prompt: 'Enter the Relative Risk RR (I_exposed / I_control):',
+      correctAnswer: 16,
+      tolerance: 0.1,
+      unit: '×',
+      hint: 'Both rates are already expressed per 1,000 people: divide I_exposed (24) by I_control (1.5).',
+      explanation:
+        '24 / 1.5 = 16×! Exposed workers suffer 16 times the baseline incidence—triggering mandatory PPE, ventilation, and chemical substitution.',
+      misconceptions: [
+        {
+          value: '8',
+          feedback: '24 ÷ 3 = 8 divides raw case counts without adjusting for the 2× larger control population (2,000 vs. 1,000)! Divide rates per 1,000: 24 ÷ 1.5.',
+        },
+        {
+          value: '22.5',
+          feedback: '24 − 1.5 = 22.5 per 1,000 is the Risk Difference; Relative Risk is the ratio 24 ÷ 1.5!',
+        },
+      ],
+    },
+    quizTitle: 'Apply It: Somatic Latency & Modern Cancer Prevention',
+    quizPrompt:
+      'Connect Percivall Pott’s 1775 climbing-boy observations to mitosis (B4.2) and modern environmental oncology (UV sunscreen, asbestos abatement, and smoking cessation).',
+    quizQuestion:
+      'Why did several of Pott’s patients develop soot carcinoma at age 22 even though they had completely stopped climbing chimneys at age 14?',
+    quizOptions: [
+      {
+        id: 'mitotic-stem-memory',
+        label: 'Coal-tar mutagens permanently altered DNA in basal skin stem cells during childhood; mitosis copied those mutations forward until additional hits triggered uncontrolled division',
+        isCorrect: true,
+        feedback:
+          'Correct! Carcinogenesis typically requires multiple accumulated somatic mutations (such as in TP53), so childhood stem-cell DNA damage persists silently through years of mitosis.',
+      },
+      {
+        id: 'meiosis-inherited',
+        label: 'Meiosis reversed their childhood skin cells back into unfertilized gametes at age 22',
+        isCorrect: false,
+        feedback:
+          'Skin basal cells divide solely by somatic mitosis (2n → 2n); meiosis occurs only in ovaries and testes to produce gametes.',
+      },
+      {
+        id: 'humoral-bile-delay',
+        label: 'Internal black-bile humors always wait until age 21 regardless of workplace chemical exposure',
+        isCorrect: false,
+        feedback:
+          'Danish sweeps of the exact same age who washed off coal soot daily rarely developed the tumor—proving external chemical exposure, not humoral age, drove the risk!',
+      },
+      {
+        id: 'rna-half-life',
+        label: 'A single mRNA molecule transcribed at age 10 survived intact in the cytoplasm for 12 years without ever degrading',
+        isCorrect: false,
+        feedback:
+          'Most mRNA transcripts degrade within minutes to hours; long-term cellular memory of chemical mutagens resides in replicated nuclear DNA!',
+      },
+    ],
+    howWeKnow: {
+      dataKind: 'archival-record',
+      dataLabel: 'Pott (1775) Chirurgical Observations & Kennaway (1933) Benzo[a]pyrene Isolation',
+      whatItEstablishes:
+        'Pott’s 1775 clinical cohort comparison established the first proven environmental cause of human cancer, later traced chemically to benzo[a]pyrene diol-epoxide DNA adducts.',
+      whatRemainsUncertain:
+        'Predicting why two individuals with similar cumulative carcinogen exposure experience different decades-long latency depends on DNA-repair polymorphisms and clonal stem-cell competition.',
+      analogyLimit:
+        'High Relative Risk (e.g., RR = 60×) proves strong population causation, yet carcinogenesis is probabilistic rather than a deterministic switch—every reduced year of exposure lowers cumulative mutation probability.',
+      sources: [
+        {
+          citation: 'Pott, P. (1775). Chirurgical Observations Relative to the Cataract, the Polypus of the Nose, the Cancer of the Scrotum, etc.',
+          institutionOrJournal: 'Hawes, Clarke & Collins, London / National Library of Medicine',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2073516/',
+        },
+        {
+          citation: 'Phillips, D. H. (1983). Fifty years of benzo(a)pyrene.',
+          institutionOrJournal: 'Nature 303, 468–472',
+          url: 'https://www.nature.com/articles/303468a0',
+        },
+      ],
+    },
+    connections: [
+      {
+        targetSubjectId: 'biology',
+        targetConcept: 'Differential Gene Expression',
+        bridgeTitle: 'Next: How Regulatory Gene Switches Control Cell Identity',
+        explanation: 'Move from damaged growth-control genes in cancer to how healthy regulatory switches specialize identical genomes into leaves, roots, and neurons.',
+        targetLessonId: 'bio-c-4-2',
+      },
+      {
+        targetSubjectId: 'biology',
+        targetConcept: 'John Snow & Spatial Epidemiology',
+        bridgeTitle: 'Forward to 1854 London: John Snow’s Cholera Natural Experiment',
+        explanation: 'See how Pott’s cohort comparison evolved into John Snow’s 1854 Broad Street map and mixed-street waterworks Relative Risk proof.',
+        targetLessonId: 'bio-c-8-6b',
       },
     ],
   }),
