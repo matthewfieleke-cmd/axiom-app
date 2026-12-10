@@ -736,5 +736,145 @@ export function playLessonDiveAudioSequence(
   };
 }
 
+/**
+ * Schedules an airy, ethereal ~1.5s procedural audio glide when riding a gossamer light strand
+ * or soaring between galaxy clusters in Interdisciplinary Connections mode:
+ * soft Arctic tern push-off wingbeat, warm aurora harmonic shimmer, and gentle arrival chime.
+ */
+export function playCosmicStrandGlideAudio(
+  durationMs: number,
+  muted: boolean
+): () => void {
+  if (muted) return () => {};
+  const ctx = getAudioContext();
+  if (!ctx) return () => {};
 
+  if (ctx.state === 'suspended') {
+    void ctx.resume().catch(() => {});
+  }
 
+  const now = ctx.currentTime + 0.008;
+  const durSec = Math.max(0.8, durationMs / 1000);
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.82, now);
+  master.connect(ctx.destination);
+
+  const activeNodes: AudioScheduledSourceNode[] = [];
+  const noiseBuf = getNoiseBuffer(ctx);
+
+  // 1. Two soft Arctic tern wingbeats on launch & banking into the strand
+  [
+    { frac: 0.03, f0: 840, f1: 310, peak: 0.068, len: 0.22 },
+    { frac: 0.22, f0: 760, f1: 280, peak: 0.052, len: 0.20 },
+    { frac: 0.80, f0: 680, f1: 250, peak: 0.048, len: 0.18 },
+  ].forEach((beat, idx) => {
+    const start = now + durSec * beat.frac;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.85;
+    filter.frequency.setValueAtTime(beat.f0, start);
+    filter.frequency.exponentialRampToValueAtTime(beat.f1, start + beat.len);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(beat.peak, start + 0.028);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + beat.len);
+
+    src.connect(filter);
+    filter.connect(env);
+    env.connect(master);
+
+    src.start(start, idx * 0.24, beat.len + 0.02);
+    src.stop(start + beat.len + 0.02);
+    activeNodes.push(src);
+  });
+
+  // 2. Warm ethereal gossamer harmonic swell (D5 -> A5 fifth shimmer)
+  [
+    { fStart: 587.33, fEnd: 659.25, peak: 0.018 },
+    { fStart: 880.0, fEnd: 987.77, peak: 0.012 },
+  ].forEach(({ fStart, fEnd, peak }) => {
+    const start = now + durSec * 0.08;
+    const mid = now + durSec * 0.52;
+    const end = now + durSec * 0.94;
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(fStart, start);
+    osc.frequency.exponentialRampToValueAtTime(fEnd, end);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(peak, mid);
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+
+    osc.connect(env);
+    env.connect(master);
+    osc.start(start);
+    osc.stop(end + 0.04);
+    activeNodes.push(osc);
+  });
+
+  return () => {
+    try {
+      const cancelAt = ctx.currentTime;
+      master.gain.cancelScheduledValues(cancelAt);
+      master.gain.setValueAtTime(master.gain.value, cancelAt);
+      master.gain.linearRampToValueAtTime(0.0001, cancelAt + 0.05);
+      window.setTimeout(() => {
+        activeNodes.forEach((node) => {
+          try {
+            node.stop();
+          } catch {
+            // Already stopped
+          }
+        });
+        try {
+          master.disconnect();
+        } catch {
+          // Ignore
+        }
+      }, 70);
+    } catch {
+      // Ignore
+    }
+  };
+}
+
+/**
+ * Plays a delicate, crystalline harmonic fifth resonance chime when pulling a beckoning
+ * cousin star card side-by-side or illuminating a cross-disciplinary bridge.
+ */
+export function playCousinResonanceChime(muted: boolean): void {
+  if (muted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  if (ctx.state === 'suspended') {
+    void ctx.resume().catch(() => {});
+  }
+
+  const now = ctx.currentTime + 0.005;
+  [
+    { offset: 0, freq: 783.99, peak: 0.026, dur: 0.36 }, // G5
+    { offset: 0.065, freq: 1174.66, peak: 0.032, dur: 0.44 }, // D6
+  ].forEach(({ offset, freq, peak, dur }) => {
+    const start = now + offset;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(peak, start + 0.014);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+    osc.connect(env);
+    env.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+  });
+}

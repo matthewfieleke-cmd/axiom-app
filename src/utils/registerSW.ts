@@ -16,9 +16,48 @@ export function registerServiceWorker(): void {
     return;
   }
 
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('./sw.js', { scope: './' })
+      .register('./sw.js', { scope: './', updateViaCache: 'none' })
+      .then((reg) => {
+        const promptWaitingWorker = (worker: ServiceWorker | null) => {
+          if (worker) {
+            worker.postMessage({ type: 'SKIP_WAITING' });
+          }
+        };
+
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          promptWaitingWorker(reg.waiting);
+        }
+
+        reg.addEventListener('updatefound', () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', () => {
+            if (
+              installing.state === 'installed' &&
+              navigator.serviceWorker.controller
+            ) {
+              promptWaitingWorker(installing);
+            }
+          });
+        });
+
+        void reg.update().catch(() => {});
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            void reg.update().catch(() => {});
+          }
+        });
+      })
       .catch(() => {
         // Silently ignore in environments where SW registration is restricted (e.g. non-HTTPS non-localhost)
       });

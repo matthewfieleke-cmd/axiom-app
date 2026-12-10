@@ -1,4 +1,4 @@
-const CACHE_NAME = 'odyssey-pwa-v5';
+const CACHE_NAME = 'odyssey-pwa-v7-cosmos';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -18,6 +18,12 @@ const DEV_BYPASS_PREFIXES = [
   '/@id/',
   '/node_modules/',
 ];
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -50,10 +56,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: network first with cached index fallback for offline reliability
+  // Navigation requests: network first bypassing HTTP cache so GitHub Pages updates activate immediately
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -66,7 +72,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Scripts & stylesheets: network-first so new deployments appear immediately
+  // Scripts & stylesheets: network-first bypassing HTTP cache so new deployments appear immediately
   const isCodeAsset =
     isSameOrigin &&
     (request.destination === 'script' ||
@@ -75,7 +81,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isCodeAsset) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();

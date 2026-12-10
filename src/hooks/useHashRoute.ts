@@ -13,7 +13,8 @@ export function parseHashRoute(hash: string): AppRoute {
   const cleaned = hash.replace(/^#\/?/, '').trim();
   if (!cleaned) return { view: 'home' };
 
-  const parts = cleaned.split('/').filter(Boolean);
+  const [pathPart, queryPart] = cleaned.split('?');
+  const parts = pathPart.split('/').filter(Boolean);
   if (parts[0] === 'connections') {
     if (parts[1] && isValidSubjectId(parts[1])) {
       if (parts[2]) {
@@ -24,6 +25,16 @@ export function parseHashRoute(hash: string): AppRoute {
         };
       }
       return { view: 'connections', subjectId: parts[1] };
+    }
+    if (queryPart) {
+      const params = new URLSearchParams(queryPart);
+      const qSubj = params.get('subject');
+      const qSubtopic = params.get('subtopic');
+      if (qSubj && isValidSubjectId(qSubj)) {
+        return qSubtopic
+          ? { view: 'connections', subjectId: qSubj, subtopicId: qSubtopic }
+          : { view: 'connections', subjectId: qSubj };
+      }
     }
     return { view: 'connections' };
   }
