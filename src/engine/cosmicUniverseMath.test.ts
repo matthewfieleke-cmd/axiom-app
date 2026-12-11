@@ -18,15 +18,21 @@ import {
   engageStrandRideAutopilot,
   evaluateCosmicContext,
   getCosmicUniverseLayout,
+  lerpVec3,
   projectCosmicPointToScreen,
+  resolveCosmicLayoutOrientation,
   resolveFlightReticleHeading,
   stepCosmicFlightCamera,
   stepOdieCosmicWings,
   vec3Distance,
 } from './cosmicUniverseMath';
 
-test('Concave 3D cosmic universe frames 100% of all 8 clusters and 60 galaxies in the starting vista on desktop and mobile while spanning deep 3D space', () => {
-  const layout = getCosmicUniverseLayout();
+test('Spacious landscape & vertical portrait 3D cosmic layouts frame all 8 clusters and 60 galaxies with wide pairwise separation', () => {
+  assert.equal(resolveCosmicLayoutOrientation(1440 / 900), 'landscape');
+  assert.equal(resolveCosmicLayoutOrientation(390 / 844), 'portrait');
+
+  const layout = getCosmicUniverseLayout('landscape');
+  assert.equal(layout.orientation, 'landscape');
   assert.equal(layout.clusters.length, 8);
   assert.equal(layout.galaxies.length, 60);
   assert.equal(layout.stars.length, 424);
@@ -37,9 +43,22 @@ test('Concave 3D cosmic universe frames 100% of all 8 clusters and 60 galaxies i
   const xs = layout.clusters.map((c) => c.position.x);
   const ys = layout.clusters.map((c) => c.position.y);
   const zs = layout.clusters.map((c) => c.position.z);
-  assert.ok(Math.min(...xs) < -500 && Math.max(...xs) > 500);
-  assert.ok(Math.min(...ys) < -300 && Math.max(...ys) > 300);
-  assert.ok(Math.min(...zs) < -700 && Math.max(...zs) > 500);
+  assert.ok(Math.min(...xs) < -1200 && Math.max(...xs) > 1200);
+  assert.ok(Math.min(...ys) < -450 && Math.max(...ys) > 550);
+  assert.ok(Math.min(...zs) < -1100 && Math.max(...zs) > 700);
+
+  // Verify every single pair among all 60 landscape galaxies maintains generous 3D separation (>= 335 units!)
+  let minLandscapePairDist = Infinity;
+  for (let i = 0; i < layout.galaxies.length; i++) {
+    for (let j = i + 1; j < layout.galaxies.length; j++) {
+      const d = vec3Distance(layout.galaxies[i].position, layout.galaxies[j].position);
+      if (d < minLandscapePairDist) minLandscapePairDist = d;
+    }
+  }
+  assert.ok(
+    minLandscapePairDist >= 335,
+    `Expected landscape galaxies spaced >= 335 units apart, got ${minLandscapePairDist.toFixed(1)}`
+  );
 
   // Desktop 1440x900 initial overview frames ALL 8 clusters and ALL 60 galaxies cleanly inside the screen!
   const desktopCam = createCosmicFlightCamera(layout, {
@@ -50,7 +69,7 @@ test('Concave 3D cosmic universe frames 100% of all 8 clusters and 60 galaxies i
     const p = projectCosmicPointToScreen(cl.position, desktopCam, 1440, 900);
     assert.equal(p.inFront, true, `Cluster ${cl.subjectId} should be in front of camera`);
     assert.ok(
-      p.sx >= 110 && p.sx <= 1330 && p.sy >= 80 && p.sy <= 820,
+      p.sx >= 100 && p.sx <= 1340 && p.sy >= 75 && p.sy <= 825,
       `Cluster ${cl.subjectId} out of desktop bounds: (${p.sx.toFixed(1)}, ${p.sy.toFixed(1)})`
     );
   }
@@ -58,28 +77,63 @@ test('Concave 3D cosmic universe frames 100% of all 8 clusters and 60 galaxies i
     const p = projectCosmicPointToScreen(gal.position, desktopCam, 1440, 900);
     assert.equal(p.inFront, true);
     assert.ok(
-      p.sx >= 40 && p.sx <= 1400 && p.sy >= 40 && p.sy <= 860,
+      p.sx >= 36 && p.sx <= 1404 && p.sy >= 36 && p.sy <= 864,
       `Galaxy ${gal.id} out of desktop bounds: (${p.sx.toFixed(1)}, ${p.sy.toFixed(1)})`
     );
   }
 
-  // Mobile 390x844 initial overview also frames ALL 8 clusters cleanly inside portrait screen!
-  const mobileCam = createCosmicFlightCamera(layout, {
+  // Mobile 390x844 portrait layout orients the 8 discipline clusters VERTICALLY from top to bottom!
+  const portraitLayout = getCosmicUniverseLayout('portrait');
+  assert.equal(portraitLayout.orientation, 'portrait');
+  const pXs = portraitLayout.clusters.map((c) => c.position.x);
+  const pYs = portraitLayout.clusters.map((c) => c.position.y);
+  const portraitSpanX = Math.max(...pXs) - Math.min(...pXs);
+  const portraitSpanY = Math.max(...pYs) - Math.min(...pYs);
+  assert.ok(
+    portraitSpanY > 1850 && portraitSpanY > portraitSpanX * 3.5,
+    `Expected tall vertical mobile cluster cascade (spanY=${portraitSpanY.toFixed(1)}, spanX=${portraitSpanX.toFixed(1)})`
+  );
+
+  let minPortraitPairDist = Infinity;
+  for (let i = 0; i < portraitLayout.galaxies.length; i++) {
+    for (let j = i + 1; j < portraitLayout.galaxies.length; j++) {
+      const d = vec3Distance(
+        portraitLayout.galaxies[i].position,
+        portraitLayout.galaxies[j].position
+      );
+      if (d < minPortraitPairDist) minPortraitPairDist = d;
+    }
+  }
+  assert.ok(
+    minPortraitPairDist >= 228,
+    `Expected portrait galaxies spaced >= 228 units apart, got ${minPortraitPairDist.toFixed(1)}`
+  );
+
+  const mobileCam = createCosmicFlightCamera(portraitLayout, {
     isCompactViewport: true,
     viewportAspect: 390 / 844,
   });
-  for (const cl of layout.clusters) {
+  for (const cl of portraitLayout.clusters) {
     const p = projectCosmicPointToScreen(cl.position, mobileCam, 390, 844);
     assert.equal(p.inFront, true);
+    // Cluster centers stay well left of the right-edge Depth Scrubber (sx <= 325 on 390px width)
     assert.ok(
-      p.sx >= 22 && p.sx <= 368 && p.sy >= 75 && p.sy <= 765,
-      `Cluster ${cl.subjectId} out of mobile bounds: (${p.sx.toFixed(1)}, ${p.sy.toFixed(1)})`
+      p.sx >= 36 && p.sx <= 325 && p.sy >= 82 && p.sy <= 760,
+      `Portrait cluster ${cl.subjectId} out of clean mobile bounds: (${p.sx.toFixed(1)}, ${p.sy.toFixed(1)})`
+    );
+  }
+  for (const gal of portraitLayout.galaxies) {
+    const p = projectCosmicPointToScreen(gal.position, mobileCam, 390, 844);
+    assert.equal(p.inFront, true);
+    assert.ok(
+      p.sx >= 14 && p.sx <= 360 && p.sy >= 58 && p.sy <= 786,
+      `Portrait galaxy ${gal.id} out of mobile bounds: (${p.sx.toFixed(1)}, ${p.sy.toFixed(1)})`
     );
   }
 });
 
 test('60 galaxies exhibit varied 3D inclinations, morphologies, and Curved 3D Spatial Room lesson card arcs', () => {
-  const layout = getCosmicUniverseLayout();
+  const layout = getCosmicUniverseLayout('landscape');
   const morphologies = new Set(layout.galaxies.map((g) => g.morphology));
   assert.equal(morphologies.size, 3);
 
@@ -103,44 +157,50 @@ test('60 galaxies exhibit varied 3D inclinations, morphologies, and Curved 3D Sp
   }
 });
 
-test('true galactic entry threshold delays 3D card bloom until halfway between outer spiral arms and golden core', () => {
-  // Outside the galaxy's outer spiral arms (>= 305 units), cards remain 0% bloom (pure twinkling stars!)
+test('deep-core galactic entry threshold delays 3D card bloom until deep inside the specific galaxy golden core', () => {
+  // Outside the galaxy's deep inner spiral core (>= 268 units), cards remain 0% bloom!
   assert.equal(computeStarMonolithBloom(430), 0);
-  assert.equal(computeStarMonolithBloom(320), 0);
+  assert.equal(computeStarMonolithBloom(275), 0);
 
-  // Halfway between outer spiral arms and warm golden core (~266 units), cards blossom smoothly (~0.5)
-  const midBloom = computeStarMonolithBloom(266);
-  assert.ok(midBloom > 0.35 && midBloom < 0.65, `Expected halfway bloom ~0.5, got ${midBloom}`);
+  // Deep inside the golden core transition (~241 units), cards blossom smoothly (~0.5)
+  const midBloom = computeStarMonolithBloom(241);
+  assert.ok(midBloom > 0.35 && midBloom < 0.65, `Expected deep-core halfway bloom ~0.5, got ${midBloom}`);
 
-  // During active inward flight from outside, cards stay 0% through outer approach (0..0.66)
+  // During active inward flight from outside, cards stay 0% through outer & mid spiral approach (0..0.74)
   assert.equal(
-    computeStarMonolithBloom(220, { inwardFlightProgress01: 0.55 }),
+    computeStarMonolithBloom(212, { inwardFlightProgress01: 0.72 }),
     0
   );
   assert.ok(
-    computeStarMonolithBloom(214, { inwardFlightProgress01: 0.82 }) > 0.35
+    computeStarMonolithBloom(208, { inwardFlightProgress01: 0.88 }) > 0.35
   );
   assert.equal(
-    computeStarMonolithBloom(214, {
-      distToHomeGalaxy: 214,
+    computeStarMonolithBloom(206, {
+      distToHomeGalaxy: 206,
       inwardFlightProgress01: 1,
     }),
     1
   );
 
+  // Verify deep-core unfurl interpolation starts at exact galaxy core and ends at exact card arc slot
+  const core = { x: 400, y: -200, z: -300 };
+  const slot = { x: 485, y: -182, z: -260 };
+  assert.deepEqual(lerpVec3(core, slot, 0), core);
+  assert.deepEqual(lerpVec3(core, slot, 1), slot);
+
   let prev = 0;
-  for (let dist = 310; dist >= 210; dist -= 10) {
+  for (let dist = 280; dist >= 200; dist -= 10) {
     const curr = computeStarMonolithBloom(dist);
     assert.ok(curr >= prev);
     prev = curr;
   }
 
   assert.equal(computeClusterAnchorAlpha(200), 0);
-  assert.ok(computeClusterAnchorAlpha(2100) > 0.9);
+  assert.ok(computeClusterAnchorAlpha(3500) > 0.9);
   assert.equal(computeGalaxyAnchorAlpha(130), 0);
-  // Subtle galaxy names remain readable at overview distance (~2200 units) and brighten to 1 when highlighted
-  assert.ok(computeGalaxyAnchorAlpha(2200, false) >= 0.6);
-  assert.equal(computeGalaxyAnchorAlpha(2200, true), 1);
+  // Subtle galaxy names remain readable at overview distance (~3600 units) and brighten to 1 when highlighted
+  assert.ok(computeGalaxyAnchorAlpha(3600, false) >= 0.6);
+  assert.equal(computeGalaxyAnchorAlpha(3600, true), 1);
 });
 
 test('reversible perspective depth trajectory smoothly zooms in (Universe -> Cluster -> Galaxy) and reverses straight out', () => {
@@ -292,8 +352,8 @@ test('angled 3D cousin card slots project cleanly above the Curved 3D Card Arc a
     (b) => b.sourceSubtopicId === gal.id || b.targetSubtopicId === gal.id
   );
 
-  assert.equal(computeGalaxyEntryProximity(550), 0);
-  assert.equal(computeGalaxyEntryProximity(214), 1);
+  assert.equal(computeGalaxyEntryProximity(580), 0);
+  assert.equal(computeGalaxyEntryProximity(206), 1);
 
   const slots = computeTetheredCousinCardSlots(
     layout,

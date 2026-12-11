@@ -601,7 +601,7 @@ const GALAXY_DISC_FRAGMENT_SHADER = /* glsl */ `
     float outerSpiralSanctuaryRing = smoothstep(0.17, 0.46, radial);
     float sanctuaryMask = mix(1.0, outerSpiralSanctuaryRing * 0.92, uEntryProximity);
     float extremeNearSafety = smoothstep(28.0, 75.0, vCamDist);
-    float farFade = 1.0 - smoothstep(5400.0, 7200.0, vCamDist);
+    float farFade = 1.0 - smoothstep(9500.0, 12500.0, vCamDist);
     float radialSoftEdge = 1.0 - smoothstep(0.84, 1.0, radial);
     float alpha = clamp(tex.a * uBaseOpacity * sanctuaryMask * extremeNearSafety * farFade * radialSoftEdge * (1.0 + energy * 0.20), 0.0, 0.96);
 
@@ -687,8 +687,8 @@ const GALAXY_SHEATH_FRAGMENT_SHADER = /* glsl */ `
 
     vec3 finalRgb = rawRgb / (vec3(1.0) + rawRgb * 0.42);
 
-    float innerPart = smoothstep(235.0, 395.0, vCamDist);
-    float farFade = 1.0 - smoothstep(5200.0, 7000.0, vCamDist);
+    float innerPart = smoothstep(225.0, 385.0, vCamDist);
+    float farFade = 1.0 - smoothstep(9500.0, 12500.0, vCamDist);
     float edgeFade = 1.0 - smoothstep(0.76, 1.0, r);
     float alpha = clamp((surgeHalo * 0.68 + spike * 0.45) * activity * innerPart * farFade * edgeFade, 0.0, 0.88);
 
@@ -813,7 +813,7 @@ const GOSSAMER_RIBBON_FRAGMENT_SHADER = /* glsl */ `
     vec3 finalRgb = rawRgb / (vec3(1.0) + rawRgb * 0.48);
 
     float nearPart = smoothstep(32.0, 135.0, vCamDist);
-    float distFade = 1.0 - smoothstep(5200.0, 7000.0, vCamDist);
+    float distFade = 1.0 - smoothstep(9500.0, 12500.0, vCamDist);
     float boostOpacity = mix(uGlobalOpacity, min(0.74, uGlobalOpacity * 1.85 + 0.16), clamp(vMeta.w, 0.0, 1.0));
     float alpha = clamp((baseGlow * 0.70 + harmonicPulse * 0.46) * endFade * nearPart * distFade * boostOpacity, 0.0, 0.84);
 
@@ -842,9 +842,11 @@ const STARFIELD_VERTEX_SHADER = /* glsl */ `
     float dist = max(20.0, -mvPos.z);
 
     float twinkle = 0.84 + 0.16 * sin(uTime * 1.9 + aPhase * 6.28318) * (1.0 - uReducedMotion);
-    vAlpha = twinkle * (1.0 - aBloomSuppress * 0.68);
+    float bloomMask = max(0.0, aBloomSuppress);
+    float bgIsolationMask = clamp(1.0 + min(0.0, aBloomSuppress), 0.0, 1.0);
+    vAlpha = twinkle * (1.0 - bloomMask * 0.72) * bgIsolationMask;
 
-    float ptSize = aSize * uSizeScale * uPixelRatio * (360.0 / dist) * (1.0 + aBloomSuppress * 0.85);
+    float ptSize = aSize * uSizeScale * uPixelRatio * (360.0 / dist) * (1.0 + bloomMask * 0.85);
     gl_PointSize = clamp(ptSize, 1.4, 54.0);
     gl_Position = projectionMatrix * mvPos;
   }
@@ -903,7 +905,7 @@ const NEBULA_CLOUD_FRAGMENT_SHADER = /* glsl */ `
     col = mix(col, vec3(1.0, 0.95, 0.84), clamp((1.0 - radial) * 0.36, 0.0, 0.42));
 
     float innerPart = smoothstep(uInnerClearStart, uInnerClearEnd, vCamDist);
-    float farFade = 1.0 - smoothstep(5400.0, 7400.0, vCamDist);
+    float farFade = 1.0 - smoothstep(9500.0, 12500.0, vCamDist);
     float alpha = clamp(tex.a * uBaseOpacity * innerPart * farFade * (1.0 + uHighlight * 0.28), 0.0, 0.72);
 
     if (alpha < 0.004) discard;
@@ -1117,7 +1119,7 @@ export function createCosmicWebglStage(
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x03060e);
-  scene.fog = new THREE.FogExp2(0x03060e, 0.00011);
+  scene.fog = new THREE.FogExp2(0x03060e, 0.000056);
 
   let envRT: THREE.WebGLRenderTarget | null = null;
   if (!isSoftwareGl) {
@@ -1135,7 +1137,7 @@ export function createCosmicWebglStage(
 
   const initW = Math.max(1, container.clientWidth || 1280);
   const initH = Math.max(1, container.clientHeight || 800);
-  const camera = new THREE.PerspectiveCamera(56, initW / initH, 4, 12000);
+  const camera = new THREE.PerspectiveCamera(56, initW / initH, 4, 20000);
   camera.rotation.order = 'YXZ';
 
   const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -1151,7 +1153,7 @@ export function createCosmicWebglStage(
   const fallbackSkyTex = createProceduralDeepVoidSkyTexture(maxAnisotropy);
   disposableTextures.push(fallbackSkyTex);
 
-  const skyGeo = new THREE.SphereGeometry(6800, 40, 28);
+  const skyGeo = new THREE.SphereGeometry(11500, 40, 28);
   const skyMat = new THREE.MeshBasicMaterial({
     map: fallbackSkyTex,
     color: 0x42536b,
@@ -1166,7 +1168,7 @@ export function createCosmicWebglStage(
   disposableGeometries.push(skyGeo);
   disposableMaterials.push(skyMat);
 
-  const veilGeo = new THREE.SphereGeometry(5600, 32, 22);
+  const veilGeo = new THREE.SphereGeometry(9600, 32, 22);
   const veilMat = new THREE.MeshBasicMaterial({
     map: fallbackSkyTex,
     color: 0x92a8cf,
@@ -1231,6 +1233,7 @@ export function createCosmicWebglStage(
   const carinaTexB = createCarinaAmberPillarTexture(maxAnisotropy, 2);
   disposableTextures.push(carinaTexA, carinaTexB);
 
+  const isPortraitLayout = layout.orientation === 'portrait';
   const pillarPlacements: Array<{
     pos: Vec3;
     sx: number;
@@ -1238,20 +1241,26 @@ export function createCosmicWebglStage(
     rotZ: number;
     tex: THREE.CanvasTexture;
     opacity: number;
-  }> = [
-    // Outer left-flank Carina cliff framing the deep starfield perimeter (matching left edge of IMG_2310)
-    { pos: { x: -2420, y: -60, z: -760 }, sx: 1460, sy: 2550, rotZ: 0.12, tex: carinaTexA, opacity: 0.62 },
-    // Lower-left billowing amber dust cradle
-    { pos: { x: -1920, y: -1260, z: -480 }, sx: 1620, sy: 1380, rotZ: 1.18, tex: carinaTexB, opacity: 0.56 },
-    // Lower-right sculpted Carina pinnacle (matching bottom-right of IMG_2310)
-    { pos: { x: 2040, y: -1220, z: -560 }, sx: 1680, sy: 1440, rotZ: -0.86, tex: carinaTexA, opacity: 0.58 },
-    // Upper-left warm dust overhang
-    { pos: { x: -2280, y: 1180, z: -1020 }, sx: 1450, sy: 1280, rotZ: -0.45, tex: carinaTexB, opacity: 0.48 },
-    // Far right outer horizon dust spire
-    { pos: { x: 2560, y: 160, z: -960 }, sx: 1320, sy: 2100, rotZ: 2.85, tex: carinaTexB, opacity: 0.50 },
-    // Deep rear cosmic horizon cradle when looking around 360°
-    { pos: { x: 240, y: -1350, z: 2450 }, sx: 1950, sy: 1400, rotZ: 1.55, tex: carinaTexA, opacity: 0.48 },
-  ];
+  }> = isPortraitLayout
+    ? [
+        // Portrait mobile Carina amber cliffs framing top-left, top-right, left flank, and lower corners
+        // while keeping the central vertical cluster spine crisp and dark!
+        { pos: { x: -870, y: 1460, z: -720 }, sx: 1180, sy: 1620, rotZ: -0.28, tex: carinaTexA, opacity: 0.56 },
+        { pos: { x: 990, y: 1580, z: -840 }, sx: 1140, sy: 1480, rotZ: -2.45, tex: carinaTexB, opacity: 0.46 },
+        { pos: { x: -1010, y: -110, z: -640 }, sx: 940, sy: 1860, rotZ: 0.14, tex: carinaTexB, opacity: 0.50 },
+        { pos: { x: -800, y: -1580, z: -560 }, sx: 1280, sy: 1320, rotZ: 1.12, tex: carinaTexA, opacity: 0.56 },
+        { pos: { x: 930, y: -1540, z: -620 }, sx: 1260, sy: 1340, rotZ: -0.88, tex: carinaTexB, opacity: 0.52 },
+        { pos: { x: 120, y: -1250, z: 2650 }, sx: 1750, sy: 1320, rotZ: 1.55, tex: carinaTexA, opacity: 0.44 },
+      ]
+    : [
+        // Widescreen desktop Carina perimeter cliffs scaled proportionally for the spacious overview camera
+        { pos: { x: -3520, y: -90, z: -980 }, sx: 2120, sy: 3700, rotZ: 0.12, tex: carinaTexA, opacity: 0.62 },
+        { pos: { x: -2790, y: -1830, z: -620 }, sx: 2350, sy: 2000, rotZ: 1.18, tex: carinaTexB, opacity: 0.56 },
+        { pos: { x: 2960, y: -1770, z: -740 }, sx: 2440, sy: 2090, rotZ: -0.86, tex: carinaTexA, opacity: 0.58 },
+        { pos: { x: -3310, y: 1710, z: -1360 }, sx: 2100, sy: 1860, rotZ: -0.45, tex: carinaTexB, opacity: 0.48 },
+        { pos: { x: 3720, y: 230, z: -1280 }, sx: 1920, sy: 3050, rotZ: 2.85, tex: carinaTexB, opacity: 0.50 },
+        { pos: { x: 340, y: -1950, z: 3650 }, sx: 2820, sy: 2040, rotZ: 1.55, tex: carinaTexA, opacity: 0.48 },
+      ];
 
   for (const pp of pillarPlacements) {
     const pMat = new THREE.MeshBasicMaterial({
@@ -1266,7 +1275,7 @@ export function createCosmicWebglStage(
     disposableMaterials.push(pMat);
     const pMesh = new THREE.Mesh(sharedPlaneGeo, pMat);
     pMesh.position.set(pp.pos.x, pp.pos.y, pp.pos.z);
-    pMesh.lookAt(0, 40, 900);
+    pMesh.lookAt(0, 40, 1400);
     pMesh.rotateZ(pp.rotZ);
     pMesh.scale.set(pp.sx, pp.sy, 1);
     pMesh.renderOrder = -16;
@@ -1293,7 +1302,7 @@ export function createCosmicWebglStage(
     const u = deterministicSeed01(i, 1) * 2 - 1;
     const theta = deterministicSeed01(i, 2) * Math.PI * 2;
     const sqrtOneMinusU2 = Math.sqrt(Math.max(0, 1 - u * u));
-    const r = 680 + Math.pow(deterministicSeed01(i, 3), 0.78) * 4450;
+    const r = 820 + Math.pow(deterministicSeed01(i, 3), 0.78) * 6900;
 
     bgPositions[i * 3] = r * sqrtOneMinusU2 * Math.cos(theta);
     bgPositions[i * 3 + 1] = r * u;
@@ -1418,7 +1427,7 @@ export function createCosmicWebglStage(
     disposableMaterials.push(matOuter);
 
     const planeA = new THREE.Mesh(sharedPlaneGeo, matOuter);
-    planeA.scale.set(820, 720, 1);
+    planeA.scale.set(isPortraitLayout ? 610 : 920, isPortraitLayout ? 510 : 800, 1);
     planeA.rotation.z = i * 0.7;
     planeA.renderOrder = -8;
     group.add(planeA);
@@ -1508,7 +1517,7 @@ export function createCosmicWebglStage(
     });
     disposableMaterials.push(discMat, sheathMat);
 
-    const discScale = 152 + (i % 3) * 18;
+    const discScale = (isPortraitLayout ? 108 : 134) + (i % 3) * (isPortraitLayout ? 11 : 14);
     const spiralDisc = new THREE.Mesh(sharedPlaneGeo, discMat);
     spiralDisc.scale.set(discScale, discScale, 1);
     spiralDisc.rotation.z = deterministicSeed01(i, 31) * Math.PI * 2;
@@ -1517,12 +1526,12 @@ export function createCosmicWebglStage(
 
     // Silky Cosmic-Web Gossamer Sheath wrapping the galaxy & surging outward on highlight!
     const sheathMesh = new THREE.Mesh(sharedPlaneGeo, sheathMat);
-    sheathMesh.scale.set(discScale * 1.82, discScale * 1.82, 1);
+    sheathMesh.scale.set(discScale * 1.64, discScale * 1.64, 1);
     sheathMesh.renderOrder = -3;
     group.add(sheathMesh);
 
     const proxy = new THREE.Mesh(proxySphereGeo, proxyInvisibleMat);
-    proxy.scale.setScalar(96);
+    proxy.scale.setScalar(isPortraitLayout ? 82 : 98);
     proxy.layers.set(1);
     proxy.userData = {
       hit: {
@@ -2270,9 +2279,10 @@ export function createCosmicWebglStage(
         }
       }
 
-      const isCompact = camera.aspect < 0.9;
+      const isCompact = camera.aspect < 0.95;
       let minGalDistSq = Infinity;
       let nearestGalId: string | null = null;
+      let focusedGalEntryProx = 0;
 
       for (let i = 0; i < galaxyVisuals.length; i++) {
         const gv = galaxyVisuals[i];
@@ -2287,6 +2297,9 @@ export function createCosmicWebglStage(
         }
         const galDist = Math.sqrt(dSq);
         const entryProx = computeGalaxyEntryProximity(galDist, isCompact);
+        if (currentHighlight.focusedGalaxyId === gv.id) {
+          focusedGalEntryProx = entryProx;
+        }
 
         if (!reducedMotion) {
           gv.spinDisc.rotation.z += gv.spinSpeed * dt;
@@ -2298,49 +2311,87 @@ export function createCosmicWebglStage(
           ? gv.targetCousinFlare
           : damp(gv.currentCousinFlare, gv.targetCousinFlare, 8.5, dt);
 
-        // Expand entered galaxy's outer spiral arms & dark dust lanes smoothly around the camera frustum
-        // while gently opening edge-on discs into an enveloping spiral sanctuary around the 3D Card Arc!
-        const dynDiscScale = gv.baseDiscScale * (1 + entryProx * 2.65);
+        // Expand the entered galaxy's spiral arms & dark dust lanes generously around the camera
+        // so Odie unmistakably dives deep into THAT specific galaxy before its cards unfurl!
+        const dynDiscScale = gv.baseDiscScale * (1 + entryProx * 3.85);
         gv.spinDisc.scale.set(dynDiscScale, dynDiscScale, 1);
         if (entryProx > 0.001) {
-          _tmpGalaxyQuat.copy(gv.restQuat).slerp(gv.sanctuaryQuat, entryProx * 0.72);
+          _tmpGalaxyQuat.copy(gv.restQuat).slerp(gv.sanctuaryQuat, entryProx * 0.78);
           gv.group.quaternion.copy(_tmpGalaxyQuat);
         } else {
           gv.group.quaternion.copy(gv.restQuat);
         }
 
-        gv.discMat.uniforms.uEntryProximity.value = entryProx;
+        // Keep golden core luminous during inward flight and hollow the inner sanctuary right on deep entry
+        gv.discMat.uniforms.uEntryProximity.value = Math.pow(entryProx, 1.32);
         gv.discMat.uniforms.uHighlight.value = gv.currentHighlight;
         gv.discMat.uniforms.uCousinFlare.value = gv.currentCousinFlare;
         gv.discMat.uniforms.uTime.value = timeSec;
-
-        gv.sheathMat.uniforms.uSheathSurge.value = gv.currentHighlight;
-        gv.sheathMat.uniforms.uCousinFlare.value = gv.currentCousinFlare;
         gv.sheathMat.uniforms.uTime.value = timeSec;
         gv.sheathMat.uniforms.uReducedMotion.value = rmVal;
       }
 
       const minGalDist = Math.sqrt(minGalDistSq);
+      const nearestEntryProx = computeGalaxyEntryProximity(minGalDist, isCompact);
+
+      // Identify the single specific galaxy being flown into or inhabited so neighboring galaxies
+      // smoothly recede and never photobomb behind the target galaxy's card sanctuary!
+      const specificTargetGalId =
+        currentHighlight.focusedGalaxyId ??
+        (nearestEntryProx > 0.05 ? nearestGalId : null);
+      const flightFocusIso =
+        currentHighlight.focusedGalaxyId &&
+        typeof currentHighlight.inwardFlightProgress01 === 'number'
+          ? smoothstep(0.18, 0.78, currentHighlight.inwardFlightProgress01)
+          : 0;
+      const targetSpatialProx =
+        currentHighlight.focusedGalaxyId === specificTargetGalId && currentHighlight.focusedGalaxyId
+          ? Math.max(focusedGalEntryProx, flightFocusIso)
+          : nearestEntryProx;
+      const isolation01 = specificTargetGalId ? clamp(targetSpatialProx, 0, 1) : 0;
+
+      const isComparing = Boolean(currentHighlight.pulledCousinStarId);
+      const nonTargetOpacity = isComparing
+        ? 0.05
+        : 0.96 * (1 - clamp(isolation01 * 1.05, 0, 0.92));
+      const targetSanctuaryOpacity = isComparing ? 0.78 : 0.95;
+
+      for (let i = 0; i < galaxyVisuals.length; i++) {
+        const gv = galaxyVisuals[i];
+        const isSpecificTarget = gv.id === specificTargetGalId;
+        gv.discMat.uniforms.uBaseOpacity.value = isSpecificTarget
+          ? targetSanctuaryOpacity
+          : nonTargetOpacity;
+
+        const nonTargetSheathDamp = isSpecificTarget ? 1 : 1 - isolation01 * 0.92;
+        gv.sheathMat.uniforms.uSheathSurge.value = gv.currentHighlight * nonTargetSheathDamp;
+        gv.sheathMat.uniforms.uCousinFlare.value = gv.currentCousinFlare * nonTargetSheathDamp;
+      }
 
       const bloomArr = lessonBloomAttr.array as Float32Array;
       let bloomDirty = false;
       for (let i = 0; i < layout.stars.length; i++) {
         const s = layout.stars[i];
-        const dx = s.position.x - cam.pos.x;
-        const dy = s.position.y - cam.pos.y;
-        const dz = s.position.z - cam.pos.z;
-        const distSq = dx * dx + dy * dy + dz * dz;
         let nextBloom = 0;
-        if (distSq < 360 * 360) {
-          const homeGal = layout.galaxyById[s.galaxyId];
-          const distToHomeGalaxy = homeGal
-            ? vec3Distance(cam.pos, homeGal.position)
-            : undefined;
-          nextBloom = computeStarMonolithBloom(Math.sqrt(distSq), {
-            distToHomeGalaxy,
-            isCompactViewport: isCompact,
-            inwardFlightProgress01: currentHighlight.inwardFlightProgress01,
-          });
+        if (specificTargetGalId && s.galaxyId !== specificTargetGalId && isolation01 > 0.12) {
+          // Negative value dims background stars belonging to non-target galaxies during deep galaxy dive
+          nextBloom = -clamp(isolation01 * 0.92, 0, 0.92);
+        } else {
+          const dx = s.position.x - cam.pos.x;
+          const dy = s.position.y - cam.pos.y;
+          const dz = s.position.z - cam.pos.z;
+          const distSq = dx * dx + dy * dy + dz * dz;
+          if (distSq < 330 * 330) {
+            const homeGal = layout.galaxyById[s.galaxyId];
+            const distToHomeGalaxy = homeGal
+              ? vec3Distance(cam.pos, homeGal.position)
+              : undefined;
+            nextBloom = computeStarMonolithBloom(Math.sqrt(distSq), {
+              distToHomeGalaxy,
+              isCompactViewport: isCompact,
+              inwardFlightProgress01: currentHighlight.inwardFlightProgress01,
+            });
+          }
         }
         if (Math.abs(bloomArr[i] - nextBloom) > 0.015) {
           bloomArr[i] = nextBloom;
@@ -2351,46 +2402,30 @@ export function createCosmicWebglStage(
         lessonBloomAttr.needsUpdate = true;
       }
 
-      // Ensure the Warm Golden Sequential Lesson Path automatically threads the nearest galaxy
-      // once Odie enters its sanctuary (< 325 units), even during free-flight!
+      // Ensure the Warm Golden Sequential Lesson Path threads only the specific entered galaxy
       const desiredGoldenGal =
         currentHighlight.focusedGalaxyId ??
-        (minGalDist < 325 ? nearestGalId : null);
+        (minGalDist < (isCompact ? 310 : 285) ? nearestGalId : null);
       rebuildGoldenSequencePathIfNeeded(desiredGoldenGal);
 
-      const isComparing = Boolean(currentHighlight.pulledCousinStarId);
-      const cardScaleBlend = 1 - clamp((minGalDist - 220) / 145, 0, 1);
-      const clusterScaleBlend = 1 - clamp((minGalDist - 460) / 480, 0, 1);
-
-      // Dim distant background galaxies gently when settled inside a galaxy while keeping the
-      // entered galaxy's soft outer spiral arms, dark dust lanes, and star knots lushly visible!
-      const bgGalaxyOpacity = isComparing
-        ? 0.20
-        : 0.96 * (1 - cardScaleBlend * 0.58);
-      const enteredHaloOpacity = isComparing ? 0.78 : 0.94;
-      for (let i = 0; i < galaxyVisuals.length; i++) {
-        const gv = galaxyVisuals[i];
-        const entryProx = gv.discMat.uniforms.uEntryProximity.value as number;
-        const keepHalo = smoothstep(0.06, 0.52, entryProx);
-        gv.discMat.uniforms.uBaseOpacity.value =
-          bgGalaxyOpacity + (enteredHaloOpacity - bgGalaxyOpacity) * keepHalo;
-      }
+      const cardScaleBlend = 1 - clamp((minGalDist - 220) / 115, 0, 1);
+      const clusterScaleBlend = 1 - clamp((minGalDist - 480) / 520, 0, 1);
 
       const clusterStreamOpacity = isComparing
-        ? 0.04
-        : 0.29 - clusterScaleBlend * 0.08 - cardScaleBlend * 0.15;
+        ? 0.03
+        : (0.29 - clusterScaleBlend * 0.08) * (1 - isolation01 * 0.82);
       const galaxyStreamOpacity = isComparing
-        ? 0.06
-        : 0.12 + clusterScaleBlend * 0.24 - cardScaleBlend * 0.16;
+        ? 0.05
+        : (0.12 + clusterScaleBlend * 0.24) * (1 - isolation01 * 0.72);
 
       clusterRibbonBundle.mesh.material.uniforms.uGlobalOpacity.value = clamp(
         clusterStreamOpacity,
-        0.04,
+        0.03,
         0.46
       );
       galaxyRibbonBundle.mesh.material.uniforms.uGlobalOpacity.value = clamp(
         galaxyStreamOpacity,
-        0.05,
+        0.04,
         0.44
       );
 
