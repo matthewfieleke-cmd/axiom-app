@@ -6,10 +6,13 @@ import {
   computeClusterAnchorAlpha,
   computeCosmicDepthProgress,
   computeGalaxyAnchorAlpha,
+  computeGalaxyEntryProximity,
   computeGalaxyVantagePose,
   computeOffscreenClusterBeacons,
   computeReversiblePerspectivePoseAtDepth,
+  computeSideBySideComparisonPose,
   computeStarMonolithBloom,
+  computeTetheredCousinCardSlots,
   createCosmicFlightCamera,
   createOdieCosmicWingState,
   engageStrandRideAutopilot,
@@ -100,14 +103,33 @@ test('60 galaxies exhibit varied 3D inclinations, morphologies, and Curved 3D Sp
   }
 });
 
-test('continuous 3-scale LOD transitions smoothly and supports overview subtle galaxy labels', () => {
-  assert.equal(computeStarMonolithBloom(450), 0);
-  const midBloom = computeStarMonolithBloom(320);
-  assert.ok(midBloom > 0.15 && midBloom < 0.85);
-  assert.equal(computeStarMonolithBloom(180), 1);
+test('true galactic entry threshold delays 3D card bloom until halfway between outer spiral arms and golden core', () => {
+  // Outside the galaxy's outer spiral arms (>= 305 units), cards remain 0% bloom (pure twinkling stars!)
+  assert.equal(computeStarMonolithBloom(430), 0);
+  assert.equal(computeStarMonolithBloom(320), 0);
+
+  // Halfway between outer spiral arms and warm golden core (~266 units), cards blossom smoothly (~0.5)
+  const midBloom = computeStarMonolithBloom(266);
+  assert.ok(midBloom > 0.35 && midBloom < 0.65, `Expected halfway bloom ~0.5, got ${midBloom}`);
+
+  // During active inward flight from outside, cards stay 0% through outer approach (0..0.66)
+  assert.equal(
+    computeStarMonolithBloom(220, { inwardFlightProgress01: 0.55 }),
+    0
+  );
+  assert.ok(
+    computeStarMonolithBloom(214, { inwardFlightProgress01: 0.82 }) > 0.35
+  );
+  assert.equal(
+    computeStarMonolithBloom(214, {
+      distToHomeGalaxy: 214,
+      inwardFlightProgress01: 1,
+    }),
+    1
+  );
 
   let prev = 0;
-  for (let dist = 390; dist >= 250; dist -= 10) {
+  for (let dist = 310; dist >= 210; dist -= 10) {
     const curr = computeStarMonolithBloom(dist);
     assert.ok(curr >= prev);
     prev = curr;
@@ -250,3 +272,76 @@ test('6-DOF free-flight camera, strand-ride autopilot, beacons, and Odie wing ha
   }
   assert.ok(wings.alpha < 0.02);
 });
+
+test('angled 3D cousin card slots project cleanly above the Curved 3D Card Arc and every bridge carries a spelled-out explanation', () => {
+  const layout = getCosmicUniverseLayout();
+
+  // Every single bridge in the 330+ graph has distinct, spelled-out sharedPrinciple and plain-English explanation
+  for (const br of layout.graph.bridges) {
+    assert.ok(br.bridgeTitle.length >= 4, `Bridge ${br.id} missing bridgeTitle`);
+    assert.ok(br.sharedPrinciple.length >= 8, `Bridge ${br.id} missing sharedPrinciple`);
+    assert.ok(
+      br.explanation.length >= 24,
+      `Bridge ${br.id} explanation too short: "${br.explanation}"`
+    );
+  }
+
+  const gal = layout.galaxies.find((g) => g.crossBridgeCount >= 3)!;
+  const heroStar = layout.starById[gal.starIds[0]];
+  const galBridges = layout.graph.bridges.filter(
+    (b) => b.sourceSubtopicId === gal.id || b.targetSubtopicId === gal.id
+  );
+
+  assert.equal(computeGalaxyEntryProximity(550), 0);
+  assert.equal(computeGalaxyEntryProximity(214), 1);
+
+  const slots = computeTetheredCousinCardSlots(
+    layout,
+    gal,
+    heroStar,
+    galBridges,
+    false
+  );
+  assert.ok(slots.length >= 2 && slots.length <= 3);
+
+  const galCam = createCosmicFlightCamera(layout, {
+    initialSubtopicId: gal.id,
+    isCompactViewport: false,
+    viewportAspect: 1440 / 900,
+  });
+  const heroProj = projectCosmicPointToScreen(heroStar.position, galCam, 1440, 900);
+
+  const slotScreens = slots.map((slot) =>
+    projectCosmicPointToScreen(slot.tetherWorldPos, galCam, 1440, 900)
+  );
+  for (let i = 0; i < slotScreens.length; i++) {
+    const sp = slotScreens[i];
+    assert.equal(sp.inFront, true);
+    // Tethered 3D cousin cards sit cleanly below the top bar (> 110px) and above the sequential hero card!
+    assert.ok(
+      sp.sy >= 110 && sp.sy <= heroProj.sy - 140,
+      `Cousin slot ${i} sy=${sp.sy.toFixed(1)} should sit cleanly above hero card sy=${heroProj.sy.toFixed(1)}`
+    );
+    for (let j = i + 1; j < slotScreens.length; j++) {
+      const dx = Math.abs(sp.sx - slotScreens[j].sx);
+      assert.ok(dx >= 230, `Cousin cards ${i} and ${j} too close horizontally: ${dx.toFixed(1)}px`);
+    }
+  }
+
+  // Side-by-side comparison places home card on the left and pulled cousin card on the right cleanly in view
+  const pairPose = computeSideBySideComparisonPose(gal, heroStar, galCam.yaw, false);
+  const pairCam = {
+    ...galCam,
+    pos: pairPose.camPos,
+    yaw: pairPose.yaw,
+    pitch: pairPose.pitch,
+  };
+  const leftProj = projectCosmicPointToScreen(pairPose.homeSlotPos, pairCam, 1440, 900);
+  const rightProj = projectCosmicPointToScreen(pairPose.cousinSlotPos, pairCam, 1440, 900);
+  assert.ok(leftProj.inFront && rightProj.inFront);
+  assert.ok(
+    rightProj.sx - leftProj.sx >= 240 && rightProj.sx - leftProj.sx <= 380,
+    `Expected comfortable side-by-side horizontal separation, got ${(rightProj.sx - leftProj.sx).toFixed(1)}px`
+  );
+});
+

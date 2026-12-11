@@ -400,10 +400,10 @@ export function getCosmicUniverseLayout(): CosmicUniverseLayout {
 
       // Arrange Lesson Stars along Odyssey's signature Curved 3D Spatial Room Arc
       // centered around the galaxy's interior vantage perch so cards wrap around Odie cleanly!
-      const arcStandOff = 208;
+      const arcStandOff = 206;
       const arcVantageOrigin = vec3Add(galaxyPos, vec3Scale(approachNormal, arcStandOff));
-      const totalArcSweepRad = clamp(0.32 * Math.max(1, starCount - 1), 0.72, 1.84);
-      const galleryRadius = 208;
+      const totalArcSweepRad = clamp(0.212 * Math.max(1, starCount - 1), 0.64, 1.26);
+      const galleryRadius = 204;
 
       const galaxyBridges = bridgesByGalaxy.get(subId) ?? [];
       lessonIds.forEach((lessonId, sIdx) => {
@@ -761,11 +761,11 @@ export function computeGalaxyVantagePose(
   referenceYaw = 0,
   isCompactViewport = false
 ): { pos: Vec3; lookAt: Vec3; yaw: number; pitch: number } {
-  const standOff = isCompactViewport ? 252 : 214;
+  const standOff = isCompactViewport ? 256 : 220;
   const pos = vec3Add(galaxy.position, vec3Scale(galaxy.approachNormal, standOff));
   const lookAt = vec3Add(
     galaxy.position,
-    vec3Scale(galaxy.galleryRight, isCompactViewport ? 6 : 12)
+    vec3Scale(galaxy.galleryRight, isCompactViewport ? 4 : 6)
   );
   const angles = computeLookAnglesFromEyeToTarget(pos, lookAt, referenceYaw);
   return { pos, lookAt, ...angles };
@@ -869,8 +869,8 @@ export function computeCosmicDepthProgress(
   );
 
   if (ctx.nearestGalaxyDist <= 610) {
-    // Map [610 .. 220] -> [0.5 .. 1.0]
-    const tGal = 1 - clamp((ctx.nearestGalaxyDist - 220) / (610 - 220), 0, 1);
+    // Map [610 .. 245] -> [0.5 .. 1.0] so settled galaxy card views reach 1.0 cleanly
+    const tGal = 1 - clamp((ctx.nearestGalaxyDist - 245) / (610 - 245), 0, 1);
     return Number((0.5 + tGal * 0.5).toFixed(4));
   }
 
@@ -1453,14 +1453,297 @@ export function resolveFlightReticleHeading(
   };
 }
 
+export interface StarMonolithBloomOptions {
+  distToHomeGalaxy?: number;
+  isCompactViewport?: boolean;
+  /**
+   * Normalized [0..1] progress of an active inward galaxy/strand autopilot flight from outside.
+   * Keeps stars as twinkling jewels while flying through outer approach, blossoming smoothly
+   * halfway between crossing the outer spiral arms and entering the warm golden core.
+   */
+  inwardFlightProgress01?: number | null;
+}
+
+/**
+ * Continuous [0..1] measure of how deeply Odie has crossed into a galaxy's outer spiral
+ * arms and golden core sanctuary:
+ *   • 0.0 outside the galaxy approach envelope (> 500 units)
+ *   • ~0.5 crossing through the expanding outer spiral arms (~340 units)
+ *   • 1.0 settled inside the galaxy's card sanctuary (<= 235 desktop / <= 268 mobile)
+ */
+export function computeGalaxyEntryProximity(
+  distToGalaxyCenter: number,
+  isCompactViewport = false
+): number {
+  const innerSettled = isCompactViewport ? 268 : 235;
+  const outerEnvelope = isCompactViewport ? 520 : 490;
+  return Number((1 - smoothstep(innerSettled, outerEnvelope, distToGalaxyCenter)).toFixed(4));
+}
+
 /**
  * Smooth continuous bloom alpha [0..1] for how fully a star has morphed from a
  * sparkling WebGL star jewel into a full 3D Glass-Stone Monolith Card.
+ *
+ * Tuned so cards do NOT pop up prematurely outside the galaxy: lessons stay pure twinkling
+ * stars while Odie approaches and enters the outer spiral arms, blossoming smoothly halfway
+ * between the outer spiral arms and the warm golden core before reaching 1.0 at the perch.
  */
-export function computeStarMonolithBloom(distToCamera: number): number {
-  const farBloom = 1 - smoothstep(276, 435, distToCamera);
+export function computeStarMonolithBloom(
+  distToCamera: number,
+  options?: StarMonolithBloomOptions
+): number {
+  const compact = Boolean(options?.isCompactViewport);
+  const innerFull = compact ? 262 : 230;
+  const outerStart = compact ? 334 : 302;
+  const farBloom = 1 - smoothstep(innerFull, outerStart, distToCamera);
   const nearGuard = smoothstep(26, 52, distToCamera);
-  return Number((farBloom * nearGuard).toFixed(4));
+
+  let galaxyEnvelopeGate = 1;
+  if (typeof options?.distToHomeGalaxy === 'number') {
+    const galInner = compact ? 264 : 232;
+    const galOuter = compact ? 338 : 306;
+    galaxyEnvelopeGate = 1 - smoothstep(galInner, galOuter, options.distToHomeGalaxy);
+  }
+
+  let flightThresholdGate = 1;
+  if (
+    typeof options?.inwardFlightProgress01 === 'number' &&
+    Number.isFinite(options.inwardFlightProgress01)
+  ) {
+    flightThresholdGate = smoothstep(0.68, 0.95, options.inwardFlightProgress01);
+  }
+
+  return Number(
+    (farBloom * nearGuard * galaxyEnvelopeGate * flightThresholdGate).toFixed(4)
+  );
+}
+
+export interface TetheredCousinCardSlot {
+  bridge: ConceptBridgeEdge;
+  homeStar: CosmicStarNode;
+  cousinStar: CosmicStarNode;
+  cousinSubjectId: SubjectId;
+  cousinGalaxyId: string;
+  slotIndex: number;
+  totalSlots: number;
+  /** 3D world position of the Angled 3D Cousin Card tethered above/flanking the Curved 3D Card Arc. */
+  tetherWorldPos: Vec3;
+  /** Quadratic Bezier control point for the luminous two-color gossamer strand from homeStar to tetherWorldPos. */
+  tetherCtrlPos: Vec3;
+  /** Continuation point extending from tetherWorldPos toward the distant cousin galaxy in open space. */
+  outwardContinuationPos: Vec3;
+  /** Subtle 3D perspective inward yaw tilt (degrees) so the Cousin Card faces Odie at an angle. */
+  tiltYawDeg: number;
+  /** Subtle 3D perspective pitch tilt (degrees). */
+  tiltPitchDeg: number;
+}
+
+/**
+ * Computes non-overlapping 3D world positions and perspective tilts for up to 3 Angled 3D Cousin Cards
+ * (up to 2 on narrow portrait mobile) tethered on outgoing gossamer light strands above the active
+ * Curved 3D Spatial Room Card Arc inside a galaxy.
+ */
+export function computeTetheredCousinCardSlots(
+  layout: CosmicUniverseLayout,
+  galaxy: CosmicGalaxyNode,
+  focusedStar: CosmicStarNode | null,
+  bridges: ConceptBridgeEdge[],
+  isCompactViewport = false
+): TetheredCousinCardSlot[] {
+  const maxSlots = isCompactViewport ? 2 : 3;
+  const anchorStar =
+    focusedStar ??
+    (galaxy.starIds[0] ? layout.starById[galaxy.starIds[0]] : null);
+  if (!anchorStar) return [];
+
+  const resolvedPairs: Array<{
+    bridge: ConceptBridgeEdge;
+    homeStar: CosmicStarNode;
+    cousinStar: CosmicStarNode;
+    cousinSubjectId: SubjectId;
+    cousinGalaxyId: string;
+  }> = [];
+  const seenCousinLessons = new Set<string>();
+
+  for (const br of bridges) {
+    if (resolvedPairs.length >= maxSlots) break;
+    const fromSource =
+      br.sourceLessonId === anchorStar.id ||
+      (br.targetLessonId !== anchorStar.id && br.sourceSubtopicId === galaxy.id);
+    const homeStar =
+      layout.starById[fromSource ? br.sourceLessonId : br.targetLessonId] ?? anchorStar;
+    const cousinStar =
+      layout.starById[fromSource ? br.targetLessonId : br.sourceLessonId];
+    if (!cousinStar || cousinStar.id === homeStar.id) continue;
+    if (seenCousinLessons.has(cousinStar.id)) continue;
+    seenCousinLessons.add(cousinStar.id);
+
+    resolvedPairs.push({
+      bridge: br,
+      homeStar,
+      cousinStar,
+      cousinSubjectId: fromSource ? br.targetSubjectId : br.sourceSubjectId,
+      cousinGalaxyId: fromSource ? br.targetSubtopicId : br.sourceSubtopicId,
+    });
+  }
+
+  const totalSlots = resolvedPairs.length;
+  if (totalSlots === 0) return [];
+
+  // Center the upper cousin halo gently above the sanctuary so all tethered Cousin Cards stay inside the viewport
+  const anchorBlend = isCompactViewport ? 0.2 : 0.28;
+  const baseOrigin: Vec3 = {
+    x: lerp(galaxy.position.x, anchorStar.position.x, anchorBlend),
+    y: lerp(galaxy.position.y, anchorStar.position.y, anchorBlend),
+    z: lerp(galaxy.position.z, anchorStar.position.z, anchorBlend),
+  };
+
+  return resolvedPairs.map((item, idx) => {
+    let u = 0;
+    if (totalSlots === 1) {
+      u = isCompactViewport ? -0.08 : 0.14;
+    } else if (totalSlots === 2) {
+      u = idx === 0 ? -0.5 : 0.5;
+    } else {
+      u = idx - 1; // -1, 0, +1
+    }
+
+    const lateralSpan = isCompactViewport
+      ? totalSlots === 2
+        ? 46
+        : 32
+      : totalSlots === 2
+        ? 122
+        : 84;
+    const mobileLeftShift = isCompactViewport ? -8 : 0;
+    const lateralOffset = u * lateralSpan + mobileLeftShift;
+    const verticalOffset = (isCompactViewport ? 66 : 64) - Math.abs(u) * 6;
+    const depthOffset = -12 - Math.abs(u) * 8;
+
+    const tetherWorldPos: Vec3 = {
+      x:
+        baseOrigin.x +
+        galaxy.galleryRight.x * lateralOffset +
+        galaxy.galleryUp.x * verticalOffset +
+        galaxy.approachNormal.x * depthOffset,
+      y:
+        baseOrigin.y +
+        galaxy.galleryRight.y * lateralOffset +
+        galaxy.galleryUp.y * verticalOffset +
+        galaxy.approachNormal.y * depthOffset,
+      z:
+        baseOrigin.z +
+        galaxy.galleryRight.z * lateralOffset +
+        galaxy.galleryUp.z * verticalOffset +
+        galaxy.approachNormal.z * depthOffset,
+    };
+
+    const mid = vec3Scale(vec3Add(item.homeStar.position, tetherWorldPos), 0.5);
+    const tetherCtrlPos: Vec3 = vec3Add(
+      mid,
+      vec3Add(
+        vec3Scale(galaxy.galleryUp, 14),
+        vec3Scale(galaxy.galleryRight, lateralOffset * 0.22)
+      )
+    );
+
+    const toDistantCousin = vec3Normalize(
+      vec3Sub(item.cousinStar.position, tetherWorldPos)
+    );
+    const outwardDir = vec3Normalize({
+      x: toDistantCousin.x * 0.55 + galaxy.galleryUp.x * 0.35 - galaxy.approachNormal.x * 0.4,
+      y: toDistantCousin.y * 0.55 + galaxy.galleryUp.y * 0.35 - galaxy.approachNormal.y * 0.4,
+      z: toDistantCousin.z * 0.55 + galaxy.galleryUp.z * 0.35 - galaxy.approachNormal.z * 0.4,
+    });
+    const outwardContinuationPos = vec3Add(tetherWorldPos, vec3Scale(outwardDir, 155));
+
+    const tiltYawDeg =
+      totalSlots === 1
+        ? isCompactViewport
+          ? 8
+          : -12
+        : clamp(-u * 16, -17, 17);
+    const tiltPitchDeg = 6;
+
+    return {
+      ...item,
+      slotIndex: idx,
+      totalSlots,
+      tetherWorldPos,
+      tetherCtrlPos,
+      outwardContinuationPos,
+      tiltYawDeg,
+      tiltPitchDeg,
+    };
+  });
+}
+
+/**
+ * Computes symmetric side-by-side 3D world positions and camera framing when a learner clicks
+ * an Angled 3D Cousin Card to pull it beside the focused home lesson card for comparison.
+ */
+export function computeSideBySideComparisonPose(
+  galaxy: CosmicGalaxyNode,
+  homeStar: CosmicStarNode,
+  referenceYaw = 0,
+  isCompactViewport = false
+): {
+  homeSlotPos: Vec3;
+  cousinSlotPos: Vec3;
+  pairMidpoint: Vec3;
+  camPos: Vec3;
+  lookAt: Vec3;
+  yaw: number;
+  pitch: number;
+} {
+  const halfGap = isCompactViewport ? 22 : 38;
+  const mobileShift = 0;
+  // Lift the paired 3D cards gently (+12 units) so the spelled-out connection bridge below has generous clearance
+  const centerAnchor = vec3Add(
+    lerpVec3(galaxy.position, homeStar.position, isCompactViewport ? 0.22 : 0.34),
+    vec3Add(
+      vec3Scale(galaxy.galleryUp, isCompactViewport ? 16 : 12),
+      vec3Scale(galaxy.galleryRight, mobileShift)
+    )
+  );
+
+  const homeSlotPos = vec3Add(
+    centerAnchor,
+    vec3Scale(galaxy.galleryRight, -halfGap)
+  );
+  const cousinSlotPos = vec3Add(
+    centerAnchor,
+    vec3Scale(galaxy.galleryRight, halfGap)
+  );
+  const pairMidpoint = vec3Scale(vec3Add(homeSlotPos, cousinSlotPos), 0.5);
+  const standOff = isCompactViewport ? 256 : 212;
+  const camPos = vec3Add(
+    pairMidpoint,
+    vec3Scale(galaxy.approachNormal, standOff)
+  );
+  // Aim gaze slightly below pairMidpoint so the side-by-side cards sit comfortably in the upper-center sanctuary
+  const lookAt = vec3Add(
+    pairMidpoint,
+    vec3Scale(galaxy.galleryUp, isCompactViewport ? -10 : -8)
+  );
+  const angles = computeLookAnglesFromEyeToTarget(camPos, lookAt, referenceYaw);
+
+  return {
+    homeSlotPos,
+    cousinSlotPos,
+    pairMidpoint,
+    camPos,
+    lookAt,
+    ...angles,
+  };
+}
+
+function lerpVec3(a: Vec3, b: Vec3, t: number): Vec3 {
+  return {
+    x: lerp(a.x, b.x, t),
+    y: lerp(a.y, b.y, t),
+    z: lerp(a.z, b.z, t),
+  };
 }
 
 export function computeClusterAnchorAlpha(distToCamera: number): number {

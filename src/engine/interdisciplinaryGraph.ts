@@ -690,21 +690,45 @@ export function getInterdisciplinaryGraph(): InterdisciplinaryGraph {
       if (conn.targetSubjectId === lesson.subjectId) continue;
 
       let targetLessonId = conn.targetLessonId;
-      if (!targetLessonId || !lessonToSubtopic.has(targetLessonId)) {
+      let resolvedTargetLesson: Lesson | undefined = targetLessonId
+        ? getLessonById(targetLessonId)
+        : undefined;
+      if (!targetLessonId || !lessonToSubtopic.has(targetLessonId) || !resolvedTargetLesson) {
         const resolved = resolveBestTargetLesson(
           conn.targetSubjectId,
           conn.targetConcept,
           conn.bridgeTitle
         );
         targetLessonId = resolved.lesson.id;
+        resolvedTargetLesson = resolved.lesson;
       }
+
+      const rawConcept = (conn.targetConcept ?? '')
+        .replace(/^Explore\s+[^:]+:\s*/i, '')
+        .trim();
+      const rawTitle = (conn.bridgeTitle ?? '')
+        .replace(/^Explore\s+[^:]+:\s*/i, '')
+        .trim();
+      const rawExplanation = (conn.explanation ?? '').trim();
+
+      // Ensure sharedPrinciple reads as a clear conceptual link rather than an isolated fragment
+      const synthesizedPrinciple =
+        rawConcept.length > 0 &&
+        rawConcept.toLowerCase() !== rawTitle.toLowerCase()
+          ? `${rawConcept} — shared mechanism across ${getSubjectById(lesson.subjectId)?.shortName ?? lesson.subjectId} and ${getSubjectById(conn.targetSubjectId)?.shortName ?? conn.targetSubjectId}`
+          : lesson.steps[0]?.groundZero?.basicPrinciple?.trim() || rawTitle;
+
+      const synthesizedExplanation =
+        rawExplanation.length >= 24
+          ? rawExplanation
+          : `${lesson.title} and ${resolvedTargetLesson.title} operate through the same underlying principle (${rawTitle || rawConcept}), linking ${getSubjectById(lesson.subjectId)?.name ?? lesson.subjectId} directly with ${getSubjectById(conn.targetSubjectId)?.name ?? conn.targetSubjectId}.`;
 
       registerBridge(
         lesson.id,
         targetLessonId,
-        conn.bridgeTitle,
-        conn.targetConcept,
-        conn.explanation
+        rawTitle || rawConcept || `${lesson.title} ⇄ ${resolvedTargetLesson.title}`,
+        synthesizedPrinciple,
+        synthesizedExplanation
       );
     }
   }

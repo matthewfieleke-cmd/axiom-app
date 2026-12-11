@@ -26,29 +26,31 @@ import {
   computeGalaxyVantagePose,
   computeOffscreenClusterBeacons,
   computeReversiblePerspectivePoseAtDepth,
+  computeSideBySideComparisonPose,
   computeStarMonolithBloom,
   computeStarVantagePose,
   computeSuperclusterOverviewPose,
+  computeTetheredCousinCardSlots,
   createCosmicFlightCamera,
   createOdieCosmicWingState,
   engageCosmicAutopilot,
   engageStrandRideAutopilot,
   evaluateCosmicContext,
-  getCosmicCameraBasis,
   getCosmicUniverseLayout,
   projectCosmicPointToScreen,
   resolveFlightReticleHeading,
+  smoothstep,
   stepCosmicFlightCamera,
   stepOdieCosmicWings,
-  vec3Add,
   vec3Distance,
-  vec3Scale,
   type CosmicScaleTier,
   type CosmicStarNode,
+  type TetheredCousinCardSlot,
 } from '../engine/cosmicUniverseMath';
 import {
   createCosmicWebglStage,
   type CosmicWebglStageController,
+  type TetheredCousinStrandTarget,
 } from '../engine/cosmicWebglStage';
 import {
   playCosmicStrandGlideAudio,
@@ -270,15 +272,39 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
 
   const pulledCousinAnimRef = useRef<{
     starId: string | null;
+    homeStarId: string | null;
     progress: number;
+    startWorldPos: Vec3 | null;
     targetSlotPos: Vec3 | null;
     currentWorldPos: Vec3 | null;
+    homeStartPos: Vec3 | null;
+    homeSlotPos: Vec3 | null;
+    currentHomePos: Vec3 | null;
   }>({
     starId: null,
+    homeStarId: null,
     progress: 0,
+    startWorldPos: null,
     targetSlotPos: null,
     currentWorldPos: null,
+    homeStartPos: null,
+    homeSlotPos: null,
+    currentHomePos: null,
   });
+
+  const clearPulledCousinAnim = useCallback(() => {
+    pulledCousinAnimRef.current = {
+      starId: null,
+      homeStarId: null,
+      progress: 0,
+      startWorldPos: null,
+      targetSlotPos: null,
+      currentWorldPos: null,
+      homeStartPos: null,
+      homeSlotPos: null,
+      currentHomePos: null,
+    };
+  }, []);
 
   const keysRef = useRef({
     forward: false,
@@ -354,16 +380,23 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     return () => window.clearTimeout(timer);
   }, [hasExploredYet]);
 
-  // Respond to deep-linked initialSubjectId / initialSubtopicId prop updates
-  const didMountDeepLinkRef = useRef(false);
+  // Respond strictly to deep-linked initialSubjectId / initialSubtopicId prop updates (never reset on viewport resize!)
+  const prevDeepLinkRef = useRef({
+    subjectId: initialSubjectId ?? null,
+    subtopicId: initialSubtopicId ?? null,
+  });
   useEffect(() => {
-    if (!didMountDeepLinkRef.current) {
-      didMountDeepLinkRef.current = true;
+    const prev = prevDeepLinkRef.current;
+    const nextSubjectId = initialSubjectId ?? null;
+    const nextSubtopicId = initialSubtopicId ?? null;
+    if (prev.subjectId === nextSubjectId && prev.subtopicId === nextSubtopicId) {
       return;
     }
+    prevDeepLinkRef.current = { subjectId: nextSubjectId, subtopicId: nextSubtopicId };
+
     const cam = cameraRef.current;
-    if (initialSubtopicId && layout.galaxyById[initialSubtopicId]) {
-      const gal = layout.galaxyById[initialSubtopicId];
+    if (nextSubtopicId && layout.galaxyById[nextSubtopicId]) {
+      const gal = layout.galaxyById[nextSubtopicId];
       const pose = computeGalaxyVantagePose(gal, cam.yaw, isCompactMobile);
       setFocusedSubjectId(gal.subjectId);
       setFocusedGalaxyId(gal.id);
@@ -376,8 +409,8 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         targetSubjectId: gal.subjectId,
         targetGalaxyId: gal.id,
       });
-    } else if (initialSubjectId && layout.clusterById[initialSubjectId]) {
-      const cl = layout.clusterById[initialSubjectId];
+    } else if (nextSubjectId && layout.clusterById[nextSubjectId]) {
+      const cl = layout.clusterById[nextSubjectId];
       const pose = computeClusterVantagePose(cl, cam.yaw, isCompactMobile);
       setFocusedSubjectId(cl.subjectId);
       setFocusedGalaxyId(null);
@@ -403,6 +436,34 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       });
     }
   }, [initialSubjectId, initialSubtopicId, isCompactMobile, viewportAspect, layout]);
+
+  // Reframe untouched initial overview pose when viewport aspect changes (while preserving any active exploration!)
+  useEffect(() => {
+    if (
+      hasExploredYet ||
+      cosmicTier !== 'supercluster' ||
+      focusedGalaxyId ||
+      focusedSubjectId ||
+      pulledCousinStarId
+    ) {
+      return;
+    }
+    const cam = cameraRef.current;
+    if (cam.autopilot?.active) return;
+    const overview = computeSuperclusterOverviewPose(0, viewportAspect);
+    cam.pos = { ...overview.pos };
+    cam.yaw = overview.yaw;
+    cam.pitch = overview.pitch;
+    cam.targetYaw = overview.yaw;
+    cam.targetPitch = overview.pitch;
+  }, [
+    viewportAspect,
+    hasExploredYet,
+    cosmicTier,
+    focusedGalaxyId,
+    focusedSubjectId,
+    pulledCousinStarId,
+  ]);
 
   // Contextual cross-disciplinary bridges for the explorer's current star / galaxy / cluster neighborhood
   const contextualBridges = useMemo((): ConceptBridgeEdge[] => {
@@ -613,35 +674,27 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     graph.bridgeById,
   ]);
 
-  // Beckoning Cousin Waypoints radiating along outgoing gossamer tendrils when inside a galaxy
-  const beckoningWaypoints = useMemo(() => {
+  // Angled 3D Cousin Cards tethered nearby on outgoing two-color gossamer strands inside a galaxy (Q3)
+  const tetheredCousinSlots = useMemo((): TetheredCousinCardSlot[] => {
     if (cosmicTier !== 'galaxy' || pulledCousinStarId) return [];
-    return contextualBridges.slice(0, isCompactMobile ? 2 : 4).map((br) => {
-      const fromSource =
-        (focusedStarId && br.sourceLessonId === focusedStarId) ||
-        (!focusedStarId && br.sourceSubtopicId === focusedGalaxyId);
-      const localStar =
-        layout.starById[fromSource ? br.sourceLessonId : br.targetLessonId];
-      const cousinStar =
-        layout.starById[fromSource ? br.targetLessonId : br.sourceLessonId];
-      const cousinSubj = getSubjectById(
-        fromSource ? br.targetSubjectId : br.sourceSubjectId
-      );
-      return {
-        bridge: br,
-        localStar,
-        cousinStar,
-        cousinSubjectName: cousinSubj?.shortName ?? cousinSubj?.name ?? 'Cousin',
-      };
-    });
+    const gal = focusedGalaxyId ? layout.galaxyById[focusedGalaxyId] : null;
+    if (!gal) return [];
+    const fStar = focusedStarId ? (layout.starById[focusedStarId] ?? null) : null;
+    return computeTetheredCousinCardSlots(
+      layout,
+      gal,
+      fStar,
+      contextualBridges,
+      isCompactMobile
+    );
   }, [
     cosmicTier,
-    isCompactMobile,
     pulledCousinStarId,
-    contextualBridges,
-    focusedStarId,
     focusedGalaxyId,
-    layout.starById,
+    focusedStarId,
+    contextualBridges,
+    isCompactMobile,
+    layout,
   ]);
 
   // Ensure all cards of the active galaxy's Curved 3D Spatial Room Arc + pulled cousin card are mounted
@@ -689,9 +742,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     const cam = cameraRef.current;
     if (pulledCousinStarId) {
       setPulledCousinStarId(null);
-      pulledCousinAnimRef.current.starId = null;
-      pulledCousinAnimRef.current.targetSlotPos = null;
-      pulledCousinAnimRef.current.currentWorldPos = null;
+      clearPulledCousinAnim();
     }
 
     const pose = computeSuperclusterOverviewPose(cam.yaw, viewportAspect);
@@ -710,11 +761,17 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       },
       reducedMotion
     );
-  }, [pulledCousinStarId, viewportAspect, reducedMotion, triggerGlideSound]);
+  }, [
+    pulledCousinStarId,
+    clearPulledCousinAnim,
+    viewportAspect,
+    reducedMotion,
+    triggerGlideSound,
+  ]);
 
   /**
    * Step-by-step reversible perspective Fly-Out (Q10):
-   *   • Comparing cousin card -> Releases cousin card back to galaxy arc
+   *   • Comparing cousin card -> Releases cousin card back to its gossamer tether
    *   • Inside Galaxy (3D Card Arc) -> Reverses perspective straight out of the galaxy
    *     into its parent Discipline Cluster so Odie sees neighboring galaxies around him!
    *   • Inside Cluster -> Reverses perspective straight back out to the Grand Universe Overview!
@@ -725,18 +782,20 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
 
     if (pulledCousinStarId) {
       setPulledCousinStarId(null);
-      pulledCousinAnimRef.current.starId = null;
-      pulledCousinAnimRef.current.targetSlotPos = null;
-      pulledCousinAnimRef.current.currentWorldPos = null;
+      clearPulledCousinAnim();
       if (focusedGalaxyId && layout.galaxyById[focusedGalaxyId]) {
         const gal = layout.galaxyById[focusedGalaxyId];
-        const pose = computeGalaxyVantagePose(gal, cam.yaw, isCompactMobile);
+        const fStar = focusedStarId ? layout.starById[focusedStarId] : null;
+        const pose = fStar
+          ? computeStarVantagePose(fStar, gal, cam.yaw, isCompactMobile)
+          : computeGalaxyVantagePose(gal, cam.yaw, isCompactMobile);
         engageCosmicAutopilot(
           cam,
           {
-            kind: 'galaxy',
+            kind: fStar ? 'star' : 'galaxy',
             endPos: pose.pos,
             lookTargetEnd: pose.lookAt,
+            durationSec: 0.72,
             targetSubjectId: gal.subjectId,
             targetGalaxyId: gal.id,
           },
@@ -777,8 +836,10 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     handlePullBackOverview();
   }, [
     pulledCousinStarId,
+    clearPulledCousinAnim,
     cosmicTier,
     focusedGalaxyId,
+    focusedStarId,
     focusedSubjectId,
     layout,
     isCompactMobile,
@@ -795,7 +856,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       const cam = cameraRef.current;
       const pose = computeClusterVantagePose(cluster, cam.yaw, isCompactMobile);
       setPulledCousinStarId(null);
-      pulledCousinAnimRef.current.starId = null;
+      clearPulledCousinAnim();
       setFocusedSubjectId(subjectId);
       setFocusedGalaxyId(null);
       setFocusedStarId(null);
@@ -818,7 +879,13 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         reducedMotion
       );
     },
-    [layout.clusterById, isCompactMobile, reducedMotion, triggerGlideSound]
+    [
+      layout.clusterById,
+      isCompactMobile,
+      reducedMotion,
+      triggerGlideSound,
+      clearPulledCousinAnim,
+    ]
   );
 
   const handleFlyToGalaxy = useCallback(
@@ -829,7 +896,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       const cam = cameraRef.current;
       const pose = computeGalaxyVantagePose(galaxy, cam.yaw, isCompactMobile);
       setPulledCousinStarId(null);
-      pulledCousinAnimRef.current.starId = null;
+      clearPulledCousinAnim();
       setFocusedSubjectId(galaxy.subjectId);
       setFocusedGalaxyId(galaxy.id);
       setFocusedStarId(preferredStarId ?? galaxy.starIds[0] ?? null);
@@ -853,7 +920,13 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         reducedMotion
       );
     },
-    [layout.galaxyById, isCompactMobile, reducedMotion, triggerGlideSound]
+    [
+      layout.galaxyById,
+      isCompactMobile,
+      reducedMotion,
+      triggerGlideSound,
+      clearPulledCousinAnim,
+    ]
   );
 
   const handleFocusStarCard = useCallback(
@@ -861,7 +934,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       setHasExploredYet(true);
       const galaxy = layout.galaxyById[star.galaxyId];
       setPulledCousinStarId(null);
-      pulledCousinAnimRef.current.starId = null;
+      clearPulledCousinAnim();
       setFocusedSubjectId(star.subjectId);
       setFocusedGalaxyId(star.galaxyId);
       setFocusedStarId(star.id);
@@ -891,7 +964,13 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         );
       }
     },
-    [layout.galaxyById, soundMuted, isCompactMobile, reducedMotion]
+    [
+      layout.galaxyById,
+      soundMuted,
+      isCompactMobile,
+      reducedMotion,
+      clearPulledCousinAnim,
+    ]
   );
 
   /**
@@ -916,81 +995,145 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     [focusedGalaxyId, focusedStarId, layout.galaxyById, layout.starById, handleFocusStarCard]
   );
 
+  /**
+   * 1-Tap Pull Side-by-Side Comparison (Q4):
+   * Reels an Angled 3D Cousin Card smoothly down its gossamer strand right beside the
+   * focused home lesson card while framing both 3D cards symmetrically above the
+   * spelled-out connection bridge!
+   */
+  const handlePullCousinCardSideBySide = useCallback(
+    (bridge: ConceptBridgeEdge, startTetherPos?: Vec3) => {
+      setHasExploredYet(true);
+      const fromSource =
+        (focusedStarId && bridge.sourceLessonId === focusedStarId) ||
+        (!focusedStarId &&
+          focusedGalaxyId &&
+          bridge.sourceSubtopicId === focusedGalaxyId) ||
+        (bridge.targetLessonId !== focusedStarId &&
+          focusedGalaxyId &&
+          bridge.sourceSubtopicId === focusedGalaxyId);
+
+      const homeStar =
+        layout.starById[fromSource ? bridge.sourceLessonId : bridge.targetLessonId];
+      const cousinStar =
+        layout.starById[fromSource ? bridge.targetLessonId : bridge.sourceLessonId];
+      if (!homeStar || !cousinStar) return;
+
+      const homeGal = layout.galaxyById[homeStar.galaxyId];
+      if (!homeGal) return;
+
+      const cam = cameraRef.current;
+      const pairPose = computeSideBySideComparisonPose(
+        homeGal,
+        homeStar,
+        cam.yaw,
+        isCompactMobile
+      );
+
+      setSelectedBridgeId(bridge.id);
+      setFocusedSubjectId(homeStar.subjectId);
+      setFocusedGalaxyId(homeStar.galaxyId);
+      setFocusedStarId(homeStar.id);
+      setCosmicTier('galaxy');
+      setPulledCousinStarId(cousinStar.id);
+      setDockCollapsed(false);
+      if (isCompactMobile) {
+        setMobileDockExpanded(true);
+      }
+
+      const originPos = startTetherPos
+        ? { ...startTetherPos }
+        : { ...cousinStar.position };
+
+      pulledCousinAnimRef.current = {
+        starId: cousinStar.id,
+        homeStarId: homeStar.id,
+        progress: reducedMotion ? 1 : 0.14,
+        startWorldPos: originPos,
+        targetSlotPos: pairPose.cousinSlotPos,
+        currentWorldPos: reducedMotion ? { ...pairPose.cousinSlotPos } : originPos,
+        homeStartPos: { ...homeStar.position },
+        homeSlotPos: pairPose.homeSlotPos,
+        currentHomePos: reducedMotion
+          ? { ...pairPose.homeSlotPos }
+          : { ...homeStar.position },
+      };
+
+      if (!soundMuted) {
+        unlockFlightAudio();
+        playCousinResonanceChime(false);
+      }
+
+      engageCosmicAutopilot(
+        cam,
+        {
+          kind: 'star',
+          endPos: pairPose.camPos,
+          lookTargetEnd: pairPose.lookAt,
+          durationSec: 0.76,
+          targetSubjectId: homeStar.subjectId,
+          targetGalaxyId: homeGal.id,
+          targetStarId: homeStar.id,
+        },
+        reducedMotion
+      );
+    },
+    [
+      focusedStarId,
+      focusedGalaxyId,
+      layout.starById,
+      layout.galaxyById,
+      isCompactMobile,
+      reducedMotion,
+      soundMuted,
+    ]
+  );
+
   const handleToggleCompareCousin = useCallback(() => {
     setHasExploredYet(true);
     if (pulledCousinStarId) {
       setPulledCousinStarId(null);
-      pulledCousinAnimRef.current.starId = null;
-      pulledCousinAnimRef.current.targetSlotPos = null;
-      pulledCousinAnimRef.current.currentWorldPos = null;
+      clearPulledCousinAnim();
+      if (focusedGalaxyId && layout.galaxyById[focusedGalaxyId]) {
+        const gal = layout.galaxyById[focusedGalaxyId];
+        const fStar = focusedStarId ? layout.starById[focusedStarId] : null;
+        const cam = cameraRef.current;
+        const pose = fStar
+          ? computeStarVantagePose(fStar, gal, cam.yaw, isCompactMobile)
+          : computeGalaxyVantagePose(gal, cam.yaw, isCompactMobile);
+        engageCosmicAutopilot(
+          cam,
+          {
+            kind: fStar ? 'star' : 'galaxy',
+            endPos: pose.pos,
+            lookTargetEnd: pose.lookAt,
+            durationSec: 0.72,
+            targetSubjectId: gal.subjectId,
+            targetGalaxyId: gal.id,
+          },
+          reducedMotion
+        );
+      }
       return;
     }
-    if (!activeBridgeEndpoints?.homeStar || !activeBridgeEndpoints.cousinStar) {
-      return;
-    }
-    const homeStar = activeBridgeEndpoints.homeStar;
-    const cousinStar = activeBridgeEndpoints.cousinStar;
-    const homeGal =
-      layout.galaxyById[homeStar.galaxyId] ?? activeBridgeEndpoints.homeGalaxy;
-    if (!homeGal) return;
 
-    const cam = cameraRef.current;
-    const standPose = computeStarVantagePose(homeStar, homeGal, cam.yaw, isCompactMobile);
-    const tempBasis = getCosmicCameraBasis({
-      yaw: standPose.yaw,
-      pitch: standPose.pitch,
-      bankRoll: 0,
-    });
-    const lateralSpacing = isCompactMobile ? 54 : 114;
-    const slotPos = vec3Add(
-      homeStar.position,
-      vec3Scale(tempBasis.right, lateralSpacing)
+    if (!activeBridge) return;
+    const matchingSlot = tetheredCousinSlots.find(
+      (s) => s.bridge.id === activeBridge.id
     );
-    const pairMidpoint = vec3Scale(vec3Add(homeStar.position, slotPos), 0.5);
-    const pairStandOff = isCompactMobile ? 252 : 204;
-    const pairCamPos = vec3Add(
-      pairMidpoint,
-      vec3Scale(homeGal.approachNormal, pairStandOff)
-    );
-
-    setFocusedSubjectId(homeStar.subjectId);
-    setFocusedGalaxyId(homeStar.galaxyId);
-    setFocusedStarId(homeStar.id);
-    setCosmicTier('galaxy');
-    setPulledCousinStarId(cousinStar.id);
-
-    pulledCousinAnimRef.current = {
-      starId: cousinStar.id,
-      progress: reducedMotion ? 1 : 0.14,
-      targetSlotPos: slotPos,
-      currentWorldPos: reducedMotion ? { ...slotPos } : { ...cousinStar.position },
-    };
-
-    if (!soundMuted) {
-      unlockFlightAudio();
-      playCousinResonanceChime(false);
-    }
-
-    engageCosmicAutopilot(
-      cam,
-      {
-        kind: 'star',
-        endPos: pairCamPos,
-        lookTargetEnd: pairMidpoint,
-        durationSec: 0.78,
-        targetSubjectId: homeStar.subjectId,
-        targetGalaxyId: homeGal.id,
-        targetStarId: homeStar.id,
-      },
-      reducedMotion
-    );
+    handlePullCousinCardSideBySide(activeBridge, matchingSlot?.tetherWorldPos);
   }, [
     pulledCousinStarId,
-    activeBridgeEndpoints,
+    clearPulledCousinAnim,
+    focusedGalaxyId,
+    focusedStarId,
     layout.galaxyById,
+    layout.starById,
     isCompactMobile,
     reducedMotion,
-    soundMuted,
+    activeBridge,
+    tetheredCousinSlots,
+    handlePullCousinCardSideBySide,
   ]);
 
   const handleRideGossamerStrand = useCallback(
@@ -1000,7 +1143,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       if (!br) return;
       const cam = cameraRef.current;
       setPulledCousinStarId(null);
-      pulledCousinAnimRef.current.starId = null;
+      clearPulledCousinAnim();
 
       const result = engageStrandRideAutopilot(
         cam,
@@ -1031,6 +1174,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       isCompactMobile,
       reducedMotion,
       triggerGlideSound,
+      clearPulledCousinAnim,
     ]
   );
 
@@ -1050,11 +1194,16 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
       setBridgeCycleIdx(next);
       setSelectedBridgeId(nextBridge.id);
       if (pulledCousinStarId) {
-        setPulledCousinStarId(null);
-        pulledCousinAnimRef.current.starId = null;
+        handlePullCousinCardSideBySide(nextBridge);
       }
     },
-    [contextualBridges, activeBridge, bridgeCycleIdx, pulledCousinStarId]
+    [
+      contextualBridges,
+      activeBridge,
+      bridgeCycleIdx,
+      pulledCousinStarId,
+      handlePullCousinCardSideBySide,
+    ]
   );
 
   // ── Ergonomic Right-Thumb Flight Depth Scrubber Handlers (Q11) ────────────
@@ -1158,7 +1307,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     };
     if (pulledCousinStarId) {
       setPulledCousinStarId(null);
-      pulledCousinAnimRef.current.starId = null;
+      clearPulledCousinAnim();
     }
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -1325,12 +1474,13 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     focusedStarId,
     activeBridge,
     pulledCousinStarId,
-    beckoningWaypoints,
+    tetheredCousinSlots,
     floatingBridgeCallouts,
     effectiveMountedStarIds,
     primaryClusterGalaxySet,
     isCompactMobile,
     dockCollapsed,
+    mobileDockExpanded,
     soundMuted,
     cosmicTier,
   });
@@ -1340,12 +1490,13 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
     focusedStarId,
     activeBridge,
     pulledCousinStarId,
-    beckoningWaypoints,
+    tetheredCousinSlots,
     floatingBridgeCallouts,
     effectiveMountedStarIds,
     primaryClusterGalaxySet,
     isCompactMobile,
     dockCollapsed,
+    mobileDockExpanded,
     soundMuted,
     cosmicTier,
   };
@@ -1556,29 +1707,99 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         }
       }
 
-      // 3. Step Pulled Side-by-Side Cousin Card 3D World Trajectory
+      // 3. Step Pulled Side-by-Side Cousin Card & Home Card 3D World Trajectories (Q4)
       const pullAnim = pulledCousinAnimRef.current;
       let livePulledWorldPos: Vec3 | null = null;
+      let livePulledHomePos: Vec3 | null = null;
       if (
         ls.pulledCousinStarId &&
         pullAnim.starId === ls.pulledCousinStarId &&
         pullAnim.targetSlotPos
       ) {
-        const cousinHome = layout.starById[ls.pulledCousinStarId]?.position;
-        if (cousinHome) {
+        const startOrigin =
+          pullAnim.startWorldPos ??
+          layout.starById[ls.pulledCousinStarId]?.position;
+        if (startOrigin) {
           pullAnim.progress = reducedMotion
             ? 1
-            : damp(pullAnim.progress, 1, 5.8, dtSec);
+            : clamp(pullAnim.progress + dtSec * 1.9, 0, 1);
+          const easedPull = smoothstep(0, 1, pullAnim.progress);
           livePulledWorldPos = {
-            x: lerp(cousinHome.x, pullAnim.targetSlotPos.x, pullAnim.progress),
-            y: lerp(cousinHome.y, pullAnim.targetSlotPos.y, pullAnim.progress),
-            z: lerp(cousinHome.z, pullAnim.targetSlotPos.z, pullAnim.progress),
+            x: lerp(startOrigin.x, pullAnim.targetSlotPos.x, easedPull),
+            y: lerp(startOrigin.y, pullAnim.targetSlotPos.y, easedPull),
+            z: lerp(startOrigin.z, pullAnim.targetSlotPos.z, easedPull),
           };
           pullAnim.currentWorldPos = livePulledWorldPos;
+
+          if (pullAnim.homeStartPos && pullAnim.homeSlotPos) {
+            livePulledHomePos = {
+              x: lerp(
+                pullAnim.homeStartPos.x,
+                pullAnim.homeSlotPos.x,
+                easedPull
+              ),
+              y: lerp(
+                pullAnim.homeStartPos.y,
+                pullAnim.homeSlotPos.y,
+                easedPull
+              ),
+              z: lerp(
+                pullAnim.homeStartPos.z,
+                pullAnim.homeSlotPos.z,
+                easedPull
+              ),
+            };
+            pullAnim.currentHomePos = livePulledHomePos;
+          }
         }
       }
 
-      // 4. Sync Highlights (including Silky Cosmic-Web Sheath & Flaring Cousin Galaxies) & Render Three.js
+      // Compute active inward flight progress [0..1] when flying into a galaxy from outside (Q1)
+      // so 3D cards stay pure twinkling stars until Odie crosses through the outer spiral arms!
+      let inwardFlightProgress01: number | null = null;
+      if (
+        cam.autopilot?.active &&
+        (cam.autopilot.kind === 'galaxy' || cam.autopilot.kind === 'strand-ride') &&
+        vec3Distance(cam.autopilot.startPos, cam.autopilot.endPos) > 165
+      ) {
+        inwardFlightProgress01 = clamp(
+          cam.autopilot.elapsedSec / Math.max(0.1, cam.autopilot.durationSec),
+          0,
+          1
+        );
+      }
+
+      const activeGalNode = ls.focusedGalaxyId
+        ? layout.galaxyById[ls.focusedGalaxyId]
+        : null;
+      const activeGalDist = activeGalNode
+        ? vec3Distance(cam.pos, activeGalNode.position)
+        : Infinity;
+      const activeGalaxyCardBloom = activeGalNode
+        ? computeStarMonolithBloom(activeGalDist, {
+            distToHomeGalaxy: activeGalDist,
+            isCompactViewport: ls.isCompactMobile,
+            inwardFlightProgress01,
+          })
+        : 0;
+
+      const tetheredTargets: TetheredCousinStrandTarget[] =
+        !ls.pulledCousinStarId &&
+        ls.tetheredCousinSlots.length > 0 &&
+        activeGalaxyCardBloom > 0.25
+          ? ls.tetheredCousinSlots.map((slot) => ({
+              bridgeId: slot.bridge.id,
+              homePos: slot.homeStar.position,
+              tetherPos: slot.tetherWorldPos,
+              ctrlPos: slot.tetherCtrlPos,
+              outwardPos: slot.outwardContinuationPos,
+              colorA: slot.homeStar.accentHex,
+              colorB: slot.cousinStar.accentHex,
+              isSelected: ls.activeBridge?.id === slot.bridge.id,
+            }))
+          : [];
+
+      // 4. Sync Highlights (including Silky Cosmic-Web Sheath, Outer Spiral Halo & Tethered Cousin Strands)
       webglStage.syncHighlights({
         focusedSubjectId: ls.focusedSubjectId,
         focusedGalaxyId: ls.focusedGalaxyId,
@@ -1590,7 +1811,10 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         flaringCousinGalaxyIds: reticleSnap.flaringCousinGalaxyIds,
         activeBridgeId: ls.activeBridge?.id ?? null,
         pulledCousinStarId: ls.pulledCousinStarId,
+        pulledHomeWorldPos: livePulledHomePos,
         pulledCousinWorldPos: livePulledWorldPos,
+        inwardFlightProgress01,
+        tetheredCousinTargets: tetheredTargets,
       });
       webglStage.renderFrame(cam, elapsedSec, reducedMotion);
 
@@ -1633,10 +1857,32 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
           tactileRef.current?.onMomentumSlipFrame(spinBody.slipIntensity, nowMs);
         }
 
-        const isPulledCard = starId === ls.pulledCousinStarId && livePulledWorldPos;
-        const worldPos = isPulledCard ? livePulledWorldPos! : star.position;
+        const isPulledCard = Boolean(
+          starId === ls.pulledCousinStarId && livePulledWorldPos
+        );
+        const isPulledHomeCard = Boolean(
+          isComparingPair &&
+            starId === pullAnim.homeStarId &&
+            livePulledHomePos
+        );
+        const worldPos = isPulledCard
+          ? livePulledWorldPos!
+          : isPulledHomeCard
+            ? livePulledHomePos!
+            : star.position;
         const dist = vec3Distance(cam.pos, worldPos);
-        const bloom = isPulledCard ? 1 : computeStarMonolithBloom(dist);
+        const homeGal = layout.galaxyById[star.galaxyId];
+        const distToHomeGalaxy = homeGal
+          ? vec3Distance(cam.pos, homeGal.position)
+          : undefined;
+        const bloom =
+          isPulledCard || isPulledHomeCard
+            ? 1
+            : computeStarMonolithBloom(dist, {
+                distToHomeGalaxy,
+                isCompactViewport: ls.isCompactMobile,
+                inwardFlightProgress01,
+              });
         const proj = projectCosmicPointToScreen(worldPos, cam, vw, vh);
 
         if (angSpeed > maxSpinSpeed) {
@@ -1652,7 +1898,11 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         }
 
         const baseScale = ls.isCompactMobile
-          ? clamp(proj.perspectiveScale * 0.21, 0.38, 0.94)
+          ? clamp(
+              proj.perspectiveScale * (isComparingPair ? 0.19 : 0.21),
+              0.38,
+              isComparingPair ? 0.86 : 0.94
+            )
           : clamp(proj.perspectiveScale * 0.23, 0.42, 1.06);
         const morphScale = baseScale * (0.26 + 0.74 * bloom);
         const liftScale = 1 + spinBody.grabLift * 0.045;
@@ -2040,39 +2290,55 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         writeOverlayStyle(btn, tf, '0.92', 'auto', '132');
       }
 
-      // 6E. Beckoning Cousin Waypoint Anchors along Outgoing Feathery Tendrils inside a Galaxy
-      for (const wp of ls.beckoningWaypoints) {
-        const btn = waypointBtnRefs.current[wp.bridge.id];
-        if (!btn || !wp.localStar || !wp.cousinStar) continue;
+      // 6E. Angled 3D Cousin Cards Tethered on Outgoing Gossamer Light Strands inside a Galaxy (Q3)
+      const cousinBloomAlpha = smoothstep(0.35, 0.92, activeGalaxyCardBloom);
+      const halfCousinW = ls.isCompactMobile ? 76 : 104;
+      const halfCousinH = ls.isCompactMobile ? 36 : 44;
 
-        const pA = wp.localStar.position;
-        const pB = wp.cousinStar.position;
-        const distAB = vec3Distance(pA, pB) || 1;
-        const mid = vec3Scale(vec3Add(pA, pB), 0.5);
-        const ctrl: Vec3 = {
-          x: mid.x,
-          y: mid.y + clamp(distAB * 0.08, 12, 95),
-          z: mid.z,
-        };
-        const tetherWorldPt = evalQuadraticBezier3D(pA, ctrl, pB, 0.28);
-        const p = projectCosmicPointToScreen(tetherWorldPt, cam, vw, vh);
+      for (const slot of ls.tetheredCousinSlots) {
+        const btn = waypointBtnRefs.current[slot.bridge.id];
+        if (!btn) continue;
 
+        if (cousinBloomAlpha <= 0.03 || ls.pulledCousinStarId) {
+          writeOverlayStyle(btn, '', '0', 'none', '1');
+          continue;
+        }
+
+        const p = projectCosmicPointToScreen(slot.tetherWorldPos, cam, vw, vh);
         if (
           !p.inFront ||
-          p.sx < 36 ||
-          p.sx > safeRight - 20 ||
-          p.sy < safeTop + 8 ||
-          p.sy > safeBottom - 8
+          p.sx < 16 ||
+          p.sx > safeRight + 10 ||
+          p.sy < safeTop - 6 ||
+          p.sy > safeBottom - 36
         ) {
           writeOverlayStyle(btn, '', '0', 'none', '1');
           continue;
         }
-        const cx = clamp(p.sx, safeLeft + 54, safeRight - 54);
-        const cy = clamp(p.sy, safeTop + 20, Math.max(safeTop + 44, safeBottom - 20));
+
+        const cx = clamp(p.sx, safeLeft + halfCousinW, safeRight - halfCousinW);
+        const cy = clamp(
+          p.sy,
+          safeTop + halfCousinH + 4,
+          Math.max(safeTop + halfCousinH + 24, safeBottom - 155)
+        );
+        const sc = clamp(
+          (ls.isCompactMobile ? 0.88 : 0.96) * (0.65 + 0.35 * cousinBloomAlpha),
+          0.62,
+          1.02
+        );
         const tf = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(
           1
-        )}px, 0) translate(-50%, -50%)`;
-        writeOverlayStyle(btn, tf, '0.96', 'auto', '910');
+        )}px, 0) translate(-50%, -50%) perspective(820px) rotateY(${slot.tiltYawDeg.toFixed(
+          1
+        )}deg) rotateX(${slot.tiltPitchDeg.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        writeOverlayStyle(
+          btn,
+          tf,
+          (0.97 * cousinBloomAlpha).toFixed(2),
+          cousinBloomAlpha > 0.45 ? 'auto' : 'none',
+          '912'
+        );
       }
 
       // 7. Update 360° Off-Screen Galaxy Cluster Edge Glow Beacons
@@ -2087,7 +2353,13 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         const bEl = beaconBtnRefs.current[cl.subjectId];
         if (!bEl) continue;
         const b = activeBeaconMap.get(cl.subjectId);
-        if (!b || ls.pulledCousinStarId || placedClusterMap.has(cl.subjectId)) {
+        if (
+          !b ||
+          ls.pulledCousinStarId ||
+          suppressDistantLabelsForCards ||
+          activeGalaxyCardBloom > 0.16 ||
+          placedClusterMap.has(cl.subjectId)
+        ) {
           writeOverlayStyle(bEl, '', '0', 'none', '1');
           continue;
         }
@@ -2097,7 +2369,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         writeOverlayStyle(
           bEl,
           tf,
-          (b.intensity * (suppressDistantLabelsForCards ? 0.42 : 0.88)).toFixed(2),
+          (b.intensity * 0.88).toFixed(2),
           'auto',
           '26'
         );
@@ -2626,22 +2898,25 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
           </button>
         ))}
 
-        {/* Tethered Beckoning Cousin Waypoints along Outgoing Gossamer Tendrils inside a Galaxy */}
-        {beckoningWaypoints.map((wp) => {
-          if (!wp.cousinStar) return null;
-          const isCurrentBridge = activeBridge?.id === wp.bridge.id;
+        {/* Tethered Angled 3D Cousin Cards Floating on Luminous Gossamer Strands inside a Galaxy (Q3 & Q4) */}
+        {tetheredCousinSlots.map((slot) => {
+          const cousinSubj = getSubjectById(slot.cousinSubjectId);
+          const cousinSubjName =
+            cousinSubj?.shortName ?? cousinSubj?.name ?? 'Cousin';
+          const isCurrentBridge = activeBridge?.id === slot.bridge.id;
+          const rimTiltSign = slot.tiltYawDeg >= 0 ? -1 : 1;
           return (
             <button
-              key={wp.bridge.id}
+              key={slot.bridge.id}
               ref={(el) => {
-                waypointBtnRefs.current[wp.bridge.id] = el;
+                waypointBtnRefs.current[slot.bridge.id] = el;
               }}
               type="button"
-              data-testid={`cosmic-cousin-waypoint-${wp.bridge.id}`}
-              aria-label={`Ride light strand to ${wp.cousinSubjectName}: ${wp.cousinStar.lesson.title}`}
-              onClick={() => {
-                setSelectedBridgeId(wp.bridge.id);
-                handleRideGossamerStrand(wp.bridge);
+              data-testid={`cosmic-cousin-card-${slot.bridge.id}`}
+              aria-label={`Cousin Card in ${cousinSubjName}: ${slot.cousinStar.lesson.title}. Shared principle: ${slot.bridge.bridgeTitle}. Click to pull side by side and spell out connection.`}
+              onClick={(e) => {
+                e.stopPropagation();
+                handlePullCousinCardSideBySide(slot.bridge, slot.tetherWorldPos);
               }}
               style={{
                 opacity: 0,
@@ -2649,18 +2924,39 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                 top: 0,
                 borderColor: isCurrentBridge
                   ? '#F3C979'
-                  : `${wp.cousinStar.accentHex}75`,
+                  : `${slot.cousinStar.accentHex}99`,
+                boxShadow: `${rimTiltSign * 4}px 5px 0px ${slot.cousinStar.accentHex}44, 0 14px 30px rgba(0,0,0,0.82)`,
               }}
-              className="absolute flex min-h-[32px] max-w-[205px] items-center gap-1.5 rounded-lg border bg-[#061224]/94 px-2.5 py-1 text-left text-[11px] text-[#F8F4EC] shadow-[0_8px_20px_rgba(0,0,0,0.68)] transition-colors hover:border-[#F3C979] hover:bg-[#0D1E36]/96 focus-visible:ring-2 focus-visible:ring-[#F3C979] focus-visible:outline-none"
+              className="group absolute flex w-[148px] flex-col gap-1 rounded-xl border bg-[#071427]/96 px-2.5 py-2 text-left text-[#F8F4EC] transition-colors hover:border-[#F3C979] hover:bg-[#0C1D36]/98 focus-visible:ring-2 focus-visible:ring-[#F3C979] focus-visible:outline-none sm:w-[206px] sm:px-3 sm:py-2.5"
             >
-              <span
-                style={{ color: wp.cousinStar.accentHex }}
-                className="shrink-0 font-mono text-[10px] font-semibold"
-              >
-                → {wp.cousinSubjectName}
+              {/* Unboxed Cousin Discipline Kicker */}
+              <span className="flex items-center justify-between gap-1 font-mono text-[9px] whitespace-nowrap text-[#B8C7D8] sm:text-[9.5px]">
+                <span className="truncate">
+                  <span className="text-[#F3C979]">Cousin</span>
+                  <span aria-hidden="true"> · </span>
+                  <span
+                    style={{ color: slot.cousinStar.accentHex }}
+                    className="font-semibold"
+                  >
+                    {cousinSubjName}
+                  </span>
+                </span>
+                <span className="hidden shrink-0 text-[8.5px] text-[#F3C979] opacity-85 group-hover:opacity-100 sm:inline">
+                  Compare ⇄
+                </span>
               </span>
-              <span className="truncate font-medium text-[#CBD5E1]">
-                {wp.cousinStar.lesson.title}
+
+              {/* Cousin Lesson Title */}
+              <span className="font-display line-clamp-2 text-[11px] leading-[1.22] font-semibold text-[#FFF8EC] sm:text-[12.5px]">
+                {slot.cousinStar.lesson.title}
+              </span>
+
+              {/* Shared Principle Tether Line */}
+              <span className="truncate font-mono text-[8.5px] text-[#CBD5E1] sm:text-[9.5px]">
+                <span className="text-[#F3C979]" aria-hidden="true">
+                  ⇄{' '}
+                </span>
+                <span>{slot.bridge.bridgeTitle}</span>
               </span>
             </button>
           );
@@ -2707,14 +3003,39 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
             : null;
           const cousinSubj = cousinSubjId ? getSubjectById(cousinSubjId) : null;
 
+          const cousinSubjNames: string[] = [];
+          for (const bid of star.bridgeIds) {
+            const br = graph.bridgeById[bid];
+            if (!br) continue;
+            const otherSubjId =
+              br.sourceSubjectId === subjectId
+                ? br.targetSubjectId
+                : br.sourceSubjectId;
+            if (otherSubjId === subjectId) continue;
+            const otherName = getSubjectById(otherSubjId)?.shortName;
+            if (otherName && !cousinSubjNames.includes(otherName)) {
+              cousinSubjNames.push(otherName);
+            }
+          }
+          const cousinCardLine =
+            cousinSubjNames.length === 0
+              ? gal?.shortLabel ?? ''
+              : cousinSubjNames.length === 1
+                ? `Cousin · ${cousinSubjNames[0]}`
+                : `Cousins · ${cousinSubjNames.slice(0, 2).join(', ')}${
+                    cousinSubjNames.length > 2
+                      ? ` +${cousinSubjNames.length - 2}`
+                      : ''
+                  }`;
+
           const titleLen = lesson.title.length;
           const titleClass = isCompactMobile
-            ? titleLen > 48
-              ? 'text-[11px] leading-[1.20]'
-              : 'text-[12px] leading-[1.22]'
-            : titleLen > 50
-              ? 'text-[12.5px] leading-[1.22]'
-              : 'text-[13.5px] leading-[1.24]';
+            ? titleLen > 46
+              ? 'text-[11px] leading-[1.18] line-clamp-2'
+              : 'text-[11.5px] leading-[1.20] line-clamp-2'
+            : titleLen > 48
+              ? 'text-[12px] leading-[1.20] line-clamp-2'
+              : 'text-[13px] leading-[1.22] line-clamp-2';
 
           return (
             <button
@@ -2732,9 +3053,11 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
               data-overdrive="false"
               aria-label={`${lesson.title} (${subj?.name ?? subjectId}): lesson ${
                 star.indexInGalaxy + 1
-              } of ${star.totalInGalaxy}, ${
-                star.bridgeIds.length
-              } cross-disciplinary connections. ${
+              } of ${star.totalInGalaxy}${
+                cousinSubjNames.length > 0
+                  ? `, connected to ${cousinSubjNames.join(', ')}`
+                  : ''
+              }. ${
                 isFocused || isPulledCousin
                   ? 'Click to open lesson, or drag to spin 3D card.'
                   : 'Click to focus along the golden path, or drag to spin 3D card.'
@@ -2753,7 +3076,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                   '--card-secondary': star.secondaryHex,
                 } as React.CSSProperties
               }
-              className="odyssey-spatial-card-btn absolute h-[170px] w-[160px] rounded-2xl text-left focus-visible:outline-none sm:h-[194px] sm:w-[204px]"
+              className="odyssey-spatial-card-btn absolute h-[176px] w-[160px] rounded-2xl text-left focus-visible:outline-none sm:h-[202px] sm:w-[208px]"
             >
               {/* High-Speed Kugel Overdrive Prismatic Halo */}
               <span aria-hidden="true" className="odyssey-monolith-overdrive-halo" />
@@ -2791,7 +3114,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
               {/* Z = +8px Smoked Dark Spatial Glass Front Face */}
               <span className="odyssey-spatial-glass flex h-full w-full flex-col justify-between rounded-2xl p-2.5 sm:p-3">
                 <span className="odyssey-spatial-parallax-copy flex h-full flex-col justify-between">
-                  {/* Top Unboxed Discipline & Golden Sequence Index Kicker */}
+                  {/* Top Unboxed Discipline & Golden Sequence Index Kicker (Uncluttered — Q6) */}
                   <span className="flex items-center justify-between gap-1 font-mono text-[9.5px] tracking-tight text-[#CBD5E1] tabular-nums">
                     <span className="truncate">
                       <span style={{ color: star.accentHex }} className="font-semibold">
@@ -2800,37 +3123,40 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                       <span aria-hidden="true"> · </span>
                       <span className="text-[#F3C979]">
                         {isPulledCousin
-                          ? 'Cousin'
+                          ? 'Cousin Card'
                           : `${String(star.indexInGalaxy + 1).padStart(2, '0')}/${String(
                               star.totalInGalaxy
                             ).padStart(2, '0')}`}
                       </span>
                     </span>
-                    <span className="shrink-0 text-[#CBD5E1]">
-                      {isCompleted
-                        ? 'Done'
-                        : gal
-                          ? `${star.bridgeIds.length} br`
-                          : ''}
-                    </span>
+                    {isCompleted && (
+                      <span className="shrink-0 text-[#F3C979]">Done</span>
+                    )}
                   </span>
 
                   {/* Live 16:9 Animated Scientific Phenomenon Diagram */}
                   <PhenomenonPreviewCard
                     spec={preview}
                     isEnergized={isFocused || isPulledCousin}
-                    className="my-1 h-[60px] w-full shrink-0 sm:h-[74px]"
+                    className="my-1 h-[56px] w-full shrink-0 sm:h-[70px]"
                   />
 
-                  {/* Unclipped Fraunces Lesson Title */}
-                  <span
-                    className={`font-display block font-semibold tracking-[-0.01em] text-[#F8F4EC] ${titleClass}`}
-                  >
-                    {lesson.title}
+                  {/* Unclipped Fraunces Lesson Title + Clear Plain-English Cousin Line (Q6) */}
+                  <span className="flex flex-col gap-0.5">
+                    <span
+                      className={`font-display block font-semibold tracking-[-0.01em] text-[#F8F4EC] ${titleClass}`}
+                    >
+                      {lesson.title}
+                    </span>
+                    {cousinCardLine && (
+                      <span className="block truncate font-mono text-[8.5px] text-[#B8C7D8] sm:text-[9px]">
+                        {cousinCardLine}
+                      </span>
+                    )}
                   </span>
 
                   {/* Progress Filament + Focus Launch Cue */}
-                  <span className="mt-1 flex items-center justify-between gap-2">
+                  <span className="mt-0.5 flex items-center justify-between gap-2">
                     <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/12">
                       <span
                         style={{
@@ -2851,20 +3177,20 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                 </span>
               </span>
 
-              {/* Z = -8px Engraved Rear Monument Tablet Face: Cross-Disciplinary Shared Principle */}
+              {/* Z = -8px Engraved Rear Monument Tablet Face: Spelled-Out Shared Principle & Explanation */}
               <span className="odyssey-monolith-rear flex-col justify-between p-2.5 text-left sm:p-3">
-                <span className="font-mono text-[9px] font-semibold tracking-wider uppercase text-[#F3C979]">
+                <span className="font-mono text-[9px] font-semibold tracking-wider text-[#F3C979]">
                   Shared Principle
                   {cousinSubj ? ` · ${cousinSubj.shortName}` : ''}
                 </span>
                 {primaryBridge ? (
                   <span className="my-auto flex flex-col gap-1 overflow-hidden py-1">
-                    <span className="font-display text-[11.5px] leading-snug font-semibold text-[#FFF4D2] sm:text-[12.5px]">
+                    <span className="font-display line-clamp-2 text-[11px] leading-snug font-semibold text-[#FFF4D2] sm:text-[12px]">
                       {primaryBridge.bridgeTitle}
                     </span>
-                    <span className="text-[10px] leading-[1.35] text-[#CBD5E1] sm:text-[10.5px]">
+                    <span className="line-clamp-4 text-[9.5px] leading-[1.34] text-[#D6E1EE] sm:text-[10px]">
                       {renderScientificText(
-                        primaryBridge.sharedPrinciple,
+                        primaryBridge.explanation,
                         `rear-${star.id}`
                       )}
                     </span>
@@ -2928,7 +3254,11 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         data-web-hud="true"
         data-testid="cosmic-depth-scrubber"
         aria-label="Flight depth control: Universe, Cluster, and Galaxy Cards"
-        className="pointer-events-auto absolute top-1/2 right-1.5 z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-2xl border border-white/14 bg-[#06101F]/92 px-1 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.78)] sm:right-3.5 sm:gap-1.5 sm:px-2 sm:py-3"
+        className={`absolute top-1/2 right-1.5 z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-2xl border border-white/14 bg-[#06101F]/92 px-1 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.78)] transition-opacity sm:right-3.5 sm:gap-1.5 sm:px-2 sm:py-3 ${
+          isCompactMobile && pulledCousinStarId
+            ? 'pointer-events-none opacity-0'
+            : 'pointer-events-auto opacity-100'
+        }`}
       >
         <button
           type="button"
@@ -3132,7 +3462,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
             {cosmicTier === 'galaxy' && activeGalaxy && (
               <div
                 data-testid="cosmic-galaxy-perched-odie"
-                className="flex items-center gap-1.5 rounded-xl border border-[#F3C979]/35 bg-[#06101F]/94 px-2 py-0.5 shadow-[0_8px_22px_rgba(0,0,0,0.68)]"
+                className="hidden items-center gap-1.5 rounded-xl border border-[#F3C979]/35 bg-[#06101F]/94 px-2 py-0.5 shadow-[0_8px_22px_rgba(0,0,0,0.68)] md:flex"
               >
                 <OdysseyMascot
                   tone="dark"
@@ -3234,11 +3564,11 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
         )}
       </div>
 
-      {/* Layer 3E: Collapsible Bottom Smoked-Glass Cross-Disciplinary Bridge Dock */}
+      {/* Layer 3E: Collapsible Bottom Smoked-Glass Cross-Disciplinary Connection Bridge Dock (Q5) */}
       {activeBridge && activeBridgeEndpoints && (
         <div
           data-web-hud="true"
-          className="pointer-events-none relative z-30 mx-auto mt-auto w-full max-w-[830px] px-2.5 pb-2.5 sm:px-5 sm:pb-3.5"
+          className="pointer-events-none relative z-30 mx-auto mt-auto w-full max-w-[900px] px-2.5 pb-2.5 sm:px-5 sm:pb-3.5"
         >
           {dockCollapsed ? (
             <div className="flex justify-center">
@@ -3256,7 +3586,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
               </button>
             </div>
           ) : isCompactMobile && !mobileDockExpanded ? (
-            /* Mobile Compact Single-Bar Bridge Dock (< 15% aggregate sticky height!) */
+            /* Mobile Compact Single-Bar Bridge Dock (< 15% aggregate sticky height at rest!) */
             <div
               data-testid="cosmic-bridge-dock"
               className="pointer-events-auto mr-14 flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-[#06101F]/95 px-3 py-2 shadow-[0_14px_32px_rgba(0,0,0,0.82)]"
@@ -3274,6 +3604,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                   <span style={{ color: activeBridgeEndpoints.cousinStar?.accentHex }}>
                     {activeBridgeEndpoints.cousinSubject?.shortName}
                   </span>
+                  {' · Tap for explanation'}
                 </span>
                 <span className="font-display truncate text-xs font-semibold text-[#F8F4EC]">
                   {activeBridge.bridgeTitle}
@@ -3288,8 +3619,8 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                     onClick={handleToggleCompareCousin}
                     aria-label={
                       pulledCousinStarId
-                        ? 'Release cousin card'
-                        : 'Compare cousin card side by side'
+                        ? 'Return cousin card'
+                        : 'Pull cousin card side by side'
                     }
                     className={`inline-flex min-h-[34px] items-center gap-1 rounded-xl border px-2 text-[11px] font-semibold ${
                       pulledCousinStarId
@@ -3306,13 +3637,13 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                   onClick={() => handleRideGossamerStrand()}
                   className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-[#225D58] px-2.5 text-[11px] font-semibold whitespace-nowrap text-[#F8F4EC] hover:bg-[#2A6F69]"
                 >
-                  <span>Ride</span>
+                  <span>Fly</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   data-testid="cosmic-toggle-dock"
-                  aria-label="Expand bridge details"
+                  aria-label="Expand spelled-out connection explanation"
                   onClick={() => setMobileDockExpanded(true)}
                   className="inline-flex h-[34px] w-[28px] items-center justify-center rounded-lg text-[#94A3B8] hover:text-white"
                 >
@@ -3321,43 +3652,43 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
               </div>
             </div>
           ) : (
-            /* Full Academic Cross-Disciplinary Bridge Dock (Desktop & Expanded Mobile) */
+            /* Full Spelled-Out Interdisciplinary Connection Bridge (Q5: Both Topic Names + Shared Principle + Clear Explanation) */
             <section
               data-testid="cosmic-bridge-dock"
-              aria-label="Cross-Disciplinary Conceptual Bridge"
-              className="pointer-events-auto rounded-2xl border border-white/15 bg-[#06101F]/95 px-3.5 py-2.5 shadow-[0_16px_38px_rgba(0,0,0,0.84)] sm:px-5 sm:py-3"
+              aria-label="Spelled-Out Interdisciplinary Connection Bridge"
+              className={`pointer-events-auto rounded-2xl border border-white/16 bg-[#06101F]/96 px-3.5 py-2.5 shadow-[0_16px_38px_rgba(0,0,0,0.86)] sm:px-5 sm:py-3 ${
+                isCompactMobile ? 'mr-14' : ''
+              }`}
             >
-              {/* Top Metadata Row: Unboxed Discipline Pair + Bridge Stepper + Hide Toggle */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0 truncate font-mono text-[10.5px] text-[#B8C7D8] sm:text-[11px]">
+              {/* Row 1: Both Concrete Topic & Lesson Names Explicitly Paired (Q5) + Stepper & Hide */}
+              <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-1.5">
+                <div
+                  data-testid="cosmic-bridge-topic-pair"
+                  className="min-w-0 flex-1 text-[11px] leading-snug text-[#E2E8F0] sm:text-xs"
+                >
                   <span
                     style={{ color: activeBridgeEndpoints.homeStar?.accentHex }}
-                    className="font-semibold"
+                    className="font-mono font-semibold"
                   >
                     {activeBridgeEndpoints.homeSubject?.shortName}
                   </span>
-                  {activeBridgeEndpoints.homeGalaxy && (
-                    <span className="hidden sm:inline">
-                      {' · '}
-                      {activeBridgeEndpoints.homeGalaxy.shortLabel}
+                  {activeBridgeEndpoints.homeStar && (
+                    <span className="font-medium text-[#FFF8EC]">
+                      {': '}
+                      {activeBridgeEndpoints.homeStar.lesson.title}
                     </span>
                   )}
-                  <span className="mx-1.5 text-[#F3C979]">⇄</span>
+                  <span className="mx-1.5 font-mono text-[#F3C979]">⇄</span>
                   <span
                     style={{ color: activeBridgeEndpoints.cousinStar?.accentHex }}
-                    className="font-semibold"
+                    className="font-mono font-semibold"
                   >
                     {activeBridgeEndpoints.cousinSubject?.shortName}
                   </span>
-                  {activeBridgeEndpoints.cousinGalaxy && (
-                    <span className="hidden sm:inline">
-                      {' · '}
-                      {activeBridgeEndpoints.cousinGalaxy.shortLabel}
-                    </span>
-                  )}
-                  {cosmicTier === 'galaxy' && (
-                    <span className="hidden text-[#94A3B8] md:inline">
-                      {' · Golden path links lesson order · Gossamer branches to cousins'}
+                  {activeBridgeEndpoints.cousinStar && (
+                    <span className="font-medium text-[#FFF8EC]">
+                      {': '}
+                      {activeBridgeEndpoints.cousinStar.lesson.title}
                     </span>
                   )}
                 </div>
@@ -3368,7 +3699,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                       <button
                         type="button"
                         data-testid="cosmic-prev-bridge"
-                        aria-label="Previous cross-disciplinary bridge"
+                        aria-label="Previous cousin connection"
                         onClick={() => handleCycleBridge(-1)}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-lg hover:bg-white/8 hover:text-white"
                       >
@@ -3380,7 +3711,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                       <button
                         type="button"
                         data-testid="cosmic-next-bridge"
-                        aria-label="Next cross-disciplinary bridge"
+                        aria-label="Next cousin connection"
                         onClick={() => handleCycleBridge(1)}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-lg hover:bg-white/8 hover:text-white"
                       >
@@ -3411,81 +3742,161 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                 </div>
               </div>
 
-              {/* Bridge Title, Shared Principle & Action Controls */}
-              <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+              {/* Row 2: Shared Principle Headline + Complete Plain-English Explanation + Actions (Q5) */}
+              <div className="mt-2 flex flex-col gap-2.5 lg:flex-row lg:items-end lg:justify-between lg:gap-4">
                 <div className="min-w-0 flex-1">
-                  <h2 className="font-display text-sm font-bold tracking-[-0.01em] text-[#FFF6E0] sm:text-[15.5px]">
-                    {activeBridge.bridgeTitle}
-                  </h2>
-                  <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-[#CBD5E1] sm:text-[12.5px]">
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                    <span className="font-mono text-[10px] font-semibold text-[#F3C979]">
+                      Shared Principle ·
+                    </span>
+                    <h2 className="font-display text-sm font-bold tracking-[-0.01em] text-[#FFF6E0] sm:text-[15px]">
+                      {activeBridge.bridgeTitle}
+                    </h2>
+                  </div>
+                  <p
+                    data-testid="cosmic-bridge-explanation"
+                    className="mt-1 line-clamp-3 text-xs leading-relaxed text-[#D8E3F0] sm:text-[12.5px]"
+                  >
                     {renderScientificText(
-                      activeBridge.sharedPrinciple,
-                      `dock-${activeBridge.id}`
+                      activeBridge.explanation,
+                      `dock-exp-${activeBridge.id}`
                     )}
                   </p>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                   {cosmicTier === 'galaxy' || activeStar ? (
-                    <>
-                      <button
-                        type="button"
-                        data-testid="cosmic-compare-cousin"
-                        onClick={handleToggleCompareCousin}
-                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
-                          pulledCousinStarId
-                            ? 'border-[#F3C979] bg-[#F3C979]/18 text-[#FFF4D2] hover:bg-[#F3C979]/25'
-                            : 'border-white/16 bg-white/6 text-[#E2E8F0] hover:border-[#F3C979]/60 hover:text-white'
-                        }`}
-                      >
-                        <Columns2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>
-                          {pulledCousinStarId
-                            ? 'Release Cousin'
-                            : 'Compare Side-by-Side'}
-                        </span>
-                      </button>
+                    pulledCousinStarId ? (
+                      <>
+                        {activeBridgeEndpoints.homeStar && (
+                          <button
+                            type="button"
+                            data-testid="cosmic-open-lesson"
+                            onClick={() => {
+                              const targetId = activeBridgeEndpoints.homeStar!.id;
+                              const cardEl = starCardBtnRefs.current[targetId];
+                              const r = cardEl?.getBoundingClientRect();
+                              onOpenLesson(
+                                targetId,
+                                r && r.width > 0
+                                  ? {
+                                      left: r.left,
+                                      top: r.top,
+                                      width: r.width,
+                                      height: r.height,
+                                    }
+                                  : undefined
+                              );
+                            }}
+                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-[#225D58] px-3 text-xs font-semibold whitespace-nowrap text-[#F8F4EC] transition-colors hover:bg-[#2A6F69] sm:min-h-[36px]"
+                          >
+                            <span>
+                              Open {activeBridgeEndpoints.homeSubject?.shortName}
+                            </span>
+                          </button>
+                        )}
 
-                      <button
-                        type="button"
-                        data-testid="cosmic-ride-strand"
-                        onClick={() => handleRideGossamerStrand()}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#2DD4BF]/45 bg-[#12353A] px-3 text-xs font-semibold whitespace-nowrap text-[#E6FFFA] transition-colors hover:border-[#2DD4BF] hover:bg-[#18464C]"
-                      >
-                        <span>
-                          Ride Strand to{' '}
-                          {activeBridgeEndpoints.cousinSubject?.shortName}
-                        </span>
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </button>
+                        {activeBridgeEndpoints.cousinStar && (
+                          <button
+                            type="button"
+                            data-testid="cosmic-open-cousin-lesson"
+                            onClick={() => {
+                              const targetId = activeBridgeEndpoints.cousinStar!.id;
+                              const cardEl = starCardBtnRefs.current[targetId];
+                              const r = cardEl?.getBoundingClientRect();
+                              onOpenLesson(
+                                targetId,
+                                r && r.width > 0
+                                  ? {
+                                      left: r.left,
+                                      top: r.top,
+                                      width: r.width,
+                                      height: r.height,
+                                    }
+                                  : undefined
+                              );
+                            }}
+                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-[#F3C979]/55 bg-[#1B2538] px-3 text-xs font-semibold whitespace-nowrap text-[#FFF4D2] transition-colors hover:border-[#F3C979] hover:bg-[#23314A] sm:min-h-[36px]"
+                          >
+                            <span>
+                              Open {activeBridgeEndpoints.cousinSubject?.shortName}
+                            </span>
+                          </button>
+                        )}
 
-                      {activeBridgeEndpoints.homeStar && (
                         <button
                           type="button"
-                          data-testid="cosmic-open-lesson"
-                          onClick={() => {
-                            const targetId =
-                              focusedStarId ?? activeBridgeEndpoints.homeStar!.id;
-                            const cardEl = starCardBtnRefs.current[targetId];
-                            const r = cardEl?.getBoundingClientRect();
-                            onOpenLesson(
-                              targetId,
-                              r && r.width > 0
-                                ? {
-                                    left: r.left,
-                                    top: r.top,
-                                    width: r.width,
-                                    height: r.height,
-                                  }
-                                : undefined
-                            );
-                          }}
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#225D58] px-3.5 text-xs font-semibold whitespace-nowrap text-[#F8F4EC] transition-colors hover:bg-[#2A6F69]"
+                          data-testid="cosmic-ride-strand"
+                          onClick={() => handleRideGossamerStrand()}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-[#2DD4BF]/45 bg-[#12353A] px-3 text-xs font-semibold whitespace-nowrap text-[#E6FFFA] transition-colors hover:border-[#2DD4BF] hover:bg-[#18464C] sm:min-h-[36px]"
                         >
-                          <span>Open Lesson</span>
+                          <span>
+                            Fly to {activeBridgeEndpoints.cousinSubject?.shortName}
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         </button>
-                      )}
-                    </>
+
+                        <button
+                          type="button"
+                          data-testid="cosmic-compare-cousin"
+                          onClick={handleToggleCompareCousin}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-white/18 bg-white/6 px-2.5 text-xs font-semibold whitespace-nowrap text-[#CBD5E1] transition-colors hover:border-[#F3C979]/65 hover:text-white sm:min-h-[36px]"
+                        >
+                          <span>Return Cousin</span>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          data-testid="cosmic-compare-cousin"
+                          onClick={handleToggleCompareCousin}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-[#F3C979]/50 bg-[#182235] px-3 text-xs font-semibold whitespace-nowrap text-[#FFF4D2] transition-colors hover:border-[#F3C979] hover:bg-[#212F47] sm:min-h-[36px]"
+                        >
+                          <Columns2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Pull Cousin Side-by-Side</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          data-testid="cosmic-ride-strand"
+                          onClick={() => handleRideGossamerStrand()}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-[#2DD4BF]/45 bg-[#12353A] px-3 text-xs font-semibold whitespace-nowrap text-[#E6FFFA] transition-colors hover:border-[#2DD4BF] hover:bg-[#18464C] sm:min-h-[36px]"
+                        >
+                          <span>
+                            Fly to {activeBridgeEndpoints.cousinSubject?.shortName}
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        </button>
+
+                        {activeBridgeEndpoints.homeStar && (
+                          <button
+                            type="button"
+                            data-testid="cosmic-open-lesson"
+                            onClick={() => {
+                              const targetId =
+                                focusedStarId ?? activeBridgeEndpoints.homeStar!.id;
+                              const cardEl = starCardBtnRefs.current[targetId];
+                              const r = cardEl?.getBoundingClientRect();
+                              onOpenLesson(
+                                targetId,
+                                r && r.width > 0
+                                  ? {
+                                      left: r.left,
+                                      top: r.top,
+                                      width: r.width,
+                                      height: r.height,
+                                    }
+                                  : undefined
+                              );
+                            }}
+                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-[#225D58] px-3.5 text-xs font-semibold whitespace-nowrap text-[#F8F4EC] transition-colors hover:bg-[#2A6F69] sm:min-h-[36px]"
+                          >
+                            <span>Open Lesson</span>
+                          </button>
+                        )}
+                      </>
+                    )
                   ) : (
                     <>
                       {activeBridgeEndpoints.homeGalaxy && (
@@ -3498,7 +3909,7 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                               activeBridgeEndpoints.homeStar?.id
                             )
                           }
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-white/16 bg-white/6 px-3 text-xs font-semibold whitespace-nowrap text-[#E2E8F0] transition-colors hover:border-[#F3C979]/65 hover:text-white"
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-white/16 bg-white/6 px-3 text-xs font-semibold whitespace-nowrap text-[#E2E8F0] transition-colors hover:border-[#F3C979]/65 hover:text-white sm:min-h-[36px]"
                         >
                           <span>
                             Explore {activeBridgeEndpoints.homeGalaxy.shortLabel}
@@ -3509,11 +3920,10 @@ export const InterdisciplinaryWebView: React.FC<InterdisciplinaryWebViewProps> =
                         type="button"
                         data-testid="cosmic-ride-strand"
                         onClick={() => handleRideGossamerStrand()}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#225D58] px-3.5 text-xs font-semibold whitespace-nowrap text-[#F8F4EC] transition-colors hover:bg-[#2A6F69]"
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-[#225D58] px-3.5 text-xs font-semibold whitespace-nowrap text-[#F8F4EC] transition-colors hover:bg-[#2A6F69] sm:min-h-[36px]"
                       >
                         <span>
-                          Ride Strand to{' '}
-                          {activeBridgeEndpoints.cousinSubject?.shortName}
+                          Fly to {activeBridgeEndpoints.cousinSubject?.shortName}
                         </span>
                         <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       </button>

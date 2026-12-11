@@ -26,13 +26,16 @@ import {
   type GraphProgressOverlay,
 } from './interdisciplinaryGraph';
 import {
+  computeGalaxyEntryProximity,
   computeStarMonolithBloom,
+  smoothstep,
   vec3Add,
   vec3Distance,
   vec3Normalize,
   vec3Scale,
   vec3Sub,
   type CosmicFlightCameraState,
+  type CosmicGalaxyNode,
   type CosmicUniverseLayout,
   type GalaxyMorphologyKind,
   type GossamerStreamSpec,
@@ -51,6 +54,17 @@ export interface CosmicRaycastHit {
   worldPoint: Vec3;
 }
 
+export interface TetheredCousinStrandTarget {
+  bridgeId: string;
+  homePos: Vec3;
+  tetherPos: Vec3;
+  ctrlPos: Vec3;
+  outwardPos: Vec3;
+  colorA: string;
+  colorB: string;
+  isSelected: boolean;
+}
+
 export interface CosmicWebglFrameHighlight {
   focusedSubjectId: SubjectId | null;
   focusedGalaxyId: string | null;
@@ -62,7 +76,10 @@ export interface CosmicWebglFrameHighlight {
   flaringCousinGalaxyIds: string[];
   activeBridgeId: string | null;
   pulledCousinStarId: string | null;
+  pulledHomeWorldPos?: Vec3 | null;
   pulledCousinWorldPos: Vec3 | null;
+  inwardFlightProgress01?: number | null;
+  tetheredCousinTargets?: TetheredCousinStrandTarget[];
 }
 
 export interface CosmicWebglStageController {
@@ -490,8 +507,7 @@ const GALAXY_DISC_FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D uMap;
   uniform vec3 uDisciplineColor;
   uniform float uBaseOpacity;
-  uniform float uInnerClearStart;
-  uniform float uInnerClearEnd;
+  uniform float uEntryProximity;
   uniform float uHighlight;
   uniform float uCousinFlare;
   uniform float uTime;
@@ -501,15 +517,65 @@ const GALAXY_DISC_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vWorldNormal;
   varying vec3 vWorldPos;
 
+  float hash21(vec2 p) {
+    p = fract(p * vec2(127.1, 311.7));
+    p += dot(p, p + 34.23);
+    return fract(p.x * p.y);
+  }
+
   void main() {
-    vec4 tex = texture2D(uMap, vUv);
     vec2 centered = vUv - vec2(0.5);
     float radial = clamp(length(centered) * 2.0, 0.0, 1.0);
+    if (radial >= 1.0) discard;
+
+    vec4 tex = texture2D(uMap, vUv);
+
+    // When Odie enters a galaxy (uEntryProximity > 0), the disc expands 3.65x around the 3D Card Arc.
+    // Dissolve magnified 1-texel canvas dots with a velvety 9-tap Gaussian filter + analytical GLSL spiral arms,
+    // dark chocolate dust lanes, and crisp sub-pixel starlight knots!
+    if (uEntryProximity > 0.01) {
+      float blurR = uEntryProximity * 0.0085;
+      vec4 smoothTex =
+        tex * 0.24 +
+        texture2D(uMap, vUv + vec2(blurR, 0.0)) * 0.12 +
+        texture2D(uMap, vUv - vec2(blurR, 0.0)) * 0.12 +
+        texture2D(uMap, vUv + vec2(0.0, blurR)) * 0.12 +
+        texture2D(uMap, vUv - vec2(0.0, blurR)) * 0.12 +
+        texture2D(uMap, vUv + vec2(blurR * 0.72, blurR * 0.72)) * 0.07 +
+        texture2D(uMap, vUv + vec2(-blurR * 0.72, blurR * 0.72)) * 0.07 +
+        texture2D(uMap, vUv + vec2(blurR * 0.72, -blurR * 0.72)) * 0.07 +
+        texture2D(uMap, vUv + vec2(-blurR * 0.72, -blurR * 0.72)) * 0.07;
+
+      float theta = atan(centered.y, centered.x);
+      float logR = pow(max(radial, 0.02), 0.74);
+      float spiralPhase = theta * 2.0 - logR * 14.5;
+      float fineSpur = sin(theta * 5.0 - logR * 23.0 + sin(spiralPhase) * 1.3);
+
+      // Silky resolution-independent outer spiral arm ridges & dark-umber dust filaments
+      float armRidge = pow(0.5 + 0.5 * cos(spiralPhase), 2.4) * (0.72 + 0.28 * (0.5 + 0.5 * fineSpur));
+      float dustLane = pow(0.5 + 0.5 * cos(spiralPhase + 1.05), 3.6) * smoothstep(0.22, 0.45, radial) * (1.0 - smoothstep(0.78, 0.96, radial));
+
+      // Crisp sub-pixel pinpoint star nurseries scattered along the outer spiral arms
+      vec2 starGrid = centered * 64.0;
+      vec2 cellId = floor(starGrid);
+      vec2 cellUv = fract(starGrid) - vec2(0.5);
+      float rnd = hash21(cellId);
+      vec2 starOffset = (vec2(rnd, fract(rnd * 17.3)) - vec2(0.5)) * 0.58;
+      float starDist = length(cellUv - starOffset);
+      float starPresence = step(0.84, rnd) * smoothstep(0.28, 0.50, radial) * (0.35 + 0.65 * armRidge);
+      float pinpointStar = exp(-starDist * starDist * 95.0) * starPresence;
+      vec3 starCol = mix(vec3(1.0, 0.89, 0.68), vec3(0.82, 0.91, 1.0), fract(rnd * 31.7));
+
+      vec3 analyticArmCol = mix(vec3(0.80, 0.88, 1.0), uDisciplineColor * 0.65 + vec3(0.45), 0.38) * armRidge * 0.26;
+      smoothTex.rgb = smoothTex.rgb * (1.0 - dustLane * 0.48) + analyticArmCol * smoothstep(0.22, 0.48, radial) + starCol * pinpointStar * 0.72;
+      smoothTex.a = clamp(smoothTex.a * 0.88 + armRidge * 0.16 * smoothstep(0.20, 0.45, radial) + pinpointStar * 0.45, 0.0, 1.0);
+      tex = mix(tex, smoothTex, uEntryProximity);
+    }
 
     // Viewing angle relative to 3D galaxy disc: 1 = face-on, 0 = dramatic edge-on
     vec3 viewDir = normalize(cameraPosition - vWorldPos);
     float faceOn = abs(dot(viewDir, normalize(vWorldNormal)));
-    float edgeOnFactor = smoothstep(0.46, 0.14, faceOn);
+    float edgeOnFactor = smoothstep(0.46, 0.14, faceOn) * (1.0 - uEntryProximity * 0.75);
 
     // Subtle discipline signature woven into outer spiral arms while keeping core golden-ivory!
     float armZone = smoothstep(0.16, 0.68, radial);
@@ -521,18 +587,23 @@ const GALAXY_DISC_FRAGMENT_SHADER = /* glsl */ `
     float dustOcclusion = 1.0 - edgeOnFactor * eqBand * 0.66;
     vec3 shadedRgb = tintedArms * dustOcclusion;
 
-    // Boost warm golden bulge & outer spiral arms when highlighted or flaring as a cousin galaxy
+    // Boost warm golden bulge & outer spiral arms when highlighted or flaring as a cousin galaxy,
+    // while gently parting the bright inner core as Odie enters the card sanctuary!
     float cousinPulse = uCousinFlare * (0.78 + 0.22 * sin(uTime * 3.6));
     float energy = clamp(uHighlight + cousinPulse * 0.92, 0.0, 1.35);
-    vec3 goldenCoreBoost = vec3(1.0, 0.86, 0.56) * exp(-radial * radial * 14.0) * (0.18 + energy * 0.42);
-    vec3 rawCol = shadedRgb * (1.12 + energy * 0.36) + goldenCoreBoost;
+    float coreDampOnEntry = 1.0 - uEntryProximity * 0.88;
+    vec3 goldenCoreBoost = vec3(1.0, 0.86, 0.56) * exp(-radial * radial * 14.0) * (0.18 + energy * 0.42) * coreDampOnEntry;
+    vec3 rawCol = shadedRgb * (1.12 + energy * 0.34) + goldenCoreBoost;
     vec3 finalRgb = rawCol / (vec3(1.0) + rawCol * 0.32);
 
-    // Part smoothly as Odie flies right inside the galaxy so 3D Spatial Room cards take center stage
-    float innerPart = smoothstep(uInnerClearStart, uInnerClearEnd, vCamDist);
+    // Hollow only the central card sanctuary (radial < 0.46) when inside the galaxy so soft outer
+    // spiral arms, dark dust lanes, and star-forming knots visibly surround the 3D Card Arc!
+    float outerSpiralSanctuaryRing = smoothstep(0.17, 0.46, radial);
+    float sanctuaryMask = mix(1.0, outerSpiralSanctuaryRing * 0.92, uEntryProximity);
+    float extremeNearSafety = smoothstep(28.0, 75.0, vCamDist);
     float farFade = 1.0 - smoothstep(5400.0, 7200.0, vCamDist);
     float radialSoftEdge = 1.0 - smoothstep(0.84, 1.0, radial);
-    float alpha = clamp(tex.a * uBaseOpacity * innerPart * farFade * radialSoftEdge * (1.0 + energy * 0.22), 0.0, 0.96);
+    float alpha = clamp(tex.a * uBaseOpacity * sanctuaryMask * extremeNearSafety * farFade * radialSoftEdge * (1.0 + energy * 0.20), 0.0, 0.96);
 
     if (alpha < 0.005) discard;
     gl_FragColor = vec4(finalRgb, alpha);
@@ -1298,8 +1369,12 @@ export function createCosmicWebglStage(
   interface GalaxyVisualEntry {
     id: string;
     subjectId: SubjectId;
+    galaxyRef: CosmicGalaxyNode;
     group: THREE.Group;
     spinDisc: THREE.Mesh;
+    baseDiscScale: number;
+    restQuat: THREE.Quaternion;
+    sanctuaryQuat: THREE.Quaternion;
     discMat: THREE.ShaderMaterial;
     sheathMat: THREE.ShaderMaterial;
     spinSpeed: number;
@@ -1375,6 +1450,8 @@ export function createCosmicWebglStage(
   // 60 JWST Golden-Core + Dark-Dust-Lane Tilted 3D Galaxies + Silky Cosmic-Web Gossamer Sheaths
   const _upRef = new THREE.Vector3(0, 0, 1);
   const _discNorm = new THREE.Vector3();
+  const _approachNorm = new THREE.Vector3();
+  const _tmpGalaxyQuat = new THREE.Quaternion();
 
   for (let i = 0; i < layout.galaxies.length; i++) {
     const galaxy = layout.galaxies[i];
@@ -1385,6 +1462,12 @@ export function createCosmicWebglStage(
       .set(galaxy.discNormal.x, galaxy.discNormal.y, galaxy.discNormal.z)
       .normalize();
     group.quaternion.setFromUnitVectors(_upRef, _discNorm);
+    const restQuat = group.quaternion.clone();
+
+    _approachNorm
+      .set(galaxy.approachNormal.x, galaxy.approachNormal.y, galaxy.approachNormal.z)
+      .normalize();
+    const sanctuaryQuat = new THREE.Quaternion().setFromUnitVectors(_upRef, _approachNorm);
 
     const disciplineCol = new THREE.Color(galaxy.accentHex);
     const discTex = galaxyTexByMorphology[galaxy.morphology];
@@ -1394,8 +1477,7 @@ export function createCosmicWebglStage(
         uMap: { value: discTex },
         uDisciplineColor: { value: disciplineCol },
         uBaseOpacity: { value: 0.96 },
-        uInnerClearStart: { value: 245 },
-        uInnerClearEnd: { value: 415 },
+        uEntryProximity: { value: 0 },
         uHighlight: { value: 0 },
         uCousinFlare: { value: 0 },
         uTime: { value: 0 },
@@ -1457,8 +1539,12 @@ export function createCosmicWebglStage(
     const entry: GalaxyVisualEntry = {
       id: galaxy.id,
       subjectId: galaxy.subjectId,
+      galaxyRef: galaxy,
       group,
       spinDisc: spiralDisc,
+      baseDiscScale: discScale,
+      restQuat,
+      sanctuaryQuat,
       discMat,
       sheathMat,
       spinSpeed: (i % 2 === 0 ? 1 : -1) * (0.045 + (i % 5) * 0.01),
@@ -1689,7 +1775,19 @@ export function createCosmicWebglStage(
     const posTag = hl.pulledCousinWorldPos
       ? `${Math.round(hl.pulledCousinWorldPos.x)},${Math.round(hl.pulledCousinWorldPos.y)},${Math.round(hl.pulledCousinWorldPos.z)}`
       : 'none';
-    const sig = `${hl.focusedStarId ?? ''}|${hl.focusedGalaxyId ?? ''}|${hl.sheathGalaxyId ?? ''}|${hl.activeBridgeId ?? ''}|${hl.pulledCousinStarId ?? ''}|${posTag}`;
+    const homePosTag = hl.pulledHomeWorldPos
+      ? `${Math.round(hl.pulledHomeWorldPos.x)},${Math.round(hl.pulledHomeWorldPos.y)},${Math.round(hl.pulledHomeWorldPos.z)}`
+      : 'none';
+    const tetherTag =
+      hl.tetheredCousinTargets && hl.tetheredCousinTargets.length > 0
+        ? hl.tetheredCousinTargets
+            .map(
+              (t) =>
+                `${t.bridgeId}:${t.isSelected ? 1 : 0}:${Math.round(t.tetherPos.x)},${Math.round(t.tetherPos.y)}`
+            )
+            .join(';')
+        : 'none';
+    const sig = `${hl.focusedStarId ?? ''}|${hl.focusedGalaxyId ?? ''}|${hl.sheathGalaxyId ?? ''}|${hl.activeBridgeId ?? ''}|${hl.pulledCousinStarId ?? ''}|${posTag}|${homePosTag}|${tetherTag}`;
     if (sig === lastTendrilSignature) return;
     lastTendrilSignature = sig;
 
@@ -1700,85 +1798,170 @@ export function createCosmicWebglStage(
       starTendrilBundle = null;
     }
 
-    const relevantBridges: ConceptBridgeEdge[] = [];
-    const seen = new Set<string>();
-    const pushBridge = (br: ConceptBridgeEdge | undefined) => {
-      if (!br || seen.has(br.id)) return;
-      seen.add(br.id);
-      relevantBridges.push(br);
-    };
-
-    if (hl.activeBridgeId && layout.graph.bridgeById[hl.activeBridgeId]) {
-      pushBridge(layout.graph.bridgeById[hl.activeBridgeId]);
-    }
-    if (hl.focusedStarId && layout.starById[hl.focusedStarId]) {
-      for (const bid of layout.starById[hl.focusedStarId].bridgeIds) {
-        pushBridge(layout.graph.bridgeById[bid]);
-      }
-    }
-    const galId = hl.focusedGalaxyId ?? hl.sheathGalaxyId;
-    if (galId) {
-      for (const br of layout.graph.bridges) {
-        if (br.sourceSubtopicId === galId || br.targetSubtopicId === galId) {
-          pushBridge(br);
-          if (relevantBridges.length >= 8) break;
-        }
-      }
-    }
-
-    if (relevantBridges.length === 0) return;
-
     const descriptors: RibbonCurveDescriptor[] = [];
-    relevantBridges.forEach((br, idx) => {
-      const sA = layout.starById[br.sourceLessonId];
-      const sB = layout.starById[br.targetLessonId];
-      if (!sA || !sB) return;
 
-      let posA = sA.position;
-      let posB = sB.position;
-      if (hl.pulledCousinStarId && hl.pulledCousinWorldPos) {
-        if (sA.id === hl.pulledCousinStarId) posA = hl.pulledCousinWorldPos;
-        else if (sB.id === hl.pulledCousinStarId) posB = hl.pulledCousinWorldPos;
-      }
+    // Case A: Side-by-Side 3D Cousin Card Comparison — weave a luminous 3-strand braided gossamer bridge
+    // directly between the left home lesson card and the right pulled Cousin Card!
+    if (
+      hl.pulledCousinStarId &&
+      hl.pulledCousinWorldPos &&
+      (hl.pulledHomeWorldPos || (hl.focusedStarId && layout.starById[hl.focusedStarId]))
+    ) {
+      const homePos =
+        hl.pulledHomeWorldPos ?? layout.starById[hl.focusedStarId!]!.position;
+      const cousinPos = hl.pulledCousinWorldPos;
+      const activeBr = hl.activeBridgeId
+        ? layout.graph.bridgeById[hl.activeBridgeId]
+        : null;
+      const homeStar = hl.focusedStarId ? layout.starById[hl.focusedStarId] : null;
+      const cousinStar = layout.starById[hl.pulledCousinStarId];
+      const colA = new THREE.Color(homeStar?.accentHex ?? '#2DD4BF');
+      const colB = new THREE.Color(cousinStar?.accentHex ?? '#F3C979');
+      const isLit =
+        activeBr && currentProgress.illuminatedBridgeIds.has(activeBr.id) ? 1 : 0;
+      const mid = vec3Scale(vec3Add(homePos, cousinPos), 0.5);
 
-      const dist = vec3Distance(posA, posB) || 1;
-      const mid = vec3Scale(vec3Add(posA, posB), 0.5);
-      const isPrimary =
-        br.id === hl.activeBridgeId ||
-        sA.id === hl.focusedStarId ||
-        sB.id === hl.focusedStarId;
-      const isLit = currentProgress.illuminatedBridgeIds.has(br.id) ? 1 : 0;
-
-      const strandCopies = isPrimary ? 3 : 2;
-      for (let k = 0; k < strandCopies; k++) {
-        const bowOffset = buildFilamentStrandControlPoint(
-          posA,
-          posB,
-          k,
-          strandCopies,
-          0,
-          true
-        );
+      for (let k = 0; k < 3; k++) {
+        const archY = (k - 1) * 5.5 + 4.5;
         const ctrl: Vec3 = {
-          x: mid.x * 0.5 + bowOffset.x * 0.5,
-          y: mid.y * 0.5 + bowOffset.y * 0.5 + clamp(dist * 0.08, 8, 95),
-          z: mid.z * 0.5 + bowOffset.z * 0.5,
+          x: mid.x,
+          y: mid.y + archY,
+          z: mid.z + (k === 1 ? 4 : -2),
         };
         descriptors.push({
-          p0: posA,
+          p0: homePos,
           p1: ctrl,
-          p2: posB,
-          halfWidth: (isPrimary ? 5.0 : 3.0) * (k === 0 ? 1 : 0.65),
-          colorA: new THREE.Color(sA.accentHex),
-          colorB: new THREE.Color(sB.accentHex),
-          pulseSpeedHz: isPrimary ? 0.58 + k * 0.09 : 0.36,
-          phaseSeed: deterministicSeed01(idx * 19 + k, 97),
+          p2: cousinPos,
+          halfWidth: k === 1 ? 4.8 : 3.2,
+          colorA: k % 2 === 0 ? colA : colB,
+          colorB: k % 2 === 0 ? colB : colA,
+          pulseSpeedHz: 0.62 + k * 0.11,
+          phaseSeed: k * 0.33,
           isGoldenMastery: isLit,
-          highlightBoost: isPrimary ? 1.15 : 0.55,
-          streamGroupKey: br.id,
+          highlightBoost: 1.28,
+          streamGroupKey: activeBr?.id ?? 'pair-bridge',
         });
       }
-    });
+    } else if (hl.tetheredCousinTargets && hl.tetheredCousinTargets.length > 0) {
+      // Case B: Inside a Galaxy — tether luminous two-color braided gossamer strands directly from
+      // the active lesson card up to each floating Angled 3D Cousin Card, with a wispy continuation
+      // strand extending outward into the surrounding spiral arms!
+      hl.tetheredCousinTargets.forEach((t, idx) => {
+        const colA = new THREE.Color(t.colorA);
+        const colB = new THREE.Color(t.colorB);
+        const isLit = currentProgress.illuminatedBridgeIds.has(t.bridgeId) ? 1 : 0;
+
+        for (let k = 0; k < 2; k++) {
+          const offsetCtrl: Vec3 = {
+            x: t.ctrlPos.x + (k === 0 ? -3.5 : 3.5),
+            y: t.ctrlPos.y + (k === 0 ? 3.2 : -2.2),
+            z: t.ctrlPos.z,
+          };
+          descriptors.push({
+            p0: t.homePos,
+            p1: offsetCtrl,
+            p2: t.tetherPos,
+            halfWidth: (t.isSelected ? 4.4 : 3.1) * (k === 0 ? 1 : 0.68),
+            colorA: k === 0 ? colA : colB,
+            colorB: k === 0 ? colB : colA,
+            pulseSpeedHz: t.isSelected ? 0.64 + k * 0.1 : 0.44,
+            phaseSeed: deterministicSeed01(idx * 13 + k, 61),
+            isGoldenMastery: isLit,
+            highlightBoost: t.isSelected ? 1.24 : 0.86,
+            streamGroupKey: t.bridgeId,
+          });
+        }
+
+        // Delicate outward continuation strand toward the distant cousin galaxy
+        const outMid = vec3Scale(vec3Add(t.tetherPos, t.outwardPos), 0.5);
+        descriptors.push({
+          p0: t.tetherPos,
+          p1: { x: outMid.x, y: outMid.y + 10, z: outMid.z },
+          p2: t.outwardPos,
+          halfWidth: t.isSelected ? 2.2 : 1.5,
+          colorA: colB,
+          colorB: colA,
+          pulseSpeedHz: 0.36,
+          phaseSeed: deterministicSeed01(idx * 17 + 5, 83),
+          isGoldenMastery: isLit,
+          highlightBoost: t.isSelected ? 0.78 : 0.42,
+          streamGroupKey: `${t.bridgeId}-out`,
+        });
+      });
+    } else {
+      // Case C: Cluster / Universe scale — radiate feathery gossamer tendrils toward connected cousin galaxies
+      const relevantBridges: ConceptBridgeEdge[] = [];
+      const seen = new Set<string>();
+      const pushBridge = (br: ConceptBridgeEdge | undefined) => {
+        if (!br || seen.has(br.id)) return;
+        seen.add(br.id);
+        relevantBridges.push(br);
+      };
+
+      if (hl.activeBridgeId && layout.graph.bridgeById[hl.activeBridgeId]) {
+        pushBridge(layout.graph.bridgeById[hl.activeBridgeId]);
+      }
+      if (hl.focusedStarId && layout.starById[hl.focusedStarId]) {
+        for (const bid of layout.starById[hl.focusedStarId].bridgeIds) {
+          pushBridge(layout.graph.bridgeById[bid]);
+        }
+      }
+      const galId = hl.focusedGalaxyId ?? hl.sheathGalaxyId;
+      if (galId) {
+        for (const br of layout.graph.bridges) {
+          if (br.sourceSubtopicId === galId || br.targetSubtopicId === galId) {
+            pushBridge(br);
+            if (relevantBridges.length >= 8) break;
+          }
+        }
+      }
+
+      relevantBridges.forEach((br, idx) => {
+        const sA = layout.starById[br.sourceLessonId];
+        const sB = layout.starById[br.targetLessonId];
+        if (!sA || !sB) return;
+
+        const posA = sA.position;
+        const posB = sB.position;
+        const dist = vec3Distance(posA, posB) || 1;
+        const mid = vec3Scale(vec3Add(posA, posB), 0.5);
+        const isPrimary =
+          br.id === hl.activeBridgeId ||
+          sA.id === hl.focusedStarId ||
+          sB.id === hl.focusedStarId;
+        const isLit = currentProgress.illuminatedBridgeIds.has(br.id) ? 1 : 0;
+
+        const strandCopies = isPrimary ? 3 : 2;
+        for (let k = 0; k < strandCopies; k++) {
+          const bowOffset = buildFilamentStrandControlPoint(
+            posA,
+            posB,
+            k,
+            strandCopies,
+            0,
+            true
+          );
+          const ctrl: Vec3 = {
+            x: mid.x * 0.5 + bowOffset.x * 0.5,
+            y: mid.y * 0.5 + bowOffset.y * 0.5 + clamp(dist * 0.08, 8, 95),
+            z: mid.z * 0.5 + bowOffset.z * 0.5,
+          };
+          descriptors.push({
+            p0: posA,
+            p1: ctrl,
+            p2: posB,
+            halfWidth: (isPrimary ? 5.0 : 3.0) * (k === 0 ? 1 : 0.65),
+            colorA: new THREE.Color(sA.accentHex),
+            colorB: new THREE.Color(sB.accentHex),
+            pulseSpeedHz: isPrimary ? 0.58 + k * 0.09 : 0.36,
+            phaseSeed: deterministicSeed01(idx * 19 + k, 97),
+            isGoldenMastery: isLit,
+            highlightBoost: isPrimary ? 1.15 : 0.55,
+            streamGroupKey: br.id,
+          });
+        }
+      });
+    }
 
     if (descriptors.length === 0) return;
     starTendrilBundle = buildGossamerRibbonMesh(descriptors, 22, 0.94, 4);
@@ -2087,8 +2270,24 @@ export function createCosmicWebglStage(
         }
       }
 
+      const isCompact = camera.aspect < 0.9;
+      let minGalDistSq = Infinity;
+      let nearestGalId: string | null = null;
+
       for (let i = 0; i < galaxyVisuals.length; i++) {
         const gv = galaxyVisuals[i];
+        const gp = gv.galaxyRef.position;
+        const dx = gp.x - cam.pos.x;
+        const dy = gp.y - cam.pos.y;
+        const dz = gp.z - cam.pos.z;
+        const dSq = dx * dx + dy * dy + dz * dz;
+        if (dSq < minGalDistSq) {
+          minGalDistSq = dSq;
+          nearestGalId = gv.id;
+        }
+        const galDist = Math.sqrt(dSq);
+        const entryProx = computeGalaxyEntryProximity(galDist, isCompact);
+
         if (!reducedMotion) {
           gv.spinDisc.rotation.z += gv.spinSpeed * dt;
         }
@@ -2099,6 +2298,18 @@ export function createCosmicWebglStage(
           ? gv.targetCousinFlare
           : damp(gv.currentCousinFlare, gv.targetCousinFlare, 8.5, dt);
 
+        // Expand entered galaxy's outer spiral arms & dark dust lanes smoothly around the camera frustum
+        // while gently opening edge-on discs into an enveloping spiral sanctuary around the 3D Card Arc!
+        const dynDiscScale = gv.baseDiscScale * (1 + entryProx * 2.65);
+        gv.spinDisc.scale.set(dynDiscScale, dynDiscScale, 1);
+        if (entryProx > 0.001) {
+          _tmpGalaxyQuat.copy(gv.restQuat).slerp(gv.sanctuaryQuat, entryProx * 0.72);
+          gv.group.quaternion.copy(_tmpGalaxyQuat);
+        } else {
+          gv.group.quaternion.copy(gv.restQuat);
+        }
+
+        gv.discMat.uniforms.uEntryProximity.value = entryProx;
         gv.discMat.uniforms.uHighlight.value = gv.currentHighlight;
         gv.discMat.uniforms.uCousinFlare.value = gv.currentCousinFlare;
         gv.discMat.uniforms.uTime.value = timeSec;
@@ -2109,6 +2320,8 @@ export function createCosmicWebglStage(
         gv.sheathMat.uniforms.uReducedMotion.value = rmVal;
       }
 
+      const minGalDist = Math.sqrt(minGalDistSq);
+
       const bloomArr = lessonBloomAttr.array as Float32Array;
       let bloomDirty = false;
       for (let i = 0; i < layout.stars.length; i++) {
@@ -2117,8 +2330,18 @@ export function createCosmicWebglStage(
         const dy = s.position.y - cam.pos.y;
         const dz = s.position.z - cam.pos.z;
         const distSq = dx * dx + dy * dy + dz * dz;
-        const nextBloom =
-          distSq < 420 * 420 ? computeStarMonolithBloom(Math.sqrt(distSq)) : 0;
+        let nextBloom = 0;
+        if (distSq < 360 * 360) {
+          const homeGal = layout.galaxyById[s.galaxyId];
+          const distToHomeGalaxy = homeGal
+            ? vec3Distance(cam.pos, homeGal.position)
+            : undefined;
+          nextBloom = computeStarMonolithBloom(Math.sqrt(distSq), {
+            distToHomeGalaxy,
+            isCompactViewport: isCompact,
+            inwardFlightProgress01: currentHighlight.inwardFlightProgress01,
+          });
+        }
         if (Math.abs(bloomArr[i] - nextBloom) > 0.015) {
           bloomArr[i] = nextBloom;
           bloomDirty = true;
@@ -2128,38 +2351,29 @@ export function createCosmicWebglStage(
         lessonBloomAttr.needsUpdate = true;
       }
 
-      let minGalDistSq = Infinity;
-      let nearestGalId: string | null = null;
-      for (let i = 0; i < layout.galaxies.length; i++) {
-        const gp = layout.galaxies[i].position;
-        const dx = gp.x - cam.pos.x;
-        const dy = gp.y - cam.pos.y;
-        const dz = gp.z - cam.pos.z;
-        const dSq = dx * dx + dy * dy + dz * dz;
-        if (dSq < minGalDistSq) {
-          minGalDistSq = dSq;
-          nearestGalId = layout.galaxies[i].id;
-        }
-      }
-      const minGalDist = Math.sqrt(minGalDistSq);
-
       // Ensure the Warm Golden Sequential Lesson Path automatically threads the nearest galaxy
-      // as soon as Odie flies inside (< 420 units), even during free-flight!
+      // once Odie enters its sanctuary (< 325 units), even during free-flight!
       const desiredGoldenGal =
         currentHighlight.focusedGalaxyId ??
-        (minGalDist < 420 ? nearestGalId : null);
+        (minGalDist < 325 ? nearestGalId : null);
       rebuildGoldenSequencePathIfNeeded(desiredGoldenGal);
 
       const isComparing = Boolean(currentHighlight.pulledCousinStarId);
-      const cardScaleBlend = 1 - clamp((minGalDist - 220) / 185, 0, 1);
+      const cardScaleBlend = 1 - clamp((minGalDist - 220) / 145, 0, 1);
       const clusterScaleBlend = 1 - clamp((minGalDist - 460) / 480, 0, 1);
 
-      // Dim distant background galaxies gently when settled inside a galaxy's Curved 3D Spatial Room Card Arc
+      // Dim distant background galaxies gently when settled inside a galaxy while keeping the
+      // entered galaxy's soft outer spiral arms, dark dust lanes, and star knots lushly visible!
       const bgGalaxyOpacity = isComparing
-        ? 0.22
-        : 0.96 * (1 - cardScaleBlend * 0.56);
+        ? 0.20
+        : 0.96 * (1 - cardScaleBlend * 0.58);
+      const enteredHaloOpacity = isComparing ? 0.78 : 0.94;
       for (let i = 0; i < galaxyVisuals.length; i++) {
-        galaxyVisuals[i].discMat.uniforms.uBaseOpacity.value = bgGalaxyOpacity;
+        const gv = galaxyVisuals[i];
+        const entryProx = gv.discMat.uniforms.uEntryProximity.value as number;
+        const keepHalo = smoothstep(0.06, 0.52, entryProx);
+        gv.discMat.uniforms.uBaseOpacity.value =
+          bgGalaxyOpacity + (enteredHaloOpacity - bgGalaxyOpacity) * keepHalo;
       }
 
       const clusterStreamOpacity = isComparing
