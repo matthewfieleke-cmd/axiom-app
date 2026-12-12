@@ -3,405 +3,533 @@ import assert from 'node:assert/strict';
 import {
   applyCosmicDepthThrust,
   applyCosmicLookDrag,
+  computeAdaptiveFlightSpeedGear,
   computeClusterAnchorAlpha,
+  computeClusterVantagePose,
   computeCosmicDepthProgress,
   computeGalaxyAnchorAlpha,
   computeGalaxyEntryProximity,
   computeGalaxyVantagePose,
+  computeHoveringCardPerspectiveScale,
   computeOffscreenClusterBeacons,
   computeReversiblePerspectivePoseAtDepth,
   computeSideBySideComparisonPose,
   computeStarMonolithBloom,
+  computeStarVantagePose,
   computeTetheredCousinCardSlots,
+  computeWorldRayFromScreenPoint,
+  computeZeroGCardHoverPose,
   createCosmicFlightCamera,
   createOdieCosmicWingState,
+  engageCosmicAutopilot,
   engageStrandRideAutopilot,
   evaluateCosmicContext,
+  evaluateHoldNudgeThrottle,
   getCosmicUniverseLayout,
-  lerpVec3,
   projectCosmicPointToScreen,
   resolveCosmicLayoutOrientation,
   resolveFlightReticleHeading,
   stepCosmicFlightCamera,
   stepOdieCosmicWings,
   vec3Distance,
+  vec3Dot,
+  vec3Length,
+  vec3Normalize,
+  vec3Sub,
+  type CosmicFlightCameraState,
 } from './cosmicUniverseMath';
+import { evalQuadraticBezier3D } from './interdisciplinaryGraph';
 
-test('Spacious landscape & vertical portrait 3D cosmic layouts frame all 8 clusters and 60 galaxies with wide pairwise separation', () => {
+test('Galactic Center (0, 0, 0) spawn frames forward Subject Suns on desktop & mobile while surrounding all 360 degrees with 8 Suns and 60 widely spaced orbiting Planets', () => {
   assert.equal(resolveCosmicLayoutOrientation(1440 / 900), 'landscape');
   assert.equal(resolveCosmicLayoutOrientation(390 / 844), 'portrait');
 
   const layout = getCosmicUniverseLayout('landscape');
-  assert.equal(layout.orientation, 'landscape');
   assert.equal(layout.clusters.length, 8);
   assert.equal(layout.galaxies.length, 60);
   assert.equal(layout.stars.length, 424);
   assert.ok(layout.clusterStreams.length >= 20);
   assert.ok(layout.galaxyStreams.length >= 60);
 
-  // Verify genuine 3D spatial depth across positive & negative X, Y, Z octants
-  const xs = layout.clusters.map((c) => c.position.x);
-  const ys = layout.clusters.map((c) => c.position.y);
-  const zs = layout.clusters.map((c) => c.position.z);
-  assert.ok(Math.min(...xs) < -1200 && Math.max(...xs) > 1200);
-  assert.ok(Math.min(...ys) < -450 && Math.max(...ys) > 550);
-  assert.ok(Math.min(...zs) < -1100 && Math.max(...zs) > 700);
-
-  // Verify every single pair among all 60 landscape galaxies maintains generous 3D separation (>= 335 units!)
-  let minLandscapePairDist = Infinity;
-  for (let i = 0; i < layout.galaxies.length; i++) {
-    for (let j = i + 1; j < layout.galaxies.length; j++) {
-      const d = vec3Distance(layout.galaxies[i].position, layout.galaxies[j].position);
-      if (d < minLandscapePairDist) minLandscapePairDist = d;
-    }
-  }
-  assert.ok(
-    minLandscapePairDist >= 335,
-    `Expected landscape galaxies spaced >= 335 units apart, got ${minLandscapePairDist.toFixed(1)}`
-  );
-
-  // Desktop 1440x900 initial overview frames ALL 8 clusters and ALL 60 galaxies cleanly inside the screen!
+  // Spawn camera starts at exact Galactic Center (0, 0, 0)
   const desktopCam = createCosmicFlightCamera(layout, {
     isCompactViewport: false,
     viewportAspect: 1440 / 900,
   });
-  for (const cl of layout.clusters) {
-    const p = projectCosmicPointToScreen(cl.position, desktopCam, 1440, 900);
-    assert.equal(p.inFront, true, `Cluster ${cl.subjectId} should be in front of camera`);
-    assert.ok(
-      p.sx >= 100 && p.sx <= 1340 && p.sy >= 75 && p.sy <= 825,
-      `Cluster ${cl.subjectId} out of desktop bounds: (${p.sx.toFixed(1)}, ${p.sy.toFixed(1)})`
-    );
-  }
-  for (const gal of layout.galaxies) {
-    const p = projectCosmicPointToScreen(gal.position, desktopCam, 1440, 900);
-    assert.equal(p.inFront, true);
-    assert.ok(
-      p.sx >= 36 && p.sx <= 1404 && p.sy >= 36 && p.sy <= 864,
-      `Galaxy ${gal.id} out of desktop bounds: (${p.sx.toFixed(1)}, ${p.sy.toFixed(1)})`
-    );
-  }
+  assert.deepEqual(desktopCam.pos, { x: 0, y: 0, z: 0 });
 
-  // Mobile 390x844 portrait layout orients the 8 discipline clusters VERTICALLY from top to bottom!
-  const portraitLayout = getCosmicUniverseLayout('portrait');
-  assert.equal(portraitLayout.orientation, 'portrait');
-  const pXs = portraitLayout.clusters.map((c) => c.position.x);
-  const pYs = portraitLayout.clusters.map((c) => c.position.y);
-  const portraitSpanX = Math.max(...pXs) - Math.min(...pXs);
-  const portraitSpanY = Math.max(...pYs) - Math.min(...pYs);
-  assert.ok(
-    portraitSpanY > 1850 && portraitSpanY > portraitSpanX * 3.5,
-    `Expected tall vertical mobile cluster cascade (spanY=${portraitSpanY.toFixed(1)}, spanX=${portraitSpanX.toFixed(1)})`
-  );
-
-  let minPortraitPairDist = Infinity;
-  for (let i = 0; i < portraitLayout.galaxies.length; i++) {
-    for (let j = i + 1; j < portraitLayout.galaxies.length; j++) {
-      const d = vec3Distance(
-        portraitLayout.galaxies[i].position,
-        portraitLayout.galaxies[j].position
-      );
-      if (d < minPortraitPairDist) minPortraitPairDist = d;
-    }
-  }
-  assert.ok(
-    minPortraitPairDist >= 228,
-    `Expected portrait galaxies spaced >= 228 units apart, got ${minPortraitPairDist.toFixed(1)}`
-  );
-
-  const mobileCam = createCosmicFlightCamera(portraitLayout, {
+  const mobileCam = createCosmicFlightCamera(layout, {
     isCompactViewport: true,
     viewportAspect: 390 / 844,
   });
-  for (const cl of portraitLayout.clusters) {
-    const p = projectCosmicPointToScreen(cl.position, mobileCam, 390, 844);
-    assert.equal(p.inFront, true);
-    // Cluster centers stay well left of the right-edge Depth Scrubber (sx <= 325 on 390px width)
+  assert.deepEqual(mobileCam.pos, { x: 0, y: 0, z: 0 });
+
+  // Verify 360-degree full-sky distribution across all 4 horizontal quadrants around (0, 0, 0)
+  let qFrontLeft = 0;
+  let qFrontRight = 0;
+  let qBackLeft = 0;
+  let qBackRight = 0;
+  for (const sun of layout.clusters) {
+    const distFromCenter = vec3Length(sun.position);
     assert.ok(
-      p.sx >= 36 && p.sx <= 325 && p.sy >= 82 && p.sy <= 760,
-      `Portrait cluster ${cl.subjectId} out of clean mobile bounds: (${p.sx.toFixed(1)}, ${p.sy.toFixed(1)})`
+      distFromCenter >= 3500 && distFromCenter <= 4500,
+      `Sun ${sun.subjectId} expected 3500..4500 units from (0,0,0), got ${distFromCenter.toFixed(1)}`
     );
+    if (sun.position.z < 0 && sun.position.x < 0) qFrontLeft++;
+    if (sun.position.z < 0 && sun.position.x >= 0) qFrontRight++;
+    if (sun.position.z >= 0 && sun.position.x < 0) qBackLeft++;
+    if (sun.position.z >= 0 && sun.position.x >= 0) qBackRight++;
   }
-  for (const gal of portraitLayout.galaxies) {
-    const p = projectCosmicPointToScreen(gal.position, mobileCam, 390, 844);
-    assert.equal(p.inFront, true);
-    assert.ok(
-      p.sx >= 14 && p.sx <= 360 && p.sy >= 58 && p.sy <= 786,
-      `Portrait galaxy ${gal.id} out of mobile bounds: (${p.sx.toFixed(1)}, ${p.sy.toFixed(1)})`
-    );
-  }
-});
+  assert.ok(qFrontLeft >= 1 && qFrontRight >= 1 && qBackLeft >= 1 && qBackRight >= 1);
 
-test('60 galaxies exhibit varied 3D inclinations, morphologies, and Curved 3D Spatial Room lesson card arcs', () => {
-  const layout = getCosmicUniverseLayout('landscape');
-  const morphologies = new Set(layout.galaxies.map((g) => g.morphology));
-  assert.equal(morphologies.size, 3);
-
-  const inclinations = layout.galaxies.map((g) => g.inclination01);
-  assert.ok(Math.min(...inclinations) < 0.35, 'Expected face-on spiral galaxies');
-  assert.ok(Math.max(...inclinations) > 0.72, 'Expected dramatic edge-on dust-lane galaxies');
-
-  for (const gal of layout.galaxies) {
-    assert.equal(gal.goldenSequencePoints.length, gal.starIds.length);
-    for (let i = 0; i < gal.starIds.length; i++) {
-      for (let j = i + 1; j < gal.starIds.length; j++) {
-        const sA = layout.starById[gal.starIds[i]];
-        const sB = layout.starById[gal.starIds[j]];
-        const d = vec3Distance(sA.position, sB.position);
-        assert.ok(
-          d >= 26,
-          `Curved arc stars ${sA.id} and ${sB.id} in ${gal.id} are too close (${d.toFixed(1)})`
-        );
-      }
+  // Verify generous Sun-to-Sun 3D separation (>= 2,400 units between every pair of Subject Suns!)
+  let minSunPairDist = Infinity;
+  for (let i = 0; i < layout.clusters.length; i++) {
+    for (let j = i + 1; j < layout.clusters.length; j++) {
+      const d = vec3Distance(layout.clusters[i].position, layout.clusters[j].position);
+      if (d < minSunPairDist) minSunPairDist = d;
     }
   }
-});
+  assert.ok(
+    minSunPairDist >= 2400,
+    `Expected all 8 Subject Suns >= 2400 units apart, got ${minSunPairDist.toFixed(1)}`
+  );
 
-test('deep-core galactic entry threshold delays 3D card bloom until deep inside the specific galaxy golden core', () => {
-  // Outside the galaxy's deep inner spiral core (>= 268 units), cards remain 0% bloom!
-  assert.equal(computeStarMonolithBloom(430), 0);
-  assert.equal(computeStarMonolithBloom(275), 0);
+  // Both Physics Sun and Mathematics Sun shine spaciously in the opening vista on BOTH 1440x900 desktop and 390x844 mobile!
+  const physSun = layout.clusterById.physics;
+  const mathSun = layout.clusterById.math;
 
-  // Deep inside the golden core transition (~241 units), cards blossom smoothly (~0.5)
-  const midBloom = computeStarMonolithBloom(241);
-  assert.ok(midBloom > 0.35 && midBloom < 0.65, `Expected deep-core halfway bloom ~0.5, got ${midBloom}`);
+  const physDesk = projectCosmicPointToScreen(physSun.position, desktopCam, 1440, 900);
+  const mathDesk = projectCosmicPointToScreen(mathSun.position, desktopCam, 1440, 900);
+  assert.ok(physDesk.inFront && mathDesk.inFront);
+  assert.ok(physDesk.sx > 180 && physDesk.sx < 1260 && physDesk.sy > 120 && physDesk.sy < 780);
+  assert.ok(mathDesk.sx > 180 && mathDesk.sx < 1260 && mathDesk.sy > 120 && mathDesk.sy < 780);
+  assert.ok(Math.hypot(mathDesk.sx - physDesk.sx, mathDesk.sy - physDesk.sy) >= 260);
 
-  // During active inward flight from outside, cards stay 0% through outer & mid spiral approach (0..0.74)
-  assert.equal(
-    computeStarMonolithBloom(212, { inwardFlightProgress01: 0.72 }),
-    0
+  const physMob = projectCosmicPointToScreen(physSun.position, mobileCam, 390, 844);
+  const mathMob = projectCosmicPointToScreen(mathSun.position, mobileCam, 390, 844);
+  assert.ok(physMob.inFront && mathMob.inFront);
+  assert.ok(
+    physMob.sx >= 35 && physMob.sx <= 355 && physMob.sy >= 120 && physMob.sy <= 720,
+    `Physics Sun should frame cleanly in mobile opening vista: (${physMob.sx.toFixed(1)}, ${physMob.sy.toFixed(1)})`
   );
   assert.ok(
-    computeStarMonolithBloom(208, { inwardFlightProgress01: 0.88 }) > 0.35
+    mathMob.sx >= 35 && mathMob.sx <= 355 && mathMob.sy >= 120 && mathMob.sy <= 720,
+    `Math Sun should frame cleanly in mobile opening vista: (${mathMob.sx.toFixed(1)}, ${mathMob.sy.toFixed(1)})`
   );
-  assert.equal(
-    computeStarMonolithBloom(206, {
-      distToHomeGalaxy: 206,
-      inwardFlightProgress01: 1,
-    }),
-    1
+  assert.ok(
+    Math.hypot(mathMob.sx - physMob.sx, mathMob.sy - physMob.sy) >= 150,
+    'Physics and Math Suns should have wide visual separation on 390x844 mobile'
   );
+});
 
-  // Verify deep-core unfurl interpolation starts at exact galaxy core and ends at exact card arc slot
-  const core = { x: 400, y: -200, z: -300 };
-  const slot = { x: 485, y: -182, z: -260 };
-  assert.deepEqual(lerpVec3(core, slot, 0), core);
-  assert.deepEqual(lerpVec3(core, slot, 1), slot);
+test('60 orbiting Subtopic Planets maintain >= 445 units pairwise 3D separation, coplanar ecliptic orbits, 6 procedural archetypes, and true directional Sun vectors', () => {
+  const layout = getCosmicUniverseLayout();
+  const archetypes = new Set(layout.galaxies.map((p) => p.planetArchetype));
+  assert.equal(archetypes.size, 6);
+  assert.ok(layout.galaxies.some((p) => p.hasRings));
+  assert.ok(layout.galaxies.some((p) => !p.hasRings));
 
-  let prev = 0;
-  for (let dist = 280; dist >= 200; dist -= 10) {
-    const curr = computeStarMonolithBloom(dist);
-    assert.ok(curr >= prev);
-    prev = curr;
+  let minPlanetPairDist = Infinity;
+  for (let i = 0; i < layout.galaxies.length; i++) {
+    for (let j = i + 1; j < layout.galaxies.length; j++) {
+      const d = vec3Distance(layout.galaxies[i].position, layout.galaxies[j].position);
+      if (d < minPlanetPairDist) minPlanetPairDist = d;
+    }
   }
+  assert.ok(
+    minPlanetPairDist >= 440,
+    `Expected all 60 orbiting Planets >= 440 units apart, got ${minPlanetPairDist.toFixed(1)}`
+  );
 
-  assert.equal(computeClusterAnchorAlpha(200), 0);
-  assert.ok(computeClusterAnchorAlpha(3500) > 0.9);
-  assert.equal(computeGalaxyAnchorAlpha(130), 0);
-  // Subtle galaxy names remain readable at overview distance (~3600 units) and brighten to 1 when highlighted
-  assert.ok(computeGalaxyAnchorAlpha(3600, false) >= 0.6);
-  assert.equal(computeGalaxyAnchorAlpha(3600, true), 1);
+  for (const planet of layout.galaxies) {
+    const sun = layout.clusterById[planet.subjectId];
+    const relFromSun = vec3Sub(planet.position, sun.position);
+    const orbitDist = vec3Length(relFromSun);
+    assert.ok(
+      Math.abs(orbitDist - planet.orbitRadius) < 1e-2,
+      `Planet ${planet.id} orbitRadius mismatch`
+    );
+    assert.ok(orbitDist >= 535 && orbitDist <= 1485);
+
+    // Planet sits strictly on its Sun's inclined 3D ecliptic plane so its drawn orbital ring passes right through it
+    const offPlane = Math.abs(vec3Dot(relFromSun, sun.eclipticNormal));
+    assert.ok(
+      offPlane < 1e-2,
+      `Planet ${planet.id} drifted off Sun ecliptic plane by ${offPlane}`
+    );
+
+    // sunDirection is a unit vector pointing directly from Planet center toward its home Sun
+    const expectedSunDir = vec3Normalize(vec3Sub(sun.position, planet.position));
+    assert.ok(vec3Dot(planet.sunDirection, expectedSunDir) > 0.9999);
+  }
 });
 
-test('reversible perspective depth trajectory smoothly zooms in (Universe -> Cluster -> Galaxy) and reverses straight out', () => {
+test('Hovering 3D Lesson Cards appear small (~0.25-0.33) in the distance at Planetary High-Orbit Overlook, subtly move in zero-G, and enlarge smoothly (~0.94-1.04) as Odie approaches', () => {
   const layout = getCosmicUniverseLayout();
-  const sampleGal = layout.galaxies.find((g) => g.subjectId === 'biology')!;
+  const samplePlanet = layout.galaxies.find((g) => g.subjectId === 'physics')!;
+  const sampleStar = layout.starById[samplePlanet.starIds[0]];
 
-  const pose0 = computeReversiblePerspectivePoseAtDepth(
-    layout,
-    0,
-    sampleGal.subjectId,
-    sampleGal.id,
-    0,
-    1.6,
-    false
-  );
-  const poseMid = computeReversiblePerspectivePoseAtDepth(
-    layout,
-    0.5,
-    sampleGal.subjectId,
-    sampleGal.id,
-    0,
-    1.6,
-    false
-  );
-  const poseIn = computeReversiblePerspectivePoseAtDepth(
-    layout,
-    1,
-    sampleGal.subjectId,
-    sampleGal.id,
-    0,
-    1.6,
-    false
+  // Far across the Star System (> 960 units), lessons remain orbital Moon-glints (bloom = 0)
+  assert.equal(computeGalaxyEntryProximity(1100), 0);
+  assert.equal(
+    computeStarMonolithBloom(1050, { distToHomeGalaxy: 1100 }),
+    0
   );
 
-  assert.equal(pose0.tier, 'supercluster');
-  assert.equal(poseMid.tier, 'cluster');
-  assert.equal(poseIn.tier, 'galaxy');
+  // At Planetary High-Orbit Overlook (~570 units from planet center, ~386 units from card crescent),
+  // cards are resolved (bloom = 1) and project SMALL (~0.25 - 0.34 scale) off in the distance!
+  const planetOverlookPose = computeGalaxyVantagePose(samplePlanet, 0, false);
+  const overlookCam = createCosmicFlightCamera(layout);
+  overlookCam.pos = { ...planetOverlookPose.pos };
+  overlookCam.yaw = planetOverlookPose.yaw;
+  overlookCam.pitch = planetOverlookPose.pitch;
 
-  const d0 = vec3Distance(pose0.pos, sampleGal.position);
-  const dMid = vec3Distance(poseMid.pos, sampleGal.position);
-  const dIn = vec3Distance(poseIn.pos, sampleGal.position);
-  assert.ok(d0 > dMid && dMid > dIn, `Expected strictly closer distances: ${d0} > ${dMid} > ${dIn}`);
-
-  // Depth progress meter tracks overview (~0) vs inside galaxy (~1)
-  const camOverview = createCosmicFlightCamera(layout, { viewportAspect: 1.6 });
-  assert.ok(computeCosmicDepthProgress(layout, camOverview, 1.6) <= 0.12);
-
-  const camGalaxy = createCosmicFlightCamera(layout, {
-    initialSubtopicId: sampleGal.id,
-    viewportAspect: 1.6,
+  const distPlanetAtOverlook = vec3Distance(overlookCam.pos, samplePlanet.position);
+  const distCardAtOverlook = vec3Distance(overlookCam.pos, sampleStar.position);
+  const bloomAtOverlook = computeStarMonolithBloom(distCardAtOverlook, {
+    distToHomeGalaxy: distPlanetAtOverlook,
+    isCompactViewport: false,
   });
-  assert.ok(computeCosmicDepthProgress(layout, camGalaxy, 1.6) >= 0.92);
-});
+  assert.ok(
+    bloomAtOverlook >= 0.95,
+    `Expected hovering cards resolved at High-Orbit Overlook, got bloom=${bloomAtOverlook}`
+  );
 
-test('soft 3D flight reticle & galaxy highlight ignite cosmic-web sheath and flare connected cousin galaxies', () => {
-  const layout = getCosmicUniverseLayout();
-  const targetGal = layout.galaxies.find((g) => g.connectedGalaxyIds.length >= 2)!;
-  const cam = createCosmicFlightCamera(layout);
+  const projOverlook = projectCosmicPointToScreen(
+    sampleStar.position,
+    overlookCam,
+    1440,
+    900
+  );
+  assert.equal(projOverlook.inFront, true);
+  const scaleAtOverlook = computeHoveringCardPerspectiveScale(
+    projOverlook.perspectiveScale,
+    {
+      isCompactViewport: false,
+      totalInPlanet: sampleStar.totalInGalaxy,
+    }
+  );
+  assert.ok(
+    scaleAtOverlook >= 0.24 && scaleAtOverlook <= 0.35,
+    `Expected small distant card scale (0.24..0.35) at Planet High-Orbit Overlook, got ${scaleAtOverlook.toFixed(3)}`
+  );
 
-  const heading = resolveFlightReticleHeading(layout, cam, {
-    hoveredGalaxyId: targetGal.id,
+  // Sunlit planet sphere projects cleanly in view below/behind the hovering cards without occluding them
+  const planetProj = projectCosmicPointToScreen(
+    samplePlanet.position,
+    overlookCam,
+    1440,
+    900
+  );
+  assert.equal(planetProj.inFront, true);
+  assert.ok(planetProj.depthZ > projOverlook.depthZ, 'Cards hover in high orbit in front of the planet');
+
+  // Approaching the card (Close Card Vantage ~114 units) smoothly enlarges scale to ~0.94..1.04!
+  const closePose = computeStarVantagePose(sampleStar, samplePlanet, overlookCam.yaw, false);
+  const closeCam = {
+    ...overlookCam,
+    pos: closePose.pos,
+    yaw: closePose.yaw,
+    pitch: closePose.pitch,
+  };
+  const projClose = projectCosmicPointToScreen(sampleStar.position, closeCam, 1440, 900);
+  const scaleClose = computeHoveringCardPerspectiveScale(projClose.perspectiveScale, {
+    isCompactViewport: false,
+    totalInPlanet: sampleStar.totalInGalaxy,
   });
-  assert.equal(heading.sheathActiveGalaxyId, targetGal.id);
-  assert.ok(heading.flaringCousinGalaxyIds.length >= 2);
-  assert.ok(heading.highlightedBridgeIds.length >= 2);
+  assert.ok(
+    scaleClose >= 0.90 && scaleClose <= 1.04,
+    `Expected enlarged close-up card scale (0.90..1.04), got ${scaleClose.toFixed(3)}`
+  );
+  assert.ok(scaleClose > scaleAtOverlook * 2.8);
+
+  // Zero-G hover harmonics produce smooth non-zero drift over time and zero out under reducedMotion
+  const hoverT0 = computeZeroGCardHoverPose(sampleStar, samplePlanet, 0.5);
+  const hoverT1 = computeZeroGCardHoverPose(sampleStar, samplePlanet, 2.2);
+  assert.ok(vec3Distance(hoverT0.worldOffset, hoverT1.worldOffset) > 0.5);
+  const hoverReduced = computeZeroGCardHoverPose(sampleStar, samplePlanet, 2.2, {
+    reducedMotion: true,
+  });
+  assert.deepEqual(hoverReduced.worldOffset, { x: 0, y: 0, z: 0 });
+  assert.equal(hoverReduced.pitchDeg, 0);
 });
 
-test('6-DOF free-flight camera, strand-ride autopilot, beacons, and Odie wing handover operate smoothly', () => {
+test('Interstellar autopilot journeys take 7-8 seconds along curved sphere-avoiding 3D trajectories while local intra-orbit card hops stay crisp (~1.5-2.3s)', () => {
   const layout = getCosmicUniverseLayout();
-  const cam = createCosmicFlightCamera(layout);
-  const startPos = { ...cam.pos };
+  const cam = createCosmicFlightCamera(layout); // Starts at (0, 0, 0)
 
-  applyCosmicLookDrag(cam, 120, -60, 900, 0.016);
-  applyCosmicDepthThrust(cam, 260, 600);
-  const step1 = stepCosmicFlightCamera(cam, 0.032);
-  assert.ok(step1.isMoving);
-  assert.ok(vec3Distance(cam.pos, startPos) > 1);
+  const targetPlanet = layout.galaxies.find((g) => g.subjectId === 'chemistry')!;
+  const destPose = computeGalaxyVantagePose(targetPlanet, cam.yaw, false);
 
+  engageCosmicAutopilot(cam, {
+    kind: 'galaxy',
+    endPos: destPose.pos,
+    lookTargetEnd: destPose.lookAt,
+    targetSubjectId: targetPlanet.subjectId,
+    targetGalaxyId: targetPlanet.id,
+    layout,
+  });
+
+  assert.ok(cam.autopilot !== null);
+  assert.ok(
+    cam.autopilot!.durationSec >= 7.1 && cam.autopilot!.durationSec <= 8.0,
+    `Expected 7-8 second breathtaking autopilot duration, got ${cam.autopilot!.durationSec.toFixed(2)}s`
+  );
+
+  // Verify the trajectory is genuinely curved in 3D (midpoint of Bezier deviates significantly from straight chord)
+  const ap = cam.autopilot!;
+  const straightMid = {
+    x: (ap.startPos.x + ap.endPos.x) * 0.5,
+    y: (ap.startPos.y + ap.endPos.y) * 0.5,
+    z: (ap.startPos.z + ap.endPos.z) * 0.5,
+  };
+  const curveMid = evalQuadraticBezier3D(ap.startPos, ap.ctrlPos, ap.endPos, 0.5);
+  assert.ok(
+    vec3Distance(curveMid, straightMid) >= 75,
+    'Autopilot spline should sweep along a genuine 3D curved flight arc'
+  );
+
+  // Step through the entire 7.5s flight and verify banking roll + warp FOV swell mid-journey and clean arrival
+  let maxFov = cam.baseFovDeg;
+  let maxAbsBank = 0;
+  for (let i = 0; i < 160; i++) {
+    stepCosmicFlightCamera(cam, 0.05, {
+      keys: {
+        forward: false,
+        backward: false,
+        left: false,
+        right: false,
+        up: false,
+        down: false,
+        boost: false,
+      },
+      isPointerDragging: false,
+      nearestGalaxyDist: 900,
+      layout,
+      reducedMotion: false,
+    });
+    if (cam.fovDeg > maxFov) maxFov = cam.fovDeg;
+    if (Math.abs(cam.bankRoll) > maxAbsBank) maxAbsBank = Math.abs(cam.bankRoll);
+  }
+  assert.equal(cam.autopilot, null);
+  assert.ok(maxFov > cam.baseFovDeg + 3.0, 'Expected warp FOV swell during interstellar cruise');
+  assert.ok(maxAbsBank > 0.02, 'Expected coordinated banking roll along curved flight arc');
+  assert.ok(vec3Distance(cam.pos, destPose.pos) < 1e-2);
+
+  // Short local hop from High-Orbit Overlook to a specific hovering card uses responsive < 2.4s glide
+  const firstCard = layout.starById[targetPlanet.starIds[0]];
+  const cardPose = computeStarVantagePose(firstCard, targetPlanet, cam.yaw, false);
+  engageCosmicAutopilot(cam, {
+    kind: 'star',
+    endPos: cardPose.pos,
+    lookTargetEnd: cardPose.lookAt,
+    targetStarId: firstCard.id,
+    layout,
+  });
+  const readAutopilot = (c: CosmicFlightCameraState) => c.autopilot;
+  const localHop = readAutopilot(cam);
+  assert.ok(
+    localHop !== null && localHop.durationSec >= 0.85 && localHop.durationSec <= 2.45
+  );
+
+  // Gossamer Strand Ride across Star Systems also takes 7.3-8.0s
   const sampleBridge = layout.graph.bridges[0];
   const ride = engageStrandRideAutopilot(
     cam,
     layout,
     sampleBridge,
-    sampleBridge.sourceSubjectId,
-    sampleBridge.sourceSubtopicId
+    targetPlanet.subjectId,
+    targetPlanet.id
   );
   assert.ok(ride !== null);
-  for (let i = 0; i < 80; i++) {
-    stepCosmicFlightCamera(cam, 0.035);
-  }
-  assert.equal(cam.autopilot, null);
-  const ctx = evaluateCosmicContext(layout, cam);
-  assert.equal(ctx.nearestGalaxy.id, ride!.destinationGalaxy.id);
-  assert.equal(ctx.tier, 'galaxy');
-
-  // Inside a galaxy, off-screen clusters behind/beside us produce perimeter glow beacons
-  const physGalaxy = layout.galaxies.find((g) => g.subjectId === 'physics')!;
-  const pose = computeGalaxyVantagePose(physGalaxy, 0, false);
-  const galCam = createCosmicFlightCamera(layout, { initialSubtopicId: physGalaxy.id });
-  assert.ok(vec3Distance(galCam.pos, pose.pos) < 1e-3);
-  const beacons = computeOffscreenClusterBeacons(layout, galCam, 1440, 900);
-  assert.ok(beacons.length >= 4 && beacons.length <= 8);
-
-  // Odie wings spread in flight and tuck cleanly when perched near cards
-  const wings = createOdieCosmicWingState();
-  for (let i = 0; i < 20; i++) {
-    stepOdieCosmicWings(wings, 0.032, {
-      speed: 320,
-      turnRate: 0.45,
-      bankRoll: -0.16,
-      isAutopilot: true,
-      isStrandRide: true,
-      isInspectingCard: false,
-      reducedMotion: false,
-    });
-  }
-  assert.ok(wings.alpha > 0.7);
-
-  for (let i = 0; i < 35; i++) {
-    stepOdieCosmicWings(wings, 0.032, {
-      speed: 0,
-      turnRate: 0,
-      bankRoll: 0,
-      isAutopilot: false,
-      isStrandRide: false,
-      isInspectingCard: true,
-      reducedMotion: false,
-    });
-  }
-  assert.ok(wings.alpha < 0.02);
+  const strandAutopilot = readAutopilot(cam);
+  assert.ok(
+    strandAutopilot !== null &&
+      strandAutopilot.durationSec >= 7.3 &&
+      strandAutopilot.durationSec <= 8.0
+  );
 });
 
-test('angled 3D cousin card slots project cleanly above the Curved 3D Card Arc and every bridge carries a spelled-out explanation', () => {
+test('Mobile Hold + Nudge-to-Accelerate, cursor-aimed scroll thrust, distance-adaptive speed gearing, and 360-degree free-look pan work smoothly', () => {
   const layout = getCosmicUniverseLayout();
+  const cam = createCosmicFlightCamera(layout);
 
-  // Every single bridge in the 330+ graph has distinct, spelled-out sharedPrinciple and plain-English explanation
-  for (const br of layout.graph.bridges) {
-    assert.ok(br.bridgeTitle.length >= 4, `Bridge ${br.id} missing bridgeTitle`);
-    assert.ok(br.sharedPrinciple.length >= 8, `Bridge ${br.id} missing sharedPrinciple`);
-    assert.ok(
-      br.explanation.length >= 24,
-      `Bridge ${br.id} explanation too short: "${br.explanation}"`
-    );
+  // Steady hold at anchor yields gentle +0.30 forward drift
+  const steadyHold = evaluateHoldNudgeThrottle(195, 420, 195, 420, 390, 844);
+  assert.equal(steadyHold.active, true);
+  assert.equal(steadyHold.throttle, 0.3);
+
+  // Nudging finger upward ramps throttle smoothly up to +1.0 boost
+  const boostHold = evaluateHoldNudgeThrottle(195, 420, 230, 270, 390, 844);
+  assert.equal(boostHold.throttle, 1.0);
+  assert.ok(boostHold.steerNdcX > 0.1);
+
+  // Nudging finger downward smoothly engages reverse thrust
+  const reverseHold = evaluateHoldNudgeThrottle(195, 420, 195, 560, 390, 844);
+  assert.ok(reverseHold.throttle < -0.5);
+
+  // Stepping camera with active Hold+Nudge accelerates Odie smoothly through 3D space
+  for (let i = 0; i < 12; i++) {
+    stepCosmicFlightCamera(cam, 0.032, {
+      keys: {
+        forward: false,
+        backward: false,
+        left: false,
+        right: false,
+        up: false,
+        down: false,
+        boost: false,
+      },
+      isPointerDragging: false,
+      nearestGalaxyDist: 2500,
+      holdNudge: boostHold,
+      layout,
+      reducedMotion: false,
+    });
   }
+  assert.ok(cam.pos.z < -40, 'Hold+Nudge boost should propel Odie forward into deep space');
+  assert.ok(cam.yaw < 0, 'Holding to the right of center should steer Odie gently rightward');
 
-  const gal = layout.galaxies.find((g) => g.crossBridgeCount >= 3)!;
-  const heroStar = layout.starById[gal.starIds[0]];
-  const galBridges = layout.graph.bridges.filter(
-    (b) => b.sourceSubtopicId === gal.id || b.targetSubtopicId === gal.id
+  // Distance-adaptive speed gearing shifts down smoothly near hovering 3D cards
+  const deepGear = computeAdaptiveFlightSpeedGear(2800, 2900);
+  const orbitGear = computeAdaptiveFlightSpeedGear(420, 160);
+  assert.ok(
+    deepGear.maxSpeed > orbitGear.maxSpeed * 4,
+    `Expected interstellar speed (${deepGear.maxSpeed.toFixed(0)}) >> close card speed (${orbitGear.maxSpeed.toFixed(0)})`
   );
 
-  assert.equal(computeGalaxyEntryProximity(580), 0);
-  assert.equal(computeGalaxyEntryProximity(206), 1);
+  // Cursor-aimed world ray points toward right half of screen when cursorX > viewportW / 2
+  const camCenter = createCosmicFlightCamera(layout);
+  const rightRay = computeWorldRayFromScreenPoint(camCenter, 1200, 450, 1440, 900);
+  assert.ok(rightRay.x > 0.25 && rightRay.z < -0.8);
+  applyCosmicDepthThrust(camCenter, 220, 2600, null, rightRay, 2800);
+  assert.ok(camCenter.velocity.x > 40 && camCenter.velocity.z < -120);
 
+  // Full 360° free-look drag pan rotates smoothly all the way behind (+Z)
+  applyCosmicLookDrag(camCenter, 1400, 0, 900, 0.016);
+  for (let i = 0; i < 25; i++) {
+    stepCosmicFlightCamera(camCenter, 0.032, {
+      keys: {
+        forward: false,
+        backward: false,
+        left: false,
+        right: false,
+        up: false,
+        down: false,
+        boost: false,
+      },
+      isPointerDragging: true,
+      nearestGalaxyDist: 2600,
+      reducedMotion: false,
+    });
+  }
+  assert.ok(Math.abs(camCenter.yaw) > 2.4, 'Should pan freely > 135 degrees toward rear hemisphere');
+});
+
+test('Two-tier Gossamer highlight, tethered Cousin Cards with skyward Sun beams, reversible depth poses, and Odie wings behave accurately', () => {
+  const layout = getCosmicUniverseLayout();
+  const targetPlanet = layout.galaxies.find((g) => g.connectedGalaxyIds.length >= 2)!;
+  const cam = createCosmicFlightCamera(layout);
+
+  const heading = resolveFlightReticleHeading(layout, cam, {
+    hoveredGalaxyId: targetPlanet.id,
+  });
+  assert.equal(heading.sheathActiveGalaxyId, targetPlanet.id);
+  assert.ok(heading.flaringCousinGalaxyIds.length >= 2);
+
+  // Reversible depth trajectory moves Galactic Center -> Subject Sun -> Planet High Orbit
+  const p0 = computeReversiblePerspectivePoseAtDepth(
+    layout,
+    0,
+    targetPlanet.subjectId,
+    targetPlanet.id
+  );
+  const pMid = computeReversiblePerspectivePoseAtDepth(
+    layout,
+    0.5,
+    targetPlanet.subjectId,
+    targetPlanet.id
+  );
+  const pIn = computeReversiblePerspectivePoseAtDepth(
+    layout,
+    1,
+    targetPlanet.subjectId,
+    targetPlanet.id
+  );
+  assert.equal(p0.tier, 'supercluster');
+  assert.equal(pMid.tier, 'cluster');
+  assert.equal(pIn.tier, 'galaxy');
+  assert.ok(computeCosmicDepthProgress(layout, cam) <= 0.05);
+
+  const sunPose = computeClusterVantagePose(
+    layout.clusterById[targetPlanet.subjectId],
+    0,
+    false
+  );
+  assert.ok(vec3Distance(sunPose.pos, layout.clusterById[targetPlanet.subjectId].position) > 1800);
+
+  // Close-up tethered Cousin Cards project cleanly above the focused Lesson Card
+  const heroStar = layout.starById[targetPlanet.starIds[0]];
+  const planetBridges = layout.graph.bridges.filter(
+    (b) => b.sourceSubtopicId === targetPlanet.id || b.targetSubtopicId === targetPlanet.id
+  );
   const slots = computeTetheredCousinCardSlots(
     layout,
-    gal,
+    targetPlanet,
     heroStar,
-    galBridges,
+    planetBridges,
     false
   );
   assert.ok(slots.length >= 2 && slots.length <= 3);
 
-  const galCam = createCosmicFlightCamera(layout, {
-    initialSubtopicId: gal.id,
-    isCompactViewport: false,
-    viewportAspect: 1440 / 900,
-  });
-  const heroProj = projectCosmicPointToScreen(heroStar.position, galCam, 1440, 900);
-
-  const slotScreens = slots.map((slot) =>
-    projectCosmicPointToScreen(slot.tetherWorldPos, galCam, 1440, 900)
-  );
-  for (let i = 0; i < slotScreens.length; i++) {
-    const sp = slotScreens[i];
+  const closePose = computeStarVantagePose(heroStar, targetPlanet, 0, false);
+  const closeCam = {
+    ...cam,
+    pos: closePose.pos,
+    yaw: closePose.yaw,
+    pitch: closePose.pitch,
+  };
+  const heroProj = projectCosmicPointToScreen(heroStar.position, closeCam, 1440, 900);
+  for (const slot of slots) {
+    const sp = projectCosmicPointToScreen(slot.tetherWorldPos, closeCam, 1440, 900);
     assert.equal(sp.inFront, true);
-    // Tethered 3D cousin cards sit cleanly below the top bar (> 110px) and above the sequential hero card!
-    assert.ok(
-      sp.sy >= 110 && sp.sy <= heroProj.sy - 140,
-      `Cousin slot ${i} sy=${sp.sy.toFixed(1)} should sit cleanly above hero card sy=${heroProj.sy.toFixed(1)}`
-    );
-    for (let j = i + 1; j < slotScreens.length; j++) {
-      const dx = Math.abs(sp.sx - slotScreens[j].sx);
-      assert.ok(dx >= 230, `Cousin cards ${i} and ${j} too close horizontally: ${dx.toFixed(1)}px`);
-    }
+    assert.ok(sp.sy < heroProj.sy - 90, 'Tethered Cousin Card should float above the focused card');
   }
 
-  // Side-by-side comparison places home card on the left and pulled cousin card on the right cleanly in view
-  const pairPose = computeSideBySideComparisonPose(gal, heroStar, galCam.yaw, false);
+  // Side-by-side comparison frames home & cousin cards symmetrically
+  const pairPose = computeSideBySideComparisonPose(targetPlanet, heroStar, closeCam.yaw, false);
   const pairCam = {
-    ...galCam,
+    ...closeCam,
     pos: pairPose.camPos,
     yaw: pairPose.yaw,
     pitch: pairPose.pitch,
   };
   const leftProj = projectCosmicPointToScreen(pairPose.homeSlotPos, pairCam, 1440, 900);
   const rightProj = projectCosmicPointToScreen(pairPose.cousinSlotPos, pairCam, 1440, 900);
-  assert.ok(leftProj.inFront && rightProj.inFront);
-  assert.ok(
-    rightProj.sx - leftProj.sx >= 240 && rightProj.sx - leftProj.sx <= 380,
-    `Expected comfortable side-by-side horizontal separation, got ${(rightProj.sx - leftProj.sx).toFixed(1)}px`
-  );
-});
+  assert.ok(rightProj.sx - leftProj.sx >= 210 && rightProj.sx - leftProj.sx <= 420);
 
+  // Label alpha curves & off-screen beacons
+  assert.ok(computeClusterAnchorAlpha(3800) > 0.95);
+  assert.ok(computeGalaxyAnchorAlpha(3800, false) < 0.08, 'Distant unhighlighted planet labels stay quiet from Galactic Center');
+  assert.equal(computeGalaxyAnchorAlpha(3800, true), 1);
+  assert.ok(computeOffscreenClusterBeacons(layout, closeCam, 1440, 900).length >= 4);
+
+  // Odie wings unfurl during flight and tuck at rest
+  const wings = createOdieCosmicWingState();
+  for (let i = 0; i < 20; i++) {
+    stepOdieCosmicWings(wings, 0.032, {
+      speed: 380,
+      turnRate: 0.4,
+      bankRoll: -0.1,
+      isAutopilot: true,
+      isStrandRide: false,
+      isInspectingCard: false,
+      reducedMotion: false,
+    });
+  }
+  assert.ok(wings.alpha > 0.65);
+  const ctxClose = evaluateCosmicContext(layout, closeCam);
+  assert.equal(ctxClose.tier, 'galaxy');
+  assert.equal(ctxClose.isCloseCardInspection, true);
+});

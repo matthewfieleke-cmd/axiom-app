@@ -1,16 +1,24 @@
 /**
- * Three.js WebGL 3D Cosmic Universe Stage for Odyssey's Interdisciplinary Connections Mode.
+ * Three.js WebGL 360° Galactic Observatory Stage for Odyssey's Interdisciplinary Connections Mode.
  *
- * Renders a JWST & Cosmic-Web inspired navigable 3D universe across three continuous scales:
- *   1. Deep-Space Velvet Starfield framed by Sculpted Carina-Style Amber Nebula Dust Pillars
- *   2. 8 Volumetric Discipline Cluster Nebulae + 60 Tilted JWST Subtopic Galaxies featuring
- *      warm golden-ivory stellar bulges, dark logarithmic/equatorial dust lanes, star-forming
- *      H-II knots, and varied 3D inclinations (face-on, inclined, and edge-on discs)
- *   3. Silky Fibrous Cosmic-Web Gossamer Sheaths wrapping highlighted galaxies & surging
- *      outward along Two-Color Braided Gossamer Bridges while flaring connected cousin galaxies
- *   4. Warm Golden Sequential Lesson Ribbon linking cards along each galaxy's Curved 3D Spatial
- *      Room Arc while feathery gossamer tendrils branch outward into open space
- *   5. Layer-1 3D Raycasting + Software-WebGL (`isSoftwareGl`) `gl.fenceSync` frame pacing
+ * Renders one vast, unified 360° deep-space galaxy centered at `(0, 0, 0)`:
+ *   1. 360° Deep-Space Nebula Vault, Multi-Depth Starfield, Peripheral Carina Dust Horizons, and
+ *      Camera-Wrapped 3D Interstellar Warp Dust Motes that stream past Odie in 3D parallax during flight.
+ *   2. 8 Composite 3D Subject Sun `THREE.Group` Systems:
+ *      • Animated GLSL stellar photosphere (convection granulation, faculae & limb darkening)
+ *      • Additive Fresnel chromosphere shell + JWST 6-spike coronal ray billboard
+ *      • Inclined 3D planetary orbital path rings passing cleanly through every orbiting world
+ *   3. 60 Composite 3D Subtopic Planet `THREE.Group` Worlds (6 procedural sRGB `CanvasTexture` archetypes):
+ *      • Directional illumination from their home Subject Sun (crisp sunlit crescent, warm Rayleigh
+ *        terminator scattering, subtle night-side bioluminescence, specular glint & axial spin)
+ *      • Sun-weighted Fresnel atmospheric limb halo shell
+ *      • Translucent Cassini-banded tilted planetary rings (with antisolar planet-shadow falloff)
+ *      • Gossamer resonance flare sheath when aimed at, hovered, or beckoning as a Cousin World
+ *   4. 424 Orbiting Moon-Glints encircling distant planets that smoothly crossfade into zero-G
+ *      hovering 3D Lesson Cards as Odie enters Planetary High Orbit.
+ *   5. Two-Tier "Whisper Web + Living Surge" Dual-Color Gossamer Highways, Planet-to-Planet Beams,
+ *      Warm Golden High-Orbit Sequence Thread, and Card-to-Cousin Skyward Tethers.
+ *   6. Layer-1 3D Raycasting + Software-WebGL (`isSoftwareGl`) `gl.fenceSync` frame pacing.
  */
 
 import * as THREE from 'three';
@@ -20,25 +28,27 @@ import {
   COSMOS_SKYBOX_IMAGE_URL,
 } from '../components/cosmicUniverseAssets';
 import {
-  buildFilamentStrandControlPoint,
   evalQuadraticBezier3D,
-  type ConceptBridgeEdge,
   type GraphProgressOverlay,
 } from './interdisciplinaryGraph';
 import {
   computeGalaxyEntryProximity,
   computeStarMonolithBloom,
+  lerpVec3,
   smoothstep,
   vec3Add,
+  vec3Cross,
   vec3Distance,
+  vec3Length,
   vec3Normalize,
   vec3Scale,
   vec3Sub,
+  type CosmicClusterNode,
   type CosmicFlightCameraState,
   type CosmicGalaxyNode,
   type CosmicUniverseLayout,
-  type GalaxyMorphologyKind,
   type GossamerStreamSpec,
+  type PlanetArchetypeKind,
 } from './cosmicUniverseMath';
 import { clamp, damp, type Vec3 } from './spatialRoomMath';
 import type { SubjectId } from '../types/curriculum';
@@ -79,6 +89,7 @@ export interface CosmicWebglFrameHighlight {
   pulledHomeWorldPos?: Vec3 | null;
   pulledCousinWorldPos: Vec3 | null;
   inwardFlightProgress01?: number | null;
+  flightSpeed?: number;
   tetheredCousinTargets?: TetheredCousinStrandTarget[];
 }
 
@@ -123,9 +134,8 @@ function deterministicSeed01(index: number, salt: number): number {
   return x - Math.floor(x);
 }
 
-/**
- * Deep obsidian sky dome texture with subtle amber dust rim glow along the cosmic perimeter.
- */
+// ── Procedural Zero-404 sRGB Textures (Sky Vault, Carina Horizons & 6 Planet Archetypes) ──
+
 function createProceduralDeepVoidSkyTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -134,18 +144,26 @@ function createProceduralDeepVoidSkyTexture(maxAnisotropy: number): THREE.Canvas
   if (ctx) {
     const bg = ctx.createLinearGradient(0, 0, 0, 256);
     bg.addColorStop(0, '#02040B');
-    bg.addColorStop(0.5, '#040814');
-    bg.addColorStop(1, '#03050C');
+    bg.addColorStop(0.46, '#050B1A');
+    bg.addColorStop(0.54, '#071022');
+    bg.addColorStop(1, '#02040A');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 512, 256);
 
-    const blobs = [
-      { x: 64, y: 142, r: 125, color: 'rgba(156, 86, 32, 0.22)' },
-      { x: 448, y: 174, r: 130, color: 'rgba(142, 74, 28, 0.20)' },
-      { x: 256, y: 118, r: 160, color: 'rgba(22, 46, 86, 0.18)' },
-      { x: 140, y: 205, r: 110, color: 'rgba(118, 56, 38, 0.18)' },
+    // Subtle 360° galactic plane nebula band wrapping smoothly across the sky equator
+    const band = ctx.createLinearGradient(0, 82, 0, 178);
+    band.addColorStop(0, 'rgba(14, 28, 58, 0)');
+    band.addColorStop(0.5, 'rgba(32, 62, 112, 0.24)');
+    band.addColorStop(1, 'rgba(14, 28, 58, 0)');
+    ctx.fillStyle = band;
+    ctx.fillRect(0, 82, 512, 96);
+
+    const dustClouds = [
+      { x: 92, y: 132, r: 120, color: 'rgba(146, 78, 32, 0.16)' },
+      { x: 264, y: 124, r: 150, color: 'rgba(26, 68, 118, 0.20)' },
+      { x: 418, y: 138, r: 125, color: 'rgba(116, 54, 72, 0.14)' },
     ];
-    for (const b of blobs) {
+    for (const b of dustClouds) {
       const g = ctx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
       g.addColorStop(0, b.color);
       g.addColorStop(1, 'rgba(2, 4, 11, 0)');
@@ -160,867 +178,306 @@ function createProceduralDeepVoidSkyTexture(maxAnisotropy: number): THREE.Canvas
 }
 
 /**
- * Procedurally paints sculpted Carina-style amber-umber cosmic dust pillars (sRGB)
- * with dark chocolate dust cores and warm sunlit amber-gold rim crests to frame the
- * deep starfield void (inspired by the JWST Carina cliffs in IMG_2310).
+ * Generates high-detail 512×256 seamless equirectangular planetary albedo maps (sRGB)
+ * for all 6 planetary archetypes so every world in the galaxy has rich clouds, bands,
+ * continents, ice fractures, or volcanic rifts with zero external texture dependencies.
  */
-function createCarinaAmberPillarTexture(maxAnisotropy: number, variantSeed: number): THREE.CanvasTexture {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    ctx.clearRect(0, 0, size, size);
-
-    // 1. Subtle warm Carina ionization backlight along the outer dust ridge
-    for (let i = 0; i < 16; i++) {
-      const t = i / 15;
-      const px = size * (0.28 + 0.44 * deterministicSeed01(i + variantSeed * 31, 4));
-      const py = size * (0.14 + 0.72 * t);
-      const pr = 46 + deterministicSeed01(i, 9 + variantSeed) * 68;
-      const g = ctx.createRadialGradient(px, py, 2, px, py, pr);
-      if (i % 4 === 0) {
-        g.addColorStop(0, 'rgba(156, 72, 102, 0.22)');
-        g.addColorStop(0.55, 'rgba(92, 40, 56, 0.08)');
-      } else {
-        g.addColorStop(0, 'rgba(226, 142, 58, 0.28)');
-        g.addColorStop(0.5, 'rgba(132, 66, 24, 0.13)');
-      }
-      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(px, py, pr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 2. Fine multi-scale craggy Carina dust-cliff silhouettes: crisp sunlit gold crest + dark umber interior
-    for (let p = 0; p < 58; p++) {
-      const frac = p / 57;
-      const spineX =
-        size * 0.46 +
-        Math.sin(frac * 7.4 + variantSeed * 1.9) * 52 +
-        Math.cos(frac * 15.2 + variantSeed) * 22 +
-        (deterministicSeed01(p, 17 + variantSeed) - 0.5) * 44;
-      const spineY = size * (0.08 + frac * 0.84);
-      const r = 18 + deterministicSeed01(p, 23 + variantSeed) * 34;
-
-      // Crisp sunlit amber-gold crest facing the interior starfield
-      const rimX = spineX + 9;
-      const rimY = spineY - 7;
-      const rimGrad = ctx.createRadialGradient(rimX, rimY, 1, spineX, spineY, r * 1.15);
-      rimGrad.addColorStop(0, 'rgba(252, 196, 112, 0.44)');
-      rimGrad.addColorStop(0.28, 'rgba(188, 104, 38, 0.28)');
-      rimGrad.addColorStop(0.7, 'rgba(72, 34, 15, 0.12)');
-      rimGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = rimGrad;
-      ctx.beginPath();
-      ctx.arc(spineX, spineY, r * 1.15, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Deep dark-chocolate dust core carving crisp shadowed crags
-      const coreGrad = ctx.createRadialGradient(
-        spineX - 5,
-        spineY + 4,
-        1.5,
-        spineX - 4,
-        spineY + 3,
-        r * 0.88
-      );
-      coreGrad.addColorStop(0, 'rgba(12, 7, 6, 0.86)');
-      coreGrad.addColorStop(0.58, 'rgba(30, 15, 10, 0.54)');
-      coreGrad.addColorStop(1, 'rgba(12, 7, 6, 0)');
-      ctx.fillStyle = coreGrad;
-      ctx.beginPath();
-      ctx.arc(spineX - 4, spineY + 3, r * 0.88, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 3. Pinprick newborn golden & sapphire stars emerging from the dust cliff tips
-    ctx.globalCompositeOperation = 'lighter';
-    for (let s = 0; s < 36; s++) {
-      const sx = size * (0.24 + 0.52 * deterministicSeed01(s, 41 + variantSeed));
-      const sy = size * (0.12 + 0.78 * deterministicSeed01(s, 53 + variantSeed));
-      const sr = 1.6 + deterministicSeed01(s, 61) * 3.8;
-      const sg = ctx.createRadialGradient(sx, sy, 0.2, sx, sy, sr);
-      sg.addColorStop(0, s % 3 === 0 ? 'rgba(218, 236, 255, 0.85)' : 'rgba(255, 232, 174, 0.90)');
-      sg.addColorStop(0.45, 'rgba(236, 156, 72, 0.22)');
-      sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = maxAnisotropy;
-  return tex;
-}
-
-/**
- * Soft cluster nebula envelope sprite texture (kept delicate so the tilted JWST spiral galaxies
- * inside each cluster remain razor-sharp and dominant).
- */
-function createClusterNebulaCloudTexture(maxAnisotropy: number): THREE.CanvasTexture {
-  const size = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    ctx.clearRect(0, 0, size, size);
-    const cx = size * 0.5;
-    const cy = size * 0.5;
-
-    const base = ctx.createRadialGradient(cx, cy, 6, cx, cy, size * 0.48);
-    base.addColorStop(0, 'rgba(255, 246, 226, 0.48)');
-    base.addColorStop(0.26, 'rgba(215, 232, 250, 0.26)');
-    base.addColorStop(0.58, 'rgba(155, 195, 235, 0.10)');
-    base.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = base;
-    ctx.fillRect(0, 0, size, size);
-
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 12; i++) {
-      const ang = (i / 12) * Math.PI * 2 + deterministicSeed01(i, 3) * 0.7;
-      const dist = 18 + deterministicSeed01(i, 7) * 44;
-      const lx = cx + Math.cos(ang) * dist;
-      const ly = cy + Math.sin(ang) * dist * 0.84;
-      const lr = 26 + deterministicSeed01(i, 11) * 42;
-      const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, lr);
-      lg.addColorStop(0, 'rgba(255, 250, 240, 0.14)');
-      lg.addColorStop(0.5, 'rgba(195, 225, 250, 0.06)');
-      lg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = lg;
-      ctx.beginPath();
-      ctx.arc(lx, ly, lr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = maxAnisotropy;
-  return tex;
-}
-
-/**
- * Procedurally paints a high-resolution (512×512) JWST-inspired spiral galaxy disc texture:
- *   • Radiant warm golden-ivory stellar bulge core (#FFF7E2 -> #F2B95E -> #B86F2A)
- *   • Pearlescent silver-blue & starlight spiral arms (#DCE9FF -> #95B4E2)
- *   • Rose-magenta & amber H-II star-forming knots (#E580A8, #FFD186)
- *   • Dark logarithmic spiral dust lanes (#120A08) carved directly along the inner spiral arms!
- */
-function createJwstGalaxyDiscTexture(
-  morphology: GalaxyMorphologyKind,
+function createPlanetArchetypeTexture(
+  archetype: PlanetArchetypeKind,
   maxAnisotropy: number
 ): THREE.CanvasTexture {
-  const size = 512;
+  const w = 512;
+  const h = 256;
   const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.clearRect(0, 0, size, size);
-    const cx = size * 0.5;
-    const cy = size * 0.5;
+    const palettes: Record<
+      PlanetArchetypeKind,
+      { pole: string; midA: string; midB: string; eq: string; detail: string; cloud: string }
+    > = {
+      'oceanic-cloud': {
+        pole: '#DCEEFF',
+        midA: '#133B6E',
+        midB: '#1D5B94',
+        eq: '#0F2E59',
+        detail: '#2B8A7E',
+        cloud: 'rgba(245, 250, 255, 0.52)',
+      },
+      'ringed-giant': {
+        pole: '#5E5368',
+        midA: '#C79F6D',
+        midB: '#8E6B4E',
+        eq: '#E6C89B',
+        detail: '#D9824C',
+        cloud: 'rgba(255, 244, 224, 0.36)',
+      },
+      'bioluminescent-terra': {
+        pole: '#BFECE4',
+        midA: '#0E3A3E',
+        midB: '#1B665D',
+        eq: '#134B49',
+        detail: '#46B88C',
+        cloud: 'rgba(226, 252, 245, 0.38)',
+      },
+      'crystalline-ice': {
+        pole: '#F2FAFF',
+        midA: '#4E89B8',
+        midB: '#7DBCE3',
+        eq: '#356896',
+        detail: '#D8F3FF',
+        cloud: 'rgba(255, 255, 255, 0.34)',
+      },
+      'amber-volcanic': {
+        pole: '#4A332D',
+        midA: '#2D1E1B',
+        midB: '#6E3B26',
+        eq: '#3B221C',
+        detail: '#F59E0B',
+        cloud: 'rgba(245, 178, 98, 0.25)',
+      },
+      'banded-aurora': {
+        pole: '#4AE3C8',
+        midA: '#233B73',
+        midB: '#3A5BA0',
+        eq: '#1B2C59',
+        detail: '#70C4E8',
+        cloud: 'rgba(185, 232, 255, 0.35)',
+      },
+    };
 
-    // 1. Smooth pearlescent silver-blue & warm ivory galactic disc stellar bed
-    const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, size * 0.48);
-    halo.addColorStop(0, 'rgba(255, 242, 208, 0.72)');
-    halo.addColorStop(0.18, 'rgba(235, 214, 182, 0.42)');
-    halo.addColorStop(0.45, 'rgba(176, 198, 236, 0.24)');
-    halo.addColorStop(0.74, 'rgba(116, 148, 206, 0.10)');
-    halo.addColorStop(0.92, 'rgba(72, 98, 156, 0.025)');
-    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, size, size);
+    const pal = palettes[archetype];
+    const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
+    baseGrad.addColorStop(0.0, pal.pole);
+    baseGrad.addColorStop(0.16, pal.midA);
+    baseGrad.addColorStop(0.36, pal.midB);
+    baseGrad.addColorStop(0.5, pal.eq);
+    baseGrad.addColorStop(0.64, pal.midB);
+    baseGrad.addColorStop(0.84, pal.midA);
+    baseGrad.addColorStop(1.0, pal.pole);
+    ctx.fillStyle = baseGrad;
+    ctx.fillRect(0, 0, w, h);
 
-    // Optional warm golden central stellar bar for barred-spiral galaxies
-    if (morphology === 'barred-spiral') {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(0.38);
-      const barGrad = ctx.createRadialGradient(0, 0, 3, 0, 0, 74);
-      barGrad.addColorStop(0, 'rgba(255, 244, 212, 0.76)');
-      barGrad.addColorStop(0.55, 'rgba(232, 174, 94, 0.30)');
-      barGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.scale(1.9, 0.44);
-      ctx.fillStyle = barGrad;
+    // Seamless horizontal atmospheric bands / jet streams (`sin(2π * x / w)` ensures seamless wrap at x=0 & x=w!)
+    const bandCount =
+      archetype === 'ringed-giant' || archetype === 'banded-aurora' ? 22 : 12;
+    for (let b = 0; b < bandCount; b++) {
+      const yCenter = ((b + 0.5) / bandCount) * h;
+      const amp = 3 + deterministicSeed01(b, 11) * 7;
+      const freq = 1 + Math.floor(deterministicSeed01(b, 19) * 3);
+      const phase = deterministicSeed01(b, 23) * Math.PI * 2;
+      const thickness = 3 + deterministicSeed01(b, 29) * 9;
+
       ctx.beginPath();
-      ctx.arc(0, 0, 68, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      for (let x = 0; x <= w; x += 8) {
+        const theta = (x / w) * Math.PI * 2;
+        const y =
+          yCenter +
+          Math.sin(theta * freq + phase) * amp +
+          Math.cos(theta * (freq + 1) - phase) * (amp * 0.4);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = b % 2 === 0 ? pal.detail : pal.cloud;
+      ctx.globalAlpha =
+        archetype === 'ringed-giant' || archetype === 'banded-aurora' ? 0.36 : 0.22;
+      ctx.lineWidth = thickness;
+      ctx.stroke();
     }
 
-    // 2. Tightly Wound Multi-Turn Logarithmic Spiral Arms + Feathery Spurs (matching IMG_2310!)
-    const armCount = morphology === 'flocculent-disc' ? 5 : 2;
-    const twistTurns =
-      morphology === 'barred-spiral'
-        ? 6.4
-        : morphology === 'flocculent-disc'
-          ? 8.2
-          : 7.5;
-    const startR = morphology === 'barred-spiral' ? 32 : 14;
+    // Continental / storm / rift features (drawn at x, x-w, and x+w for 100% seamless longitude wrapping)
+    const patchCount = archetype === 'crystalline-ice' || archetype === 'amber-volcanic' ? 26 : 18;
+    for (let i = 0; i < patchCount; i++) {
+      const cx = deterministicSeed01(i, 41) * w;
+      const cy = 28 + deterministicSeed01(i, 47) * (h - 56);
+      const rx = 18 + deterministicSeed01(i, 53) * 44;
+      const ry = 8 + deterministicSeed01(i, 59) * 20;
 
-    ctx.globalCompositeOperation = 'lighter';
-    for (let arm = 0; arm < armCount; arm++) {
-      const baseTheta = (arm / armCount) * Math.PI * 2;
-      const steps = 165;
-      for (let s = 0; s < steps; s++) {
-        const u = s / (steps - 1);
-        const r = startR + Math.pow(u, 0.86) * (size * 0.44 - startR);
-        // True logarithmic-feeling tightly wound spiral wrap
-        const theta = baseTheta + Math.pow(u, 0.72) * twistTurns;
+      for (const wrapShift of [-w, 0, w]) {
+        const x = cx + wrapShift;
+        if (x + rx < 0 || x - rx > w) continue;
 
-        // Primary gossamer stellar arm + 2 fine trailing feather spurs
-        for (let sub = 0; sub < 3; sub++) {
-          const spurAngle = theta + (sub === 0 ? 0 : sub === 1 ? 0.26 * u : -0.19 * u);
-          const spurR = r + (sub === 0 ? 0 : sub === 1 ? 12 * u : -8 * u);
-          const jitter =
-            (deterministicSeed01(arm * 300 + s * 5 + sub, 19) - 0.5) * (5 + 13 * u);
-          const px = cx + Math.cos(spurAngle) * spurR + jitter;
-          const py = cy + Math.sin(spurAngle) * spurR - jitter * 0.7;
-          const knotR = (1 - u * 0.45) * (sub === 0 ? 18 : 11) + 4.5;
-          const alpha = (1 - u * 0.75) * (sub === 0 ? 0.115 : 0.052);
-
-          const kg = ctx.createRadialGradient(px, py, 0.4, px, py, knotR);
-          if (u < 0.28) {
-            kg.addColorStop(0, `rgba(255, 240, 204, ${(alpha * 1.2).toFixed(3)})`);
-            kg.addColorStop(0.5, `rgba(232, 184, 118, ${(alpha * 0.52).toFixed(3)})`);
-          } else {
-            kg.addColorStop(0, `rgba(224, 238, 255, ${alpha.toFixed(3)})`);
-            kg.addColorStop(0.55, `rgba(146, 182, 240, ${(alpha * 0.46).toFixed(3)})`);
-          }
-          kg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = kg;
+        if (archetype === 'crystalline-ice' || archetype === 'amber-volcanic') {
+          // Glacial fracture lines or glowing volcanic magma rifts
+          ctx.save();
+          ctx.globalAlpha = archetype === 'amber-volcanic' ? 0.62 : 0.48;
+          ctx.strokeStyle = pal.detail;
+          ctx.lineWidth = archetype === 'amber-volcanic' ? 2.2 : 1.6;
           ctx.beginPath();
-          ctx.arc(px, py, knotR, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Hundreds of crisp pinprick star clusters & rose-amber H-II nurseries along the arms
-        if (u > 0.12 && u < 0.94) {
-          const pinAng =
-            theta + (deterministicSeed01(s * 7 + arm * 53, 37) - 0.5) * 0.22;
-          const pinR = r + (deterministicSeed01(s * 11 + arm, 29) - 0.5) * 10;
-          const kx = cx + Math.cos(pinAng) * pinR;
-          const ky = cy + Math.sin(pinAng) * pinR;
-          const kr = 1.6 + deterministicSeed01(s + arm * 17, 43) * 4.4;
-          const h2 = ctx.createRadialGradient(kx, ky, 0.2, kx, ky, kr);
-          const pick = (s + arm) % 5;
-          if (pick === 0 || pick === 3) {
-            h2.addColorStop(0, 'rgba(246, 148, 186, 0.46)'); // rose H-II star nursery
-            h2.addColorStop(0.5, 'rgba(188, 86, 134, 0.16)');
-          } else if (pick === 1) {
-            h2.addColorStop(0, 'rgba(255, 226, 162, 0.52)'); // warm golden cluster
-            h2.addColorStop(0.5, 'rgba(226, 158, 76, 0.16)');
-          } else {
-            h2.addColorStop(0, 'rgba(232, 244, 255, 0.58)'); // crisp sapphire-white OB association
-            h2.addColorStop(0.5, 'rgba(148, 188, 248, 0.18)');
-          }
-          h2.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = h2;
+          ctx.moveTo(x - rx * 0.8, cy - ry * 0.4);
+          ctx.quadraticCurveTo(x, cy + ry * 0.7, x + rx * 0.85, cy - ry * 0.2);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          // Soft continents or Jovian oval storms
+          ctx.save();
+          ctx.translate(x, cy);
+          ctx.scale(1, ry / Math.max(1, rx));
+          const g = ctx.createRadialGradient(0, 0, 1, 0, 0, rx);
+          g.addColorStop(0, pal.detail);
+          g.addColorStop(0.65, pal.detail);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = archetype === 'ringed-giant' ? 0.44 : 0.56;
+          ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(kx, ky, kr, 0, Math.PI * 2);
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
         }
       }
     }
 
-    // 3. Carve Fine Dark Chocolate-Umber Logarithmic Spiral Dust Lanes (matching IMG_2310!)
-    ctx.globalCompositeOperation = 'source-over';
-    const dustArms = armCount * 2;
-    for (let da = 0; da < dustArms; da++) {
-      const baseTheta = (da / dustArms) * Math.PI * 2 + 0.15;
-      const dustSteps = 135;
-      for (let s = 0; s < dustSteps; s++) {
-        const u = s / (dustSteps - 1);
-        if (u < 0.06 || u > 0.9) continue;
-        const r = 13 + Math.pow(u, 0.86) * (size * 0.41 - 13);
-        const theta = baseTheta + Math.pow(u, 0.72) * twistTurns;
-        const wig = Math.sin(u * 34 + da * 2.3) * 3.2;
-        const dx = cx + Math.cos(theta) * (r - 4) + wig;
-        const dy = cy + Math.sin(theta) * (r - 4) - wig * 0.6;
-        const dr = 4.2 + u * 9.5;
-        const dustAlpha =
-          (da < armCount ? 0.68 : 0.42) * Math.sin(((u - 0.06) / 0.84) * Math.PI);
-
-        const dg = ctx.createRadialGradient(dx, dy, 0.4, dx, dy, dr);
-        dg.addColorStop(0, `rgba(11, 7, 6, ${dustAlpha.toFixed(3)})`);
-        dg.addColorStop(0.55, `rgba(26, 15, 11, ${(dustAlpha * 0.54).toFixed(3)})`);
-        dg.addColorStop(1, 'rgba(11, 7, 6, 0)');
-        ctx.fillStyle = dg;
+    // Swirling atmospheric cloud wisps
+    ctx.globalAlpha = 1;
+    for (let c = 0; c < 16; c++) {
+      const cx = deterministicSeed01(c, 71) * w;
+      const cy = 20 + deterministicSeed01(c, 79) * (h - 40);
+      const span = 34 + deterministicSeed01(c, 83) * 65;
+      for (const wrapShift of [-w, 0, w]) {
+        const x = cx + wrapShift;
+        if (x + span < 0 || x - span > w) continue;
         ctx.beginPath();
-        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(x - span, cy);
+        ctx.bezierCurveTo(
+          x - span * 0.3,
+          cy - 10,
+          x + span * 0.3,
+          cy + 10,
+          x + span,
+          cy - 2
+        );
+        ctx.strokeStyle = pal.cloud;
+        ctx.lineWidth = 4 + deterministicSeed01(c, 89) * 5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
       }
     }
-
-    // 4. Compact Radiant Warm Golden-Ivory Galactic Bulge Core
-    ctx.globalCompositeOperation = 'lighter';
-    const bulgeOuter = ctx.createRadialGradient(cx, cy, 0.8, cx, cy, size * 0.16);
-    bulgeOuter.addColorStop(0, 'rgba(255, 252, 240, 0.98)');
-    bulgeOuter.addColorStop(0.16, 'rgba(255, 228, 166, 0.82)');
-    bulgeOuter.addColorStop(0.42, 'rgba(232, 162, 78, 0.34)');
-    bulgeOuter.addColorStop(0.76, 'rgba(162, 92, 38, 0.09)');
-    bulgeOuter.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = bulgeOuter;
-    ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.16, 0, Math.PI * 2);
-    ctx.fill();
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.anisotropy = maxAnisotropy;
   return tex;
 }
 
-// ── Custom GLSL Shaders ──────────────────────────────────────────────────────
-
-/**
- * JWST Tilted 3D Galaxy Disc Shader:
- * Preserves dark logarithmic dust-lane absorption via NormalBlending, automatically deepens
- * an equatorial dust band when viewed edge-on (matching the tilted & edge-on galaxies in IMG_2310),
- * keeps the stellar bulge warm golden-ivory, and tints outer star-forming arms subtly by discipline!
- */
-const GALAXY_DISC_VERTEX_SHADER = /* glsl */ `
-  varying vec2 vUv;
-  varying float vCamDist;
-  varying vec3 vWorldNormal;
-  varying vec3 vWorldPos;
-
-  void main() {
-    vUv = uv;
-    vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    vWorldPos = worldPos.xyz;
-    vWorldNormal = normalize(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0));
-    vCamDist = distance(cameraPosition, worldPos.xyz);
-    gl_Position = projectionMatrix * viewMatrix * worldPos;
-  }
-`;
-
-const GALAXY_DISC_FRAGMENT_SHADER = /* glsl */ `
-  uniform sampler2D uMap;
-  uniform vec3 uDisciplineColor;
-  uniform float uBaseOpacity;
-  uniform float uEntryProximity;
-  uniform float uHighlight;
-  uniform float uCousinFlare;
-  uniform float uTime;
-
-  varying vec2 vUv;
-  varying float vCamDist;
-  varying vec3 vWorldNormal;
-  varying vec3 vWorldPos;
-
-  float hash21(vec2 p) {
-    p = fract(p * vec2(127.1, 311.7));
-    p += dot(p, p + 34.23);
-    return fract(p.x * p.y);
-  }
-
-  void main() {
-    vec2 centered = vUv - vec2(0.5);
-    float radial = clamp(length(centered) * 2.0, 0.0, 1.0);
-    if (radial >= 1.0) discard;
-
-    vec4 tex = texture2D(uMap, vUv);
-
-    // When Odie enters a galaxy (uEntryProximity > 0), the disc expands 3.65x around the 3D Card Arc.
-    // Dissolve magnified 1-texel canvas dots with a velvety 9-tap Gaussian filter + analytical GLSL spiral arms,
-    // dark chocolate dust lanes, and crisp sub-pixel starlight knots!
-    if (uEntryProximity > 0.01) {
-      float blurR = uEntryProximity * 0.0085;
-      vec4 smoothTex =
-        tex * 0.24 +
-        texture2D(uMap, vUv + vec2(blurR, 0.0)) * 0.12 +
-        texture2D(uMap, vUv - vec2(blurR, 0.0)) * 0.12 +
-        texture2D(uMap, vUv + vec2(0.0, blurR)) * 0.12 +
-        texture2D(uMap, vUv - vec2(0.0, blurR)) * 0.12 +
-        texture2D(uMap, vUv + vec2(blurR * 0.72, blurR * 0.72)) * 0.07 +
-        texture2D(uMap, vUv + vec2(-blurR * 0.72, blurR * 0.72)) * 0.07 +
-        texture2D(uMap, vUv + vec2(blurR * 0.72, -blurR * 0.72)) * 0.07 +
-        texture2D(uMap, vUv + vec2(-blurR * 0.72, -blurR * 0.72)) * 0.07;
-
-      float theta = atan(centered.y, centered.x);
-      float logR = pow(max(radial, 0.02), 0.74);
-      float spiralPhase = theta * 2.0 - logR * 14.5;
-      float fineSpur = sin(theta * 5.0 - logR * 23.0 + sin(spiralPhase) * 1.3);
-
-      // Silky resolution-independent outer spiral arm ridges & dark-umber dust filaments
-      float armRidge = pow(0.5 + 0.5 * cos(spiralPhase), 2.4) * (0.72 + 0.28 * (0.5 + 0.5 * fineSpur));
-      float dustLane = pow(0.5 + 0.5 * cos(spiralPhase + 1.05), 3.6) * smoothstep(0.22, 0.45, radial) * (1.0 - smoothstep(0.78, 0.96, radial));
-
-      // Crisp sub-pixel pinpoint star nurseries scattered along the outer spiral arms
-      vec2 starGrid = centered * 64.0;
-      vec2 cellId = floor(starGrid);
-      vec2 cellUv = fract(starGrid) - vec2(0.5);
-      float rnd = hash21(cellId);
-      vec2 starOffset = (vec2(rnd, fract(rnd * 17.3)) - vec2(0.5)) * 0.58;
-      float starDist = length(cellUv - starOffset);
-      float starPresence = step(0.84, rnd) * smoothstep(0.28, 0.50, radial) * (0.35 + 0.65 * armRidge);
-      float pinpointStar = exp(-starDist * starDist * 95.0) * starPresence;
-      vec3 starCol = mix(vec3(1.0, 0.89, 0.68), vec3(0.82, 0.91, 1.0), fract(rnd * 31.7));
-
-      vec3 analyticArmCol = mix(vec3(0.80, 0.88, 1.0), uDisciplineColor * 0.65 + vec3(0.45), 0.38) * armRidge * 0.26;
-      smoothTex.rgb = smoothTex.rgb * (1.0 - dustLane * 0.48) + analyticArmCol * smoothstep(0.22, 0.48, radial) + starCol * pinpointStar * 0.72;
-      smoothTex.a = clamp(smoothTex.a * 0.88 + armRidge * 0.16 * smoothstep(0.20, 0.45, radial) + pinpointStar * 0.45, 0.0, 1.0);
-      tex = mix(tex, smoothTex, uEntryProximity);
-    }
-
-    // Viewing angle relative to 3D galaxy disc: 1 = face-on, 0 = dramatic edge-on
-    vec3 viewDir = normalize(cameraPosition - vWorldPos);
-    float faceOn = abs(dot(viewDir, normalize(vWorldNormal)));
-    float edgeOnFactor = smoothstep(0.46, 0.14, faceOn) * (1.0 - uEntryProximity * 0.75);
-
-    // Subtle discipline signature woven into outer spiral arms while keeping core golden-ivory!
-    float armZone = smoothstep(0.16, 0.68, radial);
-    vec3 naturalRgb = tex.rgb;
-    vec3 tintedArms = mix(naturalRgb, naturalRgb * (vec3(0.62) + uDisciplineColor * 0.78), armZone * 0.46);
-
-    // Edge-on equatorial dark dust lane absorption (carves dark band across edge-on discs!)
-    float eqBand = exp(-pow(centered.y * 13.5, 2.0)) * smoothstep(0.92, 0.15, radial);
-    float dustOcclusion = 1.0 - edgeOnFactor * eqBand * 0.66;
-    vec3 shadedRgb = tintedArms * dustOcclusion;
-
-    // Boost warm golden bulge & outer spiral arms when highlighted or flaring as a cousin galaxy,
-    // while gently parting the bright inner core as Odie enters the card sanctuary!
-    float cousinPulse = uCousinFlare * (0.78 + 0.22 * sin(uTime * 3.6));
-    float energy = clamp(uHighlight + cousinPulse * 0.92, 0.0, 1.35);
-    float coreDampOnEntry = 1.0 - uEntryProximity * 0.88;
-    vec3 goldenCoreBoost = vec3(1.0, 0.86, 0.56) * exp(-radial * radial * 14.0) * (0.18 + energy * 0.42) * coreDampOnEntry;
-    vec3 rawCol = shadedRgb * (1.12 + energy * 0.34) + goldenCoreBoost;
-    vec3 finalRgb = rawCol / (vec3(1.0) + rawCol * 0.32);
-
-    // Hollow only the central card sanctuary (radial < 0.46) when inside the galaxy so soft outer
-    // spiral arms, dark dust lanes, and star-forming knots visibly surround the 3D Card Arc!
-    float outerSpiralSanctuaryRing = smoothstep(0.17, 0.46, radial);
-    float sanctuaryMask = mix(1.0, outerSpiralSanctuaryRing * 0.92, uEntryProximity);
-    float extremeNearSafety = smoothstep(28.0, 75.0, vCamDist);
-    float farFade = 1.0 - smoothstep(9500.0, 12500.0, vCamDist);
-    float radialSoftEdge = 1.0 - smoothstep(0.84, 1.0, radial);
-    float alpha = clamp(tex.a * uBaseOpacity * sanctuaryMask * extremeNearSafety * farFade * radialSoftEdge * (1.0 + energy * 0.20), 0.0, 0.96);
-
-    if (alpha < 0.005) discard;
-    gl_FragColor = vec4(finalRgb, alpha);
-  }
-`;
-
-/**
- * Silky Cosmic-Web Gossamer Sheath Shader (modeled directly on IMG_2309_0e483ada.jpeg):
- * Wraps highlighted & cousin-flaring galaxies in multi-layered, counter-flowing fibrous
- * blue-silver & discipline-tinted gossamer filaments + delicate astronomical diffraction rays!
- */
-const GALAXY_SHEATH_VERTEX_SHADER = /* glsl */ `
-  varying vec2 vUv;
-  varying float vCamDist;
-
-  void main() {
-    vUv = uv;
-    // Camera-billboarded around the galaxy center so the silky gossamer cocoon wraps cleanly from every 3D flight angle
-    vec3 centerWorld = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-    vCamDist = distance(cameraPosition, centerWorld);
-    float scaleX = length(vec3(modelMatrix[0][0], modelMatrix[0][1], modelMatrix[0][2]));
-    float scaleY = length(vec3(modelMatrix[1][0], modelMatrix[1][1], modelMatrix[1][2]));
-
-    vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
-    vec3 camUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
-    vec3 worldPos = centerWorld + camRight * (position.x * scaleX) + camUp * (position.y * scaleY);
-    gl_Position = projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
-  }
-`;
-
-const GALAXY_SHEATH_FRAGMENT_SHADER = /* glsl */ `
-  uniform vec3 uDisciplineColor;
-  uniform float uSheathSurge;   // 0..1 when hovered, focused, or locked in flight reticle
-  uniform float uCousinFlare;   // 0..1 when flaring in resonance with a highlighted cousin galaxy
-  uniform float uTime;
-  uniform float uReducedMotion;
-  uniform float uPhaseSeed;
-
-  varying vec2 vUv;
-  varying float vCamDist;
-
-  void main() {
-    vec2 p = vUv * 2.0 - 1.0;
-    float r = length(p);
-    if (r > 1.0) discard;
-
-    float motion = 1.0 - uReducedMotion;
-    float theta = atan(p.y, p.x);
-
-    // Silky fibrous cosmic-web cocoon rings & swirling multi-filament tendrils (like IMG_2309)
-    float warp1 = sin(theta * 5.0 + r * 9.5 - uTime * 0.85 * motion + uPhaseSeed * 6.28);
-    float warp2 = cos(theta * 9.0 - r * 14.0 + uTime * 0.65 * motion - uPhaseSeed * 4.1);
-    float warp3 = sin(theta * 15.0 + warp1 * 1.6 + r * 18.0);
-
-    // Nested silky cocoon shell around r = 0.34 .. 0.78
-    float cocoonShell = exp(-pow((r - (0.46 + warp1 * 0.055)) * 5.4, 2.0));
-    float fineFibers = pow(0.5 + 0.5 * cos(r * 28.0 + warp1 * 2.2 + warp2 * 1.4), 2.2);
-    float radialStreamers = pow(0.5 + 0.5 * warp3, 2.6) * smoothstep(0.22, 0.55, r) * (1.0 - smoothstep(0.68, 0.98, r));
-
-    // Outward surging wave rings when highlighted!
-    float surgeWave = 0.5 + 0.5 * sin(r * 18.0 - uTime * 3.1 * motion);
-    float surgeHalo = cocoonShell * (0.55 + 0.45 * fineFibers) + radialStreamers * (0.45 + 0.55 * surgeWave);
-
-    // Subtle 4-ray JWST golden-silver core diffraction spike when active or flaring as cousin
-    float rotA = 0.42;
-    vec2 pr = vec2(p.x * cos(rotA) - p.y * sin(rotA), p.x * sin(rotA) + p.y * cos(rotA));
-    float spike = (exp(-abs(pr.x) * 32.0) * exp(-abs(pr.y) * 3.8) + exp(-abs(pr.y) * 32.0) * exp(-abs(pr.x) * 3.8)) * (1.0 - r);
-
-    float cousinPulse = uCousinFlare * (0.72 + 0.28 * sin(uTime * 3.6 * motion + uPhaseSeed * 6.28));
-    // Whisper-subtle cosmic web connectivity at rest (0.10), surging dramatically on highlight (1.0) or cousin flare!
-    float activity = clamp(0.09 + uSheathSurge * 0.95 + cousinPulse * 0.82, 0.0, 1.25);
-
-    vec3 silkSilverBlue = vec3(0.72, 0.83, 0.98);
-    vec3 warmGold = vec3(1.0, 0.86, 0.58);
-    vec3 sheathTint = mix(silkSilverBlue, uDisciplineColor, 0.42);
-    sheathTint = mix(sheathTint, warmGold, cousinPulse * 0.35);
-
-    vec3 rawRgb =
-      sheathTint * surgeHalo * (0.75 + uSheathSurge * 0.75) +
-      mix(warmGold, vec3(0.92, 0.96, 1.0), 0.45) * spike * (uSheathSurge * 0.55 + cousinPulse * 0.65);
-
-    vec3 finalRgb = rawRgb / (vec3(1.0) + rawRgb * 0.42);
-
-    float innerPart = smoothstep(225.0, 385.0, vCamDist);
-    float farFade = 1.0 - smoothstep(9500.0, 12500.0, vCamDist);
-    float edgeFade = 1.0 - smoothstep(0.76, 1.0, r);
-    float alpha = clamp((surgeHalo * 0.68 + spike * 0.45) * activity * innerPart * farFade * edgeFade, 0.0, 0.88);
-
-    if (alpha < 0.004) discard;
-    gl_FragColor = vec4(finalRgb * alpha, alpha);
-  }
-`;
-
-const GOSSAMER_RIBBON_VERTEX_SHADER = /* glsl */ `
-  attribute vec3 aTangent;
-  attribute float aSide;
-  attribute float aHalfWidth;
-  attribute vec3 aColorA;
-  attribute vec3 aColorB;
-  attribute vec4 aMeta; // x: pulseSpeedHz, y: phaseSeed, z: isGoldenMastery, w: highlightBoost
-
-  uniform float uTime;
-  uniform float uReducedMotion;
-
-  varying vec2 vUv;
-  varying vec3 vColorA;
-  varying vec3 vColorB;
-  varying vec4 vMeta;
-  varying float vCamDist;
-
-  void main() {
-    vUv = uv;
-    vColorA = aColorA;
-    vColorB = aColorB;
-    vMeta = aMeta;
-
-    vec3 worldCenter = position;
-    vec3 toCam = cameraPosition - worldCenter;
-    float camDist = length(toCam);
-    vCamDist = camDist;
-    vec3 viewDir = camDist > 0.001 ? toCam / camDist : vec3(0.0, 0.0, 1.0);
-
-    vec3 sideDir = cross(viewDir, normalize(aTangent));
-    float sideLen = length(sideDir);
-    if (sideLen < 0.001) {
-      sideDir = vec3(0.0, 1.0, 0.0);
-    } else {
-      sideDir /= sideLen;
-    }
-
-    float motionMask = 1.0 - uReducedMotion;
-    float taper = sin(uv.x * 3.14159265);
-    float wave1 = sin(uv.x * 7.85 + uTime * 0.95 + aMeta.y * 6.283) * (0.45 + 0.55 * motionMask);
-    float wave2 = cos(uv.x * 13.4 - uTime * 0.72 + aMeta.y * 4.712) * (0.35 + 0.65 * motionMask);
-    vec3 driftDir = normalize(cross(normalize(aTangent), sideDir));
-    vec3 driftedCenter =
-      worldCenter +
-      driftDir * (wave1 * aHalfWidth * 0.52 * taper) +
-      sideDir * (wave2 * aHalfWidth * 0.34 * taper);
-
-    // Highlighted gossamer bridges widen into lush fibrous cosmic-web sheaths!
-    float dynamicWidth = aHalfWidth * (1.08 + aMeta.w * 0.68);
-    vec3 displaced = driftedCenter + sideDir * (aSide * dynamicWidth);
-
-    gl_Position = projectionMatrix * viewMatrix * vec4(displaced, 1.0);
-  }
-`;
-
-const GOSSAMER_RIBBON_FRAGMENT_SHADER = /* glsl */ `
-  uniform float uTime;
-  uniform float uGlobalOpacity;
-  uniform float uReducedMotion;
-
-  varying vec2 vUv;
-  varying vec3 vColorA;
-  varying vec3 vColorB;
-  varying vec4 vMeta;
-  varying float vCamDist;
-
-  void main() {
-    float u = vUv.x;
-    float vCentered = vUv.y * 2.0 - 1.0;
-    float absV = abs(vCentered);
-
-    float endFade = smoothstep(0.0, 0.10, u) * smoothstep(1.0, 0.90, u);
-
-    // Multi-filament fibrous cosmic-web braiding (inspired by IMG_2309)
-    float wispWave1 = sin(u * 19.0 - uTime * 1.25 + vMeta.y * 6.28 + vCentered * 5.8);
-    float wispWave2 = sin(u * 31.0 + uTime * 0.92 - vMeta.y * 4.10 - vCentered * 9.2);
-    float fineFibers = 0.5 + 0.5 * cos(vCentered * 14.5 + sin(u * 15.0 + vMeta.y * 6.28) * 2.1);
-    float braidedSub = 0.5 + 0.5 * cos(vCentered * 7.8 + cos(u * 10.5 - uTime * 0.6) * 1.6);
-    float featheryWisp =
-      (0.54 + 0.46 * (0.55 * wispWave1 + 0.45 * wispWave2)) *
-      (0.52 + 0.48 * fineFibers);
-
-    float outerVeil = pow(max(0.0, 1.0 - absV), 2.15) * featheryWisp;
-    float innerCore = exp(-absV * absV * 11.5) * (0.42 + 0.58 * braidedSub);
-
-    // Traveling bioluminescent pulses surging outward along the bridge
-    float motionMask = 1.0 - uReducedMotion;
-    float speed = vMeta.x * (0.9 + vMeta.w * 0.55);
-    float pulseCoord1 = fract(u * 1.45 - uTime * speed * motionMask + vMeta.y);
-    float pulseCoord2 = fract((1.0 - u) * 1.15 - uTime * speed * 0.78 * motionMask + vMeta.y * 1.7);
-
-    float packet1 = exp(-pow((pulseCoord1 - 0.5) * 5.8, 2.0));
-    float packet2 = exp(-pow((pulseCoord2 - 0.5) * 6.6, 2.0)) * 0.72;
-    float harmonicPulse = (packet1 + packet2) * exp(-absV * absV * 6.8);
-
-    // Two-color braided gradient: weave Color A and Color B across counter-twisting sub-strands!
-    float braidSide = clamp(0.5 + 0.45 * sin(u * 12.56 + vCentered * 3.14 + vMeta.y * 6.28), 0.0, 1.0);
-    vec3 linearGrad = mix(vColorA, vColorB, smoothstep(0.12, 0.88, u));
-    vec3 braidedColors = mix(mix(vColorA, vColorB, braidSide), linearGrad, 0.58);
-    // Blend with silky cosmic-web silver-blue sheen so strands feel organic and ethereal
-    vec3 cosmicSilk = mix(braidedColors, vec3(0.80, 0.88, 1.0), 0.24);
-
-    vec3 goldenAmber = vec3(0.97, 0.80, 0.44);
-    vec3 strandTint = mix(cosmicSilk, goldenAmber, clamp(vMeta.z * 0.72, 0.0, 0.86));
-    vec3 pulseTint = mix(vec3(0.96, 0.96, 1.0), goldenAmber, clamp(0.28 + vMeta.z * 0.72, 0.0, 1.0));
-
-    // Silky surge when highlighted while preserving rich two-color braided discipline hues
-    float focusGain = 0.28 + vMeta.w * 0.78 + vMeta.z * 0.28;
-    float baseGlow = (outerVeil * 0.54 + innerCore * 0.34) * focusGain;
-
-    vec3 rawRgb =
-      strandTint * baseGlow * 1.14 +
-      pulseTint * harmonicPulse * (0.28 + vMeta.w * 0.68);
-    vec3 finalRgb = rawRgb / (vec3(1.0) + rawRgb * 0.48);
-
-    float nearPart = smoothstep(32.0, 135.0, vCamDist);
-    float distFade = 1.0 - smoothstep(9500.0, 12500.0, vCamDist);
-    float boostOpacity = mix(uGlobalOpacity, min(0.74, uGlobalOpacity * 1.85 + 0.16), clamp(vMeta.w, 0.0, 1.0));
-    float alpha = clamp((baseGlow * 0.70 + harmonicPulse * 0.46) * endFade * nearPart * distFade * boostOpacity, 0.0, 0.84);
-
-    if (alpha < 0.004) discard;
-    gl_FragColor = vec4(finalRgb * alpha, alpha);
-  }
-`;
-
-const STARFIELD_VERTEX_SHADER = /* glsl */ `
-  attribute float aSize;
-  attribute vec3 aColor;
-  attribute float aPhase;
-  attribute float aBloomSuppress;
-
-  uniform float uTime;
-  uniform float uPixelRatio;
-  uniform float uSizeScale;
-  uniform float uReducedMotion;
-
-  varying vec3 vColor;
-  varying float vAlpha;
-
-  void main() {
-    vColor = aColor;
-    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    float dist = max(20.0, -mvPos.z);
-
-    float twinkle = 0.84 + 0.16 * sin(uTime * 1.9 + aPhase * 6.28318) * (1.0 - uReducedMotion);
-    float bloomMask = max(0.0, aBloomSuppress);
-    float bgIsolationMask = clamp(1.0 + min(0.0, aBloomSuppress), 0.0, 1.0);
-    vAlpha = twinkle * (1.0 - bloomMask * 0.72) * bgIsolationMask;
-
-    float ptSize = aSize * uSizeScale * uPixelRatio * (360.0 / dist) * (1.0 + bloomMask * 0.85);
-    gl_PointSize = clamp(ptSize, 1.4, 54.0);
-    gl_Position = projectionMatrix * mvPos;
-  }
-`;
-
-const STARFIELD_FRAGMENT_SHADER = /* glsl */ `
-  varying vec3 vColor;
-  varying float vAlpha;
-
-  void main() {
-    vec2 p = gl_PointCoord * 2.0 - 1.0;
-    float r2 = dot(p, p);
-    if (r2 > 1.0) discard;
-
-    float r = sqrt(r2);
-    float core = exp(-r * r * 10.5);
-    float halo = pow(max(0.0, 1.0 - r), 2.4) * 0.52;
-    float crossGlint = exp(-abs(p.x) * 14.0) * exp(-abs(p.y) * 3.2) + exp(-abs(p.y) * 14.0) * exp(-abs(p.x) * 3.2);
-    float intensity = core + halo + crossGlint * 0.18 * (1.0 - r);
-
-    vec3 rgb = mix(vColor, vec3(1.0, 0.99, 0.95), clamp(core * 0.85, 0.0, 1.0));
-    float alpha = clamp(intensity * vAlpha, 0.0, 1.0);
-    if (alpha < 0.005) discard;
-    gl_FragColor = vec4(rgb * alpha, alpha);
-  }
-`;
-
-const NEBULA_CLOUD_VERTEX_SHADER = /* glsl */ `
-  varying vec2 vUv;
-  varying float vCamDist;
-
-  void main() {
-    vUv = uv;
-    vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    vCamDist = distance(cameraPosition, worldPos.xyz);
-    gl_Position = projectionMatrix * viewMatrix * worldPos;
-  }
-`;
-
-const NEBULA_CLOUD_FRAGMENT_SHADER = /* glsl */ `
-  uniform sampler2D uMap;
-  uniform vec3 uPrimaryColor;
-  uniform vec3 uSecondaryColor;
-  uniform float uBaseOpacity;
-  uniform float uInnerClearStart;
-  uniform float uInnerClearEnd;
-  uniform float uHighlight;
-
-  varying vec2 vUv;
-  varying float vCamDist;
-
-  void main() {
-    vec4 tex = texture2D(uMap, vUv);
-    float radial = clamp(length(vUv - vec2(0.5)) * 2.0, 0.0, 1.0);
-    vec3 col = mix(uSecondaryColor, uPrimaryColor, smoothstep(0.1, 0.72, radial));
-    col = mix(col, vec3(1.0, 0.95, 0.84), clamp((1.0 - radial) * 0.36, 0.0, 0.42));
-
-    float innerPart = smoothstep(uInnerClearStart, uInnerClearEnd, vCamDist);
-    float farFade = 1.0 - smoothstep(9500.0, 12500.0, vCamDist);
-    float alpha = clamp(tex.a * uBaseOpacity * innerPart * farFade * (1.0 + uHighlight * 0.28), 0.0, 0.72);
-
-    if (alpha < 0.004) discard;
-    vec3 rawNeb = col * tex.rgb * (1.02 + uHighlight * 0.22);
-    vec3 tonedNeb = rawNeb / (vec3(1.0) + rawNeb * 0.62);
-    gl_FragColor = vec4(tonedNeb * alpha, alpha);
-  }
-`;
-
-// ── Ribbon Geometry Builder ──────────────────────────────────────────────────
-
-interface RibbonCurveDescriptor {
-  p0: Vec3;
-  p1: Vec3;
-  p2: Vec3;
+// ── Braided Two-Color Gossamer Ribbon Geometry Builder ───────────────────────
+
+interface RibbonCurveInput {
+  id: string;
+  fromPos: Vec3;
+  ctrlPos: Vec3;
+  toPos: Vec3;
+  colorA: string;
+  colorB: string;
   halfWidth: number;
-  colorA: THREE.Color;
-  colorB: THREE.Color;
-  pulseSpeedHz: number;
-  phaseSeed: number;
-  isGoldenMastery: number;
-  highlightBoost: number;
-  streamGroupKey: string;
+  pulseSpeed: number;
+  baseWeight: number;
 }
 
-interface DynamicRibbonMeshBundle {
+interface GossamerRibbonBundle {
   mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
-  descriptors: RibbonCurveDescriptor[];
-  segmentsPerCurve: number;
-  metaAttr: THREE.BufferAttribute;
+  streamIndexById: Map<string, { startVertex: number; vertexCount: number }>;
+  highlightAttr: THREE.BufferAttribute;
 }
 
-function buildGossamerRibbonMesh(
-  descriptors: RibbonCurveDescriptor[],
+function buildGossamerRibbonBundle(
+  curves: RibbonCurveInput[],
   segmentsPerCurve: number,
-  globalOpacity: number,
-  renderOrder: number
-): DynamicRibbonMeshBundle {
-  const curveCount = descriptors.length;
+  baseOpacity: number
+): GossamerRibbonBundle {
   const vertsPerCurve = (segmentsPerCurve + 1) * 2;
   const trisPerCurve = segmentsPerCurve * 2;
-
-  const totalVerts = Math.max(4, curveCount * vertsPerCurve);
-  const totalIndices = Math.max(6, curveCount * trisPerCurve * 3);
+  const totalVerts = curves.length * vertsPerCurve;
+  const totalIndices = curves.length * trisPerCurve * 3;
 
   const positions = new Float32Array(totalVerts * 3);
   const tangents = new Float32Array(totalVerts * 3);
-  const uvs = new Float32Array(totalVerts * 2);
   const sides = new Float32Array(totalVerts);
-  const halfWidths = new Float32Array(totalVerts);
-  const colorsA = new Float32Array(totalVerts * 3);
-  const colorsB = new Float32Array(totalVerts * 3);
-  const metas = new Float32Array(totalVerts * 4);
+  const widths = new Float32Array(totalVerts);
+  const uvs = new Float32Array(totalVerts * 2);
+  const colorAs = new Float32Array(totalVerts * 3);
+  const colorBs = new Float32Array(totalVerts * 3);
+  const pulseParams = new Float32Array(totalVerts * 2);
+  const highlights = new Float32Array(totalVerts);
   const indices = new Uint32Array(totalIndices);
+
+  const streamIndexById = new Map<
+    string,
+    { startVertex: number; vertexCount: number }
+  >();
+  const cA = new THREE.Color();
+  const cB = new THREE.Color();
 
   let vCursor = 0;
   let iCursor = 0;
 
-  for (let c = 0; c < curveCount; c++) {
-    const desc = descriptors[c];
-    const baseVert = vCursor;
+  for (let cIdx = 0; cIdx < curves.length; cIdx++) {
+    const curve = curves[cIdx];
+    const startVertex = vCursor;
+    cA.set(curve.colorA);
+    cB.set(curve.colorB);
+    const phaseSeed = deterministicSeed01(cIdx, 17);
 
     for (let s = 0; s <= segmentsPerCurve; s++) {
-      const u = s / segmentsPerCurve;
-      const pt = evalQuadraticBezier3D(desc.p0, desc.p1, desc.p2, u);
-
-      const txRaw =
-        2 * (1 - u) * (desc.p1.x - desc.p0.x) + 2 * u * (desc.p2.x - desc.p1.x);
-      const tyRaw =
-        2 * (1 - u) * (desc.p1.y - desc.p0.y) + 2 * u * (desc.p2.y - desc.p1.y);
-      const tzRaw =
-        2 * (1 - u) * (desc.p1.z - desc.p0.z) + 2 * u * (desc.p2.z - desc.p1.z);
-      const tNorm = vec3Normalize({ x: txRaw, y: tyRaw, z: tzRaw });
-
-      const endPinch = 0.42 + 0.58 * Math.sin(u * Math.PI);
-      const w = desc.halfWidth * endPinch;
+      const t = s / segmentsPerCurve;
+      const p = evalQuadraticBezier3D(curve.fromPos, curve.ctrlPos, curve.toPos, t);
+      const tPrev = Math.max(0, t - 0.02);
+      const tNext = Math.min(1, t + 0.02);
+      const pPrev = evalQuadraticBezier3D(
+        curve.fromPos,
+        curve.ctrlPos,
+        curve.toPos,
+        tPrev
+      );
+      const pNext = evalQuadraticBezier3D(
+        curve.fromPos,
+        curve.ctrlPos,
+        curve.toPos,
+        tNext
+      );
+      const tan = vec3Normalize(vec3Sub(pNext, pPrev));
+      const endTaper = 0.52 + 0.48 * Math.sin(t * Math.PI);
 
       for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
         const sideSign = sideIdx === 0 ? -1 : 1;
-        const p3 = vCursor * 3;
-        const p2 = vCursor * 2;
-        const p4 = vCursor * 4;
+        const v3 = vCursor * 3;
+        const v2 = vCursor * 2;
 
-        positions[p3] = pt.x;
-        positions[p3 + 1] = pt.y;
-        positions[p3 + 2] = pt.z;
+        positions[v3] = p.x;
+        positions[v3 + 1] = p.y;
+        positions[v3 + 2] = p.z;
 
-        tangents[p3] = tNorm.x;
-        tangents[p3 + 1] = tNorm.y;
-        tangents[p3 + 2] = tNorm.z;
-
-        uvs[p2] = u;
-        uvs[p2 + 1] = sideIdx === 0 ? 0 : 1;
+        tangents[v3] = tan.x;
+        tangents[v3 + 1] = tan.y;
+        tangents[v3 + 2] = tan.z;
 
         sides[vCursor] = sideSign;
-        halfWidths[vCursor] = w;
+        widths[vCursor] = curve.halfWidth * endTaper;
 
-        colorsA[p3] = desc.colorA.r;
-        colorsA[p3 + 1] = desc.colorA.g;
-        colorsA[p3 + 2] = desc.colorA.b;
+        uvs[v2] = t;
+        uvs[v2 + 1] = sideIdx;
 
-        colorsB[p3] = desc.colorB.r;
-        colorsB[p3 + 1] = desc.colorB.g;
-        colorsB[p3 + 2] = desc.colorB.b;
+        colorAs[v3] = cA.r;
+        colorAs[v3 + 1] = cA.g;
+        colorAs[v3 + 2] = cA.b;
 
-        metas[p4] = desc.pulseSpeedHz;
-        metas[p4 + 1] = desc.phaseSeed;
-        metas[p4 + 2] = desc.isGoldenMastery;
-        metas[p4 + 3] = desc.highlightBoost;
+        colorBs[v3] = cB.r;
+        colorBs[v3 + 1] = cB.g;
+        colorBs[v3 + 2] = cB.b;
 
+        pulseParams[v2] = curve.pulseSpeed;
+        pulseParams[v2 + 1] = phaseSeed;
+
+        highlights[vCursor] = curve.baseWeight;
         vCursor++;
       }
 
       if (s < segmentsPerCurve) {
-        const row0 = baseVert + s * 2;
+        const row0 = startVertex + s * 2;
         const row1 = row0 + 2;
         indices[iCursor++] = row0;
         indices[iCursor++] = row1;
@@ -1031,50 +488,159 @@ function buildGossamerRibbonMesh(
         indices[iCursor++] = row1 + 1;
       }
     }
+
+    streamIndexById.set(curve.id, {
+      startVertex,
+      vertexCount: vCursor - startVertex,
+    });
   }
 
   const geom = new THREE.BufferGeometry();
   geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geom.setAttribute('aTangent', new THREE.BufferAttribute(tangents, 3));
-  geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geom.setAttribute('aSide', new THREE.BufferAttribute(sides, 1));
-  geom.setAttribute('aHalfWidth', new THREE.BufferAttribute(halfWidths, 1));
-  geom.setAttribute('aColorA', new THREE.BufferAttribute(colorsA, 3));
-  geom.setAttribute('aColorB', new THREE.BufferAttribute(colorsB, 3));
-  const metaAttr = new THREE.BufferAttribute(metas, 4);
-  geom.setAttribute('aMeta', metaAttr);
+  geom.setAttribute('aWidth', new THREE.BufferAttribute(widths, 1));
+  geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geom.setAttribute('aColorA', new THREE.BufferAttribute(colorAs, 3));
+  geom.setAttribute('aColorB', new THREE.BufferAttribute(colorBs, 3));
+  geom.setAttribute('aPulse', new THREE.BufferAttribute(pulseParams, 2));
+  const highlightAttr = new THREE.BufferAttribute(highlights, 1);
+  geom.setAttribute('aHighlight', highlightAttr);
   geom.setIndex(new THREE.BufferAttribute(indices, 1));
-  geom.setDrawRange(0, curveCount * trisPerCurve * 3);
   geom.computeBoundingSphere();
 
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
-      uGlobalOpacity: { value: globalOpacity },
+      uGlobalOpacity: { value: baseOpacity },
       uReducedMotion: { value: 0 },
     },
-    vertexShader: GOSSAMER_RIBBON_VERTEX_SHADER,
-    fragmentShader: GOSSAMER_RIBBON_FRAGMENT_SHADER,
+    vertexShader: `
+      attribute vec3 aTangent;
+      attribute float aSide;
+      attribute float aWidth;
+      attribute vec3 aColorA;
+      attribute vec3 aColorB;
+      attribute vec2 aPulse;
+      attribute float aHighlight;
+
+      varying vec2 vUv;
+      varying vec3 vColorA;
+      varying vec3 vColorB;
+      varying vec2 vPulse;
+      varying float vHighlight;
+
+      void main() {
+        vUv = uv;
+        vColorA = aColorA;
+        vColorB = aColorB;
+        vPulse = aPulse;
+        vHighlight = aHighlight;
+
+        vec3 toCam = normalize(cameraPosition - position);
+        vec3 rightVec = cross(aTangent, toCam);
+        float rLen = length(rightVec);
+        rightVec = rLen > 0.0001 ? rightVec / rLen : vec3(1.0, 0.0, 0.0);
+
+        float dynamicWidth = aWidth * (0.48 + 0.72 * clamp(aHighlight, 0.0, 1.8));
+        vec3 worldPos = position + rightVec * (aSide * dynamicWidth);
+        gl_Position = projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uGlobalOpacity;
+      uniform float uReducedMotion;
+
+      varying vec2 vUv;
+      varying vec3 vColorA;
+      varying vec3 vColorB;
+      varying vec2 vPulse;
+      varying float vHighlight;
+
+      void main() {
+        if (vHighlight <= 0.015) discard;
+        float t = vUv.x;
+        float v = vUv.y * 2.0 - 1.0;
+
+        float animTime = uTime * (1.0 - uReducedMotion);
+        float braidWave = sin(t * 20.0 - animTime * 1.45 + vPulse.y * 6.2831) * 0.28;
+
+        float strandA = exp(-pow((v - braidWave) * 3.1, 2.0));
+        float strandB = exp(-pow((v + braidWave) * 3.1, 2.0));
+        float coreSilk = exp(-v * v * 4.4);
+        float outerVeil = exp(-v * v * 1.65) * 0.28;
+
+        float endFade = smoothstep(0.0, 0.07, t) * (1.0 - smoothstep(0.93, 1.0, t));
+
+        float pulsePos1 = fract(animTime * vPulse.x * 0.42 + vPulse.y);
+        float d1 = abs(t - pulsePos1);
+        d1 = min(d1, 1.0 - d1);
+        float pulse1 = exp(-d1 * 18.0);
+
+        float pulsePos2 = fract(-animTime * vPulse.x * 0.35 + vPulse.y * 1.7 + 0.5);
+        float d2 = abs(t - pulsePos2);
+        d2 = min(d2, 1.0 - d2);
+        float pulse2 = exp(-d2 * 20.0);
+
+        float surgeBoost = smoothstep(0.55, 1.5, vHighlight);
+        float travelingGlow = (pulse1 + pulse2 * 0.85) * (0.25 + 1.05 * surgeBoost) * (1.0 - uReducedMotion * 0.7);
+
+        vec3 baseGrad = mix(vColorA, vColorB, smoothstep(0.12, 0.88, t));
+        vec3 braidedCol =
+          vColorA * (strandA * 0.65) +
+          vColorB * (strandB * 0.65) +
+          baseGrad * (coreSilk * 0.62 + outerVeil);
+
+        vec3 warmCore = vec3(1.0, 0.97, 0.90) * (coreSilk * (0.14 + 0.48 * travelingGlow));
+        vec3 finalCol = braidedCol * (1.0 + travelingGlow * 0.75) + warmCore;
+
+        float profile = clamp(strandA * 0.48 + strandB * 0.48 + coreSilk * 0.55 + outerVeil, 0.0, 1.35);
+        float alpha = profile * endFade * uGlobalOpacity * clamp(vHighlight, 0.0, 1.75);
+        if (alpha < 0.004) discard;
+
+        gl_FragColor = vec4(finalCol, clamp(alpha, 0.0, 0.95));
+      }
+    `,
     transparent: true,
     depthWrite: false,
-    depthTest: true,
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
   });
 
   const mesh = new THREE.Mesh(geom, mat);
   mesh.frustumCulled = false;
-  mesh.renderOrder = renderOrder;
+  mesh.renderOrder = 3;
 
-  return {
-    mesh,
-    descriptors,
-    segmentsPerCurve,
-    metaAttr,
-  };
+  return { mesh, streamIndexById, highlightAttr };
 }
 
-// ── Main WebGL Stage Factory ─────────────────────────────────────────────────
+// ── Main 360° Galactic WebGL Stage Factory ───────────────────────────────────
+
+interface SunVisualEntry {
+  subjectId: SubjectId;
+  sunNode: CosmicClusterNode;
+  group: THREE.Group;
+  photosphereMat: THREE.ShaderMaterial;
+  chromosphereMat: THREE.ShaderMaterial;
+  coronaMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+  coronaMat: THREE.ShaderMaterial;
+  orbitRingsMat: THREE.LineBasicMaterial;
+  currentFocusBoost: number;
+}
+
+interface PlanetVisualEntry {
+  id: string;
+  planetNode: CosmicGalaxyNode;
+  group: THREE.Group;
+  surfaceMat: THREE.ShaderMaterial;
+  atmoMat: THREE.ShaderMaterial;
+  ringMat: THREE.ShaderMaterial | null;
+  beaconMesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+  beaconMat: THREE.ShaderMaterial;
+  currentHighlight: number;
+  currentCousinFlare: number;
+}
 
 export function createCosmicWebglStage(
   container: HTMLElement,
@@ -1085,13 +651,12 @@ export function createCosmicWebglStage(
 
   const renderer = new THREE.WebGLRenderer({
     antialias: !isSoftwareGl,
-    powerPreference: 'high-performance',
     alpha: false,
+    powerPreference: 'high-performance',
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.16;
-  renderer.setClearColor(0x03060e, 1);
+  renderer.toneMappingExposure = 1.12;
   renderer.setPixelRatio(
     isSoftwareGl
       ? 1
@@ -1099,627 +664,1307 @@ export function createCosmicWebglStage(
   );
   renderer.shadowMap.enabled = false;
 
+  const initW = Math.max(1, container.clientWidth || 1280);
+  const initH = Math.max(1, container.clientHeight || 800);
+  renderer.setSize(initW, initH, false);
+
   const canvas = renderer.domElement;
   canvas.style.display = 'block';
   canvas.style.width = '100%';
   canvas.style.height = '100%';
-  canvas.setAttribute('aria-hidden', 'true');
+  canvas.dataset.testid = 'cosmic-webgl-canvas';
+  canvas.dataset.softwareGl = String(isSoftwareGl);
   container.appendChild(canvas);
 
-  let contextLost = false;
-  const onContextLost = (e: Event) => {
-    e.preventDefault();
-    contextLost = true;
-  };
-  const onContextRestored = () => {
-    contextLost = false;
-  };
-  canvas.addEventListener('webglcontextlost', onContextLost, false);
-  canvas.addEventListener('webglcontextrestored', onContextRestored, false);
-
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x03060e);
-  scene.fog = new THREE.FogExp2(0x03060e, 0.000056);
+  scene.background = new THREE.Color(0x02040b);
+  scene.fog = new THREE.FogExp2(0x02040b, 0.000034);
 
-  let envRT: THREE.WebGLRenderTarget | null = null;
-  if (!isSoftwareGl) {
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = envRT.texture;
-    pmremGenerator.dispose();
-  }
-
-  const hemiLight = new THREE.HemisphereLight(0x88b8e8, 0x24160d, 0.85);
-  scene.add(hemiLight);
-  const keyLight = new THREE.DirectionalLight(0xfff0d2, 1.28);
-  keyLight.position.set(420, 680, 460);
-  scene.add(keyLight);
-
-  const initW = Math.max(1, container.clientWidth || 1280);
-  const initH = Math.max(1, container.clientHeight || 800);
-  const camera = new THREE.PerspectiveCamera(56, initW / initH, 4, 20000);
+  const camera = new THREE.PerspectiveCamera(58, initW / initH, 4, 24000);
   camera.rotation.order = 'YXZ';
 
-  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+  // Studio PMREM reflection environment & balanced warm/cool color-temperature rig
+  let envRT: THREE.WebGLRenderTarget | null = null;
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envRT.texture;
+    pmrem.dispose();
+  } catch {
+    // Graceful fallback
+  }
+
+  const hemiLight = new THREE.HemisphereLight(0x88b4ff, 0x10182b, 0.72);
+  scene.add(hemiLight);
+  const warmKeyLight = new THREE.DirectionalLight(0xfff1d6, 1.08);
+  warmKeyLight.position.set(1600, 2200, 1400);
+  scene.add(warmKeyLight);
+
   const disposableGeometries: THREE.BufferGeometry[] = [];
   const disposableMaterials: THREE.Material[] = [];
   const disposableTextures: THREE.Texture[] = [];
 
-  const sharedPlaneGeo = new THREE.PlaneGeometry(1, 1, 1, 1);
-  const proxySphereGeo = new THREE.SphereGeometry(1, 12, 10);
-  disposableGeometries.push(sharedPlaneGeo, proxySphereGeo);
+  const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1);
 
-  // ── 1. Deep-Space Obsidian Sky Dome + Sculpted Carina Amber Nebula Dust Pillars ─
+  // ── 1. 360° Deep-Space Nebula Sky Vault ────────────────────────────────────
   const fallbackSkyTex = createProceduralDeepVoidSkyTexture(maxAnisotropy);
   disposableTextures.push(fallbackSkyTex);
 
-  const skyGeo = new THREE.SphereGeometry(11500, 40, 28);
+  const skyGeom = new THREE.SphereGeometry(16500, 40, 24);
   const skyMat = new THREE.MeshBasicMaterial({
     map: fallbackSkyTex,
-    color: 0x42536b,
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
+    color: new THREE.Color(0x8ea4c8),
   });
-  const skyDome = new THREE.Mesh(skyGeo, skyMat);
-  skyDome.renderOrder = -30;
+  const skyDome = new THREE.Mesh(skyGeom, skyMat);
   skyDome.frustumCulled = false;
+  skyDome.renderOrder = -20;
   scene.add(skyDome);
-  disposableGeometries.push(skyGeo);
+  disposableGeometries.push(skyGeom);
   disposableMaterials.push(skyMat);
-
-  const veilGeo = new THREE.SphereGeometry(9600, 32, 22);
-  const veilMat = new THREE.MeshBasicMaterial({
-    map: fallbackSkyTex,
-    color: 0x92a8cf,
-    side: THREE.BackSide,
-    transparent: true,
-    opacity: 0.08,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    fog: false,
-  });
-  const veilDome = new THREE.Mesh(veilGeo, veilMat);
-  veilDome.renderOrder = -29;
-  veilDome.frustumCulled = false;
-  scene.add(veilDome);
-  disposableGeometries.push(veilGeo);
-  disposableMaterials.push(veilMat);
 
   const texLoader = new THREE.TextureLoader();
   let disposed = false;
 
   texLoader.load(
     COSMOS_SKYBOX_IMAGE_URL,
-    (tex) => {
+    (loadedTex) => {
       if (disposed) {
-        tex.dispose();
+        loadedTex.dispose();
         return;
       }
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = maxAnisotropy;
-      disposableTextures.push(tex);
-      skyMat.map = tex;
+      loadedTex.colorSpace = THREE.SRGBColorSpace;
+      loadedTex.anisotropy = maxAnisotropy;
+      disposableTextures.push(loadedTex);
+      skyMat.map = loadedTex;
+      skyMat.color.setHex(0x6d82a8);
       skyMat.needsUpdate = true;
     },
     undefined,
     () => {}
   );
 
+  // Subtle translucent nursery veil clouds across deep space
+  const veilGroup = new THREE.Group();
+  scene.add(veilGroup);
   texLoader.load(
     COSMOS_NURSERY_VEIL_URL,
-    (tex) => {
+    (veilTex) => {
       if (disposed) {
-        tex.dispose();
+        veilTex.dispose();
         return;
       }
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(2, 1);
-      tex.anisotropy = maxAnisotropy;
-      disposableTextures.push(tex);
-      veilMat.map = tex;
-      veilMat.opacity = 0.09;
-      veilMat.needsUpdate = true;
+      veilTex.colorSpace = THREE.SRGBColorSpace;
+      veilTex.anisotropy = maxAnisotropy;
+      disposableTextures.push(veilTex);
+
+      const veilGeom = new THREE.PlaneGeometry(5200, 3100);
+      disposableGeometries.push(veilGeom);
+
+      const veilAnchors = [
+        { pos: new THREE.Vector3(-4200, 1400, -7800), tint: 0x3b6cb8, op: 0.12 },
+        { pos: new THREE.Vector3(5400, -1300, -6900), tint: 0x8b5cf6, op: 0.11 },
+        { pos: new THREE.Vector3(6800, 1100, 5200), tint: 0x14b8a6, op: 0.11 },
+        { pos: new THREE.Vector3(-6200, -1200, 5800), tint: 0xd97706, op: 0.12 },
+      ];
+      for (const va of veilAnchors) {
+        const vm = new THREE.MeshBasicMaterial({
+          map: veilTex,
+          color: new THREE.Color(va.tint),
+          transparent: true,
+          opacity: va.op,
+          depthWrite: false,
+          fog: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+        });
+        disposableMaterials.push(vm);
+        const mesh = new THREE.Mesh(veilGeom, vm);
+        mesh.position.copy(va.pos);
+        mesh.lookAt(0, 0, 0);
+        mesh.renderOrder = -12;
+        veilGroup.add(mesh);
+      }
     },
     undefined,
     () => {}
   );
 
-  // Sculpted Carina-style Amber Nebula Dust Pillars framing the left, bottom-left,
-  // bottom-right, and upper perimeter of the deep starfield void (true 3D parallax!)
-  const carinaTexA = createCarinaAmberPillarTexture(maxAnisotropy, 1);
-  const carinaTexB = createCarinaAmberPillarTexture(maxAnisotropy, 2);
-  disposableTextures.push(carinaTexA, carinaTexB);
-
-  const isPortraitLayout = layout.orientation === 'portrait';
-  const pillarPlacements: Array<{
-    pos: Vec3;
-    sx: number;
-    sy: number;
-    rotZ: number;
-    tex: THREE.CanvasTexture;
-    opacity: number;
-  }> = isPortraitLayout
-    ? [
-        // Portrait mobile Carina amber cliffs framing top-left, top-right, left flank, and lower corners
-        // while keeping the central vertical cluster spine crisp and dark!
-        { pos: { x: -870, y: 1460, z: -720 }, sx: 1180, sy: 1620, rotZ: -0.28, tex: carinaTexA, opacity: 0.56 },
-        { pos: { x: 990, y: 1580, z: -840 }, sx: 1140, sy: 1480, rotZ: -2.45, tex: carinaTexB, opacity: 0.46 },
-        { pos: { x: -1010, y: -110, z: -640 }, sx: 940, sy: 1860, rotZ: 0.14, tex: carinaTexB, opacity: 0.50 },
-        { pos: { x: -800, y: -1580, z: -560 }, sx: 1280, sy: 1320, rotZ: 1.12, tex: carinaTexA, opacity: 0.56 },
-        { pos: { x: 930, y: -1540, z: -620 }, sx: 1260, sy: 1340, rotZ: -0.88, tex: carinaTexB, opacity: 0.52 },
-        { pos: { x: 120, y: -1250, z: 2650 }, sx: 1750, sy: 1320, rotZ: 1.55, tex: carinaTexA, opacity: 0.44 },
-      ]
-    : [
-        // Widescreen desktop Carina perimeter cliffs scaled proportionally for the spacious overview camera
-        { pos: { x: -3520, y: -90, z: -980 }, sx: 2120, sy: 3700, rotZ: 0.12, tex: carinaTexA, opacity: 0.62 },
-        { pos: { x: -2790, y: -1830, z: -620 }, sx: 2350, sy: 2000, rotZ: 1.18, tex: carinaTexB, opacity: 0.56 },
-        { pos: { x: 2960, y: -1770, z: -740 }, sx: 2440, sy: 2090, rotZ: -0.86, tex: carinaTexA, opacity: 0.58 },
-        { pos: { x: -3310, y: 1710, z: -1360 }, sx: 2100, sy: 1860, rotZ: -0.45, tex: carinaTexB, opacity: 0.48 },
-        { pos: { x: 3720, y: 230, z: -1280 }, sx: 1920, sy: 3050, rotZ: 2.85, tex: carinaTexB, opacity: 0.50 },
-        { pos: { x: 340, y: -1950, z: 3650 }, sx: 2820, sy: 2040, rotZ: 1.55, tex: carinaTexA, opacity: 0.48 },
-      ];
-
-  for (const pp of pillarPlacements) {
-    const pMat = new THREE.MeshBasicMaterial({
-      map: pp.tex,
-      transparent: true,
-      opacity: pp.opacity,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      blending: THREE.NormalBlending,
-      fog: false,
-    });
-    disposableMaterials.push(pMat);
-    const pMesh = new THREE.Mesh(sharedPlaneGeo, pMat);
-    pMesh.position.set(pp.pos.x, pp.pos.y, pp.pos.z);
-    pMesh.lookAt(0, 40, 1400);
-    pMesh.rotateZ(pp.rotZ);
-    pMesh.scale.set(pp.sx, pp.sy, 1);
-    pMesh.renderOrder = -16;
-    scene.add(pMesh);
-  }
-
-  // ── 2. 360° Multi-Depth Ambient Parallax Starfield + Distant Tiny Background Galaxies ─
-  const bgStarCount = 2150;
+  // ── 2. Multi-Depth 360° Background Starfield (`4,800 – 14,500` units) ──────
+  const bgStarCount = isSoftwareGl ? 1900 : 3200;
   const bgPositions = new Float32Array(bgStarCount * 3);
-  const bgSizes = new Float32Array(bgStarCount);
   const bgColors = new Float32Array(bgStarCount * 3);
-  const bgPhases = new Float32Array(bgStarCount);
-  const bgBloomSuppress = new Float32Array(bgStarCount);
-
-  const starPalette = [
-    new THREE.Color('#FFF8E7'),
-    new THREE.Color('#E5F0FF'),
-    new THREE.Color('#F5C87A'),
-    new THREE.Color('#FFE3B8'),
-    new THREE.Color('#B8D2FF'),
-  ];
+  const bgSizes = new Float32Array(bgStarCount);
+  const bgSeeds = new Float32Array(bgStarCount);
+  const tmpColor = new THREE.Color();
 
   for (let i = 0; i < bgStarCount; i++) {
     const u = deterministicSeed01(i, 1) * 2 - 1;
     const theta = deterministicSeed01(i, 2) * Math.PI * 2;
-    const sqrtOneMinusU2 = Math.sqrt(Math.max(0, 1 - u * u));
-    const r = 820 + Math.pow(deterministicSeed01(i, 3), 0.78) * 6900;
+    const r = 5200 + Math.pow(deterministicSeed01(i, 3), 0.72) * 9200;
+    const s = Math.sqrt(Math.max(0, 1 - u * u));
 
-    bgPositions[i * 3] = r * sqrtOneMinusU2 * Math.cos(theta);
-    bgPositions[i * 3 + 1] = r * u;
-    bgPositions[i * 3 + 2] = r * sqrtOneMinusU2 * Math.sin(theta);
+    bgPositions[i * 3] = r * s * Math.cos(theta);
+    bgPositions[i * 3 + 1] = r * u * 0.88;
+    bgPositions[i * 3 + 2] = r * s * Math.sin(theta);
 
-    bgSizes[i] = 3.2 + Math.pow(deterministicSeed01(i, 4), 2.5) * 12.5;
-    const c = starPalette[i % starPalette.length];
-    bgColors[i * 3] = c.r;
-    bgColors[i * 3 + 1] = c.g;
-    bgColors[i * 3 + 2] = c.b;
-    bgPhases[i] = deterministicSeed01(i, 5);
-    bgBloomSuppress[i] = 0;
+    const tempPick = deterministicSeed01(i, 4);
+    if (tempPick < 0.25) tmpColor.setHex(0xc4dcff);
+    else if (tempPick < 0.65) tmpColor.setHex(0xf8fafc);
+    else if (tempPick < 0.86) tmpColor.setHex(0xffe9ba);
+    else tmpColor.setHex(0xfed7aa);
+
+    bgColors[i * 3] = tmpColor.r;
+    bgColors[i * 3 + 1] = tmpColor.g;
+    bgColors[i * 3 + 2] = tmpColor.b;
+
+    bgSizes[i] = 10 + Math.pow(deterministicSeed01(i, 5), 2.4) * 28;
+    bgSeeds[i] = deterministicSeed01(i, 6) * 6.2831;
   }
 
-  const bgStarGeo = new THREE.BufferGeometry();
-  bgStarGeo.setAttribute('position', new THREE.BufferAttribute(bgPositions, 3));
-  bgStarGeo.setAttribute('aSize', new THREE.BufferAttribute(bgSizes, 1));
-  bgStarGeo.setAttribute('aColor', new THREE.BufferAttribute(bgColors, 3));
-  bgStarGeo.setAttribute('aPhase', new THREE.BufferAttribute(bgPhases, 1));
-  bgStarGeo.setAttribute('aBloomSuppress', new THREE.BufferAttribute(bgBloomSuppress, 1));
+  const bgStarGeom = new THREE.BufferGeometry();
+  bgStarGeom.setAttribute('position', new THREE.BufferAttribute(bgPositions, 3));
+  bgStarGeom.setAttribute('aColor', new THREE.BufferAttribute(bgColors, 3));
+  bgStarGeom.setAttribute('aSize', new THREE.BufferAttribute(bgSizes, 1));
+  bgStarGeom.setAttribute('aSeed', new THREE.BufferAttribute(bgSeeds, 1));
+  disposableGeometries.push(bgStarGeom);
 
   const bgStarMat = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
       uPixelRatio: { value: renderer.getPixelRatio() },
-      uSizeScale: { value: 1.0 },
       uReducedMotion: { value: 0 },
     },
-    vertexShader: STARFIELD_VERTEX_SHADER,
-    fragmentShader: STARFIELD_FRAGMENT_SHADER,
+    vertexShader: `
+      attribute vec3 aColor;
+      attribute float aSize;
+      attribute float aSeed;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      uniform float uReducedMotion;
+      varying vec3 vColor;
+      varying float vAlpha;
+
+      void main() {
+        vColor = aColor;
+        float twinkle = 0.78 + 0.22 * sin(uTime * (0.9 + fract(aSeed) * 1.4) + aSeed * 5.0) * (1.0 - uReducedMotion);
+        vAlpha = twinkle;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        float dist = max(120.0, -mvPos.z);
+        gl_PointSize = clamp((aSize * uPixelRatio * 420.0) / dist, 1.2, 5.5);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying float vAlpha;
+
+      void main() {
+        vec2 uv = gl_PointCoord - vec2(0.5);
+        float d = length(uv);
+        if (d > 0.5) discard;
+        float core = exp(-d * d * 32.0);
+        float halo = exp(-d * d * 8.5) * 0.42;
+        float a = (core + halo) * vAlpha;
+        gl_FragColor = vec4(vColor * (1.0 + core * 0.4), clamp(a, 0.0, 0.96));
+      }
+    `,
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  const bgStarPoints = new THREE.Points(bgStarGeo, bgStarMat);
-  bgStarPoints.frustumCulled = false;
-  bgStarPoints.renderOrder = -12;
-  scene.add(bgStarPoints);
-  disposableGeometries.push(bgStarGeo);
   disposableMaterials.push(bgStarMat);
 
-  // ── 3. Cluster Nebulae (8) & JWST Golden-Core Tilted Galaxies + Gossamer Sheaths (60) ─
-  const clusterCloudTex = createClusterNebulaCloudTexture(maxAnisotropy);
-  const jwstGrandSpiralTex = createJwstGalaxyDiscTexture('grand-spiral', maxAnisotropy);
-  const jwstBarredSpiralTex = createJwstGalaxyDiscTexture('barred-spiral', maxAnisotropy);
-  const jwstFlocculentTex = createJwstGalaxyDiscTexture('flocculent-disc', maxAnisotropy);
-  disposableTextures.push(
-    clusterCloudTex,
-    jwstGrandSpiralTex,
-    jwstBarredSpiralTex,
-    jwstFlocculentTex
+  const bgStars = new THREE.Points(bgStarGeom, bgStarMat);
+  bgStars.frustumCulled = false;
+  bgStars.renderOrder = -8;
+  scene.add(bgStars);
+
+  // ── 3. Camera-Wrapped 3D Interstellar Parallax Star-Dust & Flight Warp Field ──
+  // Modulo-wraps 620 3D dust motes continuously inside a 1,700-unit cube around `cameraPosition`
+  // so flying across space streams luminous 3D motes right past Odie's wings!
+  const dustCount = isSoftwareGl ? 360 : 680;
+  const dustSeedsPos = new Float32Array(dustCount * 3);
+  const dustColors = new Float32Array(dustCount * 3);
+  const dustSizes = new Float32Array(dustCount);
+
+  for (let i = 0; i < dustCount; i++) {
+    dustSeedsPos[i * 3] = (deterministicSeed01(i, 91) - 0.5) * 1700;
+    dustSeedsPos[i * 3 + 1] = (deterministicSeed01(i, 92) - 0.5) * 1700;
+    dustSeedsPos[i * 3 + 2] = (deterministicSeed01(i, 93) - 0.5) * 1700;
+
+    const cPick = deterministicSeed01(i, 94);
+    if (cPick < 0.4) tmpColor.setHex(0xdbeafe);
+    else if (cPick < 0.75) tmpColor.setHex(0xfef3c7);
+    else tmpColor.setHex(0x99f6e4);
+
+    dustColors[i * 3] = tmpColor.r;
+    dustColors[i * 3 + 1] = tmpColor.g;
+    dustColors[i * 3 + 2] = tmpColor.b;
+    dustSizes[i] = 4.5 + deterministicSeed01(i, 95) * 7.5;
+  }
+
+  const dustGeom = new THREE.BufferGeometry();
+  dustGeom.setAttribute('position', new THREE.BufferAttribute(dustSeedsPos, 3));
+  dustGeom.setAttribute('aColor', new THREE.BufferAttribute(dustColors, 3));
+  dustGeom.setAttribute('aSize', new THREE.BufferAttribute(dustSizes, 1));
+  disposableGeometries.push(dustGeom);
+
+  const dustMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uPixelRatio: { value: renderer.getPixelRatio() },
+      uWarpBoost: { value: 0 },
+    },
+    vertexShader: `
+      attribute vec3 aColor;
+      attribute float aSize;
+      uniform float uPixelRatio;
+      uniform float uWarpBoost;
+      varying vec3 vColor;
+      varying float vFade;
+
+      void main() {
+        vec3 boxSpan = vec3(1700.0);
+        vec3 halfSpan = boxSpan * 0.5;
+        vec3 localWrapped = mod(position - cameraPosition + halfSpan, boxSpan) - halfSpan;
+        vec3 worldPos = cameraPosition + localWrapped;
+
+        float dist = length(localWrapped);
+        // Fade smoothly near outer cube boundary & very close to lens so motes never pop!
+        float outerFade = 1.0 - smoothstep(560.0, 840.0, dist);
+        float nearFade = smoothstep(26.0, 95.0, dist);
+        vFade = outerFade * nearFade * (0.24 + uWarpBoost * 0.68);
+        vColor = aColor;
+
+        vec4 mvPos = viewMatrix * vec4(worldPos, 1.0);
+        float mvDist = max(24.0, -mvPos.z);
+        gl_PointSize = clamp((aSize * (1.0 + uWarpBoost * 0.65) * uPixelRatio * 95.0) / mvDist, 1.0, 7.0);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying float vFade;
+
+      void main() {
+        if (vFade <= 0.01) discard;
+        vec2 uv = gl_PointCoord - vec2(0.5);
+        float d = length(uv);
+        if (d > 0.5) discard;
+        float glow = exp(-d * d * 18.0);
+        gl_FragColor = vec4(vColor, clamp(glow * vFade, 0.0, 0.88));
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  disposableMaterials.push(dustMat);
+
+  const warpDustPoints = new THREE.Points(dustGeom, dustMat);
+  warpDustPoints.frustumCulled = false;
+  warpDustPoints.renderOrder = 6;
+  scene.add(warpDustPoints);
+
+  // ── 4. Layer-1 Raycast Proxies Container ───────────────────────────────────
+  const raycaster = new THREE.Raycaster();
+  raycaster.layers.set(1);
+  const interactableProxies: THREE.Object3D[] = [];
+  const proxyInvisibleMat = new THREE.MeshBasicMaterial({
+    visible: false,
+  });
+  disposableMaterials.push(proxyInvisibleMat);
+
+  // ── 5. 8 Composite 3D Subject Suns + Planetary Ecliptic Orbital Path Rings ──
+  const sunSphereGeom = new THREE.SphereGeometry(1, isSoftwareGl ? 24 : 36, isSoftwareGl ? 18 : 26);
+  const sunChromoGeom = new THREE.SphereGeometry(1.24, isSoftwareGl ? 20 : 28, isSoftwareGl ? 16 : 20);
+  const sunCoronaPlaneGeom = new THREE.PlaneGeometry(1, 1);
+  const proxySphereGeom = new THREE.SphereGeometry(1, 12, 10);
+  disposableGeometries.push(
+    sunSphereGeom,
+    sunChromoGeom,
+    sunCoronaPlaneGeom,
+    proxySphereGeom
   );
 
-  const galaxyTexByMorphology: Record<GalaxyMorphologyKind, THREE.CanvasTexture> = {
-    'grand-spiral': jwstGrandSpiralTex,
-    'barred-spiral': jwstBarredSpiralTex,
-    'flocculent-disc': jwstFlocculentTex,
-  };
+  const sunVisuals: SunVisualEntry[] = [];
+  const sunVisualById = new Map<SubjectId, SunVisualEntry>();
 
-  const proxyInvisibleMat = new THREE.MeshBasicMaterial({ visible: false });
-  disposableMaterials.push(proxyInvisibleMat);
-  const interactableProxies: THREE.Object3D[] = [];
+  for (let sIdx = 0; sIdx < layout.clusters.length; sIdx++) {
+    const sun = layout.clusters[sIdx];
+    const sunGroup = new THREE.Group();
+    sunGroup.position.set(sun.position.x, sun.position.y, sun.position.z);
+    scene.add(sunGroup);
 
-  interface ClusterVisualEntry {
-    id: string;
-    subjectId: SubjectId;
-    group: THREE.Group;
-    spinDisc: THREE.Mesh;
-    materials: THREE.ShaderMaterial[];
-    spinSpeed: number;
-  }
+    const accentCol = new THREE.Color(sun.accentHex);
+    const coronaCol = new THREE.Color(sun.coronaHex);
 
-  interface GalaxyVisualEntry {
-    id: string;
-    subjectId: SubjectId;
-    galaxyRef: CosmicGalaxyNode;
-    group: THREE.Group;
-    spinDisc: THREE.Mesh;
-    baseDiscScale: number;
-    restQuat: THREE.Quaternion;
-    sanctuaryQuat: THREE.Quaternion;
-    discMat: THREE.ShaderMaterial;
-    sheathMat: THREE.ShaderMaterial;
-    spinSpeed: number;
-    targetHighlight: number;
-    currentHighlight: number;
-    targetCousinFlare: number;
-    currentCousinFlare: number;
-  }
-
-  const clusterVisuals: ClusterVisualEntry[] = [];
-  const galaxyVisuals: GalaxyVisualEntry[] = [];
-  const galaxyVisualById = new Map<string, GalaxyVisualEntry>();
-
-  // 8 Subtle Discipline Cluster Atmospheric Halos
-  for (let i = 0; i < layout.clusters.length; i++) {
-    const cluster = layout.clusters[i];
-    const group = new THREE.Group();
-    group.position.set(cluster.position.x, cluster.position.y, cluster.position.z);
-    group.lookAt(0, 40, 1400);
-
-    const primaryCol = new THREE.Color(cluster.accentHex);
-    const secondaryCol = new THREE.Color(cluster.secondaryHex);
-
-    const matOuter = new THREE.ShaderMaterial({
+    // Part 1: Animated Stellar Photosphere Sphere (roiling plasma granulation + solar limb darkening)
+    const photosphereMat = new THREE.ShaderMaterial({
       uniforms: {
-        uMap: { value: clusterCloudTex },
-        uPrimaryColor: { value: primaryCol },
-        uSecondaryColor: { value: secondaryCol },
-        uBaseOpacity: { value: 0.30 },
-        uInnerClearStart: { value: 280 },
-        uInnerClearEnd: { value: 780 },
-        uHighlight: { value: 0 },
+        uTime: { value: 0 },
+        uSeed: { value: sIdx * 3.71 },
+        uAccentColor: { value: accentCol },
+        uCoronaColor: { value: coronaCol },
+        uReducedMotion: { value: 0 },
       },
-      vertexShader: NEBULA_CLOUD_VERTEX_SHADER,
-      fragmentShader: NEBULA_CLOUD_FRAGMENT_SHADER,
+      vertexShader: `
+        varying vec3 vLocalPos;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+
+        void main() {
+          vLocalPos = normalize(position);
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uSeed;
+        uniform vec3 uAccentColor;
+        uniform vec3 uCoronaColor;
+        uniform float uReducedMotion;
+
+        varying vec3 vLocalPos;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+
+        float hash31(vec3 p) {
+          return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+        }
+
+        float plasmaNoise(vec3 p) {
+          vec3 i = floor(p);
+          vec3 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          float n000 = hash31(i);
+          float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+          float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+          float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+          float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+          float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+          float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+          float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+          float nx00 = mix(n000, n100, f.x);
+          float nx10 = mix(n010, n110, f.x);
+          float nx01 = mix(n001, n101, f.x);
+          float nx11 = mix(n011, n111, f.x);
+          float nxy0 = mix(nx00, nx10, f.y);
+          float nxy1 = mix(nx01, nx11, f.y);
+          return mix(nxy0, nxy1, f.z);
+        }
+
+        void main() {
+          float t = uTime * (1.0 - uReducedMotion) * 0.28;
+          vec3 p1 = vLocalPos * 5.5 + vec3(t, -t * 0.7, uSeed);
+          vec3 p2 = vLocalPos * 12.5 - vec3(t * 1.3, uSeed, t * 0.9);
+          float gran = plasmaNoise(p1) * 0.62 + plasmaNoise(p2) * 0.38;
+
+          vec3 viewDir = normalize(cameraPosition - vWorldPos);
+          float ndotv = clamp(dot(normalize(vWorldNormal), viewDir), 0.0, 1.0);
+          float limb = pow(ndotv, 0.52);
+
+          vec3 whiteHot = vec3(1.0, 0.99, 0.95);
+          vec3 midPlasma = mix(uAccentColor, uCoronaColor, 0.58);
+          vec3 col = mix(uAccentColor * 0.88, midPlasma, limb);
+          col = mix(col, whiteHot, clamp(limb * 0.65 + gran * 0.52 - 0.16, 0.0, 1.0));
+          // Bright faculae near solar limb
+          float faculae = smoothstep(0.62, 0.88, gran) * (1.0 - limb) * 0.85;
+          col += uCoronaColor * faculae;
+
+          gl_FragColor = vec4(col * 1.24, 1.0);
+        }
+      `,
+    });
+    disposableMaterials.push(photosphereMat);
+
+    const photosphereMesh = new THREE.Mesh(sunSphereGeom, photosphereMat);
+    photosphereMesh.scale.setScalar(sun.sunRadius);
+    photosphereMesh.renderOrder = 2;
+    sunGroup.add(photosphereMesh);
+
+    // Part 2: Additive Volumetric Chromosphere Rim Shell
+    const chromosphereMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uAccentColor: { value: accentCol },
+        uCoronaColor: { value: coronaCol },
+        uBoost: { value: 0 },
+      },
+      vertexShader: `
+        varying vec3 vNormalWorld;
+        varying vec3 vWorldPos;
+        void main() {
+          vNormalWorld = normalize(mat3(modelMatrix) * normal);
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uAccentColor;
+        uniform vec3 uCoronaColor;
+        uniform float uBoost;
+        varying vec3 vNormalWorld;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 viewDir = normalize(cameraPosition - vWorldPos);
+          float fres = 1.0 - abs(dot(vNormalWorld, viewDir));
+          float glow = pow(clamp(fres, 0.0, 1.0), 2.4);
+          vec3 col = mix(uAccentColor, uCoronaColor, 0.45) * (1.15 + uBoost * 0.45);
+          gl_FragColor = vec4(col, clamp(glow * 0.78, 0.0, 0.92));
+        }
+      `,
       transparent: true,
+      side: THREE.BackSide,
       depthWrite: false,
-      side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
     });
-    disposableMaterials.push(matOuter);
+    disposableMaterials.push(chromosphereMat);
 
-    const planeA = new THREE.Mesh(sharedPlaneGeo, matOuter);
-    planeA.scale.set(isPortraitLayout ? 610 : 920, isPortraitLayout ? 510 : 800, 1);
-    planeA.rotation.z = i * 0.7;
-    planeA.renderOrder = -8;
-    group.add(planeA);
+    const chromosphereMesh = new THREE.Mesh(sunChromoGeom, chromosphereMat);
+    chromosphereMesh.scale.setScalar(sun.sunRadius);
+    chromosphereMesh.renderOrder = 3;
+    sunGroup.add(chromosphereMesh);
 
-    const proxy = new THREE.Mesh(proxySphereGeo, proxyInvisibleMat);
-    proxy.scale.setScalar(195);
-    proxy.layers.set(1);
-    proxy.userData = {
-      hit: {
-        kind: 'cluster',
-        subjectId: cluster.subjectId,
-        worldPoint: cluster.position,
-      } satisfies CosmicRaycastHit,
-    };
-    group.add(proxy);
-    interactableProxies.push(proxy);
-
-    scene.add(group);
-    clusterVisuals.push({
-      id: cluster.subjectId,
-      subjectId: cluster.subjectId,
-      group,
-      spinDisc: planeA,
-      materials: [matOuter],
-      spinSpeed: (i % 2 === 0 ? 1 : -1) * 0.018,
-    });
-  }
-
-  // 60 JWST Golden-Core + Dark-Dust-Lane Tilted 3D Galaxies + Silky Cosmic-Web Gossamer Sheaths
-  const _upRef = new THREE.Vector3(0, 0, 1);
-  const _discNorm = new THREE.Vector3();
-  const _approachNorm = new THREE.Vector3();
-  const _tmpGalaxyQuat = new THREE.Quaternion();
-
-  for (let i = 0; i < layout.galaxies.length; i++) {
-    const galaxy = layout.galaxies[i];
-    const group = new THREE.Group();
-    group.position.set(galaxy.position.x, galaxy.position.y, galaxy.position.z);
-
-    _discNorm
-      .set(galaxy.discNormal.x, galaxy.discNormal.y, galaxy.discNormal.z)
-      .normalize();
-    group.quaternion.setFromUnitVectors(_upRef, _discNorm);
-    const restQuat = group.quaternion.clone();
-
-    _approachNorm
-      .set(galaxy.approachNormal.x, galaxy.approachNormal.y, galaxy.approachNormal.z)
-      .normalize();
-    const sanctuaryQuat = new THREE.Quaternion().setFromUnitVectors(_upRef, _approachNorm);
-
-    const disciplineCol = new THREE.Color(galaxy.accentHex);
-    const discTex = galaxyTexByMorphology[galaxy.morphology];
-
-    const discMat = new THREE.ShaderMaterial({
+    // Part 3: JWST 6-Spike Stellar Corona & Prominence Glow Billboard
+    const coronaMat = new THREE.ShaderMaterial({
       uniforms: {
-        uMap: { value: discTex },
-        uDisciplineColor: { value: disciplineCol },
-        uBaseOpacity: { value: 0.96 },
-        uEntryProximity: { value: 0 },
-        uHighlight: { value: 0 },
-        uCousinFlare: { value: 0 },
         uTime: { value: 0 },
+        uAccentColor: { value: accentCol },
+        uCoronaColor: { value: coronaCol },
+        uFocusBoost: { value: 0 },
+        uReducedMotion: { value: 0 },
       },
-      vertexShader: GALAXY_DISC_VERTEX_SHADER,
-      fragmentShader: GALAXY_DISC_FRAGMENT_SHADER,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uAccentColor;
+        uniform vec3 uCoronaColor;
+        uniform float uFocusBoost;
+        uniform float uReducedMotion;
+        varying vec2 vUv;
+
+        void main() {
+          vec2 p = (vUv - vec2(0.5)) * 2.0;
+          float r = length(p);
+          if (r > 1.0) discard;
+
+          float ang = atan(p.y, p.x);
+          float anim = uTime * (1.0 - uReducedMotion) * 0.35;
+
+          float radialGlow = exp(-r * 3.8) * 0.85 + exp(-r * 9.5) * 0.75;
+          // 6-point delicate JWST stellar diffraction rays
+          float spike6 = pow(abs(cos(ang * 3.0 + 0.26)), 26.0) * exp(-r * 2.45) * 0.52;
+          float spikeCross = pow(abs(cos(ang * 2.0)), 38.0) * exp(-r * 3.1) * 0.28;
+          float streamer = (0.5 + 0.5 * sin(ang * 7.0 - anim)) * exp(-r * 4.6) * 0.16;
+
+          float edgeMask = 1.0 - smoothstep(0.75, 1.0, r);
+          float intensity = (radialGlow + spike6 + spikeCross + streamer) * edgeMask * (1.0 + uFocusBoost * 0.42);
+          if (intensity < 0.004) discard;
+
+          vec3 col = mix(uAccentColor, uCoronaColor, clamp(0.35 + exp(-r * 5.0) * 0.65, 0.0, 1.0));
+          col = mix(col, vec3(1.0, 0.99, 0.95), clamp(exp(-r * 10.0), 0.0, 0.85));
+          gl_FragColor = vec4(col, clamp(intensity, 0.0, 0.95));
+        }
+      `,
       transparent: true,
       depthWrite: false,
+      blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
-      blending: THREE.NormalBlending,
     });
+    disposableMaterials.push(coronaMat);
 
-    const sheathMat = new THREE.ShaderMaterial({
+    const coronaMesh = new THREE.Mesh(sunCoronaPlaneGeom, coronaMat);
+    coronaMesh.scale.setScalar(sun.sunRadius * 10.5);
+    coronaMesh.renderOrder = 2;
+    sunGroup.add(coronaMesh);
+
+    // Part 4: Inclined 3D Planetary Ecliptic Orbital Path Rings around this Subject Sun
+    const orbitRingPositions: number[] = [];
+    const ringSegs = 84;
+    for (const gid of sun.galaxyIds) {
+      const planet = layout.galaxyById[gid];
+      if (!planet) continue;
+      for (let k = 0; k < ringSegs; k++) {
+        const a0 = (k / ringSegs) * Math.PI * 2;
+        const a1 = ((k + 1) / ringSegs) * Math.PI * 2;
+        const r = planet.orbitRadius;
+        orbitRingPositions.push(
+          (sun.eclipticU.x * Math.cos(a0) + sun.eclipticV.x * Math.sin(a0)) * r,
+          (sun.eclipticU.y * Math.cos(a0) + sun.eclipticV.y * Math.sin(a0)) * r,
+          (sun.eclipticU.z * Math.cos(a0) + sun.eclipticV.z * Math.sin(a0)) * r,
+          (sun.eclipticU.x * Math.cos(a1) + sun.eclipticV.x * Math.sin(a1)) * r,
+          (sun.eclipticU.y * Math.cos(a1) + sun.eclipticV.y * Math.sin(a1)) * r,
+          (sun.eclipticU.z * Math.cos(a1) + sun.eclipticV.z * Math.sin(a1)) * r
+        );
+      }
+    }
+    const orbitRingsGeom = new THREE.BufferGeometry();
+    orbitRingsGeom.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(orbitRingPositions, 3)
+    );
+    disposableGeometries.push(orbitRingsGeom);
+
+    const orbitRingsMat = new THREE.LineBasicMaterial({
+      color: accentCol,
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    disposableMaterials.push(orbitRingsMat);
+
+    const orbitRingsLines = new THREE.LineSegments(orbitRingsGeom, orbitRingsMat);
+    orbitRingsLines.renderOrder = 1;
+    sunGroup.add(orbitRingsLines);
+
+    // Part 5: Layer-1 Raycast Proxy Sphere for Subject Sun
+    const sunProxy = new THREE.Mesh(proxySphereGeom, proxyInvisibleMat);
+    sunProxy.scale.setScalar(sun.sunRadius * 2.45);
+    sunProxy.layers.set(1);
+    sunProxy.userData.hit = {
+      kind: 'cluster',
+      subjectId: sun.subjectId,
+      worldPoint: { ...sun.position },
+    } satisfies CosmicRaycastHit;
+    sunGroup.add(sunProxy);
+    interactableProxies.push(sunProxy);
+
+    const entry: SunVisualEntry = {
+      subjectId: sun.subjectId,
+      sunNode: sun,
+      group: sunGroup,
+      photosphereMat,
+      chromosphereMat,
+      coronaMesh,
+      coronaMat,
+      orbitRingsMat,
+      currentFocusBoost: 0,
+    };
+    sunVisuals.push(entry);
+    sunVisualById.set(sun.subjectId, entry);
+  }
+
+  // ── 6. 60 Composite 3D Subtopic Planets (Sun-Lit Surface + Fresnel Limb + Rings) ──
+  const archetypeTextures = {} as Record<PlanetArchetypeKind, THREE.CanvasTexture>;
+  const archetypeKeys: PlanetArchetypeKind[] = [
+    'oceanic-cloud',
+    'ringed-giant',
+    'bioluminescent-terra',
+    'crystalline-ice',
+    'amber-volcanic',
+    'banded-aurora',
+  ];
+  for (const key of archetypeKeys) {
+    const tex = createPlanetArchetypeTexture(key, maxAnisotropy);
+    archetypeTextures[key] = tex;
+    disposableTextures.push(tex);
+  }
+
+  const planetSphereGeom = new THREE.SphereGeometry(
+    1,
+    isSoftwareGl ? 24 : 36,
+    isSoftwareGl ? 18 : 26
+  );
+  const planetAtmoGeom = new THREE.SphereGeometry(
+    1.135,
+    isSoftwareGl ? 20 : 28,
+    isSoftwareGl ? 14 : 20
+  );
+  const planetRingGeom = new THREE.RingGeometry(1.36, 2.32, isSoftwareGl ? 40 : 64, 1);
+  const planetBeaconGeom = new THREE.PlaneGeometry(1, 1);
+  disposableGeometries.push(
+    planetSphereGeom,
+    planetAtmoGeom,
+    planetRingGeom,
+    planetBeaconGeom
+  );
+
+  const planetVisuals: PlanetVisualEntry[] = [];
+  const planetVisualById = new Map<string, PlanetVisualEntry>();
+  const upY = new THREE.Vector3(0, 1, 0);
+
+  for (let pIdx = 0; pIdx < layout.galaxies.length; pIdx++) {
+    const planet = layout.galaxies[pIdx];
+    const planetGroup = new THREE.Group();
+    planetGroup.position.set(
+      planet.position.x,
+      planet.position.y,
+      planet.position.z
+    );
+    scene.add(planetGroup);
+
+    const accentCol = new THREE.Color(planet.accentHex);
+    const secondaryCol = new THREE.Color(planet.secondaryHex);
+    const sunDirVec = new THREE.Vector3(
+      planet.sunDirection.x,
+      planet.sunDirection.y,
+      planet.sunDirection.z
+    ).normalize();
+
+    // Tilted spin sub-group aligned with `planet.discNormal`
+    const tiltedBodyGroup = new THREE.Group();
+    const axisTarget = new THREE.Vector3(
+      planet.discNormal.x,
+      planet.discNormal.y,
+      planet.discNormal.z
+    ).normalize();
+    tiltedBodyGroup.quaternion.setFromUnitVectors(upY, axisTarget);
+    planetGroup.add(tiltedBodyGroup);
+
+    // Part 1: Directional Sun-Lit Planetary Sphere with Rayleigh Terminator & Night Glow
+    const spinSpeed = 0.012 + (pIdx % 5) * 0.003;
+    const surfaceMat = new THREE.ShaderMaterial({
       uniforms: {
-        uDisciplineColor: { value: disciplineCol },
+        uAlbedoMap: { value: archetypeTextures[planet.planetArchetype] },
+        uSunDir: { value: sunDirVec },
+        uAccentColor: { value: accentCol },
+        uSecondaryColor: { value: secondaryCol },
+        uTime: { value: 0 },
+        uSpinSpeed: { value: spinSpeed },
+        uOpacity: { value: 1.0 },
+        uReducedMotion: { value: 0 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+
+        void main() {
+          vUv = uv;
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uAlbedoMap;
+        uniform vec3 uSunDir;
+        uniform vec3 uAccentColor;
+        uniform vec3 uSecondaryColor;
+        uniform float uTime;
+        uniform float uSpinSpeed;
+        uniform float uOpacity;
+        uniform float uReducedMotion;
+
+        varying vec2 vUv;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+
+        void main() {
+          if (uOpacity <= 0.01) discard;
+
+          float lonShift = uTime * uSpinSpeed * (1.0 - uReducedMotion);
+          vec2 spunUv = vec2(fract(vUv.x + lonShift), vUv.y);
+          vec3 texCol = texture2D(uAlbedoMap, spunUv).rgb;
+          // Harmonize planetary surface gently with its home Star System's spectral signature
+          vec3 albedo = mix(texCol, texCol * (0.65 + uAccentColor * 0.75), 0.34);
+
+          vec3 N = normalize(vWorldNormal);
+          vec3 L = normalize(uSunDir);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+
+          float ndotl = dot(N, L);
+          float dayDiffuse = smoothstep(-0.08, 0.85, ndotl);
+          // Warm golden-copper Rayleigh scattering band right along the twilight terminator
+          float terminator = exp(-pow((ndotl - 0.02) * 5.2, 2.0)) * 0.42;
+
+          // Subtle specular solar reflection across oceans / ice / upper cloud decks
+          vec3 H = normalize(L + V);
+          float spec = pow(max(0.0, dot(N, H)), 28.0) * smoothstep(0.0, 0.35, ndotl) * 0.28;
+
+          // Surface Fresnel atmospheric haze near planetary horizon
+          float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
+          float sunLitLimb = smoothstep(-0.32, 0.55, ndotl);
+
+          // Gentle dark-side ambient + subtle bioluminescent / auroral night detail so sphere silhouette always reads against void
+          float nightSide = 1.0 - smoothstep(-0.25, 0.15, ndotl);
+          float nightFeatures = smoothstep(0.56, 0.86, dot(texCol, vec3(0.333))) * nightSide * 0.14;
+
+          vec3 litColor =
+            albedo * (0.075 + dayDiffuse * 1.16) +
+            mix(uSecondaryColor, vec3(1.0, 0.72, 0.42), 0.45) * terminator * 0.55 +
+            uAccentColor * (fresnel * (0.18 + 0.62 * sunLitLimb) + nightFeatures) +
+            vec3(1.0, 0.96, 0.88) * spec;
+
+          gl_FragColor = vec4(litColor, uOpacity);
+        }
+      `,
+      transparent: true,
+      depthWrite: true,
+    });
+    disposableMaterials.push(surfaceMat);
+
+    const sphereMesh = new THREE.Mesh(planetSphereGeom, surfaceMat);
+    sphereMesh.scale.setScalar(planet.planetRadius);
+    sphereMesh.renderOrder = 2;
+    tiltedBodyGroup.add(sphereMesh);
+
+    // Part 2: Sun-Weighted Fresnel Atmospheric Limb Halo Shell
+    const atmoMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uSunDir: { value: sunDirVec },
+        uAccentColor: { value: accentCol },
+        uBoost: { value: 0 },
+        uOpacity: { value: 1.0 },
+      },
+      vertexShader: `
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        void main() {
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uSunDir;
+        uniform vec3 uAccentColor;
+        uniform float uBoost;
+        uniform float uOpacity;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+
+        void main() {
+          if (uOpacity <= 0.01) discard;
+          vec3 N = normalize(vWorldNormal);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float fres = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 2.5);
+          float sunWeight = 0.22 + 0.78 * smoothstep(-0.38, 0.68, dot(-N, normalize(uSunDir)));
+          vec3 atmoCol = mix(uAccentColor, vec3(0.88, 0.96, 1.0), 0.34);
+          float a = fres * sunWeight * (0.68 + uBoost * 0.42) * uOpacity;
+          gl_FragColor = vec4(atmoCol * 1.15, clamp(a, 0.0, 0.90));
+        }
+      `,
+      transparent: true,
+      side: THREE.BackSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    disposableMaterials.push(atmoMat);
+
+    const atmoMesh = new THREE.Mesh(planetAtmoGeom, atmoMat);
+    atmoMesh.scale.setScalar(planet.planetRadius);
+    atmoMesh.renderOrder = 3;
+    tiltedBodyGroup.add(atmoMesh);
+
+    // Part 3: Optional Translucent Cassini-Banded Planetary Ring System
+    let ringMat: THREE.ShaderMaterial | null = null;
+    if (planet.hasRings) {
+      ringMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uAccentColor: { value: accentCol },
+          uSecondaryColor: { value: secondaryCol },
+          uSunDir: { value: sunDirVec },
+          uPlanetCenter: { value: new THREE.Vector3(planet.position.x, planet.position.y, planet.position.z) },
+          uPlanetRadius: { value: planet.planetRadius },
+          uOpacity: { value: 1.0 },
+        },
+        vertexShader: `
+          varying vec3 vLocalPos;
+          varying vec3 vWorldPos;
+          void main() {
+            vLocalPos = position;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uAccentColor;
+          uniform vec3 uSecondaryColor;
+          uniform vec3 uSunDir;
+          uniform vec3 uPlanetCenter;
+          uniform float uPlanetRadius;
+          uniform float uOpacity;
+          varying vec3 vLocalPos;
+          varying vec3 vWorldPos;
+
+          void main() {
+            if (uOpacity <= 0.01) discard;
+            float r = length(vLocalPos.xy);
+            float normR = clamp((r - 1.36) / (2.32 - 1.36), 0.0, 1.0);
+
+            // Concentric ice/dust ringlets + distinct Cassini gap around normR ~ 0.58
+            float bands = 0.58 + 0.42 * sin(normR * 46.0) * cos(normR * 19.0);
+            float cassiniGap = 1.0 - 0.78 * exp(-pow((normR - 0.58) * 18.0, 2.0));
+            float edgeSoft = smoothstep(0.0, 0.12, normR) * (1.0 - smoothstep(0.86, 1.0, normR));
+
+            // Antisolar shadow cast by the planet sphere onto the back of the ring!
+            vec3 rel = vWorldPos - uPlanetCenter;
+            vec3 L = normalize(uSunDir);
+            float alongSun = dot(rel, L);
+            vec3 perp = rel - L * alongSun;
+            float shadow = alongSun < 0.0
+              ? smoothstep(uPlanetRadius * 0.86, uPlanetRadius * 1.08, length(perp))
+              : 1.0;
+
+            vec3 ringCol = mix(vec3(0.92, 0.89, 0.83), mix(uAccentColor, uSecondaryColor, normR), 0.42);
+            ringCol *= (0.20 + 0.85 * shadow);
+
+            float alpha = bands * cassiniGap * edgeSoft * 0.56 * uOpacity;
+            if (alpha < 0.01) discard;
+            gl_FragColor = vec4(ringCol, alpha);
+          }
+        `,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      disposableMaterials.push(ringMat);
+
+      const ringMesh = new THREE.Mesh(planetRingGeom, ringMat);
+      ringMesh.rotation.x = Math.PI * 0.5;
+      ringMesh.scale.setScalar(planet.planetRadius);
+      ringMesh.renderOrder = 3;
+      tiltedBodyGroup.add(ringMesh);
+    }
+
+    // Part 4: Distant Star-Chart Beacon Sheen & Gossamer Resonance Sheath Billboard
+    const beaconMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uAccentColor: { value: accentCol },
+        uSecondaryColor: { value: secondaryCol },
         uSheathSurge: { value: 0 },
         uCousinFlare: { value: 0 },
-        uTime: { value: 0 },
+        uDistantVisibility: { value: 1 },
         uReducedMotion: { value: 0 },
-        uPhaseSeed: { value: deterministicSeed01(i, 89) },
       },
-      vertexShader: GALAXY_SHEATH_VERTEX_SHADER,
-      fragmentShader: GALAXY_SHEATH_FRAGMENT_SHADER,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uAccentColor;
+        uniform vec3 uSecondaryColor;
+        uniform float uSheathSurge;
+        uniform float uCousinFlare;
+        uniform float uDistantVisibility;
+        uniform float uReducedMotion;
+        varying vec2 vUv;
+
+        void main() {
+          vec2 p = (vUv - vec2(0.5)) * 2.0;
+          float r = length(p);
+          if (r > 1.0) discard;
+
+          float activeGlow = max(uSheathSurge, uCousinFlare * 0.9);
+          float baseHalo = exp(-r * 5.2) * 0.34 * uDistantVisibility;
+
+          float ang = atan(p.y, p.x);
+          float anim = uTime * (1.0 - uReducedMotion);
+          float ringWave = exp(-pow((r - 0.52) * 6.5, 2.0)) * (0.65 + 0.35 * sin(ang * 5.0 - anim * 2.1));
+          float surge = (ringWave * 0.55 + exp(-r * 3.4) * 0.45) * activeGlow;
+
+          float edge = 1.0 - smoothstep(0.76, 1.0, r);
+          float alpha = (baseHalo + surge) * edge;
+          if (alpha < 0.005) discard;
+
+          vec3 col = mix(uAccentColor, uSecondaryColor, 0.35);
+          col = mix(col, vec3(1.0, 0.96, 0.86), clamp(uCousinFlare * 0.45 + exp(-r * 7.0) * 0.35, 0.0, 0.85));
+          gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.88));
+        }
+      `,
       transparent: true,
       depthWrite: false,
-      side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
     });
-    disposableMaterials.push(discMat, sheathMat);
+    disposableMaterials.push(beaconMat);
 
-    const discScale = (isPortraitLayout ? 108 : 134) + (i % 3) * (isPortraitLayout ? 11 : 14);
-    const spiralDisc = new THREE.Mesh(sharedPlaneGeo, discMat);
-    spiralDisc.scale.set(discScale, discScale, 1);
-    spiralDisc.rotation.z = deterministicSeed01(i, 31) * Math.PI * 2;
-    spiralDisc.renderOrder = -4;
-    group.add(spiralDisc);
+    const beaconMesh = new THREE.Mesh(planetBeaconGeom, beaconMat);
+    beaconMesh.scale.setScalar(planet.planetRadius * 5.2);
+    beaconMesh.renderOrder = 2;
+    planetGroup.add(beaconMesh);
 
-    // Silky Cosmic-Web Gossamer Sheath wrapping the galaxy & surging outward on highlight!
-    const sheathMesh = new THREE.Mesh(sharedPlaneGeo, sheathMat);
-    sheathMesh.scale.set(discScale * 1.64, discScale * 1.64, 1);
-    sheathMesh.renderOrder = -3;
-    group.add(sheathMesh);
+    // Part 5: Layer-1 Raycast Proxy Sphere for Subtopic Planet
+    const planetProxy = new THREE.Mesh(proxySphereGeom, proxyInvisibleMat);
+    planetProxy.scale.setScalar(planet.planetRadius * 2.45);
+    planetProxy.layers.set(1);
+    planetProxy.userData.hit = {
+      kind: 'galaxy',
+      subjectId: planet.subjectId,
+      galaxyId: planet.id,
+      worldPoint: { ...planet.position },
+    } satisfies CosmicRaycastHit;
+    planetGroup.add(planetProxy);
+    interactableProxies.push(planetProxy);
 
-    const proxy = new THREE.Mesh(proxySphereGeo, proxyInvisibleMat);
-    proxy.scale.setScalar(isPortraitLayout ? 82 : 98);
-    proxy.layers.set(1);
-    proxy.userData = {
-      hit: {
-        kind: 'galaxy',
-        subjectId: galaxy.subjectId,
-        galaxyId: galaxy.id,
-        worldPoint: galaxy.position,
-      } satisfies CosmicRaycastHit,
-    };
-    group.add(proxy);
-    interactableProxies.push(proxy);
-
-    scene.add(group);
-    const entry: GalaxyVisualEntry = {
-      id: galaxy.id,
-      subjectId: galaxy.subjectId,
-      galaxyRef: galaxy,
-      group,
-      spinDisc: spiralDisc,
-      baseDiscScale: discScale,
-      restQuat,
-      sanctuaryQuat,
-      discMat,
-      sheathMat,
-      spinSpeed: (i % 2 === 0 ? 1 : -1) * (0.045 + (i % 5) * 0.01),
-      targetHighlight: 0,
+    const pEntry: PlanetVisualEntry = {
+      id: planet.id,
+      planetNode: planet,
+      group: planetGroup,
+      surfaceMat,
+      atmoMat,
+      ringMat,
+      beaconMesh,
+      beaconMat,
       currentHighlight: 0,
-      targetCousinFlare: 0,
       currentCousinFlare: 0,
     };
-    galaxyVisuals.push(entry);
-    galaxyVisualById.set(galaxy.id, entry);
+    planetVisuals.push(pEntry);
+    planetVisualById.set(planet.id, pEntry);
   }
 
-  // ── 4. 424 Living Lesson Star Jewels (Cross-Fading into Curved 3D Monolith Cards) ─
+  // ── 7. 424 Orbiting Moon-Glints (Crossfading into Hovering 3D Lesson Cards) ──
   const starCount = layout.stars.length;
-  const lessonPositions = new Float32Array(starCount * 3);
-  const lessonSizes = new Float32Array(starCount);
-  const lessonColors = new Float32Array(starCount * 3);
-  const lessonPhases = new Float32Array(starCount);
-  const lessonBloomSuppress = new Float32Array(starCount);
+  const moonPositions = new Float32Array(starCount * 3);
+  const moonColors = new Float32Array(starCount * 3);
+  const moonProgress = new Float32Array(starCount);
+  const moonBloom = new Float32Array(starCount);
+  const moonSeeds = new Float32Array(starCount);
 
-  const goldColor = new THREE.Color('#F5C869');
-  const activeAmberColor = new THREE.Color('#F59E0B');
+  // Precompute local orthogonal moon orbital axes `(u, v)` around each planet's `discNormal`
+  const planetMoonAxes = new Map<string, { u: Vec3; v: Vec3 }>();
+  for (const pl of layout.galaxies) {
+    let u = vec3Cross({ x: 0, y: 1, z: 0 }, pl.discNormal);
+    if (vec3Length(u) < 1e-4) u = { x: 1, y: 0, z: 0 };
+    u = vec3Normalize(u);
+    const v = vec3Normalize(vec3Cross(pl.discNormal, u));
+    planetMoonAxes.set(pl.id, { u, v });
+  }
 
   for (let i = 0; i < starCount; i++) {
-    const s = layout.stars[i];
-    lessonPositions[i * 3] = s.position.x;
-    lessonPositions[i * 3 + 1] = s.position.y;
-    lessonPositions[i * 3 + 2] = s.position.z;
-    lessonSizes[i] = 14.0 + (s.bridgeIds.length > 1 ? 3.2 : 0);
+    const star = layout.stars[i];
+    const homePlanet = layout.galaxyById[star.galaxyId];
+    const axes = planetMoonAxes.get(star.galaxyId) ?? {
+      u: { x: 1, y: 0, z: 0 },
+      v: { x: 0, y: 0, z: 1 },
+    };
+    const ang = star.moonOrbitAngleRad;
+    const r = star.moonOrbitRadius;
+    const mx =
+      homePlanet.position.x +
+      (axes.u.x * Math.cos(ang) + axes.v.x * Math.sin(ang)) * r;
+    const my =
+      homePlanet.position.y +
+      (axes.u.y * Math.cos(ang) + axes.v.y * Math.sin(ang)) * r;
+    const mz =
+      homePlanet.position.z +
+      (axes.u.z * Math.cos(ang) + axes.v.z * Math.sin(ang)) * r;
 
-    const c = new THREE.Color(s.accentHex).lerp(new THREE.Color('#FFF8E8'), 0.45);
-    lessonColors[i * 3] = c.r;
-    lessonColors[i * 3 + 1] = c.g;
-    lessonColors[i * 3 + 2] = c.b;
-    lessonPhases[i] = deterministicSeed01(i, 43);
-    lessonBloomSuppress[i] = 0;
+    moonPositions[i * 3] = mx;
+    moonPositions[i * 3 + 1] = my;
+    moonPositions[i * 3 + 2] = mz;
+
+    tmpColor.set(star.accentHex);
+    moonColors[i * 3] = tmpColor.r;
+    moonColors[i * 3 + 1] = tmpColor.g;
+    moonColors[i * 3 + 2] = tmpColor.b;
+
+    moonProgress[i] = initialProgress.completedLessons.has(star.id)
+      ? 1.0
+      : initialProgress.inProgressLessons.has(star.id)
+      ? 0.55
+      : 0.0;
+    moonBloom[i] = 0.0;
+    moonSeeds[i] = deterministicSeed01(i, 61) * 6.2831;
   }
 
-  const lessonStarGeo = new THREE.BufferGeometry();
-  lessonStarGeo.setAttribute('position', new THREE.BufferAttribute(lessonPositions, 3));
-  lessonStarGeo.setAttribute('aSize', new THREE.BufferAttribute(lessonSizes, 1));
-  const lessonColorAttr = new THREE.BufferAttribute(lessonColors, 3);
-  lessonStarGeo.setAttribute('aColor', lessonColorAttr);
-  lessonStarGeo.setAttribute('aPhase', new THREE.BufferAttribute(lessonPhases, 1));
-  const lessonBloomAttr = new THREE.BufferAttribute(lessonBloomSuppress, 1);
-  lessonStarGeo.setAttribute('aBloomSuppress', lessonBloomAttr);
+  const moonGeom = new THREE.BufferGeometry();
+  const moonPosAttr = new THREE.BufferAttribute(moonPositions, 3);
+  const moonProgressAttr = new THREE.BufferAttribute(moonProgress, 1);
+  const moonBloomAttr = new THREE.BufferAttribute(moonBloom, 1);
+  moonGeom.setAttribute('position', moonPosAttr);
+  moonGeom.setAttribute('aColor', new THREE.BufferAttribute(moonColors, 3));
+  moonGeom.setAttribute('aProgress', moonProgressAttr);
+  moonGeom.setAttribute('aBloom', moonBloomAttr);
+  moonGeom.setAttribute('aSeed', new THREE.BufferAttribute(moonSeeds, 1));
+  disposableGeometries.push(moonGeom);
 
-  const lessonStarMat = new THREE.ShaderMaterial({
+  const moonMat = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
       uPixelRatio: { value: renderer.getPixelRatio() },
-      uSizeScale: { value: 1.25 },
       uReducedMotion: { value: 0 },
     },
-    vertexShader: STARFIELD_VERTEX_SHADER,
-    fragmentShader: STARFIELD_FRAGMENT_SHADER,
+    vertexShader: `
+      attribute vec3 aColor;
+      attribute float aProgress;
+      attribute float aBloom;
+      attribute float aSeed;
+
+      uniform float uTime;
+      uniform float uPixelRatio;
+      uniform float uReducedMotion;
+
+      varying vec3 vColor;
+      varying float vAlpha;
+
+      void main() {
+        vec3 gold = vec3(0.98, 0.85, 0.52);
+        vColor = mix(mix(aColor, vec3(1.0), 0.36), gold, aProgress * 0.72);
+
+        float pulse = 0.82 + 0.18 * sin(uTime * 2.1 + aSeed * 3.0) * (1.0 - uReducedMotion);
+        float nonTargetDim = aBloom < 0.0 ? clamp(1.0 + aBloom, 0.06, 1.0) : 1.0;
+        float posBloom = max(0.0, aBloom);
+        // Fade moon-glint down cleanly as the hovering 3D DOM Lesson Card takes over!
+        float cardYield = 1.0 - posBloom * 0.88;
+        vAlpha = pulse * cardYield * nonTargetDim;
+
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        float dist = max(32.0, -mvPos.z);
+        float baseSize = 11.5 + aProgress * 5.5;
+        gl_PointSize = clamp((baseSize * uPixelRatio * 185.0) / dist, 1.6, 11.0);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying float vAlpha;
+
+      void main() {
+        if (vAlpha <= 0.015) discard;
+        vec2 uv = gl_PointCoord - vec2(0.5);
+        float d = length(uv);
+        if (d > 0.5) discard;
+        float core = exp(-d * d * 28.0);
+        float halo = exp(-d * d * 7.5) * 0.45;
+        float a = (core + halo) * vAlpha;
+        gl_FragColor = vec4(vColor + vec3(core * 0.4), clamp(a, 0.0, 0.96));
+      }
+    `,
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
+  disposableMaterials.push(moonMat);
 
-  const lessonStarPoints = new THREE.Points(lessonStarGeo, lessonStarMat);
-  lessonStarPoints.frustumCulled = false;
-  lessonStarPoints.renderOrder = -1;
-  scene.add(lessonStarPoints);
-  disposableGeometries.push(lessonStarGeo);
-  disposableMaterials.push(lessonStarMat);
+  const moonPoints = new THREE.Points(moonGeom, moonMat);
+  moonPoints.frustumCulled = false;
+  moonPoints.renderOrder = 4;
+  scene.add(moonPoints);
 
-  // ── 5. Two-Color Braided Gossamer Bridges + Warm Golden Sequential Lesson Path ─
-  const buildStreamDescriptors = (
-    streams: GossamerStreamSpec[],
-    maxSubStrands: number,
-    overlay: GraphProgressOverlay
-  ): RibbonCurveDescriptor[] => {
-    const list: RibbonCurveDescriptor[] = [];
-    for (let idx = 0; idx < streams.length; idx++) {
-      const st = streams[idx];
-      const count = clamp(st.strandCount, 2, maxSubStrands);
-      const isLit = st.bridgeIds.some((bid) => overlay.illuminatedBridgeIds.has(bid))
-        ? 1
-        : 0;
-      const colA = new THREE.Color(st.colorA);
-      const colB = new THREE.Color(st.colorB);
-
-      for (let s = 0; s < count; s++) {
-        const subCtrl = buildFilamentStrandControlPoint(
-          st.fromPos,
-          st.toPos,
-          s,
-          count,
-          0,
-          true
-        );
-        const braidedCtrl: Vec3 = {
-          x: st.ctrlPos.x * 0.65 + subCtrl.x * 0.35,
-          y: st.ctrlPos.y * 0.65 + subCtrl.y * 0.35,
-          z: st.ctrlPos.z * 0.65 + subCtrl.z * 0.35,
-        };
-        list.push({
-          p0: st.fromPos,
-          p1: braidedCtrl,
-          p2: st.toPos,
-          halfWidth: st.ribbonHalfWidth * (s === 0 ? 1.0 : 0.68),
-          colorA: s % 2 === 0 ? colA : colB,
-          colorB: s % 2 === 0 ? colB : colA,
-          pulseSpeedHz: st.pulseSpeedHz * (0.9 + s * 0.14),
-          phaseSeed: deterministicSeed01(idx * 17 + s, 71),
-          isGoldenMastery: isLit,
-          highlightBoost: 0,
-          streamGroupKey: st.id,
-        });
-      }
-    }
-    return list;
-  };
-
-  const clusterRibbonBundle = buildGossamerRibbonMesh(
-    buildStreamDescriptors(layout.clusterStreams, 3, initialProgress),
-    24,
-    0.58,
-    1
-  );
+  // ── 8. Two-Tier "Whisper Web + Living Surge" Gossamer Bridges ──────────────
+  // Tier 1: Sun-to-Sun Interstellar Highways (whisper at 0.38 weight at rest, surge to 1.6 on focus/hover!)
+  const clusterCurveInputs: RibbonCurveInput[] = layout.clusterStreams.map((st) => ({
+    id: st.id,
+    fromPos: st.fromPos,
+    ctrlPos: st.ctrlPos,
+    toPos: st.toPos,
+    colorA: st.colorA,
+    colorB: st.colorB,
+    halfWidth: st.ribbonHalfWidth,
+    pulseSpeed: st.pulseSpeedHz,
+    baseWeight: 0.36,
+  }));
+  const clusterRibbonBundle = buildGossamerRibbonBundle(clusterCurveInputs, 32, 0.24);
   scene.add(clusterRibbonBundle.mesh);
   disposableGeometries.push(clusterRibbonBundle.mesh.geometry);
   disposableMaterials.push(clusterRibbonBundle.mesh.material);
 
-  const galaxyRibbonBundle = buildGossamerRibbonMesh(
-    buildStreamDescriptors(layout.galaxyStreams, 3, initialProgress),
-    18,
-    0.34,
-    2
-  );
+  // Layer-1 Raycast Midpoint Proxies along Sun-to-Sun Highways
+  for (const st of layout.clusterStreams) {
+    for (const sampleT of [0.35, 0.5, 0.65]) {
+      const pt = evalQuadraticBezier3D(st.fromPos, st.ctrlPos, st.toPos, sampleT);
+      const streamProxy = new THREE.Mesh(proxySphereGeom, proxyInvisibleMat);
+      streamProxy.position.set(pt.x, pt.y, pt.z);
+      streamProxy.scale.setScalar(135);
+      streamProxy.layers.set(1);
+      streamProxy.userData.hit = {
+        kind: 'stream',
+        streamId: st.id,
+        bridgeId: st.featuredBridgeId,
+        subjectA: st.subjectA,
+        subjectB: st.subjectB,
+        worldPoint: pt,
+      } satisfies CosmicRaycastHit;
+      scene.add(streamProxy);
+      interactableProxies.push(streamProxy);
+    }
+  }
+
+  // Tier 2: Planet-to-Planet Gossamer Beams (hidden at rest -> 0.0, surging brightly to 1.55 only for active/hovered Planet!)
+  const galaxyCurveInputs: RibbonCurveInput[] = layout.galaxyStreams.map((st) => ({
+    id: st.id,
+    fromPos: st.fromPos,
+    ctrlPos: st.ctrlPos,
+    toPos: st.toPos,
+    colorA: st.colorA,
+    colorB: st.colorB,
+    halfWidth: st.ribbonHalfWidth,
+    pulseSpeed: st.pulseSpeedHz,
+    baseWeight: 0.0,
+  }));
+  const galaxyRibbonBundle = buildGossamerRibbonBundle(galaxyCurveInputs, 26, 0.54);
   scene.add(galaxyRibbonBundle.mesh);
   disposableGeometries.push(galaxyRibbonBundle.mesh.geometry);
   disposableMaterials.push(galaxyRibbonBundle.mesh.material);
 
-  // Layer-1 raycast proxy spheres along inter-cluster gossamer streams
-  for (const st of layout.clusterStreams) {
-    for (const tSample of [0.35, 0.5, 0.65]) {
-      const pt = evalQuadraticBezier3D(st.fromPos, st.ctrlPos, st.toPos, tSample);
-      const proxy = new THREE.Mesh(proxySphereGeo, proxyInvisibleMat);
-      proxy.position.set(pt.x, pt.y, pt.z);
-      proxy.scale.setScalar(66);
-      proxy.layers.set(1);
-      proxy.userData = {
-        hit: {
-          kind: 'stream',
-          streamId: st.id,
-          bridgeId: st.featuredBridgeId,
-          subjectA: st.subjectA,
-          subjectB: st.subjectB,
-          worldPoint: pt,
-        } satisfies CosmicRaycastHit,
-      };
-      scene.add(proxy);
-      interactableProxies.push(proxy);
+  // ── 9. Dynamic High-Orbit Golden Sequence Thread & Card-to-Cousin Tethers ──
+  let goldenSequenceBundle: GossamerRibbonBundle | null = null;
+  let currentGoldenPlanetId: string | null = null;
+
+  const rebuildGoldenSequencePathIfNeeded = (planetId: string | null) => {
+    if (planetId === currentGoldenPlanetId) return;
+    currentGoldenPlanetId = planetId;
+
+    if (goldenSequenceBundle) {
+      scene.remove(goldenSequenceBundle.mesh);
+      goldenSequenceBundle.mesh.geometry.dispose();
+      goldenSequenceBundle.mesh.material.dispose();
+      goldenSequenceBundle = null;
+    }
+
+    if (!planetId || !layout.galaxyById[planetId]) return;
+    const pl = layout.galaxyById[planetId];
+    if (pl.goldenSequencePoints.length < 2) return;
+
+    const seqCurves: RibbonCurveInput[] = [];
+    for (let i = 0; i < pl.goldenSequencePoints.length - 1; i++) {
+      const pA = pl.goldenSequencePoints[i];
+      const pB = pl.goldenSequencePoints[i + 1];
+      const mid = vec3Scale(vec3Add(pA, pB), 0.5);
+      const ctrl = vec3Add(
+        mid,
+        vec3Add(vec3Scale(pl.galleryUp, 4.5), vec3Scale(pl.approachNormal, -3.5))
+      );
+      seqCurves.push({
+        id: `golden-seq-${pl.id}-${i}`,
+        fromPos: pA,
+        ctrlPos: ctrl,
+        toPos: pB,
+        colorA: '#F3C979',
+        colorB: '#FFE8B3',
+        halfWidth: 2.2,
+        pulseSpeed: 0.42,
+        baseWeight: 1.15,
+      });
+    }
+
+    goldenSequenceBundle = buildGossamerRibbonBundle(seqCurves, 16, 0.84);
+    goldenSequenceBundle.mesh.renderOrder = 4;
+    scene.add(goldenSequenceBundle.mesh);
+  };
+
+  let starTendrilBundle: GossamerRibbonBundle | null = null;
+  let currentTendrilSignature = '';
+
+  const rebuildCardTendrilsIfNeeded = (hl: CosmicWebglFrameHighlight) => {
+    const tetheredSig = hl.tetheredCousinTargets?.length
+      ? hl.tetheredCousinTargets
+          .map(
+            (t) =>
+              `${t.bridgeId}:${t.isSelected ? 1 : 0}:${Math.round(t.homePos.x)},${Math.round(
+                t.tetherPos.x
+              )}`
+          )
+          .join(';')
+      : '';
+    const sig = `${hl.focusedStarId ?? ''}|${hl.activeBridgeId ?? ''}|${
+      hl.pulledCousinStarId ?? ''
+    }|${
+      hl.pulledCousinWorldPos
+        ? `${Math.round(hl.pulledCousinWorldPos.x)},${Math.round(
+            hl.pulledCousinWorldPos.y
+          )},${Math.round(hl.pulledCousinWorldPos.z)}`
+        : ''
+    }|${tetheredSig}`;
+
+    if (sig === currentTendrilSignature) return;
+    currentTendrilSignature = sig;
+
+    if (starTendrilBundle) {
+      scene.remove(starTendrilBundle.mesh);
+      starTendrilBundle.mesh.geometry.dispose();
+      starTendrilBundle.mesh.material.dispose();
+      starTendrilBundle = null;
+    }
+
+    const curves: RibbonCurveInput[] = [];
+
+    if (
+      hl.tetheredCousinTargets &&
+      hl.tetheredCousinTargets.length > 0 &&
+      !hl.pulledCousinStarId
+    ) {
+      hl.tetheredCousinTargets.forEach((target, idx) => {
+        // 1. Local glowing two-color strand from inspected Lesson Card -> tethered Angled 3D Cousin Card
+        curves.push({
+          id: `tether-local-${target.bridgeId}`,
+          fromPos: target.homePos,
+          ctrlPos: target.ctrlPos,
+          toPos: target.tetherPos,
+          colorA: target.colorA,
+          colorB: target.colorB,
+          halfWidth: target.isSelected ? 3.8 : 2.6,
+          pulseSpeed: 0.68 + idx * 0.08,
+          baseWeight: target.isSelected ? 1.55 : 1.15,
+        });
+
+        // 2. Skyward beacon beam shooting outward from the Cousin Card toward its distant home Subject Sun!
+        const outMid = vec3Scale(vec3Add(target.tetherPos, target.outwardPos), 0.5);
+        curves.push({
+          id: `tether-skyward-${target.bridgeId}`,
+          fromPos: target.tetherPos,
+          ctrlPos: { x: outMid.x, y: outMid.y + 18, z: outMid.z },
+          toPos: target.outwardPos,
+          colorA: target.colorB,
+          colorB: target.colorA,
+          halfWidth: target.isSelected ? 2.4 : 1.6,
+          pulseSpeed: 0.52 + idx * 0.06,
+          baseWeight: target.isSelected ? 0.95 : 0.62,
+        });
+      });
+    } else if (
+      hl.pulledCousinStarId &&
+      hl.pulledCousinWorldPos &&
+      hl.focusedStarId &&
+      layout.starById[hl.focusedStarId]
+    ) {
+      const fStar = layout.starById[hl.focusedStarId];
+      const homeAnchorPos = hl.pulledHomeWorldPos ?? fStar.position;
+      const cousinStar = layout.starById[hl.pulledCousinStarId];
+      const homePl = layout.galaxyById[fStar.galaxyId];
+      const mid = vec3Scale(vec3Add(homeAnchorPos, hl.pulledCousinWorldPos), 0.5);
+      const upVec = homePl ? homePl.galleryUp : { x: 0, y: 1, z: 0 };
+      curves.push({
+        id: 'pulled-side-by-side-bridge',
+        fromPos: homeAnchorPos,
+        ctrlPos: vec3Add(mid, vec3Scale(upVec, -9)),
+        toPos: hl.pulledCousinWorldPos,
+        colorA: fStar.accentHex,
+        colorB: cousinStar?.accentHex ?? '#F3C979',
+        halfWidth: 4.4,
+        pulseSpeed: 0.85,
+        baseWeight: 1.65,
+      });
+    }
+
+    if (curves.length === 0) return;
+    starTendrilBundle = buildGossamerRibbonBundle(curves, 20, 0.92);
+    starTendrilBundle.mesh.renderOrder = 5;
+    scene.add(starTendrilBundle.mesh);
+  };
+
+  // Pre-warm shaders on hardware GPUs
+  if (!isSoftwareGl) {
+    try {
+      renderer.compile(scene, camera);
+    } catch {
+      // Safe fallback
     }
   }
 
-  // Warm Golden Sequential Lesson Path inside the active galaxy's Curved 3D Spatial Room Arc
-  // + Outward-branching Feathery Gossamer Star Tendrils!
-  let goldenSequenceBundle: DynamicRibbonMeshBundle | null = null;
-  let lastGoldenGalaxyId = '';
-  let starTendrilBundle: DynamicRibbonMeshBundle | null = null;
-  let lastTendrilSignature = '';
-  let currentProgress = initialProgress;
   let currentHighlight: CosmicWebglFrameHighlight = {
     focusedSubjectId: null,
     focusedGalaxyId: null,
@@ -1731,340 +1976,40 @@ export function createCosmicWebglStage(
     flaringCousinGalaxyIds: [],
     activeBridgeId: null,
     pulledCousinStarId: null,
+    pulledHomeWorldPos: null,
     pulledCousinWorldPos: null,
+    inwardFlightProgress01: null,
+    flightSpeed: 0,
+    tetheredCousinTargets: [],
   };
 
-  function rebuildGoldenSequencePathIfNeeded(activeGalId: string | null) {
-    const targetGalId = activeGalId ?? '';
-    if (targetGalId === lastGoldenGalaxyId) return;
-    lastGoldenGalaxyId = targetGalId;
-
-    if (goldenSequenceBundle) {
-      scene.remove(goldenSequenceBundle.mesh);
-      goldenSequenceBundle.mesh.geometry.dispose();
-      goldenSequenceBundle.mesh.material.dispose();
-      goldenSequenceBundle = null;
-    }
-
-    if (!targetGalId || !layout.galaxyById[targetGalId]) return;
-    const gal = layout.galaxyById[targetGalId];
-    const pts = gal.goldenSequencePoints;
-    if (pts.length < 2) return;
-
-    const goldStart = new THREE.Color('#F7C95C');
-    const goldEnd = new THREE.Color('#FFE8A3');
-    const seqDescriptors: RibbonCurveDescriptor[] = [];
-
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i];
-      const p2 = pts[i + 1];
-      const mid = vec3Scale(vec3Add(p0, p2), 0.5);
-      // Gentle golden arch linking sequential lessons along the curved 3D Spatial Room arc
-      const ctrl = vec3Add(mid, vec3Scale(gal.galleryUp, -4.5));
-      seqDescriptors.push({
-        p0,
-        p1: ctrl,
-        p2,
-        halfWidth: 3.4,
-        colorA: goldStart,
-        colorB: goldEnd,
-        pulseSpeedHz: 0.42,
-        phaseSeed: i * 0.21,
-        isGoldenMastery: 1.0,
-        highlightBoost: 0.95,
-        streamGroupKey: `seq-${i}`,
-      });
-    }
-
-    goldenSequenceBundle = buildGossamerRibbonMesh(seqDescriptors, 16, 0.92, 3);
-    scene.add(goldenSequenceBundle.mesh);
-  }
-
-  function rebuildStarTendrilsIfNeeded(hl: CosmicWebglFrameHighlight) {
-    const posTag = hl.pulledCousinWorldPos
-      ? `${Math.round(hl.pulledCousinWorldPos.x)},${Math.round(hl.pulledCousinWorldPos.y)},${Math.round(hl.pulledCousinWorldPos.z)}`
-      : 'none';
-    const homePosTag = hl.pulledHomeWorldPos
-      ? `${Math.round(hl.pulledHomeWorldPos.x)},${Math.round(hl.pulledHomeWorldPos.y)},${Math.round(hl.pulledHomeWorldPos.z)}`
-      : 'none';
-    const tetherTag =
-      hl.tetheredCousinTargets && hl.tetheredCousinTargets.length > 0
-        ? hl.tetheredCousinTargets
-            .map(
-              (t) =>
-                `${t.bridgeId}:${t.isSelected ? 1 : 0}:${Math.round(t.tetherPos.x)},${Math.round(t.tetherPos.y)}`
-            )
-            .join(';')
-        : 'none';
-    const sig = `${hl.focusedStarId ?? ''}|${hl.focusedGalaxyId ?? ''}|${hl.sheathGalaxyId ?? ''}|${hl.activeBridgeId ?? ''}|${hl.pulledCousinStarId ?? ''}|${posTag}|${homePosTag}|${tetherTag}`;
-    if (sig === lastTendrilSignature) return;
-    lastTendrilSignature = sig;
-
-    if (starTendrilBundle) {
-      scene.remove(starTendrilBundle.mesh);
-      starTendrilBundle.mesh.geometry.dispose();
-      starTendrilBundle.mesh.material.dispose();
-      starTendrilBundle = null;
-    }
-
-    const descriptors: RibbonCurveDescriptor[] = [];
-
-    // Case A: Side-by-Side 3D Cousin Card Comparison — weave a luminous 3-strand braided gossamer bridge
-    // directly between the left home lesson card and the right pulled Cousin Card!
-    if (
-      hl.pulledCousinStarId &&
-      hl.pulledCousinWorldPos &&
-      (hl.pulledHomeWorldPos || (hl.focusedStarId && layout.starById[hl.focusedStarId]))
-    ) {
-      const homePos =
-        hl.pulledHomeWorldPos ?? layout.starById[hl.focusedStarId!]!.position;
-      const cousinPos = hl.pulledCousinWorldPos;
-      const activeBr = hl.activeBridgeId
-        ? layout.graph.bridgeById[hl.activeBridgeId]
-        : null;
-      const homeStar = hl.focusedStarId ? layout.starById[hl.focusedStarId] : null;
-      const cousinStar = layout.starById[hl.pulledCousinStarId];
-      const colA = new THREE.Color(homeStar?.accentHex ?? '#2DD4BF');
-      const colB = new THREE.Color(cousinStar?.accentHex ?? '#F3C979');
-      const isLit =
-        activeBr && currentProgress.illuminatedBridgeIds.has(activeBr.id) ? 1 : 0;
-      const mid = vec3Scale(vec3Add(homePos, cousinPos), 0.5);
-
-      for (let k = 0; k < 3; k++) {
-        const archY = (k - 1) * 5.5 + 4.5;
-        const ctrl: Vec3 = {
-          x: mid.x,
-          y: mid.y + archY,
-          z: mid.z + (k === 1 ? 4 : -2),
-        };
-        descriptors.push({
-          p0: homePos,
-          p1: ctrl,
-          p2: cousinPos,
-          halfWidth: k === 1 ? 4.8 : 3.2,
-          colorA: k % 2 === 0 ? colA : colB,
-          colorB: k % 2 === 0 ? colB : colA,
-          pulseSpeedHz: 0.62 + k * 0.11,
-          phaseSeed: k * 0.33,
-          isGoldenMastery: isLit,
-          highlightBoost: 1.28,
-          streamGroupKey: activeBr?.id ?? 'pair-bridge',
-        });
-      }
-    } else if (hl.tetheredCousinTargets && hl.tetheredCousinTargets.length > 0) {
-      // Case B: Inside a Galaxy — tether luminous two-color braided gossamer strands directly from
-      // the active lesson card up to each floating Angled 3D Cousin Card, with a wispy continuation
-      // strand extending outward into the surrounding spiral arms!
-      hl.tetheredCousinTargets.forEach((t, idx) => {
-        const colA = new THREE.Color(t.colorA);
-        const colB = new THREE.Color(t.colorB);
-        const isLit = currentProgress.illuminatedBridgeIds.has(t.bridgeId) ? 1 : 0;
-
-        for (let k = 0; k < 2; k++) {
-          const offsetCtrl: Vec3 = {
-            x: t.ctrlPos.x + (k === 0 ? -3.5 : 3.5),
-            y: t.ctrlPos.y + (k === 0 ? 3.2 : -2.2),
-            z: t.ctrlPos.z,
-          };
-          descriptors.push({
-            p0: t.homePos,
-            p1: offsetCtrl,
-            p2: t.tetherPos,
-            halfWidth: (t.isSelected ? 4.4 : 3.1) * (k === 0 ? 1 : 0.68),
-            colorA: k === 0 ? colA : colB,
-            colorB: k === 0 ? colB : colA,
-            pulseSpeedHz: t.isSelected ? 0.64 + k * 0.1 : 0.44,
-            phaseSeed: deterministicSeed01(idx * 13 + k, 61),
-            isGoldenMastery: isLit,
-            highlightBoost: t.isSelected ? 1.24 : 0.86,
-            streamGroupKey: t.bridgeId,
-          });
-        }
-
-        // Delicate outward continuation strand toward the distant cousin galaxy
-        const outMid = vec3Scale(vec3Add(t.tetherPos, t.outwardPos), 0.5);
-        descriptors.push({
-          p0: t.tetherPos,
-          p1: { x: outMid.x, y: outMid.y + 10, z: outMid.z },
-          p2: t.outwardPos,
-          halfWidth: t.isSelected ? 2.2 : 1.5,
-          colorA: colB,
-          colorB: colA,
-          pulseSpeedHz: 0.36,
-          phaseSeed: deterministicSeed01(idx * 17 + 5, 83),
-          isGoldenMastery: isLit,
-          highlightBoost: t.isSelected ? 0.78 : 0.42,
-          streamGroupKey: `${t.bridgeId}-out`,
-        });
-      });
-    } else {
-      // Case C: Cluster / Universe scale — radiate feathery gossamer tendrils toward connected cousin galaxies
-      const relevantBridges: ConceptBridgeEdge[] = [];
-      const seen = new Set<string>();
-      const pushBridge = (br: ConceptBridgeEdge | undefined) => {
-        if (!br || seen.has(br.id)) return;
-        seen.add(br.id);
-        relevantBridges.push(br);
-      };
-
-      if (hl.activeBridgeId && layout.graph.bridgeById[hl.activeBridgeId]) {
-        pushBridge(layout.graph.bridgeById[hl.activeBridgeId]);
-      }
-      if (hl.focusedStarId && layout.starById[hl.focusedStarId]) {
-        for (const bid of layout.starById[hl.focusedStarId].bridgeIds) {
-          pushBridge(layout.graph.bridgeById[bid]);
-        }
-      }
-      const galId = hl.focusedGalaxyId ?? hl.sheathGalaxyId;
-      if (galId) {
-        for (const br of layout.graph.bridges) {
-          if (br.sourceSubtopicId === galId || br.targetSubtopicId === galId) {
-            pushBridge(br);
-            if (relevantBridges.length >= 8) break;
-          }
-        }
-      }
-
-      relevantBridges.forEach((br, idx) => {
-        const sA = layout.starById[br.sourceLessonId];
-        const sB = layout.starById[br.targetLessonId];
-        if (!sA || !sB) return;
-
-        const posA = sA.position;
-        const posB = sB.position;
-        const dist = vec3Distance(posA, posB) || 1;
-        const mid = vec3Scale(vec3Add(posA, posB), 0.5);
-        const isPrimary =
-          br.id === hl.activeBridgeId ||
-          sA.id === hl.focusedStarId ||
-          sB.id === hl.focusedStarId;
-        const isLit = currentProgress.illuminatedBridgeIds.has(br.id) ? 1 : 0;
-
-        const strandCopies = isPrimary ? 3 : 2;
-        for (let k = 0; k < strandCopies; k++) {
-          const bowOffset = buildFilamentStrandControlPoint(
-            posA,
-            posB,
-            k,
-            strandCopies,
-            0,
-            true
-          );
-          const ctrl: Vec3 = {
-            x: mid.x * 0.5 + bowOffset.x * 0.5,
-            y: mid.y * 0.5 + bowOffset.y * 0.5 + clamp(dist * 0.08, 8, 95),
-            z: mid.z * 0.5 + bowOffset.z * 0.5,
-          };
-          descriptors.push({
-            p0: posA,
-            p1: ctrl,
-            p2: posB,
-            halfWidth: (isPrimary ? 5.0 : 3.0) * (k === 0 ? 1 : 0.65),
-            colorA: new THREE.Color(sA.accentHex),
-            colorB: new THREE.Color(sB.accentHex),
-            pulseSpeedHz: isPrimary ? 0.58 + k * 0.09 : 0.36,
-            phaseSeed: deterministicSeed01(idx * 19 + k, 97),
-            isGoldenMastery: isLit,
-            highlightBoost: isPrimary ? 1.15 : 0.55,
-            streamGroupKey: br.id,
-          });
-        }
-      });
-    }
-
-    if (descriptors.length === 0) return;
-    starTendrilBundle = buildGossamerRibbonMesh(descriptors, 22, 0.94, 4);
-    scene.add(starTendrilBundle.mesh);
-  }
-
-  function updateRibbonMetaAttributes(
-    bundle: DynamicRibbonMeshBundle,
-    getHighlight: (key: string) => number,
-    getGolden: (key: string) => number
-  ) {
-    const vertsPerCurve = (bundle.segmentsPerCurve + 1) * 2;
-    const arr = bundle.metaAttr.array as Float32Array;
-    let changed = false;
-
-    for (let c = 0; c < bundle.descriptors.length; c++) {
-      const desc = bundle.descriptors[c];
-      const nextGold = getGolden(desc.streamGroupKey);
-      const nextBoost = getHighlight(desc.streamGroupKey);
-      if (
-        Math.abs(desc.isGoldenMastery - nextGold) < 0.001 &&
-        Math.abs(desc.highlightBoost - nextBoost) < 0.001
-      ) {
-        continue;
-      }
-      desc.isGoldenMastery = nextGold;
-      desc.highlightBoost = nextBoost;
-      changed = true;
-      const base = c * vertsPerCurve;
-      for (let v = 0; v < vertsPerCurve; v++) {
-        const p4 = (base + v) * 4;
-        arr[p4 + 2] = nextGold;
-        arr[p4 + 3] = nextBoost;
-      }
-    }
-
-    if (changed) {
-      bundle.metaAttr.needsUpdate = true;
-    }
-  }
-
-  function applyStarProgressColors(overlay: GraphProgressOverlay) {
-    const arr = lessonColorAttr.array as Float32Array;
-    for (let i = 0; i < layout.stars.length; i++) {
-      const s = layout.stars[i];
-      let c: THREE.Color;
-      if (overlay.completedLessons.has(s.id)) {
-        c = goldColor;
-      } else if (overlay.inProgressLessons.has(s.id)) {
-        c = activeAmberColor;
-      } else {
-        c = new THREE.Color(s.accentHex).lerp(new THREE.Color('#FFF8E8'), 0.45);
-      }
-      arr[i * 3] = c.r;
-      arr[i * 3 + 1] = c.g;
-      arr[i * 3 + 2] = c.b;
-    }
-    lessonColorAttr.needsUpdate = true;
-  }
-  applyStarProgressColors(initialProgress);
-
-  if (!isSoftwareGl) {
-    renderer.compile(scene, camera);
-  }
-
-  const raycaster = new THREE.Raycaster();
-  raycaster.layers.set(1);
-  const _ndc = new THREE.Vector2();
-
   let scheduledRafId = 0;
-  let scheduledTimerId = 0;
+  let scheduledTimeoutId = 0;
+  let lastRenderSec = 0;
 
-  function cancelScheduledFrame() {
+  const cancelScheduledFrame = () => {
     if (scheduledRafId) {
-      window.cancelAnimationFrame(scheduledRafId);
+      cancelAnimationFrame(scheduledRafId);
       scheduledRafId = 0;
     }
-    if (scheduledTimerId) {
-      window.clearTimeout(scheduledTimerId);
-      scheduledTimerId = 0;
+    if (scheduledTimeoutId) {
+      window.clearTimeout(scheduledTimeoutId);
+      scheduledTimeoutId = 0;
     }
-  }
+  };
 
-  function scheduleNextFrame(cb: (nowMs: number) => void) {
+  const scheduleNextFrame = (cb: (nowMs: number) => void) => {
     cancelScheduledFrame();
-    if (disposed) return;
-
     if (!isSoftwareGl) {
-      scheduledRafId = window.requestAnimationFrame(cb);
+      scheduledRafId = requestAnimationFrame(cb);
       return;
     }
 
-    const gl = renderer.getContext() as WebGL2RenderingContext | null;
-    if (gl && typeof gl.fenceSync === 'function') {
+    const gl = renderer.getContext() as WebGL2RenderingContext | WebGLRenderingContext;
+    if (
+      typeof WebGL2RenderingContext !== 'undefined' &&
+      gl instanceof WebGL2RenderingContext
+    ) {
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
@@ -2072,29 +2017,50 @@ export function createCosmicWebglStage(
           if (sync) gl.deleteSync(sync);
           return;
         }
-        const state = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
-        if (state === gl.UNSIGNALED) {
-          scheduledTimerId = window.setTimeout(poll, 5);
+        const status = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
+        if (status === gl.UNSIGNALED) {
+          scheduledTimeoutId = window.setTimeout(poll, 5);
         } else {
           if (sync) gl.deleteSync(sync);
-          scheduledTimerId = window.setTimeout(() => {
-            if (!disposed) {
-              cb(typeof performance !== 'undefined' ? performance.now() : Date.now());
-            }
+          scheduledTimeoutId = window.setTimeout(() => {
+            cb(typeof performance !== 'undefined' ? performance.now() : Date.now());
           }, 80);
         }
       };
-      scheduledTimerId = window.setTimeout(poll, 5);
+      scheduledTimeoutId = window.setTimeout(poll, 5);
     } else {
-      scheduledTimerId = window.setTimeout(() => {
-        if (!disposed) {
-          cb(typeof performance !== 'undefined' ? performance.now() : Date.now());
-        }
-      }, 85);
+      scheduledRafId = requestAnimationFrame(cb);
     }
-  }
+  };
 
-  let lastTimeSec = 0;
+  const setRibbonBundleWeights = (
+    bundle: GossamerRibbonBundle,
+    specs: GossamerStreamSpec[],
+    evalWeight: (st: GossamerStreamSpec) => number
+  ) => {
+    const arr = bundle.highlightAttr.array as Float32Array;
+    let changed = false;
+    for (const st of specs) {
+      const span = bundle.streamIndexById.get(st.id);
+      if (!span) continue;
+      const w = evalWeight(st);
+      if (Math.abs(arr[span.startVertex] - w) > 0.01) {
+        arr.fill(w, span.startVertex, span.startVertex + span.vertexCount);
+        changed = true;
+      }
+    }
+    if (changed) {
+      bundle.highlightAttr.needsUpdate = true;
+    }
+  };
+
+  const _ndc = new THREE.Vector2();
+  const onContextLost = (ev: Event) => {
+    ev.preventDefault();
+  };
+  const onContextRestored = () => {};
+  canvas.addEventListener('webglcontextlost', onContextLost, false);
+  canvas.addEventListener('webglcontextrestored', onContextRestored, false);
 
   return {
     isSoftwareGl,
@@ -2104,147 +2070,63 @@ export function createCosmicWebglStage(
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
-      const pr = renderer.getPixelRatio();
-      bgStarMat.uniforms.uPixelRatio.value = pr;
-      lessonStarMat.uniforms.uPixelRatio.value = pr;
     },
 
     syncProgress(overlay: GraphProgressOverlay) {
-      currentProgress = overlay;
-      applyStarProgressColors(overlay);
-
-      const clusterLitByStream = new Map<string, number>();
-      for (const st of layout.clusterStreams) {
-        clusterLitByStream.set(
-          st.id,
-          st.bridgeIds.some((bid) => overlay.illuminatedBridgeIds.has(bid)) ? 1 : 0
-        );
+      if (disposed) return;
+      const arr = moonProgressAttr.array as Float32Array;
+      for (let i = 0; i < layout.stars.length; i++) {
+        const starId = layout.stars[i].id;
+        arr[i] = overlay.completedLessons.has(starId)
+          ? 1.0
+          : overlay.inProgressLessons.has(starId)
+          ? 0.55
+          : 0.0;
       }
-      updateRibbonMetaAttributes(
-        clusterRibbonBundle,
-        (key) => (key === currentHighlight.hoveredStreamId ? 1.1 : 0),
-        (key) => clusterLitByStream.get(key) ?? 0
-      );
-
-      const galaxyLitByStream = new Map<string, number>();
-      for (const st of layout.galaxyStreams) {
-        galaxyLitByStream.set(
-          st.id,
-          st.bridgeIds.some((bid) => overlay.illuminatedBridgeIds.has(bid)) ? 1 : 0
-        );
-      }
-      updateRibbonMetaAttributes(
-        galaxyRibbonBundle,
-        () => 0,
-        (key) => galaxyLitByStream.get(key) ?? 0
-      );
-      lastTendrilSignature = '';
-      rebuildStarTendrilsIfNeeded(currentHighlight);
+      moonProgressAttr.needsUpdate = true;
     },
 
     syncHighlights(hl: CosmicWebglFrameHighlight) {
+      if (disposed) return;
       currentHighlight = hl;
-      const cousinSet = new Set(hl.flaringCousinGalaxyIds);
-      const primarySheathGal =
-        hl.hoveredGalaxyId ?? hl.sheathGalaxyId ?? hl.focusedGalaxyId;
 
-      for (const cv of clusterVisuals) {
-        const active =
-          cv.subjectId === hl.focusedSubjectId || cv.subjectId === hl.hoveredSubjectId
-            ? 1
-            : 0;
-        for (const m of cv.materials) {
-          m.uniforms.uHighlight.value = active;
+      const activePlanetId = hl.hoveredGalaxyId ?? hl.sheathGalaxyId ?? hl.focusedGalaxyId;
+      const activePlanet = activePlanetId ? layout.galaxyById[activePlanetId] : null;
+      const activeSubject =
+        hl.hoveredSubjectId ?? activePlanet?.subjectId ?? hl.focusedSubjectId;
+
+      // Two-Tier "Whisper Web + Living Surge":
+      //   • Tier 1 Sun-to-Sun Highways: delicate 0.34 whisper at rest, surging up to 1.62 when connected!
+      setRibbonBundleWeights(clusterRibbonBundle, layout.clusterStreams, (st) => {
+        if (hl.hoveredStreamId === st.id) return 1.68;
+        if (hl.activeBridgeId && st.bridgeIds.includes(hl.activeBridgeId)) {
+          return activeSubject ? 1.48 : 0.78;
         }
-      }
-
-      for (const gv of galaxyVisuals) {
-        const isPrimary =
-          gv.id === primarySheathGal ||
-          gv.id === hl.hoveredGalaxyId ||
-          gv.id === hl.focusedGalaxyId;
-        const isCousin = !isPrimary && cousinSet.has(gv.id);
-        gv.targetHighlight = isPrimary ? 1.0 : 0.0;
-        gv.targetCousinFlare = isCousin ? 1.0 : 0.0;
-      }
-
-      const clusterStreamMap = new Map<string, GossamerStreamSpec>();
-      for (const st of layout.clusterStreams) clusterStreamMap.set(st.id, st);
-
-      const sheathSubj = primarySheathGal
-        ? layout.galaxyById[primarySheathGal]?.subjectId ?? null
-        : null;
-
-      updateRibbonMetaAttributes(
-        clusterRibbonBundle,
-        (key) => {
-          if (key === hl.hoveredStreamId) return 1.25;
-          const st = clusterStreamMap.get(key);
-          if (!st) return 0;
-          if (hl.activeBridgeId && st.bridgeIds.includes(hl.activeBridgeId)) return 1.05;
-          if (
-            primarySheathGal &&
-            st.bridgeIds.some((bid) => {
-              const b = layout.graph.bridgeById[bid];
-              return (
-                b &&
-                (b.sourceSubtopicId === primarySheathGal ||
-                  b.targetSubtopicId === primarySheathGal)
-              );
-            })
-          ) {
-            return 0.95;
-          }
-          const activeSubj = hl.hoveredSubjectId ?? hl.focusedSubjectId ?? sheathSubj;
-          if (
-            activeSubj &&
-            (st.subjectA === activeSubj || st.subjectB === activeSubj)
-          ) {
-            return 0.55;
-          }
-          return 0;
-        },
-        (key) => {
-          const st = clusterStreamMap.get(key);
-          return st && st.bridgeIds.some((b) => currentProgress.illuminatedBridgeIds.has(b))
-            ? 1
-            : 0;
+        if (
+          activeSubject &&
+          (st.subjectA === activeSubject || st.subjectB === activeSubject)
+        ) {
+          return 1.32;
         }
-      );
+        return activeSubject ? 0.16 : 0.36;
+      });
 
-      const galaxyStreamMap = new Map<string, GossamerStreamSpec>();
-      for (const st of layout.galaxyStreams) galaxyStreamMap.set(st.id, st);
-
-      updateRibbonMetaAttributes(
-        galaxyRibbonBundle,
-        (key) => {
-          const st = galaxyStreamMap.get(key);
-          if (!st) return 0;
-          if (hl.activeBridgeId && st.bridgeIds.includes(hl.activeBridgeId)) return 1.3;
-          if (
-            primarySheathGal &&
-            (st.galaxyA === primarySheathGal || st.galaxyB === primarySheathGal)
-          ) {
-            return 1.25;
+      //   • Tier 2 Planet-to-Planet Gossamer Beams: hidden (0.0) at rest; unfurl brightly (1.55) only for active Planet!
+      setRibbonBundleWeights(galaxyRibbonBundle, layout.galaxyStreams, (st) => {
+        if (hl.hoveredStreamId === st.id) return 1.72;
+        if (
+          activePlanetId &&
+          (st.galaxyA === activePlanetId || st.galaxyB === activePlanetId)
+        ) {
+          if (hl.activeBridgeId && st.bridgeIds.includes(hl.activeBridgeId)) {
+            return 1.68;
           }
-          if (
-            hl.focusedGalaxyId &&
-            (st.galaxyA === hl.focusedGalaxyId || st.galaxyB === hl.focusedGalaxyId)
-          ) {
-            return 1.05;
-          }
-          return 0;
-        },
-        (key) => {
-          const st = galaxyStreamMap.get(key);
-          return st && st.bridgeIds.some((b) => currentProgress.illuminatedBridgeIds.has(b))
-            ? 1
-            : 0;
+          return 1.36;
         }
-      );
+        return 0.0;
+      });
 
-      rebuildGoldenSequencePathIfNeeded(hl.focusedGalaxyId);
-      rebuildStarTendrilsIfNeeded(hl);
+      rebuildCardTendrilsIfNeeded(hl);
     },
 
     renderFrame(
@@ -2252,209 +2134,212 @@ export function createCosmicWebglStage(
       timeSec: number,
       reducedMotion: boolean
     ) {
-      if (disposed || contextLost) return;
-
-      const dt = clamp(timeSec - lastTimeSec, 0.004, 0.1);
-      lastTimeSec = timeSec;
-      const rmVal = reducedMotion ? 1 : 0;
+      if (disposed) return;
+      const dt = clamp(lastRenderSec > 0 ? timeSec - lastRenderSec : 0.016, 0.004, 0.1);
+      lastRenderSec = timeSec;
 
       camera.position.set(cam.pos.x, cam.pos.y, cam.pos.z);
-      camera.rotation.set(cam.pitch, cam.yaw, cam.bankRoll);
-      if (Math.abs(camera.fov - cam.fovDeg) > 0.02) {
+      camera.rotation.set(cam.pitch, cam.yaw, cam.bankRoll, 'YXZ');
+      if (Math.abs(camera.fov - cam.fovDeg) > 0.05) {
         camera.fov = cam.fovDeg;
         camera.updateProjectionMatrix();
       }
 
+      // Keep 360° sky dome centered on camera so space extends to infinity in every direction!
       skyDome.position.copy(camera.position);
-      veilDome.position.copy(camera.position);
-      if (!reducedMotion) {
-        veilDome.rotation.y = timeSec * 0.006;
-        veilDome.rotation.x = Math.sin(timeSec * 0.004) * 0.05;
+
+      const rmVal = reducedMotion ? 1 : 0;
+      const isCompact = camera.aspect < 0.85;
+      const speed = currentHighlight.flightSpeed ?? 0;
+      const warpBoost = reducedMotion ? 0 : clamp(speed / 580, 0, 1);
+      dustMat.uniforms.uWarpBoost.value = damp(
+        dustMat.uniforms.uWarpBoost.value,
+        warpBoost,
+        6.0,
+        dt
+      );
+
+      // Update 8 Subject Suns (billboard corona + orbital ring visibility)
+      const activeSubj =
+        currentHighlight.hoveredSubjectId ?? currentHighlight.focusedSubjectId;
+      for (let i = 0; i < sunVisuals.length; i++) {
+        const sv = sunVisuals[i];
+        const isTargetSun = activeSubj === sv.subjectId;
+        sv.currentFocusBoost = damp(
+          sv.currentFocusBoost,
+          isTargetSun ? 1 : 0,
+          6.5,
+          dt
+        );
+        sv.photosphereMat.uniforms.uTime.value = timeSec;
+        sv.photosphereMat.uniforms.uReducedMotion.value = rmVal;
+        sv.chromosphereMat.uniforms.uBoost.value = sv.currentFocusBoost;
+        sv.coronaMat.uniforms.uTime.value = timeSec;
+        sv.coronaMat.uniforms.uFocusBoost.value = sv.currentFocusBoost;
+        sv.coronaMat.uniforms.uReducedMotion.value = rmVal;
+        sv.coronaMesh.quaternion.copy(camera.quaternion);
+
+        const sunDist = vec3Distance(cam.pos, sv.sunNode.position);
+        const nearSystem = 1 - smoothstep(1800, 4200, sunDist);
+        sv.orbitRingsMat.opacity = clamp(
+          0.11 + nearSystem * 0.20 + sv.currentFocusBoost * 0.14,
+          0.08,
+          0.42
+        );
       }
 
-      // Smoothly damp galaxy cosmic-web gossamer sheaths & cousin galaxy flares (~160ms response)
-      for (let i = 0; i < clusterVisuals.length; i++) {
-        if (!reducedMotion) {
-          clusterVisuals[i].spinDisc.rotation.z += clusterVisuals[i].spinSpeed * dt;
+      // Update 60 Orbiting Subtopic Planets
+      const flaringSet = new Set(currentHighlight.flaringCousinGalaxyIds);
+      let nearestPlanetDist = Infinity;
+      let nearestPlanetId: string | null = null;
+
+      for (let i = 0; i < planetVisuals.length; i++) {
+        const pv = planetVisuals[i];
+        const pDist = vec3Distance(cam.pos, pv.planetNode.position);
+        if (pDist < nearestPlanetDist) {
+          nearestPlanetDist = pDist;
+          nearestPlanetId = pv.id;
         }
+
+        const isSheathed =
+          currentHighlight.sheathGalaxyId === pv.id ||
+          currentHighlight.hoveredGalaxyId === pv.id ||
+          currentHighlight.focusedGalaxyId === pv.id;
+        const isFlaring = flaringSet.has(pv.id);
+
+        pv.currentHighlight = damp(pv.currentHighlight, isSheathed ? 1 : 0, 7.5, dt);
+        pv.currentCousinFlare = damp(
+          pv.currentCousinFlare,
+          isFlaring ? 1 : 0,
+          6.5,
+          dt
+        );
+
+        pv.surfaceMat.uniforms.uTime.value = timeSec;
+        pv.surfaceMat.uniforms.uReducedMotion.value = rmVal;
+        pv.atmoMat.uniforms.uBoost.value = Math.max(
+          pv.currentHighlight * 0.65,
+          pv.currentCousinFlare * 0.5
+        );
+
+        pv.beaconMesh.quaternion.copy(camera.quaternion);
+        pv.beaconMat.uniforms.uTime.value = timeSec;
+        pv.beaconMat.uniforms.uReducedMotion.value = rmVal;
+        pv.beaconMat.uniforms.uSheathSurge.value = pv.currentHighlight;
+        pv.beaconMat.uniforms.uCousinFlare.value = pv.currentCousinFlare;
+        // Fade distant star-beacon sheen away once close enough (`< 900` units) so the crisp sunlit 3D sphere & Fresnel limb shine purely!
+        pv.beaconMat.uniforms.uDistantVisibility.value = smoothstep(580, 1450, pDist);
       }
 
-      const isCompact = camera.aspect < 0.95;
-      let minGalDistSq = Infinity;
-      let nearestGalId: string | null = null;
-      let focusedGalEntryProx = 0;
-
-      for (let i = 0; i < galaxyVisuals.length; i++) {
-        const gv = galaxyVisuals[i];
-        const gp = gv.galaxyRef.position;
-        const dx = gp.x - cam.pos.x;
-        const dy = gp.y - cam.pos.y;
-        const dz = gp.z - cam.pos.z;
-        const dSq = dx * dx + dy * dy + dz * dz;
-        if (dSq < minGalDistSq) {
-          minGalDistSq = dSq;
-          nearestGalId = gv.id;
-        }
-        const galDist = Math.sqrt(dSq);
-        const entryProx = computeGalaxyEntryProximity(galDist, isCompact);
-        if (currentHighlight.focusedGalaxyId === gv.id) {
-          focusedGalEntryProx = entryProx;
-        }
-
-        if (!reducedMotion) {
-          gv.spinDisc.rotation.z += gv.spinSpeed * dt;
-        }
-        gv.currentHighlight = reducedMotion
-          ? gv.targetHighlight
-          : damp(gv.currentHighlight, gv.targetHighlight, 9.5, dt);
-        gv.currentCousinFlare = reducedMotion
-          ? gv.targetCousinFlare
-          : damp(gv.currentCousinFlare, gv.targetCousinFlare, 8.5, dt);
-
-        // Expand the entered galaxy's spiral arms & dark dust lanes generously around the camera
-        // so Odie unmistakably dives deep into THAT specific galaxy before its cards unfurl!
-        const dynDiscScale = gv.baseDiscScale * (1 + entryProx * 3.85);
-        gv.spinDisc.scale.set(dynDiscScale, dynDiscScale, 1);
-        if (entryProx > 0.001) {
-          _tmpGalaxyQuat.copy(gv.restQuat).slerp(gv.sanctuaryQuat, entryProx * 0.78);
-          gv.group.quaternion.copy(_tmpGalaxyQuat);
-        } else {
-          gv.group.quaternion.copy(gv.restQuat);
-        }
-
-        // Keep golden core luminous during inward flight and hollow the inner sanctuary right on deep entry
-        gv.discMat.uniforms.uEntryProximity.value = Math.pow(entryProx, 1.32);
-        gv.discMat.uniforms.uHighlight.value = gv.currentHighlight;
-        gv.discMat.uniforms.uCousinFlare.value = gv.currentCousinFlare;
-        gv.discMat.uniforms.uTime.value = timeSec;
-        gv.sheathMat.uniforms.uTime.value = timeSec;
-        gv.sheathMat.uniforms.uReducedMotion.value = rmVal;
-      }
-
-      const minGalDist = Math.sqrt(minGalDistSq);
-      const nearestEntryProx = computeGalaxyEntryProximity(minGalDist, isCompact);
-
-      // Identify the single specific galaxy being flown into or inhabited so neighboring galaxies
-      // smoothly recede and never photobomb behind the target galaxy's card sanctuary!
-      const specificTargetGalId =
+      // Animate 424 Orbiting Moon-Glints -> smoothly gliding to their High-Orbit Card Crescent slots as Odie approaches!
+      const specificTargetPlanetId =
         currentHighlight.focusedGalaxyId ??
-        (nearestEntryProx > 0.05 ? nearestGalId : null);
-      const flightFocusIso =
-        currentHighlight.focusedGalaxyId &&
-        typeof currentHighlight.inwardFlightProgress01 === 'number'
-          ? smoothstep(0.18, 0.78, currentHighlight.inwardFlightProgress01)
-          : 0;
-      const targetSpatialProx =
-        currentHighlight.focusedGalaxyId === specificTargetGalId && currentHighlight.focusedGalaxyId
-          ? Math.max(focusedGalEntryProx, flightFocusIso)
-          : nearestEntryProx;
-      const isolation01 = specificTargetGalId ? clamp(targetSpatialProx, 0, 1) : 0;
+        (nearestPlanetDist < 880 ? nearestPlanetId : null);
+      const nearestEntryProx = computeGalaxyEntryProximity(nearestPlanetDist, isCompact);
 
-      const isComparing = Boolean(currentHighlight.pulledCousinStarId);
-      const nonTargetOpacity = isComparing
-        ? 0.05
-        : 0.96 * (1 - clamp(isolation01 * 1.05, 0, 0.92));
-      const targetSanctuaryOpacity = isComparing ? 0.78 : 0.95;
+      const moonPosArr = moonPosAttr.array as Float32Array;
+      const moonBloomArr = moonBloomAttr.array as Float32Array;
+      let moonBloomDirty = false;
+      let moonPosDirty = false;
 
-      for (let i = 0; i < galaxyVisuals.length; i++) {
-        const gv = galaxyVisuals[i];
-        const isSpecificTarget = gv.id === specificTargetGalId;
-        gv.discMat.uniforms.uBaseOpacity.value = isSpecificTarget
-          ? targetSanctuaryOpacity
-          : nonTargetOpacity;
+      for (let i = 0; i < starCount; i++) {
+        const star = layout.stars[i];
+        const homePlanet = layout.galaxyById[star.galaxyId];
+        const distToHomePlanet = vec3Distance(cam.pos, homePlanet.position);
 
-        const nonTargetSheathDamp = isSpecificTarget ? 1 : 1 - isolation01 * 0.92;
-        gv.sheathMat.uniforms.uSheathSurge.value = gv.currentHighlight * nonTargetSheathDamp;
-        gv.sheathMat.uniforms.uCousinFlare.value = gv.currentCousinFlare * nonTargetSheathDamp;
-      }
-
-      const bloomArr = lessonBloomAttr.array as Float32Array;
-      let bloomDirty = false;
-      for (let i = 0; i < layout.stars.length; i++) {
-        const s = layout.stars[i];
         let nextBloom = 0;
-        if (specificTargetGalId && s.galaxyId !== specificTargetGalId && isolation01 > 0.12) {
-          // Negative value dims background stars belonging to non-target galaxies during deep galaxy dive
-          nextBloom = -clamp(isolation01 * 0.92, 0, 0.92);
-        } else {
-          const dx = s.position.x - cam.pos.x;
-          const dy = s.position.y - cam.pos.y;
-          const dz = s.position.z - cam.pos.z;
-          const distSq = dx * dx + dy * dy + dz * dz;
-          if (distSq < 330 * 330) {
-            const homeGal = layout.galaxyById[s.galaxyId];
-            const distToHomeGalaxy = homeGal
-              ? vec3Distance(cam.pos, homeGal.position)
-              : undefined;
-            nextBloom = computeStarMonolithBloom(Math.sqrt(distSq), {
-              distToHomeGalaxy,
-              isCompactViewport: isCompact,
-              inwardFlightProgress01: currentHighlight.inwardFlightProgress01,
-            });
+        if (
+          specificTargetPlanetId &&
+          star.galaxyId !== specificTargetPlanetId &&
+          nearestEntryProx > 0.25
+        ) {
+          nextBloom = -clamp(nearestEntryProx * 0.72, 0, 0.72);
+        } else if (distToHomePlanet < 1050) {
+          const distToCard = vec3Distance(cam.pos, star.position);
+          nextBloom = computeStarMonolithBloom(distToCard, {
+            distToHomeGalaxy: distToHomePlanet,
+            isCompactViewport: isCompact,
+            inwardFlightProgress01: currentHighlight.inwardFlightProgress01,
+          });
+        }
+
+        if (Math.abs(moonBloomArr[i] - nextBloom) > 0.012) {
+          moonBloomArr[i] = nextBloom;
+          moonBloomDirty = true;
+        }
+
+        // Orbit moons gently around their planet when distant (or update transitioning moons)
+        if (distToHomePlanet < 2900) {
+          const axes = planetMoonAxes.get(star.galaxyId);
+          if (axes) {
+            const orbitSpeed = reducedMotion ? 0 : 0.22 + (star.indexInGalaxy % 3) * 0.06;
+            const liveAngle = star.moonOrbitAngleRad + timeSec * orbitSpeed;
+            const r = star.moonOrbitRadius;
+            const moonWorld: Vec3 = {
+              x:
+                homePlanet.position.x +
+                (axes.u.x * Math.cos(liveAngle) + axes.v.x * Math.sin(liveAngle)) * r,
+              y:
+                homePlanet.position.y +
+                (axes.u.y * Math.cos(liveAngle) + axes.v.y * Math.sin(liveAngle)) * r,
+              z:
+                homePlanet.position.z +
+                (axes.u.z * Math.cos(liveAngle) + axes.v.z * Math.sin(liveAngle)) * r,
+            };
+            const morphT = smoothstep(0, 1, Math.max(0, nextBloom));
+            const blended =
+              morphT > 0.002 ? lerpVec3(moonWorld, star.position, morphT) : moonWorld;
+
+            moonPosArr[i * 3] = blended.x;
+            moonPosArr[i * 3 + 1] = blended.y;
+            moonPosArr[i * 3 + 2] = blended.z;
+            moonPosDirty = true;
           }
         }
-        if (Math.abs(bloomArr[i] - nextBloom) > 0.015) {
-          bloomArr[i] = nextBloom;
-          bloomDirty = true;
-        }
       }
-      if (bloomDirty) {
-        lessonBloomAttr.needsUpdate = true;
-      }
+      if (moonBloomDirty) moonBloomAttr.needsUpdate = true;
+      if (moonPosDirty) moonPosAttr.needsUpdate = true;
 
-      // Ensure the Warm Golden Sequential Lesson Path threads only the specific entered galaxy
-      const desiredGoldenGal =
-        currentHighlight.focusedGalaxyId ??
-        (minGalDist < (isCompact ? 310 : 285) ? nearestGalId : null);
-      rebuildGoldenSequencePathIfNeeded(desiredGoldenGal);
+      // High-Orbit Golden Sequence Thread appears inside the active Planet's orbit
+      const desiredGoldenPlanet =
+        nearestPlanetDist < (isCompact ? 820 : 760)
+          ? (currentHighlight.focusedGalaxyId ?? nearestPlanetId)
+          : null;
+      rebuildGoldenSequencePathIfNeeded(desiredGoldenPlanet);
 
-      const cardScaleBlend = 1 - clamp((minGalDist - 220) / 115, 0, 1);
-      const clusterScaleBlend = 1 - clamp((minGalDist - 480) / 520, 0, 1);
-
-      const clusterStreamOpacity = isComparing
-        ? 0.03
-        : (0.29 - clusterScaleBlend * 0.08) * (1 - isolation01 * 0.82);
-      const galaxyStreamOpacity = isComparing
-        ? 0.05
-        : (0.12 + clusterScaleBlend * 0.24) * (1 - isolation01 * 0.72);
-
-      clusterRibbonBundle.mesh.material.uniforms.uGlobalOpacity.value = clamp(
-        clusterStreamOpacity,
-        0.03,
-        0.46
-      );
-      galaxyRibbonBundle.mesh.material.uniforms.uGlobalOpacity.value = clamp(
-        galaxyStreamOpacity,
-        0.04,
-        0.44
-      );
-
-      bgStarMat.uniforms.uTime.value = timeSec;
-      bgStarMat.uniforms.uReducedMotion.value = rmVal;
-      lessonStarMat.uniforms.uTime.value = timeSec;
-      lessonStarMat.uniforms.uReducedMotion.value = rmVal;
+      const isComparing = Boolean(currentHighlight.pulledCousinStarId);
+      const highOrbitFade = clamp(nearestEntryProx, 0, 1);
 
       clusterRibbonBundle.mesh.material.uniforms.uTime.value = timeSec;
       clusterRibbonBundle.mesh.material.uniforms.uReducedMotion.value = rmVal;
+      clusterRibbonBundle.mesh.material.uniforms.uGlobalOpacity.value = isComparing
+        ? 0.05
+        : clamp(0.46 * (1 - highOrbitFade * 0.58), 0.10, 0.52);
 
       galaxyRibbonBundle.mesh.material.uniforms.uTime.value = timeSec;
       galaxyRibbonBundle.mesh.material.uniforms.uReducedMotion.value = rmVal;
+      galaxyRibbonBundle.mesh.material.uniforms.uGlobalOpacity.value = isComparing
+        ? 0.08
+        : clamp(0.58 * (1 - highOrbitFade * 0.42), 0.14, 0.64);
 
       if (goldenSequenceBundle) {
         goldenSequenceBundle.mesh.material.uniforms.uTime.value = timeSec;
         goldenSequenceBundle.mesh.material.uniforms.uReducedMotion.value = rmVal;
         goldenSequenceBundle.mesh.material.uniforms.uGlobalOpacity.value = isComparing
-          ? 0.22
-          : clamp(cardScaleBlend * 0.94, 0, 0.94);
+          ? 0.18
+          : clamp(highOrbitFade * 0.76, 0, 0.78);
       }
 
       if (starTendrilBundle) {
         starTendrilBundle.mesh.material.uniforms.uTime.value = timeSec;
         starTendrilBundle.mesh.material.uniforms.uReducedMotion.value = rmVal;
-        starTendrilBundle.mesh.material.uniforms.uGlobalOpacity.value = isComparing
-          ? 0.96
-          : clamp(0.18 + clusterScaleBlend * 0.30 + cardScaleBlend * 0.34, 0.18, 0.78);
+        starTendrilBundle.mesh.material.uniforms.uGlobalOpacity.value = 0.92;
       }
+
+      bgStarMat.uniforms.uTime.value = timeSec;
+      bgStarMat.uniforms.uReducedMotion.value = rmVal;
+      moonMat.uniforms.uTime.value = timeSec;
+      moonMat.uniforms.uReducedMotion.value = rmVal;
 
       renderer.render(scene, camera);
     },
@@ -2473,7 +2358,7 @@ export function createCosmicWebglStage(
       const hits = raycaster.intersectObjects(interactableProxies, false);
       if (hits.length === 0) return null;
 
-      // Prefer direct galaxy or stream hit over broad outer cluster proxy sphere
+      // Prefer specific Planet or Gossamer Stream over broad Subject Sun proxy when closely aligned
       for (const h of hits) {
         const data = h.object.userData?.hit as CosmicRaycastHit | undefined;
         if (data && (data.kind === 'galaxy' || data.kind === 'stream')) {
@@ -2507,7 +2392,8 @@ export function createCosmicWebglStage(
         starTendrilBundle = null;
       }
 
-      galaxyVisualById.clear();
+      sunVisualById.clear();
+      planetVisualById.clear();
       envRT?.dispose();
       for (const g of disposableGeometries) g.dispose();
       for (const m of disposableMaterials) m.dispose();
